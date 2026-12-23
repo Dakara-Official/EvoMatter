@@ -30,7 +30,7 @@ hmz run -f dual_swarm_root \
   -a infra_first=antigravity/gemini-4-neon:xhigh \
   -a infra_second=codex/gpt-6.3-astra:max \
   -a scientist=codex/gpt-6.3-astra:high \
-  -a reviewer=claude/claude-opus-5:high \
+  -a reviewer=antigravity/gemini-4-neon:high \
   -p target_chip=ascend_910 -p natoms=3328 -p budget.cost=25 \
   "Investigate 100 ps room-temperature Br/Cl co-doping in 4x4x4 argyrodite supercell"
 ```

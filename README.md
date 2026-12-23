@@ -104,3 +104,9 @@ evomatter/
 | **Huawei Ascend** | 910B / 910C / A3 | HiDevLab / OpenLiBing SSH | Domestic NPU engine (CANN / Triton-Ascend), cross-vendor transfer | **P0** |
 | **Moore Threads** | S5000 | Historical Verified Run (`1× → 141.4925×`) | Knowledge Base `v0` seed & Time Machine historical evolution data | **Done (Seed)** |
 | **MetaX** | C500 / C550 | Optional P1 extension | Third vendor CUDA-like transfer validation | **P1** |
+
+---
+
+## License
+
+This repository is licensed under the **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)** (`SPDX-License-Identifier: LicenseRef-MITNC-1.0`). See [LICENSE](LICENSE) for full terms.

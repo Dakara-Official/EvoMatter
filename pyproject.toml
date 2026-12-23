@@ -3,6 +3,8 @@ name = "evomatter"
 version = "3.0.0"
 description = "KDA x RSIBench-Infra x Humanize Dual-Swarm Self-Evolving AI Platform for Cross-Chip AI Infra and Autonomous Material Science."
 readme = "README.md"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
