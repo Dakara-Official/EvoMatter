@@ -996,6 +996,60 @@ function renderEvolutionPage() {
       .join('');
   }
 
+  // 4.5 Swarm A v2.0 (NVlabs/kda x RSIBench-Infra) SOL Leaderboard & Flame-Chase Trace
+  const sw2 = b.swarm_a_v2;
+  const solTbl = document.getElementById('solLeaderboardTable');
+  const v2Box = document.getElementById('swarmV2SprintBox');
+  const v2Badge = document.getElementById('swarmV2Badge');
+  if (solTbl && sw2?.sol_leaderboard_cross_chip?.length) {
+    solTbl.innerHTML = `
+      <thead><tr><th style="padding:7px 6px;">Task (Chip)</th><th style="padding:7px 6px;">Speedup</th><th style="padding:7px 6px;">SOL Score</th><th style="padding:7px 6px;">Headroom</th></tr></thead>
+      <tbody>
+        ${sw2.sol_leaderboard_cross_chip
+          .map(
+            (r) => `
+          <tr style="font-size:11.5px;">
+            <td class="mono" style="padding:7px 6px;"><strong>${r.task_id}</strong></td>
+            <td class="mono" style="white-space:nowrap;padding:7px 6px;">${r.reward.toFixed(2)}×</td>
+            <td class="mono" style="white-space:nowrap;padding:7px 6px;color:${r.sol_score >= 0.9 ? 'var(--emerald)' : 'var(--blue)'};"><strong>${r.sol_score.toFixed(4)}</strong></td>
+            <td class="mono muted" style="white-space:nowrap;padding:7px 6px;">${(r.sol_headroom * 100).toFixed(1)}%</td>
+          </tr>`
+          )
+          .join('')}
+      </tbody>
+    `;
+  }
+  if (v2Box && sw2?.kda_flame_chase_sprint) {
+    const sp = sw2.kda_flame_chase_sprint;
+    const p4 = sw2.live_unseen_probes_and_holdout?.round_4_v8;
+    if (v2Badge) v2Badge.textContent = `SOL ${sp.best_sol_score.toFixed(4)} · k2e ${sw2.eda_kernel_to_engine?.decision?.toUpperCase()}`;
+    v2Box.innerHTML = `
+      <div class="muted" style="font-size:12px;margin-bottom:10px;">
+        <strong>EDA e2k</strong> (<code>gemini-4-neon-xhigh</code> &ne; <code>gpt-6.3-astra</code> Reviewer) &rarr;
+        <strong>Brainstorm</strong> (${sw2.cross_model_brainstorm?.total_proposed} ideas, ${sw2.cross_model_brainstorm?.vetoed_count} Kill vetoed) &rarr;
+        <strong>Flame-Chase Cell</strong> (4/4 stress + 3/3 unseen triclinic holdout, rebind <code>${fmtSci(p4?.graph_rebind_max_err)}</code>, <code>dw_e0e1=0.0</code>) &rarr;
+        <strong>Clean-Room k2e</strong>.
+      </div>
+      <div class="stack" style="gap:8px;">
+        ${(sp.round_records || [])
+          .map((rr) => {
+            const isCrash = rr.status === 'crash';
+            const badgeCls = isCrash ? 'badge-amber' : rr.passed ? 'badge-emerald' : 'badge-rose';
+            const badgeTxt = isCrash ? `FAIL_BLAME: ${rr.fail_blame?.category}` : rr.passed ? `PASS · ${rr.hidden_speedup}× · SOL ${rr.sol_score.toFixed(3)}` : `VETOED @ ${rr.failed_stage}`;
+            return `
+              <div style="padding:9px 12px;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--border);font-size:12px;">
+                <div class="row-between">
+                  <span><strong>R${rr.round}</strong> <span class="mono muted">@${rr.chaser}</span></span>
+                  <span class="badge ${badgeCls}" style="font-size:10.5px;">${badgeTxt}</span>
+                </div>
+                ${rr.dimensions ? `<div class="muted mono" style="font-size:11px;margin-top:3px;">Dims: ${rr.dimensions.join(', ')}${rr.promoted_layer ? ' · ✓ Atomic Whitebox Layer Committed' : ''}</div>` : `<div class="muted" style="font-size:11px;margin-top:3px;">${rr.fail_blame?.explanation || ''}</div>`}
+              </div>`;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
   // 5. Kernaut QD Archive Table
   const elites = Object.values(b.qd_archive?.elites || {});
   document.getElementById('qdTable').innerHTML = `

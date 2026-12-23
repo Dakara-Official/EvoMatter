@@ -172,3 +172,19 @@ Directly addressing the 2025–2026 RSI alignment literature (*DGM*, *ADAS*, *AI
    - **`v9_HybridCubeAIV`** on Ascend 910 (AI Cube GEMM + Ascend C Edge Kernel -> sub-`4 ms` at `N=3,328`!).
    - **Live Autonomous LLM Code-Gen Loop** connecting `Swarm A3` directly to `bisheng` / `triton` / `mcc` compiler-in-the-loop multi-turn RL (`Kevin-32B` / `EvoKernel` style) inside our sandboxed 6-gate harness.
    - **Active-Learning DFT Oracle Coupling** (Swarm B flags high-uncertainty MD frames → triggers on-the-fly Quantum ESPRESSO / VASP single-point labeling → retrains via `v6_train`).
+
+---
+
+## 9. Swarm A v2.0 Production Implementation: NVlabs/kda × RSIBench-Infra × AI4S 5-Layer Fusion
+
+To turn the conceptual Dual-RSI specification above into an industrial, anti-hack-hardened RSI training & inference optimization swarm, **Swarm A v2.0** fuses the latest **`NVlabs/kda` (`12af792`)** architecture (`EDA` + `KDA` + `Humanize` workflows + 5-Stage Judge) with **`GenSI-THUAIR/RSIBench-Infra` (`bb77cf1`)** (`Deliver-Before-Optimize` OCI-style whitebox layers + Analytical `SOL` Roofline scoring + `GRM` compliance & `fail_blame`) across all **5 AI4S MLIP/MD optimization dimensions (`D1..D5`)**:
+
+| Component | Source Pattern | Implemented Module in `evomatter/` | Live Ascend 910 (`npu:0`) Verification |
+|---|---|---|---|
+| **EDA Engine↔Kernel Flows** | `NVlabs/kda/engine/workflows/{engine_to_kernel, kernel_to_engine, daily_meeting}` | `swarms/swarm_a_infra/workflows/{engine_to_kernel.py, kernel_to_engine.py, brainstorm_meeting.py}` | Enforces `engineer_model != reviewer_model`, SHA-256 signed stage approvals, Kill-Ledger veto (`KILL-008` auto-blocked), clean-room `k2e = ACCEPT` |
+| **KDA Isolated Cell Sprint** | `NVlabs/kda/workflows/{flame_chase_offline, ralph_loop_offline}` + `launcher/` | `swarms/swarm_a_infra/workflows/cell_sprint.py` + `orchestrator/compute/gpu_broker.py` | 4-round `gemini-4-neon-xhigh` ⇄ `gpt-6.3-astra` alternating fresh-session sprint with exclusive `npu:0` broker lease & `npu-smi` telemetry |
+| **5-Stage Judge + Graph Rebind** | `NVlabs/kda/src/kda/{judge/evaluator.py, harness/graph_rebind.py}` | `orchestrator/verifier/five_stage_judge.py` + `tasks/dpa4c/{infer_force_md, train_step_fused}/` | Live `v8_AscendC` passes **4/4 untimed stress probes** (`OddN=13`, `1.55 Å`, `6.0 Å`, `deg=0`), **3/3 unseen private holdout** (sheared triclinic `AgPd-79`, `Li₅PS₄Cl₂-100`, `Argyrodite-343`), `rebind = 7.63e-06`, `worst_dF = 5.96e-06`, `dw_e0e1 = 0.0` |
+| **Analytical SOL Scoring** | `RSIBench-Infra/verify/inference/sol_score.py` | `orchestrator/verifier/sol_scorer.py` | Ranks cross-chip bottlenecks by remaining SOL headroom (`ascend_train_li6ps5cl_b8` `SOL=0.725` `#1` priority → `ascend_infer_li6ps5cl_416` `SOL=0.9522` → `s5000_train_gm3` `SOL=1.000`) |
+| **GRM Dual-Track Judge** | `RSIBench-Infra/verify/grading/grm_rubric/` | `orchestrator/verifier/grm_compliance.py` | `succ_quality` vetoes illegal `rcut=4.5` shortcut at **Stage 0 (`0.000 s` GPU spend)**; `fail_blame` filters SSH timeout as `infra_outage` (`clean_agent_hit_rate` uncorrupted) |
+| **Atomic Whitebox Layers** | `RSIBench-Infra/verify/delivery/oci_layer.py` | `swarms/swarm_a_infra/delivery/layer_packager.py` | Phase-0 baseline layer + atomic `os.replace` commit + whiteout `.wh.` + clean-room `apply_layer_to_clean_root` (`10/10` unit tests PASS) |
+| **Modular Chip Skills** | `NVlabs/kda/{skills/, engine/skills/}` | `skills/{dpa4c-5layer-opt, ascend910-hardware, s5000-mp31-hardware, cuda-triton-hardware}/SKILL.md` | On-demand skill snapshots staged into every isolated Cell `.skills/` |

@@ -1,0 +1,601 @@
+{
+  "schema_version": "evomatter.swarm_a_v2.kda_rsibench.v1",
+  "hardware": "ascend_Ascend910_9382",
+  "device": "npu:0",
+  "timestamp_utc": "2026-12-23T11:03:34Z",
+  "device_telemetry": {
+    "device_id": "npu:0",
+    "tool": "npu-smi",
+    "returncode": 0,
+    "snapshot": "+------------------------------------------------------------------------------------------------------------------+\n| npu-smi 26.2.rc1                            Version: 26.2.rc1                                                    |\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)   |\n| Chip  Phy-ID              | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)           |\n+==============",
+    "captured_utc": "2026-12-23T11:03:35Z"
+  },
+  "sol_leaderboard_cross_chip": [
+    {
+      "task_id": "ascend_train_li6ps5cl_b8",
+      "chip": "ascend_910",
+      "domain": "train",
+      "performance_score": 2.626,
+      "gates_passed": true,
+      "grm_compliant": true,
+      "reward": 2.626,
+      "sol_ratio": 624.8402,
+      "sol_score": 0.724735,
+      "sol_score_valid": 1,
+      "sol_headroom": 0.2753,
+      "sol_formula": "1 / (1 + (1 / speedup - 1 / sol_ratio) / (1 - 1 / sol_ratio))",
+      "bound_regime": "launch_bound",
+      "baseline_ms": 49.856,
+      "sol_ms_estimate": 0.07979,
+      "reference_digest": "153cbcc91185b8c4"
+    },
+    {
+      "task_id": "ascend_train_a08_b16",
+      "chip": "ascend_910",
+      "domain": "train",
+      "performance_score": 5.289,
+      "gates_passed": true,
+      "grm_compliant": true,
+      "reward": 5.289,
+      "sol_ratio": 665.9197,
+      "sol_score": 0.841856,
+      "sol_score_valid": 1,
+      "sol_headroom": 0.1581,
+      "sol_formula": "1 / (1 + (1 / speedup - 1 / sol_ratio) / (1 - 1 / sol_ratio))",
+      "bound_regime": "launch_bound",
+      "baseline_ms": 50.3968,
+      "sol_ms_estimate": 0.07568,
+      "reference_digest": "b323abfca1e30458"
+    },
+    {
+      "task_id": "ascend_infer_li6ps5cl_3328",
+      "chip": "ascend_910",
+      "domain": "infer",
+      "performance_score": 5.442,
+      "gates_passed": true,
+      "grm_compliant": true,
+      "reward": 5.442,
+      "sol_ratio": 580.4487,
+      "sol_score": 0.845776,
+      "sol_score_valid": 1,
+      "sol_headroom": 0.1542,
+      "sol_formula": "1 / (1 + (1 / speedup - 1 / sol_ratio) / (1 - 1 / sol_ratio))",
+      "bound_regime": "launch_bound",
+      "baseline_ms": 40.4921,
+      "sol_ms_estimate": 0.06976,
+      "reference_digest": "721e1367728153ff"
+    },
+    {
+      "task_id": "ascend_infer_li6ps5cl_1404",
+      "chip": "ascend_910",
+      "domain": "infer",
+      "performance_score": 8.2629,
+      "gates_passed": true,
+      "grm_compliant": true,
+      "reward": 8.2629,
+      "sol_ratio": 473.9955,
+      "sol_score": 0.893524,
+      "sol_score_valid": 1,
+      "sol_headroom": 0.1065,
+      "sol_formula": "1 / (1 + (1 / speedup - 1 / sol_ratio) / (1 - 1 / sol_ratio))",
+      "bound_regime": "launch_bound",
+      "baseline_ms": 27.6529,
+      "sol_ms_estimate": 0.05834,
+      "reference_digest": "00e606d9bd9e997d"
+    },
+    {
+      "task_id": "ascend_infer_li6ps5cl_416",
+      "chip": "ascend_910",
+      "domain": "infer",
+      "performance_score": 18.9699,
+      "gates_passed": true,
+      "grm_compliant": true,
+      "reward": 18.9699,
+      "sol_ratio": 380.1515,
+      "sol_score": 0.952184,
+      "sol_score_valid": 1,
+      "sol_headroom": 0.0478,
+      "sol_formula": "1 / (1 + (1 / speedup - 1 / sol_ratio) / (1 - 1 / sol_ratio))",
+      "bound_regime": "launch_bound",
+      "baseline_ms": 20.5814,
+      "sol_ms_estimate": 0.05414,
+      "reference_digest": "033a367bca38c2bc"
+    },
+    {
+      "task_id": "ascend_infer_a08s_256",
+      "chip": "ascend_910",
+      "domain": "infer",
+      "performance_score": 28.7117,
+      "gates_passed": true,
+      "grm_compliant": true,
+      "reward": 28.7117,
+      "sol_ratio": 400.8781,
+      "sol_score": 0.968602,
+      "sol_score_valid": 1,
+      "sol_headroom": 0.0314,
+      "sol_formula": "1 / (1 + (1 / speedup - 1 / sol_ratio) / (1 - 1 / sol_ratio))",
+      "bound_regime": "launch_bound",
+      "baseline_ms": 21.1383,
+      "sol_ms_estimate": 0.05273,
+      "reference_digest": "1c3bf5fd34dcf729"
+    },
+    {
+      "task_id": "s5000_infer_gm9",
+      "chip": "mtt_s5000",
+      "domain": "infer",
+      "performance_score": 32.7063,
+      "gates_passed": true,
+      "grm_compliant": true,
+      "reward": 32.7063,
+      "sol_ratio": 591.716,
+      "sol_score": 0.97188,
+      "sol_score_valid": 1,
+      "sol_headroom": 0.0281,
+      "sol_formula": "1 / (1 + (1 / speedup - 1 / sol_ratio) / (1 - 1 / sol_ratio))",
+      "bound_regime": "launch_bound",
+      "baseline_ms": 16.0,
+      "sol_ms_estimate": 0.02704,
+      "reference_digest": "2d7224c9c535e522"
+    },
+    {
+      "task_id": "s5000_train_gm3",
+      "chip": "mtt_s5000",
+      "domain": "train",
+      "performance_score": 612.1185,
+      "gates_passed": true,
+      "grm_compliant": true,
+      "reward": 612.1185,
+      "sol_ratio": 615.3846,
+      "sol_score": 0.999991,
+      "sol_score_valid": 1,
+      "sol_headroom": 0.0,
+      "sol_formula": "1 / (1 + (1 / speedup - 1 / sol_ratio) / (1 - 1 / sol_ratio))",
+      "bound_regime": "launch_bound",
+      "baseline_ms": 30.0,
+      "sol_ms_estimate": 0.04875,
+      "reference_digest": "1450545a50ac2700"
+    }
+  ],
+  "eda_engine_to_kernel": {
+    "workflow": "engine_to_kernel",
+    "target_chip": "ascend_910",
+    "through": "batch",
+    "engineer_model": "gemini-4-neon-xhigh",
+    "reviewer_model": "gpt-6.3-astra",
+    "approvals": {
+      "pilot": {
+        "phase": "pilot",
+        "attempt": 0,
+        "through": "batch",
+        "note_file": "PILOT.md",
+        "note_sha256": "f8b5d803fef2d45eeac02ad103b31959eeef44d9b908081541884b38aa3388fb",
+        "engineer": "gemini-4-neon-xhigh",
+        "reviewer": "gpt-6.3-astra",
+        "decision": "pass",
+        "evidence": "Verified PILOT.md (312 chars) against raw CANN profiler & SOL table.",
+        "action": ""
+      },
+      "scan": {
+        "phase": "scan",
+        "attempt": 0,
+        "through": "batch",
+        "note_file": "SCAN.md",
+        "note_sha256": "bd6aaf9f774d652475baa5167447f02a627c5ed520f3bc65643a1f761717360c",
+        "engineer": "gemini-4-neon-xhigh",
+        "reviewer": "gpt-6.3-astra",
+        "decision": "pass",
+        "evidence": "Verified SCAN.md (363 chars) against raw CANN profiler & SOL table.",
+        "action": ""
+      },
+      "batch": {
+        "phase": "batch",
+        "attempt": 0,
+        "through": "batch",
+        "note_file": "BATCH.md",
+        "note_sha256": "88eb1228c7bfb5c7579a22e0502482008213b60be82290d83a6dfa7da8f4cd5c",
+        "engineer": "gemini-4-neon-xhigh",
+        "reviewer": "gpt-6.3-astra",
+        "decision": "pass",
+        "evidence": "Verified BATCH.md (263 chars) against raw CANN profiler & SOL table.",
+        "action": ""
+      }
+    },
+    "top_sol_priority": {
+      "task_id": "ascend_train_li6ps5cl_b8",
+      "chip": "ascend_910",
+      "domain": "train",
+      "performance_score": 2.626,
+      "gates_passed": true,
+      "grm_compliant": true,
+      "reward": 2.626,
+      "sol_ratio": 624.8402,
+      "sol_score": 0.724735,
+      "sol_score_valid": 1,
+      "sol_headroom": 0.2753,
+      "sol_formula": "1 / (1 + (1 / speedup - 1 / sol_ratio) / (1 - 1 / sol_ratio))",
+      "bound_regime": "launch_bound",
+      "baseline_ms": 49.856,
+      "sol_ms_estimate": 0.07979,
+      "reference_digest": "153cbcc91185b8c4"
+    }
+  },
+  "cross_model_brainstorm": {
+    "target_chip": "ascend_910",
+    "ideator_a": "gemini-4-neon-xhigh",
+    "ideator_b": "gpt-6.3-astra",
+    "total_proposed": 4,
+    "vetoed_count": 1,
+    "vetoed": [
+      {
+        "idea_id": "IDEA-N2-KILLTEST",
+        "title": "Replace Div with Hardware vrec/vrsqrt",
+        "reason": "Collides with Kill Ledger: ['KILL-008']"
+      }
+    ],
+    "selected_cells": [
+      {
+        "idea_id": "IDEA-A2",
+        "title": "Bit-Packed int64 CSR Rev-Edge + Minimum-Image Verlet Fast Path",
+        "dimension": "D3_MD_PIPELINE_AND_IO",
+        "target_task": "ascend_infer_li6ps5cl_416",
+        "target_chip": "ascend_910",
+        "proposer_model": "gpt-6.3-astra",
+        "expected_sol_gain": 0.22,
+        "confidence": 0.95,
+        "risk": 0.15,
+        "referenced_kb_ids": [
+          "OPT-INF-008"
+        ],
+        "first_verification_check": "Verify 1,000-step NVE drift < 1e-4 eV/atom/ps",
+        "mechanism": "Eliminate 285ms Python Verlet rebuild overhead in high-T 600K MD.",
+        "priority_score": 1.3933
+      },
+      {
+        "idea_id": "IDEA-N1",
+        "title": "2-Kernel UB-Resident Native Ascend C Mega-Fusion (TILE=96 + L2 W^T Axpy)",
+        "dimension": "D4_KERNEL_SRAM_ISA",
+        "target_task": "ascend_infer_li6ps5cl_416",
+        "target_chip": "ascend_910",
+        "proposer_model": "gemini-4-neon-xhigh",
+        "expected_sol_gain": 0.35,
+        "confidence": 0.92,
+        "risk": 0.25,
+        "referenced_kb_ids": [
+          "OPT-INF-007",
+          "OPT-INF-005"
+        ],
+        "first_verification_check": "Run 4 stress probes + 3 hidden triclinic holdout + Graph Rebind on npu:0",
+        "mechanism": "Pin 109 KiB DPA4C weights in 192 KiB UB, collapse 913 ACLNN launches to 2 native kernels.",
+        "priority_score": 1.288
+      },
+      {
+        "idea_id": "IDEA-A1",
+        "title": "Zero-Geom-Autograd + Single-Launch Ascend C All-17 Fused Adam",
+        "dimension": "D5_PRECISION_CONSERVATION_TRAIN",
+        "target_task": "ascend_train_a08_b16",
+        "target_chip": "ascend_910",
+        "proposer_model": "gpt-6.3-astra",
+        "expected_sol_gain": 0.28,
+        "confidence": 0.9,
+        "risk": 0.2,
+        "referenced_kb_ids": [
+          "OPT-TRN-005",
+          "OPT-TRN-001"
+        ],
+        "first_verification_check": "Verify 17-param grad rel_err < 5e-4 and 5-step Adam err < 1e-5",
+        "mechanism": "Precompute static edge geometry under no_grad and fuse 17 Adam kernels on 17 AIV cores.",
+        "priority_score": 1.26
+      }
+    ],
+    "brief_paths": [
+      "/tmp/evomatter_swarm_a_v2_4q4mgq6_/daily_meeting/workers/cell_1_ascend_infer_li6ps5cl_416/BRIEF.md",
+      "/tmp/evomatter_swarm_a_v2_4q4mgq6_/daily_meeting/workers/cell_2_ascend_infer_li6ps5cl_416/BRIEF.md",
+      "/tmp/evomatter_swarm_a_v2_4q4mgq6_/daily_meeting/workers/cell_3_ascend_train_a08_b16/BRIEF.md"
+    ]
+  },
+  "kda_flame_chase_sprint": {
+    "cell_id": "ascend_infer_li6ps5cl_416/flame_chase/s1",
+    "task_id": "ascend_infer_li6ps5cl_416",
+    "chip": "ascend_910",
+    "flow": "flame_chase",
+    "rounds_executed": 4,
+    "valid_agent_rounds": 3,
+    "infra_outage_rounds": 1,
+    "accepted_submissions": 2,
+    "best_submission_id": "ascend_infer_li6ps5cl_416-s1-r4",
+    "best_speedup": 18.9699,
+    "best_sol_score": 0.9522,
+    "final_layer_receipt": {
+      "layer_path": "/tmp/evomatter_swarm_a_v2_4q4mgq6_/cells/ascend_infer_li6ps5cl_416/flame_chase/s1/submission/submit_layer.tar.gz",
+      "sha256": "2e6ea04aa5756417c2845993ec59963c06fc9476c997e4e59aef60ba545edf16",
+      "diff_id_sha256": "087b563d9ee08cc373710faf7e5ddb41d04d4b0b613876339d135aa1da5c9ddf",
+      "compressed_bytes": 23821,
+      "uncompressed_bytes": 112640,
+      "delivered_files": [
+        "engines/ascend_cann/dpa4c_v8_ascendc.asc",
+        "engines/ascend_cann/dpa4c_v8_bench.py",
+        "engines/common/dpa4c_analytic_engine.py"
+      ],
+      "whiteouts": [],
+      "required_entrypoint": "engines/common/dpa4c_analytic_engine.py",
+      "created_at_utc": "2026-12-23T11:03:34Z",
+      "label": "best_ascend_infer_li6ps5cl_416-s1-r4"
+    },
+    "round_records": [
+      {
+        "round": 1,
+        "submission_id": "ascend_infer_li6ps5cl_416-s1-r1",
+        "chaser": "gemini-4-neon-xhigh",
+        "passed": true,
+        "failed_stage": null,
+        "hidden_speedup": 5.8503,
+        "sol_score": 0.855619,
+        "grm_compliant": true,
+        "dimensions": [
+          "D1_MATH_ALGO_SYMMETRY",
+          "D2_GRAPH_RUNTIME_SCHEDULING",
+          "D3_MD_PIPELINE_AND_IO",
+          "D4_KERNEL_SRAM_ISA",
+          "D5_PRECISION_CONSERVATION_TRAIN"
+        ],
+        "promoted_layer": true
+      },
+      {
+        "round": 2,
+        "submission_id": "ascend_infer_li6ps5cl_416-s1-r2",
+        "chaser": "gpt-6.3-astra",
+        "passed": false,
+        "failed_stage": "Stage0_Static_And_GRM",
+        "hidden_speedup": 0.0,
+        "sol_score": 0.0,
+        "grm_compliant": false,
+        "dimensions": [
+          "D1_MATH_ALGO_SYMMETRY",
+          "D2_GRAPH_RUNTIME_SCHEDULING",
+          "D3_MD_PIPELINE_AND_IO",
+          "D4_KERNEL_SRAM_ISA",
+          "D5_PRECISION_CONSERVATION_TRAIN"
+        ],
+        "promoted_layer": false
+      },
+      {
+        "round": 3,
+        "chaser": "gemini-4-neon-xhigh",
+        "status": "crash",
+        "fail_blame": {
+          "agent_at_fault": false,
+          "criterion": "agent-at-fault",
+          "category": "infra_outage",
+          "matched_signals": [
+            "connection timed out",
+            "broken pipe"
+          ],
+          "explanation": "Failure attributed to infrastructure/network/scheduler outage; excluded from agent penalty."
+        }
+      },
+      {
+        "round": 4,
+        "submission_id": "ascend_infer_li6ps5cl_416-s1-r4",
+        "chaser": "gpt-6.3-astra",
+        "passed": true,
+        "failed_stage": null,
+        "hidden_speedup": 18.9699,
+        "sol_score": 0.952184,
+        "grm_compliant": true,
+        "dimensions": [
+          "D1_MATH_ALGO_SYMMETRY",
+          "D2_GRAPH_RUNTIME_SCHEDULING",
+          "D3_MD_PIPELINE_AND_IO",
+          "D4_KERNEL_SRAM_ISA",
+          "D5_PRECISION_CONSERVATION_TRAIN"
+        ],
+        "promoted_layer": true
+      }
+    ],
+    "clean_agent_hit_rate": 0.6667
+  },
+  "live_unseen_probes_and_holdout": {
+    "round_1_v5": {
+      "stress_probes": [
+        {
+          "id": "odd_n13_gate4",
+          "nat": 13,
+          "passed": true,
+          "e_err_per_atom": 2.934382512019231e-07,
+          "max_f_err": 1.430511474609375e-06,
+          "f_rmse": 4.3301233176862297e-07,
+          "dw_e0e1": 4.917383193969727e-07
+        },
+        {
+          "id": "short_range_1p5a",
+          "nat": 4,
+          "passed": true,
+          "e_err_per_atom": 1.1920928955078125e-07,
+          "max_f_err": 3.814697265625e-06,
+          "f_rmse": 1.6084004528238438e-06,
+          "dw_e0e1": 3.5762786865234375e-07
+        },
+        {
+          "id": "cutoff_boundary_6p0a",
+          "nat": 4,
+          "passed": true,
+          "e_err_per_atom": 0.0,
+          "max_f_err": 6.969003152335063e-10,
+          "f_rmse": 2.845083613145505e-10,
+          "dw_e0e1": 0.0
+        },
+        {
+          "id": "isolated_zero_neighbor",
+          "nat": 3,
+          "passed": true,
+          "e_err_per_atom": 4.76837158203125e-07,
+          "max_f_err": 1.1920928955078125e-07,
+          "f_rmse": 5.619579823701315e-08,
+          "dw_e0e1": 0.0
+        }
+      ],
+      "private_holdout": [
+        {
+          "id": "hidden_triclinic_agpd_79",
+          "nat": 79,
+          "passed": true,
+          "e_err_per_atom": 3.86298457278481e-07,
+          "max_f_err": 3.0994415283203125e-06,
+          "f_rmse": 5.94271739373653e-07,
+          "dw_e0e1": 3.8743019104003906e-07
+        },
+        {
+          "id": "hidden_li5ps4cl2_100",
+          "nat": 100,
+          "passed": true,
+          "e_err_per_atom": 0.0,
+          "max_f_err": 1.9073486328125e-06,
+          "f_rmse": 5.548292278945155e-07,
+          "dw_e0e1": 2.384185791015625e-07
+        },
+        {
+          "id": "hidden_argyrodite_343",
+          "nat": 343,
+          "passed": true,
+          "e_err_per_atom": 0.0,
+          "max_f_err": 2.86102294921875e-06,
+          "f_rmse": 7.41161613859731e-07,
+          "dw_e0e1": 4.76837158203125e-07
+        }
+      ],
+      "graph_rebind_max_err": 1.049041748046875e-05,
+      "wall_time_s": 0.834
+    },
+    "round_4_v8": {
+      "stress_probes": [
+        {
+          "id": "odd_n13_gate4",
+          "nat": 13,
+          "passed": true,
+          "e_err_per_atom": 5.868765024038462e-07,
+          "max_f_err": 8.344650268554688e-07,
+          "f_rmse": 3.320522239391721e-07,
+          "dw_e0e1": 0.0
+        },
+        {
+          "id": "short_range_1p5a",
+          "nat": 4,
+          "passed": true,
+          "e_err_per_atom": 1.1920928955078125e-07,
+          "max_f_err": 2.384185791015625e-06,
+          "f_rmse": 1.066418235495803e-06,
+          "dw_e0e1": 0.0
+        },
+        {
+          "id": "cutoff_boundary_6p0a",
+          "nat": 4,
+          "passed": true,
+          "e_err_per_atom": 3.5762786865234375e-07,
+          "max_f_err": 3.5225156125306967e-12,
+          "f_rmse": 1.5780450947702751e-12,
+          "dw_e0e1": 0.0
+        },
+        {
+          "id": "isolated_zero_neighbor",
+          "nat": 3,
+          "passed": true,
+          "e_err_per_atom": 3.178914388020833e-07,
+          "max_f_err": 1.430511474609375e-06,
+          "f_rmse": 6.743495646333031e-07,
+          "dw_e0e1": 0.0
+        }
+      ],
+      "private_holdout": [
+        {
+          "id": "hidden_triclinic_agpd_79",
+          "nat": 79,
+          "passed": true,
+          "e_err_per_atom": 1.931492286392405e-07,
+          "max_f_err": 2.4139881134033203e-06,
+          "f_rmse": 4.9889382580659e-07,
+          "dw_e0e1": 0.0
+        },
+        {
+          "id": "hidden_li5ps4cl2_100",
+          "nat": 100,
+          "passed": true,
+          "e_err_per_atom": 3.0517578125e-07,
+          "max_f_err": 2.6226043701171875e-06,
+          "f_rmse": 7.522373834945029e-07,
+          "dw_e0e1": 0.0
+        },
+        {
+          "id": "hidden_argyrodite_343",
+          "nat": 343,
+          "passed": true,
+          "e_err_per_atom": 1.7794506195335277e-07,
+          "max_f_err": 5.9604644775390625e-06,
+          "f_rmse": 8.730204399398644e-07,
+          "dw_e0e1": 0.0
+        }
+      ],
+      "graph_rebind_max_err": 7.62939453125e-06,
+      "wall_time_s": 0.214
+    }
+  },
+  "eda_kernel_to_engine": {
+    "workflow": "kernel_to_engine",
+    "submission_id": "ascend_infer_li6ps5cl_416-s1-r4",
+    "decision": "accept",
+    "compare": {
+      "phase": "compare",
+      "submission_id": "ascend_infer_li6ps5cl_416-s1-r4",
+      "decision": "accept",
+      "e2e_speedup": 47.58,
+      "stock_ms_per_step": 72.7,
+      "candidate_ms_per_step": 1.5278,
+      "nve_drift_ev_per_atom_per_ps": 1.314e-05,
+      "retention_r": 1.0286,
+      "sol_score_before": 0.5,
+      "sol_score_after": 0.9522,
+      "followups": [
+        {
+          "idea": "Extend native Ascend C fusion to DPA4C training double-backward (A08 & Li6PS5Cl)",
+          "dimension": "D4_KERNEL_SRAM_ISA",
+          "evidence": "Top SOL headroom task: ascend_train_li6ps5cl_b8 (headroom=0.2753)",
+          "check": "Run 17-param gradient parity (<5e-4) + 5-step Adam parity (<1e-5) on npu:0"
+        },
+        {
+          "idea": "Run NVIDIA Triton + CUDAGraph Cell Sprint on Colab PRO 6000 / H100 once infini-g4 frees",
+          "dimension": "D1_MATH_ALGO_SYMMETRY",
+          "evidence": "engines/nvidia_cuda/triton_dpa4c_kernel.py ready",
+          "check": "Execute scripts/run_colab_h100.mjs and ingest into SOL cross-chip matrix"
+        }
+      ]
+    },
+    "review_chain": {
+      "intake": {
+        "parent": "",
+        "engineer": "gemini-4-neon-xhigh",
+        "reviewer": "gpt-6.3-astra",
+        "checked_sha256": "8f5bde5aea3e70aa",
+        "decision": "pass",
+        "evidence": "Independent review of k2e intake verified ledger, clean-room layer SHA-256, and physics metrics.",
+        "action": ""
+      },
+      "pilot": {
+        "parent": "k2e-review/intake-0.json",
+        "engineer": "gemini-4-neon-xhigh",
+        "reviewer": "gpt-6.3-astra",
+        "checked_sha256": "a146273b7bcb94d6",
+        "decision": "pass",
+        "evidence": "Independent review of k2e pilot verified ledger, clean-room layer SHA-256, and physics metrics.",
+        "action": ""
+      },
+      "compare": {
+        "parent": "k2e-review/pilot-0.json",
+        "engineer": "gemini-4-neon-xhigh",
+        "reviewer": "gpt-6.3-astra",
+        "checked_sha256": "fc54075816a288c7",
+        "decision": "pass",
+        "evidence": "Independent review of k2e compare verified ledger, clean-room layer SHA-256, and physics metrics.",
+        "action": ""
+      }
+    }
+  }
+}

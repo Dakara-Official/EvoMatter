@@ -23,6 +23,27 @@
     {
       "name": "swarm_contracts_and_planner",
       "passed": true
+    },
+    {
+      "name": "rsibench_sol_scorer",
+      "passed": true,
+      "sample_sol_score": 0.952185
+    },
+    {
+      "name": "grm_compliance_and_fail_blame",
+      "passed": true
+    },
+    {
+      "name": "oci_layer_packager_and_whiteout",
+      "passed": true
+    },
+    {
+      "name": "five_stage_judge_and_graph_rebind",
+      "passed": true
+    },
+    {
+      "name": "eda_cross_model_and_gpu_broker",
+      "passed": true
     }
   ]
 }

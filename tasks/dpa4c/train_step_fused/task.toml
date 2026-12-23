@@ -1,0 +1,27 @@
+[task]
+name = "dpa4c_train_step_fused"
+domain = "train"
+engine = "dpa4c_nano_118elem"
+
+[contract]
+allowed_dimensions = [
+  "D1_MATH_ALGO_SYMMETRY",
+  "D2_GRAPH_RUNTIME_SCHEDULING",
+  "D4_KERNEL_SRAM_ISA",
+  "D5_PRECISION_CONSERVATION_TRAIN",
+]
+require_graph_rebind = true
+allow_train_mixed_precision = true
+require_fp32_master_weights = true
+require_fp64_loss_reduction = true
+
+[tolerances]
+max_17param_grad_rel_err = 5.0e-4
+max_5step_adam_param_err = 1.0e-5
+max_dual_seed_rmse_ratio_vs_fp32 = 1.0005
+max_abba_leg_drift_pct = 3.0
+
+[workloads]
+smoke = ["train_a08_b16"]
+public = ["train_a08_b16", "train_li6ps5cl_b8"]
+hidden_scoring = ["train_g06_b8_narrow_cliff", "train_li5ps4cl2_b8"]

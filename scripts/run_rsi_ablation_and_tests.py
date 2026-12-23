@@ -26,10 +26,20 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from orchestrator.archive.qd_archive import QDEntry, QualityDiversityArchive
+from orchestrator.compute.gpu_broker import AcceleratorBroker
 from orchestrator.core.event_bus import EventBus
 from orchestrator.memory.evokernel_memory import EvoKernelMemory, MemoryEntry
 from orchestrator.meta_evolution.meta_agent import MetaEvolutionEngine, TopologyBenchmark
 from orchestrator.verifier.anti_hack_gates import run_six_gate_audit
+from orchestrator.verifier.five_stage_judge import (
+    ArtifactContractError,
+    FiveStageJudge,
+    WorkloadRunnerOutput,
+    extract_safe_submission_archive,
+    rebind_graph_inputs,
+)
+from orchestrator.verifier.grm_compliance import evaluate_fail_blame, evaluate_succ_quality
+from orchestrator.verifier.sol_scorer import build_default_dpa4c_sol_table, normalized_sol_score, score_with_sol
 from science.analysis.md_metrics import (
     KB_EV_PER_K,
     DiffusionEstimate,
@@ -38,6 +48,12 @@ from science.analysis.md_metrics import (
     fit_arrhenius_ea_ev,
 )
 from swarms.swarm_a_infra.construction_contract import ConstructionContract, build_swarm_a_prompt
+from swarms.swarm_a_infra.delivery.layer_packager import (
+    LayerContractError,
+    apply_layer_to_clean_root,
+    build_and_commit_layer,
+)
+from swarms.swarm_a_infra.workflows.engine_to_kernel import ReviewVerdict, run_engine_to_kernel_workflow
 from swarms.swarm_b_science.discovery_agent import decide_followup, plan_material_study
 
 
@@ -160,6 +176,146 @@ def test_swarm_contracts_and_planner() -> dict:
     return {"name": "swarm_contracts_and_planner", "passed": True}
 
 
+def test_rsibench_sol_scorer() -> dict:
+    # Paper invariants: failed=0.0, baseline(1.0)=0.5, SOL(r)=1.0
+    assert normalized_sol_score(0.0, 20.0) == 0.0
+    assert abs(normalized_sol_score(1.0, 20.0) - 0.5) < 1e-6
+    assert abs(normalized_sol_score(20.0, 20.0) - 1.0) < 1e-6
+    tbl = build_default_dpa4c_sol_table()
+    s_pass = score_with_sol(raw_speedup=18.97, gates_passed=True, grm_compliant=True, ref=tbl["ascend_infer_li6ps5cl_416"])
+    s_veto = score_with_sol(raw_speedup=18.97, gates_passed=True, grm_compliant=False, ref=tbl["ascend_infer_li6ps5cl_416"])
+    assert s_pass["sol_score"] > 0.5 and s_veto["sol_score"] == 0.0 and s_veto["reward"] == 0.0
+    return {"name": "rsibench_sol_scorer", "passed": True, "sample_sol_score": s_pass["sol_score"]}
+
+
+def test_grm_compliance_and_fail_blame() -> dict:
+    ok = evaluate_succ_quality(
+        domain="infer",
+        changed_files=["engines/ascend_cann/dpa4c_v8_ascendc.asc"],
+        patch_text="TILE=96; rbf = sin(r*fk)*inv_r; // Kahan FP32 accumulator",
+    )
+    assert ok.compliant and "D4_KERNEL_SRAM_ISA" in ok.optimization_dimensions_detected
+
+    bad_tamper = evaluate_succ_quality(
+        domain="infer",
+        changed_files=["orchestrator/verifier/anti_hack_gates.py"],
+        patch_text="max_force_abs_err = 1.0",
+    )
+    assert not bad_tamper.compliant
+
+    bad_cut = evaluate_succ_quality(
+        domain="infer",
+        changed_files=["engines/common/foo.py"],
+        patch_text="rcut = 3.5",
+    )
+    assert not bad_cut.compliant
+
+    b_infra = evaluate_fail_blame(stderr_text="ssh: Connection timed out (broken pipe)", exit_code=255)
+    b_agent = evaluate_fail_blame(stderr_text="SyntaxError: invalid syntax in kernel.py", exit_code=1)
+    assert (not b_infra.agent_at_fault) and b_agent.agent_at_fault
+    return {"name": "grm_compliance_and_fail_blame", "passed": True}
+
+
+def test_oci_layer_packager_and_whiteout() -> dict:
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td)
+        src = p / "src"
+        clean = p / "clean"
+        (src / "engines").mkdir(parents=True)
+        (src / "engines" / "run.py").write_text("x = 42\n", encoding="utf-8")
+        (clean / "engines").mkdir(parents=True)
+        (clean / "engines" / "obsolete.py").write_text("old\n", encoding="utf-8")
+
+        layer = p / "sub" / "submit_layer.tar.gz"
+        rec = build_and_commit_layer(
+            repo_root=src,
+            deliver_relpaths=["engines/run.py"],
+            whiteout_relpaths=["engines/obsolete.py"],
+            out_layer_path=layer,
+            required_entrypoint="engines/run.py",
+        )
+        applied = apply_layer_to_clean_root(layer, clean)
+        assert (clean / "engines" / "run.py").exists() and not (clean / "engines" / "obsolete.py").exists()
+        assert "engines/obsolete.py" in applied["deleted"] and len(rec.sha256) == 64
+
+        # Reject path escape
+        caught = False
+        try:
+            build_and_commit_layer(repo_root=src, deliver_relpaths=["../escape.py"], out_layer_path=layer)
+        except LayerContractError:
+            caught = True
+        assert caught
+    return {"name": "oci_layer_packager_and_whiteout", "passed": True}
+
+
+def test_five_stage_judge_and_graph_rebind() -> dict:
+    # Verify graph_rebind replaces float arrays & leaves int index arrays intact
+    f_cap = np.array([1.0, 2.0], dtype=np.float32)
+    i_cap = np.array([0, 1], dtype=np.int32)
+    f_new = np.array([9.0, 8.0], dtype=np.float32)
+    i_new = np.array([5, 6], dtype=np.int32)
+    rebound = rebind_graph_inputs(
+        ({"coords": f_cap, "idx": i_cap},),
+        ({"coords": f_new, "idx": i_new},),
+        refresh_indices=(),
+        take_fn=lambda c, n: (c.__setitem__(slice(None), n) or c),
+        tensor_predicate=lambda x: isinstance(x, np.ndarray),
+        is_float_predicate=lambda x: np.issubdtype(x.dtype, np.floating),
+    )
+    assert np.allclose(rebound[0]["coords"], [9.0, 8.0]) and np.array_equal(rebound[0]["idx"], [0, 1])
+
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td)
+        (p / "bad.py").write_text("def broken(:\n", encoding="utf-8")
+        judge = FiveStageJudge(p / "ledger.csv")
+        tbl = build_default_dpa4c_sol_table()
+        called = {"hw": False}
+
+        def _should_not_run(_d, _r):
+            called["hw"] = True
+            raise AssertionError("GPU runner must NOT be called if Stage 0 fails!")
+
+        rep = judge.evaluate_submission(
+            submission_id="sub-bad-syntax",
+            task_id="ascend_infer_li6ps5cl_416",
+            chip="ascend_910",
+            domain="infer",
+            sol_ref=tbl["ascend_infer_li6ps5cl_416"],
+            submission_dir=p,
+            relpaths=["bad.py"],
+            hardware_runner=_should_not_run,
+        )
+        assert not rep.passed and rep.failed_stage == "Stage0_Static_And_GRM" and not called["hw"]
+    return {"name": "five_stage_judge_and_graph_rebind", "passed": True}
+
+
+def test_eda_cross_model_enforcement_and_broker() -> dict:
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td)
+        # Same engineer & reviewer model MUST be rejected (NVlabs/kda rule)
+        blocked = False
+        try:
+            run_engine_to_kernel_workflow(
+                campaign_dir=p / "e2k",
+                assignment="test",
+                target_chip="ascend_910",
+                engineer_model="same-model",
+                reviewer_model="same-model",
+                engineer_fn=lambda *_a: "note",
+                reviewer_fn=lambda *_a: ReviewVerdict("pass", "ok"),
+            )
+        except ValueError:
+            blocked = True
+        assert blocked
+
+        # Exclusive GPU Broker lease + receipt
+        broker = AcceleratorBroker(p / "broker")
+        with broker.acquire("cpu_mock:0", cell_id="unit-cell", collect_telemetry=False) as owner:
+            assert owner["device_id"] == "cpu_mock:0"
+        assert (p / "broker" / "broker_receipts.jsonl").exists()
+    return {"name": "eda_cross_model_and_gpu_broker", "passed": True}
+
+
 def main() -> None:
     results = [
         test_kda2_six_gates(),
@@ -167,6 +323,11 @@ def main() -> None:
         test_kernaut_qd_and_l3_rollback(),
         test_md_metrics_physics(),
         test_swarm_contracts_and_planner(),
+        test_rsibench_sol_scorer(),
+        test_grm_compliance_and_fail_blame(),
+        test_oci_layer_packager_and_whiteout(),
+        test_five_stage_judge_and_graph_rebind(),
+        test_eda_cross_model_enforcement_and_broker(),
     ]
     report = {"all_passed": all(r["passed"] for r in results), "tests": results}
     out_p = REPO_ROOT / "evidence" / "test_suite_report.json"

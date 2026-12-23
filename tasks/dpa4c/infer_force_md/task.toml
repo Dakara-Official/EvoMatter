@@ -1,0 +1,37 @@
+[task]
+name = "dpa4c_infer_force_md"
+domain = "infer"
+engine = "dpa4c_nano_118elem"
+rcut_angstrom = 6.0
+channels = 8
+lmax = 2
+n_radial = 16
+fitting_net = [96, 96, 96]
+
+[contract]
+allowed_dimensions = [
+  "D1_MATH_ALGO_SYMMETRY",
+  "D2_GRAPH_RUNTIME_SCHEDULING",
+  "D3_MD_PIPELINE_AND_IO",
+  "D4_KERNEL_SRAM_ISA",
+  "D5_PRECISION_CONSERVATION_TRAIN",
+]
+require_graph_rebind = true
+require_zero_dw_e0e1 = true
+allow_ozaki_fp16x6 = true
+allow_naive_bf16_infer = false
+
+[tolerances]
+max_energy_abs_err_ev_per_atom = 1.0e-4
+max_force_abs_err_ev_per_a = 5.0e-4
+max_force_rmse_ev_per_a = 1.0e-4
+max_eflag_force_diff = 1.0e-6
+max_nve_drift_ev_per_atom_per_ps = 1.0e-3
+min_finetune_retention_r = 0.85
+max_abba_leg_drift_pct = 3.0
+
+[workloads]
+smoke = ["a08s_256"]
+public = ["a08s_256", "li6ps5cl_416", "li6ps5cl_52"]
+stress_untimed = ["odd_n13_gate4", "short_range_1p5a", "cutoff_boundary_6p0a", "isolated_zero_neighbor"]
+hidden_scoring = ["li6ps5cl_1404", "li6ps5cl_3328", "li5ps4cl2_400", "li7ps6_448", "salted_triclinic_a08"]
