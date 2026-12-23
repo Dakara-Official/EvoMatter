@@ -218,4 +218,19 @@ Because DPA4C is a unified 118-element architecture (`rcut=6.0 Å, channels=8, l
 | **AutoSkills Distiller** | `memory/autoskills/` | `swarms/swarm_b_science/memory/autoskills.py` | Distilled `skills/science-argyrodite-ion-transport/SKILL.md` & `skills/science-melt-quench-liquid-alloy/SKILL.md` with embedded `kill_guards` |
 | **Dual-Mode Scientific Planner** | `subagents/planner.yaml` (`PLAN` / `REFLECTION`) | `swarms/swarm_b_science/planner/evo_planner.py` | `MODE: PLAN` routes via `DecoupledEngineRegistry`; `MODE: REFLECTION` emits `S4_large_supercell_100ps_and_br_cl_codoping` + 2 async `ComputeDemandSignal`s |
 | **Physics Rubric Grader** | `rubric.py` (Read-Only Independent Judge) | `swarms/swarm_b_science/verifier/physics_rubric_grader.py` | `Li₆PS₅Cl` 540 ps (`6/6 PASS`), `AgPd` 144 ps (`6/6 PASS`), synthetic anti-hallucination trap (disguised caged `β=0.27`) **CAUGHT & REJECTED** by `P3_DIFFUSIVE_REGIME_HONESTY` |
-| **Decoupled Engine Contract** | Envelope Registry + Async Blackboard | `swarms/swarm_b_science/engine_contract.py` | Unit-tested in `15/15 PASS` suite (`evidence/test_suite_report.json`) |
+| **Decoupled Engine Contract** | Envelope Registry + Async Blackboard | `swarms/swarm_b_science/engine_contract.py` | Unit-tested in `20/20 PASS` suite (`evidence/test_suite_report.json`) |
+
+---
+
+## 11. Unified Humanize (`hmz`) 7-Dimension RSI Flow Architecture (`.hmz/flows/`)
+
+Mounting both **Swarm A v2.0** and **Swarm B v2.0** onto a unified [Humanize (`hmz`)](https://github.com/humanfia/humanize) runtime layer in `.hmz/flows/` expands EvoMatter from L1 artifact evolution into **7 orthogonal RSI dimensions**, while physically locking immutable verifiers at the runtime permission layer:
+
+| Flow Ref | Entry Point | Core `hmz` Primitives & Unlocked RSI Dimensions |
+|---|---|---|
+| `@local/swarm_a_infra` | `.hmz/flows/swarm_a_infra/__init__.py:swarm_a_infra` | `Permission` read-only fence on `./orchestrator/verifier` & `./tasks`; `on_session_start` EvoKernel KB/Kill-Ledger injection; `on_stop` parity/SOL gate; `agent.fork()` + `derive_worktree()` parallel D1..D5 search; alternating dual-model `flame_chase`; `Budget` time-boxing; `EnvPool` |
+| `@local/swarm_b_science` | `.hmz/flows/swarm_b_science/__init__.py:swarm_b_science` | Physical `read_only("./engines")` decoupling lock; weight-agnostic `DecoupledEngineRegistry` routing; `on_session_start` Observation Graph + `SCI-KILL-*` hook; anti-hallucination `on_stop` 95% CI / `β < 0.75` gate; forked hypothesis trees; read-only `PhysicsGrader`; async `ComputeDemandSignal` emission |
+| `@local/evomatter_root` | `.hmz/flows/evomatter_root/__init__.py:evomatter_root` | Hierarchical `load("@local/swarm_b_science")` + conditional `load("@local/swarm_a_infra")` gated by explicit Compute-ROI ($T_{\text{opt}} + T_{\text{MD,old}}/S < T_{\text{MD,old}}$); shared heterogeneous `EnvPool`; `Outworlder` + zero-network single-file HTML `Face` (`review_face.html`) with graceful `OutworlderAway` fallback |
+| `@local/meta_evolution` | `.hmz/flows/meta_evolution/__init__.py:meta_evolution` | L3 `Flow-as-Code`, `Skill`, `Hook`, and `Nous-Routing` self-evolution inside isolated `derive_worktree()` sandboxes with immutable verifier locks and mandatory **AUTO-ROLLBACK** on hit-rate regression |
+
+All 4 `hmz.toml` manifests, official `hmz.flows` symbol contracts, zero-network `review_face.html` rules, `on_stop` blocking hooks, Compute-ROI gating, `Outworlder` Face workflows, and L3 auto-rollback are automatically verified by `tests/test_hmz_flows.py` (part of the `20/20 PASS` suite in `scripts/run_rsi_ablation_and_tests.py`).

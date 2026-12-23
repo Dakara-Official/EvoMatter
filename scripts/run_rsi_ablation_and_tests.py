@@ -64,6 +64,7 @@ from swarms.swarm_b_science.memory.autoskills import distill_autoskills_from_obs
 from swarms.swarm_b_science.memory.observation_graph import ObservationGraphStore, ScientificObservation
 from swarms.swarm_b_science.planner.evo_planner import plan_scientific_campaign, reflect_on_stage_results
 from swarms.swarm_b_science.verifier.physics_rubric_grader import grade_material_science_study
+from tests.test_hmz_flows import run_all_hmz_tests
 
 
 def test_kda2_six_gates() -> dict:
@@ -465,6 +466,7 @@ def main() -> None:
         test_swarm_b_decoupled_engine_registry(),
         test_swarm_b_physics_rubric_grader_antihallucination(),
         test_swarm_b_dual_mode_planner_and_demand_signals(),
+        *run_all_hmz_tests(),
     ]
     report = {"all_passed": all(r["passed"] for r in results), "tests": results}
     out_p = REPO_ROOT / "evidence" / "test_suite_report.json"

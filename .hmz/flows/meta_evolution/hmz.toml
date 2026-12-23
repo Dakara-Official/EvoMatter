@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "meta_evolution"
+name = "EvoMatter L3 Meta-Evolution — Flow, Skill & Nous-Routing RSI"
+description = "Self-improves .hmz/flows/, skills/, and nous/budget routing from dual-swarm traces with immutable verifier locks and mandatory auto-rollback on hit-rate regression."
+
+[entries.meta_evolution]
+function = "__init__:meta_evolution"
+name = "L3 Meta-Evolution Cycle"
+description = "Audit recent dual-swarm telemetry, propose bounded workflow/skill/hook improvements in an isolated worktree, and enforce deterministic L3 promotion/rollback."

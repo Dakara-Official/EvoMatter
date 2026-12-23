@@ -64,6 +64,33 @@
     {
       "name": "swarm_b_dual_mode_planner_and_demand_signals",
       "passed": true
+    },
+    {
+      "name": "hmz_manifests_symbols_and_face",
+      "passed": true,
+      "flows": 4,
+      "symbols_checked": 91
+    },
+    {
+      "name": "hmz_swarm_a_flow_behavioral",
+      "passed": true,
+      "stop_blocks": 1,
+      "forks": 2
+    },
+    {
+      "name": "hmz_swarm_b_flow_decoupled",
+      "passed": true,
+      "stop_blocks": 1,
+      "signals": 1
+    },
+    {
+      "name": "hmz_evomatter_root_roi_and_face",
+      "passed": true,
+      "face_sha256_prefix": "64b50d49bb6f8a4e"
+    },
+    {
+      "name": "hmz_meta_evolution_promote_and_rollback",
+      "passed": true
     }
   ]
 }

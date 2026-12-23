@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "swarm_b_science"
+name = "EvoMatter Swarm B — Autonomous Material Science RSI"
+description = "EvoScientist-inspired scientific discovery flow (Decoupled Engine Routing + Forked Hypotheses + Read-Only Physics Rubric + Async ComputeDemandSignals)."
+
+[entries.swarm_b_science]
+function = "__init__:swarm_b_science"
+name = "Swarm B Science Discovery"
+description = "Run weight-agnostic material discovery with Observation Graph hooks, anti-hallucination Stop Hook, and independent Physics Rubric Grader."
