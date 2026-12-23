@@ -188,3 +188,52 @@ def fit_arrhenius_ea_ev(estimates: Sequence[DiffusionEstimate]) -> Dict[str, flo
     r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 1.0
     ea_ev = float(-slope * KB_EV_PER_K)
     return {"ea_ev": ea_ev, "d0_cm2_s": float(math.exp(intercept)), "r2": float(r2)}
+
+
+def nernst_einstein_conductivity_ms_per_cm(
+    d_cm2_per_s: float,
+    temperature_k: float,
+    n_mobile_ions: int,
+    cell_volume_a3: float,
+    charge_z: float = 1.0,
+) -> float:
+    """Compute Nernst-Einstein ionic conductivity sigma(T) in mS/cm.
+
+    sigma = (n * (z * e)^2 / (k_B * T)) * D
+    Units:
+      - n [cm^-3] = n_mobile_ions / (cell_volume_a3 * 1e-24)
+      - e = 1.602176634e-19 C
+      - k_B = 1.380649e-23 J/K
+      - D in cm^2/s -> sigma in S/cm -> * 1000 = mS/cm.
+    """
+    if d_cm2_per_s <= 0 or temperature_k <= 0 or cell_volume_a3 <= 0 or n_mobile_ions <= 0:
+        return 0.0
+    e_c = 1.602176634e-19
+    kb_j_k = 1.380649e-23
+    n_cm3 = float(n_mobile_ions) / (float(cell_volume_a3) * 1e-24)
+    sigma_s_per_cm = n_cm3 * ((charge_z * e_c) ** 2) * float(d_cm2_per_s) / (kb_j_k * float(temperature_k))
+    return float(sigma_s_per_cm * 1000.0)
+
+
+def compute_van_hove_self_distribution(
+    unwrapped_coords_a: np.ndarray,
+    species_mask: np.ndarray,
+    lag_frames: int,
+    r_max_a: float = 6.0,
+    n_bins: int = 60,
+) -> Dict[str, List[float]]:
+    """Compute radial Van Hove self-correlation 4*pi*r^2*G_s(r, dt) showing discrete ion hopping peaks."""
+    pos = np.asarray(unwrapped_coords_a, dtype=np.float64)[:, species_mask, :]
+    n_frames = pos.shape[0]
+    lag = max(1, min(int(lag_frames), n_frames - 1))
+    disp = pos[lag:] - pos[:-lag]
+    dist = np.linalg.norm(disp, axis=-1).reshape(-1)
+    edges = np.linspace(0.0, float(r_max_a), n_bins + 1)
+    hist, _ = np.histogram(dist, bins=edges, density=True)
+    centers = 0.5 * (edges[:-1] + edges[1:])
+    return {
+        "r_a": np.round(centers, 3).tolist(),
+        "p_r": np.round(hist, 4).tolist(),
+        "mean_disp_a": round(float(np.mean(dist)), 3) if dist.size else 0.0,
+        "frac_gt_2p5a": round(float(np.mean(dist > 2.5)), 4) if dist.size else 0.0,
+    }

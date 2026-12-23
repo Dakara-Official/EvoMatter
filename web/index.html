@@ -32,7 +32,7 @@
   <main class="container">
     <!-- Dynamic Mode Status Strip -->
     <div class="mode-banner" id="modeBanner">
-      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Evidence Mode</strong> &middot; <span id="modeDesc">Streaming verified MTT S5000 (141.49&times;) + Huawei Ascend 910 Dual-Die live runs.</span></div>
+      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Evidence Mode</strong> &middot; <span id="modeDesc">Verified MTT S5000 (141.49&times;) + Huawei Ascend 910 Native Ascend C v8 (913&rarr;2 kernels, 24.3&times; / 98.2&times; LAMMPS) + 837 ps Real MD.</span></div>
       <div class="mono" id="modeTelemetry">Loading evidence bundle...</div>
     </div>
 
@@ -90,11 +90,11 @@
             <span class="badge badge-blue">Swarm A &middot; AI Infra Evolution</span>
             <span class="mono muted">Humanize2 &times; KDA&sup2; &times; Kernaut &times; EvoKernel</span>
           </div>
-          <h3 class="card-title" style="margin-top:12px;">Cross-Chip Verified Kernel &amp; Graph Synthesis</h3>
+          <h3 class="card-title" style="margin-top:12px;">Cross-Chip Native Kernel &amp; Graph Synthesis</h3>
           <p class="muted" style="line-height:1.55;">
-            Distills 14 structured principles &amp; kills from our verified <strong>141.49&times; MTT S5000</strong> run into stage-aware
-            <strong>EvoKernel</strong> Q-values, transfers them automatically onto <strong>Huawei Ascend 910</strong> (<code>NPUGraph</code> + <code>torchair</code>)
-            and <strong>NVIDIA CUDA</strong>, gated by an immutable <strong>KDA&sup2; 6-Gate Anti-Reward-Hacking Verifier</strong>.
+            Distills <strong>22 structured principles &amp; Kill-Ledger guards</strong> from our verified <strong>141.49&times; MTT S5000</strong> run and live
+            <strong>Huawei Ascend 910</strong> synthesis (fusing <strong>913 ACLNN ops &rarr; 2 Native Ascend C kernels</strong>, <code>24.3&times;</code> vs v0 / <code>98.2&times;</code> vs LAMMPS, plus <code>5.29&times;</code> fused-Adam training)
+            with <strong>OpenAI Triton</strong> CUDA parity &mdash; gated by an immutable <strong>KDA&sup2; 6-Gate Anti-Reward-Hacking Verifier</strong>.
           </p>
           <div style="margin-top:14px;">
             <button class="btn-secondary" data-nav="evolution">Open Evolution Time Machine &rarr;</button>
@@ -106,10 +106,11 @@
             <span class="badge badge-emerald">Swarm B &middot; Material Science Discovery</span>
             <span class="mono muted">Autonomous 2-Round Experimental Loop</span>
           </div>
-          <h3 class="card-title" style="margin-top:12px;">Compute Speedup &rarr; Tighter Scientific Confidence</h3>
+          <h3 class="card-title" style="margin-top:12px;">Compute Speedup &rarr; Tighter Scientific Discovery</h3>
           <p class="muted" style="line-height:1.55;">
-            Finetunes DPA4C on real <strong>Zenodo 18902499 PBEsol DFT</strong> data (<code>Li&#8326;PS&#8325;Cl</code> / <code>Li&#8325;PS&#8324;Cl&#8322;</code> / <code>Li&#8327;PS&#8326;</code>),
-            runs NVE-verified multi-temperature MD, autonomously detects wide low-T 95% confidence intervals, and reallocates compute to multi-seed extended horizons.
+            Deep-finetunes DPA4C (5,000 steps on <strong>Zenodo 18902499 PBEsol DFT</strong>, Test F-RMSE <code>&darr;2.27&times;</code> to <code>69.1 meV/&Aring;</code>),
+            runs <strong>540 ps</strong> 6-temperature Arrhenius MD (<code>R&sup2; = 0.980</code>), <strong>297 ps</strong> 3-phase halide doping
+            (<code>Li&#8327;PS&#8326;&rarr;Li&#8326;PS&#8325;Cl&rarr;Li&#8325;PS&#8324;Cl&#8322;</code>, <code>+29&ndash;34%</code> D<sub>Li</sub>), and <strong>144 ps</strong> 2000 K melt-quench liquid <code>AgPd</code>.
           </p>
           <div style="margin-top:14px;">
             <button class="btn-secondary" data-nav="laboratory">Open 3D Laboratory &rarr;</button>
@@ -277,14 +278,28 @@
         </div>
       </div>
 
-      <!-- Real 3-Arm Controlled RSI Ablation (Ascend 910 Live) -->
+      <!-- Live 4-Arm Dual-RSI Architecture Ablation (Ascend 910 Live) -->
       <div class="card" style="margin-top:20px;">
         <div class="row-between" style="margin-bottom:12px;">
           <div>
-            <div class="eyebrow">Real Hardware Proof of Cross-Chip RSI Transfer</div>
-            <h3 class="card-title">Controlled 3-Arm RSI Ablation on Huawei Ascend 910 (<code>A08-S 256 MD</code>)</h3>
+            <div class="eyebrow">Empirical Architecture Proof &middot; Huawei Ascend 910 Live</div>
+            <h3 class="card-title">4-Arm Coupled Dual-RSI Architecture Ablation (<code>Li&#8326;PS&#8325;Cl_416 600 K MD</code> + <code>N=3,328</code> Scale)</h3>
           </div>
-          <span class="badge badge-emerald">100% Live Measured</span>
+          <span class="badge badge-emerald" id="arch4GainBadge">6.06&times; vs Cold Single-Loop</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="arch4AblationTable"></table>
+        </div>
+      </div>
+
+      <!-- Real 3-Arm Controlled KB Transfer Ablation (Ascend 910 Live) -->
+      <div class="card" style="margin-top:20px;">
+        <div class="row-between" style="margin-bottom:12px;">
+          <div>
+            <div class="eyebrow">Cross-Chip S5000 &rarr; Ascend 910 Knowledge Transfer Proof</div>
+            <h3 class="card-title">Controlled 3-Arm KB Transfer Ablation on Huawei Ascend 910 (<code>A08-S 256 MD</code>)</h3>
+          </div>
+          <span class="badge badge-blue">100% Live Measured</span>
         </div>
         <div style="overflow-x:auto;">
           <table class="data-table" id="ablationTable"></table>
@@ -319,8 +334,20 @@
           <h2 class="section-title" id="labHeading">Why Do Solid-State Batteries Lose Range in Winter?</h2>
         </div>
         <div class="pill-row" style="margin-top:0;">
-          <button class="btn-secondary active" id="labBtnLi">Li&#8326;PS&#8325;Cl Battery (250 K vs 600 K)</button>
-          <button class="btn-secondary" id="labBtnAgPd">Liquid AgPd Alloy (25% vs 75% Ag)</button>
+          <button class="btn-secondary active" id="labBtnLi">Li&#8326;PS&#8325;Cl Battery (6-T: 250&ndash;700 K)</button>
+          <button class="btn-secondary" id="labBtnAgPd">Melt-Quench Liquid AgPd (2000 K)</button>
+        </div>
+      </div>
+
+      <!-- 6-Temperature Right-Viewport Selector (Visible in Li6PS5Cl mode) -->
+      <div class="row-between" id="labTempBar" style="margin-bottom:14px;">
+        <span class="muted">Compare <strong>250 K Winter Lock-In</strong> (left) against any 30 ps temperature trajectory (right):</span>
+        <div class="pill-row" style="margin-top:0;" id="labTempPills">
+          <button class="btn-secondary" data-temp="300">300 K</button>
+          <button class="btn-secondary" data-temp="400">400 K</button>
+          <button class="btn-secondary" data-temp="500">500 K</button>
+          <button class="btn-secondary active" data-temp="600">600 K</button>
+          <button class="btn-secondary" data-temp="700">700 K</button>
         </div>
       </div>
 
@@ -373,29 +400,50 @@
         </div>
       </div>
 
+      <!-- Van Hove Self-Correlation & 6-T Nernst-Einstein Transport Table -->
+      <div class="grid-2" id="vanHoveSection" style="margin-top:20px;">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h3 class="card-title">Van Hove Li&#8314; Jump Distribution G<sub>s</sub>(r, &Delta;t = 10 ps)</h3>
+            <span class="badge badge-emerald mono" id="vanHoveBadge">Inter-cage threshold r &gt; 2.5 &Aring;</span>
+          </div>
+          <div id="vanHoveChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h3 class="card-title">6-Temperature Transport &amp; Crystalline Stability (540 ps)</h3>
+            <span class="badge badge-indigo mono">30 ps &times; 3 seeds / T</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="sixTempTable"></table>
+          </div>
+        </div>
+      </div>
+
       <!-- Finetuning Impact & Same-Budget Scientific Confidence -->
       <div class="grid-2" style="margin-top:20px;">
         <div class="card">
           <div class="eyebrow">DPA4C Generalization Proof</div>
-          <h3 class="card-title">Zero-Shot vs Finetuned Accuracy on Held-Out PBEsol DFT</h3>
+          <h3 class="card-title">Zero-Shot vs 5,000-Step DeepFT on Held-Out PBEsol DFT</h3>
           <div id="finetuneSummaryBox" style="margin-top:12px;"></div>
         </div>
 
         <div class="card">
-          <div class="eyebrow">AI Infra &rarr; Science Causal Link</div>
-          <h3 class="card-title">Fixed 20-Second Wall-Clock Budget: v0 vs Swarm-A Evolved Engine</h3>
+          <div class="eyebrow">AI Infra &rarr; Science Causal Link (Fixed 20s Budget)</div>
+          <h3 class="card-title">20-Second Wall-Clock Sampling: v0 &rarr; v5 &rarr; Native v8_AscendC</h3>
           <div id="sameBudgetBox" style="margin-top:12px;"></div>
         </div>
       </div>
 
-      <!-- Bonus Halide-Doping Chemistry Discovery -->
+      <!-- 3-Phase Halide-Doping Chemistry Discovery (297 ps v8_AscendC) -->
       <div class="card" style="margin-top:20px;">
         <div class="row-between" style="margin-bottom:10px;">
           <div>
-            <div class="eyebrow">Autonomous Chemistry Extension &middot; Zenodo 18902499 PBEsol</div>
-            <h3 class="card-title">Halide-Doping Mechanism in Argyrodite Electrolytes (Li&#8327;PS&#8326; &rarr; Li&#8326;PS&#8325;Cl &rarr; Li&#8325;PS&#8324;Cl&#8322; @ 600 K)</h3>
+            <div class="eyebrow">Swarm-B Discovery Powered by v8_AscendC &middot; 297 ps Total MD in 532 s (1 Graph Capture)</div>
+            <h3 class="card-title">Halide-Doping Mechanism in Argyrodite Electrolytes (Li&#8327;PS&#8326; &rarr; Li&#8326;PS&#8325;Cl &rarr; Li&#8325;PS&#8324;Cl&#8322; @ 500 K &amp; 600 K)</h3>
           </div>
-          <span class="badge badge-indigo">3-Seed Multi-Phase MD</span>
+          <span class="badge badge-indigo">15 ps &times; 3 Seeds &times; 2 Temps</span>
         </div>
         <div id="clDopingBox"></div>
       </div>
@@ -433,11 +481,37 @@
         <div id="tmDetailBox" style="margin-top:14px;padding:16px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--border);"></div>
       </div>
 
+      <!-- Real CANN Profiler Flame-Chart & Multi-Scale Crossover Proof -->
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div class="eyebrow">Real CANN <code>torch_npu.profiler</code> Trace (Li&#8326;PS&#8325;Cl_416)</div>
+              <h3 class="card-title">Kernel Launch Collapse: 913 ACLNN Ops &rarr; 2 Native Ascend C Kernels</h3>
+            </div>
+            <span class="badge badge-emerald mono" id="flameBadge">456.5&times; Launch Cut</span>
+          </div>
+          <div id="cannFlameBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div class="eyebrow">MAP-Elites Multi-Scale Routing Proof (N = 13 &hellip; 3,328 Atoms)</div>
+              <h3 class="card-title">Native v8_AscendC vs v6_half_edge Cube-FLOP Crossover</h3>
+            </div>
+            <span class="badge badge-indigo mono">QD Pareto Frontier</span>
+          </div>
+          <div id="scaleCrossoverChart"></div>
+          <div id="scaleCrossoverTableWrap" style="margin-top:10px;overflow-x:auto;"></div>
+        </div>
+      </div>
+
       <!-- Ascend 910 4-Leg ABBA Ladder & KDA^2 6-Gate Audit -->
       <div class="grid-2" style="margin-top:20px;">
         <div class="card">
-          <div class="eyebrow">Cross-Chip Transfer Proof (Same-Card 4-Leg ABBA)</div>
-          <h3 class="card-title">Huawei Ascend 910 Evolution Ladder (v0 &rarr; v3 NPUGraph)</h3>
+          <div class="eyebrow">Cross-Chip Evolution Ladder (Same-Card 4-Leg ABBA)</div>
+          <h3 class="card-title">Huawei Ascend 910 Full Ladder (v0 &rarr; v5 &rarr; v6_train &rarr; v7 &rarr; v8_AscendC)</h3>
           <div id="ascendAbbaBars" style="margin-top:14px;"></div>
         </div>
 

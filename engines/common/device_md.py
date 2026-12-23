@@ -135,6 +135,7 @@ class DeviceDPA4CMDSimulator:
         r_skin: float = 6.8,
         force_fn=None,
         use_graph: bool = True,
+        ascendc_engine=None,
     ) -> None:
         self.symbols = list(symbols)
         self.nat = len(self.symbols)
@@ -148,6 +149,7 @@ class DeviceDPA4CMDSimulator:
         self.skin_thresh2 = float(((r_skin - RCUT) * 0.45) ** 2)
         self.force_fn = force_fn if force_fn is not None else forward_ef_analytic_edges
         self.use_graph = bool(use_graph)
+        self.ascendc_engine = ascendc_engine
 
         masses = [ATOMIC_MASSES.get(s, 28.0) for s in self.symbols]
         self.mass = torch.tensor(masses, dtype=torch.float32, device=device)  # [N]
@@ -182,10 +184,26 @@ class DeviceDPA4CMDSimulator:
             self._graph = None
         self._static_coords = None
         self._static_forces = None
-        if not self.use_graph or self._cap_src is None:
+        if not self.use_graph or (self.ascendc_engine is None and self._cap_src is None):
             return
         try:
-            if self.dev.type == "npu" and hasattr(torch.npu, "NPUGraph"):
+            if self.ascendc_engine is not None and self.dev.type == "npu" and hasattr(torch.npu, "NPUGraph"):
+                stream = self._graph_stream or torch.npu.Stream(device=self.dev)
+                self._graph_stream = stream
+                static_c = coords.detach().clone().contiguous()
+                g = torch.npu.NPUGraph()
+                with torch.npu.stream(stream):
+                    for _ in range(2):
+                        self.ascendc_engine.launch(static_c, eflag=False)
+                torch.npu.synchronize()
+                with torch.npu.graph(g, stream=stream):
+                    _, F_g = self.ascendc_engine.launch(static_c, eflag=False)
+                torch.npu.synchronize()
+                self._graph = g
+                self._static_coords = static_c
+                self._static_forces = F_g
+                self.n_graph_captures += 1
+            elif self.dev.type == "npu" and hasattr(torch.npu, "NPUGraph"):
                 stream = self._graph_stream or torch.npu.Stream(device=self.dev)
                 self._graph_stream = stream
                 static_c = coords.detach().clone()
@@ -250,6 +268,12 @@ class DeviceDPA4CMDSimulator:
         self.ref_coords = coords.detach().clone()
         self.n_rebuilds += 1
 
+        if self.ascendc_engine is not None:
+            grew = self.ascendc_engine.update_neighbors_from_edges(src, dst, sh)
+            if self.use_graph and ((self._graph is None) or grew):
+                self._capture_force_graph(coords)
+            return
+
         if not self.use_graph:
             return
 
@@ -295,6 +319,10 @@ class DeviceDPA4CMDSimulator:
             self._static_coords.copy_(coords)
             self._graph.replay()
             return None, self._static_forces
+        if self.ascendc_engine is not None:
+            E_t, F_t = self.ascendc_engine.launch(coords.contiguous(), eflag=eflag)
+            e_val = float(E_t.item()) if (eflag and E_t is not None) else None
+            return e_val, F_t.clone() if eflag else F_t
         edge_vec = torch.index_select(coords, 0, self.src) + self.sh - torch.index_select(coords, 0, self.dst)
         E_t, F_t = self.force_fn(
             edge_vec, self.src, self.dst, self.pid, self.mask_f, self.atype_act,
@@ -351,6 +379,20 @@ class DeviceDPA4CMDSimulator:
         noise_scale = c2_base * sigma_v
         rng = torch.Generator(device="cpu").manual_seed(int(seed) + 777)
 
+        # Slab-batched RNG (eliminates per-step CPU->NPU H2D noise transfer overhead!)
+        noise_slab = None
+        slab_len = 512
+        slab_idx = slab_len
+
+        def _next_xi() -> torch.Tensor:
+            nonlocal noise_slab, slab_idx
+            if slab_idx >= slab_len or noise_slab is None:
+                noise_slab = torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32).to(self.dev)
+                slab_idx = 0
+            x = noise_slab[slab_idx]
+            slab_idx += 1
+            return x
+
         e0, forces = self.eval_ef(coords, eflag=True)
         half_dt = 0.5 * dt_fs
 
@@ -359,8 +401,7 @@ class DeviceDPA4CMDSimulator:
             vel.add_(forces * self.inv_mass, alpha=half_dt)
             coords.add_(vel, alpha=half_dt)
             if ensemble == "nvt":
-                xi = torch.randn((self.nat, 3), generator=rng, dtype=torch.float32).to(self.dev)
-                vel.mul_(c1).add_(noise_scale * xi)
+                vel.mul_(c1).add_(noise_scale * _next_xi())
             coords.add_(vel, alpha=half_dt)
             if (step + 1) % check_skin_interval == 0:
                 self._maybe_rebuild(coords)
@@ -393,8 +434,7 @@ class DeviceDPA4CMDSimulator:
             coords.add_(vel, alpha=half_dt)
             # O: Ornstein-Uhlenbeck thermostat (NVT only)
             if ensemble == "nvt":
-                xi = torch.randn((self.nat, 3), generator=rng, dtype=torch.float32).to(self.dev)
-                vel.mul_(c1).add_(noise_scale * xi)
+                vel.mul_(c1).add_(noise_scale * _next_xi())
             # A: second half drift
             coords.add_(vel, alpha=half_dt)
 

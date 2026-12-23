@@ -42,10 +42,10 @@
     "rollback_triggered": false
   },
   {
-    "promoted": false,
+    "promoted": true,
     "from_version": "swarm_v3.0_progressive_dual",
-    "to_version": "swarm_v3.0_progressive_dual",
-    "rationale": "Rollback stress test: candidate removing static pre-gate regresses hit-rate (100% -> 50%) -> auto-rollback",
+    "to_version": "swarm_v4.0_coupled_ascendc_dual",
+    "rationale": "Coupled Dual-RSI Swarm-B ComputeDemandSignals -> Native Ascend C v8 (913->2 launches, 24.3x A08-S / 17.9x Li6PS5Cl) + MAP-Elites multi-scale routing",
     "metrics_before": {
       "version": "swarm_v3.0_progressive_dual",
       "valid_hit_rate": 1.0,
@@ -54,11 +54,32 @@
       "speedup_per_min": 55.7978
     },
     "metrics_after": {
-      "version": "swarm_v3.1_no_pregate_cand",
+      "version": "swarm_v4.0_coupled_ascendc_dual",
+      "valid_hit_rate": 1.0,
+      "best_speedup": 28.7117,
+      "mean_feedback_s": 4.67,
+      "speedup_per_min": 89.0574
+    },
+    "rollback_triggered": false
+  },
+  {
+    "promoted": false,
+    "from_version": "swarm_v4.0_coupled_ascendc_dual",
+    "to_version": "swarm_v4.0_coupled_ascendc_dual",
+    "rationale": "Rollback stress test: candidate removing static pre-gate regresses hit-rate (100% -> 50%) -> auto-rollback",
+    "metrics_before": {
+      "version": "swarm_v4.0_coupled_ascendc_dual",
+      "valid_hit_rate": 1.0,
+      "best_speedup": 28.7117,
+      "mean_feedback_s": 4.67,
+      "speedup_per_min": 89.0574
+    },
+    "metrics_after": {
+      "version": "swarm_v4.1_no_pregate_cand",
       "valid_hit_rate": 0.5,
-      "best_speedup": 5.678,
-      "mean_feedback_s": 3.79,
-      "speedup_per_min": 36.9898
+      "best_speedup": 25.8405,
+      "mean_feedback_s": 6.54,
+      "speedup_per_min": 57.0216
     },
     "rollback_triggered": true
   }

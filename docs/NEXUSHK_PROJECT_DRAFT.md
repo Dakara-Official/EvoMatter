@@ -40,13 +40,17 @@ EvoMatter：面向材料科研与异构算力的双 RSI 智能体蜂群平台
 - Apple 简约风格 5 页交互平台：包含自然语言入口 Home、科研工作台 Research、蜂群指挥中心 Swarm、三维原子对比实验室 Laboratory 与计算引擎进化中心 Evolution，支持 Live 实时运行、Time Machine 历史进化回放与任意版本 10 秒同卡实机 Compare 复测。
 
 4. 目前进展与下一步：
-- 已完成进展（均为 11 月 29 日启动会后的真实原创实测成果）：
-  (1) 历史知识库 v0 与回放底座就绪：完成 MTT S5000 平台 DPA4C 端到端优化全流程（官方云端验证从 1× 进化至 141.49×，其中训练 612.12×、推理 32.71×、应用评测 95.30），已将 19 代演进轨迹与 29 条硬件避坑铁律提炼为结构化知识库 `knowledge/s5000_kb_v0.json` 与回放日志 `evidence/replay_s5000.json`。
-  (2) 异构硬件实机打通：已在华为昇腾 Ascend 910 实机跑通 DPA4C 单点推理（误差 1.79×10⁻⁷ eV/原子）、三体系微调、`.pt2` 导出、80,000 步银钯合金 MD（25% vs 50% Ag 真实轨迹）及 Triton-Ascend + msprof 剖析；已验证 NVIDIA A100-SXM4-40GB（CUDA 13.0）实机算力与 118 元素预训练权重对 Li/P/S/Cl 的原生支持；完成 EvoMatter Orchestrator MVP、不可变 Verifier 与 Li₆PS₅Cl 科学分析流水线骨架。
+- 已完成进展（均为 11 月 29 日启动会后的真实原创实测成果，100% 实机测得）：
+  (1) 双 RSI 蜂群正式架构定型与 4 臂实机消融验证：结合 2025–2026 前沿 RSI 文献（Humanize2、KDA²、Kernaut、EvoKernel、AlphaEvolve、DGM、ADAS）完成《双 RSI 架构规范》并落地完整编排器（41 个 QD 精英生态位、22 条 EvoKernel Q-RL 知识与避坑账本、72 条事件流、5/5 核心单元测试通过）；在华为昇腾 910 实机完成 4 臂架构消融，完整耦合双 RSI 较冷启动单闭环端到端 MD 提速 6.06×（有效命中率 50%→100%）、较贪心单优提速 2.60×，并验证多尺度 MAP-Elites 路由。
+  (2) 跨芯片计算引擎进化实测突破（MTT S5000 + 华为昇腾 910 原生 Ascend C + NVIDIA Triton）：
+      - 摩尔线程 S5000 官方云端验证 1×→141.49×（训练 612.12×、推理 32.71×、应用 95.30），沉淀为知识库 v0；
+      - 华为昇腾 910（双芯 CANN 9.2.0）手写原生 Ascend C 算子 v8_AscendC，经真实 CANN Profiler 实证将每步 913 次 ACLNN 核发射坍缩至仅 2 个原生核（456.5× 发射削减！），6/6 尺度（13–3,328 原子）全部通过 KDA² 6 门禁（dw_e0e1=0.0、max|ΔF|<1e-5、1000 步 NVE 漂移 1.31×10⁻⁵ eV/atom/ps）：A08-S(256) 达 0.736 ms（28.71× vs v0 / 98.75× vs LAMMPS）、Li₆PS₅Cl(416) 达 1.085 ms（18.97× vs v0 / 67.0× vs LAMMPS）、OddN-13 达 0.126 ms（157.3×），大超胞 3,328 原子由 v6_half_edge（7.44 ms）接管；原生 Ascend C 全 17 参数融合 Adam 训练提速 5.29×（5 步误差 2.38×10⁻⁷）；
+      - NVIDIA CUDA 自定义 OpenAI Triton 前反向核与 CUDAGraph 一键无头评测套件已就绪。
+  (3) 自主材料科学发现实测（累计 981 ps 真实分子动力学）：基于 Zenodo 18902499 PBEsol DFT 完成 5,000 步深度微调（测试力 RMSE 156.6→69.1 meV/Å，微调加速比保持率 R=1.029）；完成 Li₆PS₅Cl 六温度（250–700 K）540 ps 三轮自主扩长 MD（300–700 K 阿伦尼乌斯 R²=0.9801、Eₐ=0.130 eV，Van Hove 跨笼跃迁 2.8%→48.7%）；依托 v8_AscendC 在 532 秒内完成 297 ps 三相卤素掺杂发现（Li₇PS₆→Li₆PS₅Cl→Li₅PS₄Cl₂ 在 500/600 K 下 D_Li 单调提升 +29%–34%、跨笼跃迁提升 +50%–124%，骨架稳固 <1.04 Å²）；完成 2000 K 熔融淬火液态 AgPd 合金 144 ps 模拟与局部径向分布函数；同预算 20 秒内 v8_AscendC 跑出 10.2 ps（3 种子，512 次邻居重建 0 次重捕获）。
+  (4) 5 页 Apple 极简风 3D 交互平台（Home/Research/Swarm/Laboratory/Evolution）与 Compare 实时加密审计全绿上线。
 - 下一步计划（冲刺 CP2 与半决赛）：
-  (1) 完成 Li₆PS₅Cl（Zenodo 18902499）DPA4C 零样本 vs 微调实测与 250K/300K/600K 锂离子扩散多温度 MD + Swarm B 自主补实验闭环；
-  (2) 在 NVIDIA A100 与华为昇腾 910B/910C 上完成 Swarm A 三臂 RSI 消融实验（冷启动 vs 跨芯片知识迁移 vs L3 蜂群元进化）及微调加速比保持率 R 实测；
-  (3) 落地 5 页 Apple 风格可视化 Web 平台并录制 1 分钟（CP2）及 2–3 分钟（CP3）端到端实机演示视频。
+  (1) 在 NVIDIA PRO 6000 / H100 上补齐第三芯片实机 Triton + CUDAGraph 跑分，形成完整三芯片横向实测矩阵；
+  (2) 扩展 Swarm B 自主假设生成（卤素混合 Br/I 与界面离子电导）并打通完整在线端到端实机录制（CP2 1 分钟 / CP3 3 分钟视频）。
 ```
 
 ---

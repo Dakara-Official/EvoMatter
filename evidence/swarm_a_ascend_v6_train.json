@@ -1,0 +1,24 @@
+{
+  "train_a08_v6": {
+    "baseline_gm_ms": 50.3968,
+    "candidate_gm_ms": 9.5287,
+    "speedup": 5.289,
+    "baseline_drift_pct": 0.95,
+    "candidate_drift_pct": 0.01,
+    "max_param_grad_rel_err": 3.502034810348037e-05,
+    "adam_5step_max_param_err": 2.384185791015625e-07,
+    "nat": 6,
+    "batch_size": 16
+  },
+  "train_li6ps5cl_v6": {
+    "baseline_gm_ms": 49.856,
+    "candidate_gm_ms": 18.9855,
+    "speedup": 2.626,
+    "baseline_drift_pct": 2.55,
+    "candidate_drift_pct": 0.01,
+    "max_param_grad_rel_err": 2.4751982324384403e-06,
+    "adam_5step_max_param_err": 2.384185791015625e-07,
+    "nat": 52,
+    "batch_size": 8
+  }
+}

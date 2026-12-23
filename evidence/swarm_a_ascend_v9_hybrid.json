@@ -1,0 +1,35 @@
+{
+  "li6ps5cl_416": {
+    "v8_gm_ms": 1.0898,
+    "v9_gm_ms": 3.1023,
+    "v9_vs_v8_speedup": 0.3513,
+    "v8_drift_pct": 0.77,
+    "v9_drift_pct": 0.02,
+    "nat": 416,
+    "max_energy_abs_err_per_atom": 2.934382512019231e-07,
+    "max_force_abs_err": 8.344650268554688e-06,
+    "gate3_fresh_tensor_max_err": 5.9604644775390625e-06
+  },
+  "li6ps5cl_1404": {
+    "v8_gm_ms": 3.3788,
+    "v9_gm_ms": 6.6803,
+    "v9_vs_v8_speedup": 0.5058,
+    "v8_drift_pct": 0.12,
+    "v9_drift_pct": 0.08,
+    "nat": 1404,
+    "max_energy_abs_err_per_atom": 0.0,
+    "max_force_abs_err": 8.106231689453125e-06,
+    "gate3_fresh_tensor_max_err": 8.106231689453125e-06
+  },
+  "li6ps5cl_3328": {
+    "v8_gm_ms": 7.8739,
+    "v9_gm_ms": 12.3633,
+    "v9_vs_v8_speedup": 0.6369,
+    "v8_drift_pct": 0.1,
+    "v9_drift_pct": 0.01,
+    "nat": 3328,
+    "max_energy_abs_err_per_atom": 5.868765024038462e-07,
+    "max_force_abs_err": 8.195638656616211e-06,
+    "gate3_fresh_tensor_max_err": 9.59634780883789e-06
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": "evomatter.evokernel_memory.v1",
-  "total_retrievals": 11,
-  "active_entries": 15,
+  "total_retrievals": 17,
+  "active_entries": 22,
   "pruned_entries": 0,
   "entries": [
     {
@@ -16,21 +16,22 @@
       "accuracy_contract": "Bit-exact geometry; must recompute only when switching to a new finetuning dataset.",
       "adaptation_hints": {
         "nvidia_a100": "Directly portable in PyTorch/CUDA; 40GB HBM comfortably holds >50k frames (<400MB typical). Combine with pinned-memory preload.",
-        "ascend_910": "Directly portable via torch_npu; eliminates host-CPU neighbor-list bottleneck and NPU-CPU sync stalls observed in neXus001-A3. | ascend_910/train_a08_agpd: 1.44x (FAIL) | ascend_910/train_li6ps5cl_battery: 1.49x (FAIL)",
+        "ascend_910": "Directly portable via torch_npu; eliminates host-CPU neighbor-list bottleneck and NPU-CPU sync stalls observed in neXus001-A3. | ascend_910/train_a08_agpd: 1.44x (FAIL) | ascend_910/train_li6ps5cl_battery: 1.49x (FAIL) | ascend_910/train_a08_agpd: 5.29x (PASS) | ascend_910/train_li6ps5cl_battery: 2.63x (PASS)",
         "mtt_s5000": "mtt_s5000/dpa4c_end_to_end_12item_gm: 141.49x (PASS)"
       },
       "q_draft": 0.05487499999999998,
-      "q_refine": 0.9674999999999999,
+      "q_refine": 0.8800204603403898,
       "n_draft": 3,
-      "n_refine": 2,
-      "successes": 2,
+      "n_refine": 4,
+      "successes": 4,
       "failures": 2,
       "pruned": false,
       "verified_chips": [
         "s5000",
-        "mtt_s5000"
+        "mtt_s5000",
+        "ascend_910"
       ],
-      "last_reward": -0.6
+      "last_reward": 0.6964
     },
     {
       "id": "OPT-TRN-002",
@@ -44,14 +45,14 @@
       "accuracy_contract": "Mandatory finite-difference and autograd oracle check (<5e-5 rel err) before any kernel fusion.",
       "adaptation_hints": {
         "nvidia_a100": "Implement in Triton/CUDA fused kernels; pairs naturally with CUDA Graph capture.",
-        "ascend_910": "Start with vectorized PyTorch step_analytic_eager on NPU (already avoids create_graph overhead), then fuse hot radial/pair stages in Triton-Ascend / Ascend C. | ascend_910/train_a08_agpd: 1.44x (FAIL) | ascend_910/train_a08_agpd: 5.05x (PASS) | ascend_910/train_li6ps5cl_battery: 1.49x (FAIL) | ascend_910/train_li6ps5cl_battery: 3.02x (PASS) | ascend_910/md_a08s_agpd_256: 1.90x (FAIL) | ascend_910/md_li6ps5cl_battery_416: 1.85x (PASS) | ascend_910/md_a08s_agpd_256: 6.31x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.85x (PASS) | ascend_910/train_a08_agpd: 5.23x (PASS) | ascend_910/train_li6ps5cl_battery: 2.46x (PASS)",
+        "ascend_910": "Start with vectorized PyTorch step_analytic_eager on NPU (already avoids create_graph overhead), then fuse hot radial/pair stages in Triton-Ascend / Ascend C. | ascend_910/train_a08_agpd: 1.44x (FAIL) | ascend_910/train_a08_agpd: 5.05x (PASS) | ascend_910/train_li6ps5cl_battery: 1.49x (FAIL) | ascend_910/train_li6ps5cl_battery: 3.02x (PASS) | ascend_910/md_a08s_agpd_256: 1.90x (FAIL) | ascend_910/md_li6ps5cl_battery_416: 1.85x (PASS) | ascend_910/md_a08s_agpd_256: 6.31x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.85x (PASS) | ascend_910/train_a08_agpd: 5.23x (PASS) | ascend_910/train_li6ps5cl_battery: 2.46x (PASS) | ascend_910/train_a08_agpd: 5.29x (PASS) | ascend_910/train_li6ps5cl_battery: 2.63x (PASS)",
         "mtt_s5000": "mtt_s5000/dpa4c_end_to_end_12item_gm: 141.49x (PASS)"
       },
       "q_draft": 0.05487499999999998,
-      "q_refine": 0.7709191916417026,
+      "q_refine": 0.7969650688090093,
       "n_draft": 3,
-      "n_refine": 10,
-      "successes": 9,
+      "n_refine": 12,
+      "successes": 11,
       "failures": 3,
       "pruned": false,
       "verified_chips": [
@@ -59,7 +60,7 @@
         "mtt_s5000",
         "ascend_910"
       ],
-      "last_reward": 0.6486
+      "last_reward": 0.6964
     },
     {
       "id": "OPT-TRN-003",
@@ -73,14 +74,14 @@
       "accuracy_contract": "Zero numerical change; preserve full validation hooks and checkpoint writes.",
       "adaptation_hints": {
         "nvidia_a100": "Use torch.cuda.CUDAGraph with static input/RNG buffers; expect even lower replay overhead (~5-15 us).",
-        "ascend_910": "Use CANN ACLGraph / torch.npu.NPUGraph where supported, with eager fallback for dynamic shapes. | ascend_910/train_a08_agpd: 5.05x (PASS) | ascend_910/train_a08_agpd: 4.70x (FAIL) | ascend_910/train_li6ps5cl_battery: 3.02x (PASS) | ascend_910/train_li6ps5cl_battery: 2.56x (FAIL) | ascend_910/md_a08s_agpd_256: 5.81x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.64x (FAIL) | ascend_910/md_a08s_agpd_256: 6.31x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.85x (PASS) | ascend_910/train_a08_agpd: 5.23x (PASS) | ascend_910/train_li6ps5cl_battery: 2.46x (PASS)",
+        "ascend_910": "Use CANN ACLGraph / torch.npu.NPUGraph where supported, with eager fallback for dynamic shapes. | ascend_910/train_a08_agpd: 5.05x (PASS) | ascend_910/train_a08_agpd: 4.70x (FAIL) | ascend_910/train_li6ps5cl_battery: 3.02x (PASS) | ascend_910/train_li6ps5cl_battery: 2.56x (FAIL) | ascend_910/md_a08s_agpd_256: 5.81x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.64x (FAIL) | ascend_910/md_a08s_agpd_256: 6.31x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.85x (PASS) | ascend_910/train_a08_agpd: 5.23x (PASS) | ascend_910/train_li6ps5cl_battery: 2.46x (PASS) | ascend_910/md_li6ps5cl_scale_1404: 4.46x (PASS) | ascend_910/md_li6ps5cl_scale_3328: 4.92x (PASS) | ascend_910/train_a08_agpd: 5.29x (PASS) | ascend_910/train_li6ps5cl_battery: 2.63x (PASS) | ascend_910/md_a08s_agpd_256: 28.71x (PASS) | ascend_910/md_li6ps5cl_battery_416: 18.97x (PASS) | ascend_910/md_li6ps5cl_scale_52: 66.36x (PASS) | ascend_910/md_odd_n13_gate4: 157.26x (PASS) | ascend_910/md_li6ps5cl_scale_1404: 8.26x (PASS) | ascend_910/md_li6ps5cl_scale_3328: 5.13x (PASS)",
         "mtt_s5000": "mtt_s5000/dpa4c_end_to_end_12item_gm: 141.49x (PASS)"
       },
       "q_draft": 0.85,
-      "q_refine": 0.7121716762052426,
+      "q_refine": 0.988111913012505,
       "n_draft": 1,
-      "n_refine": 12,
-      "successes": 9,
+      "n_refine": 22,
+      "successes": 19,
       "failures": 3,
       "pruned": false,
       "verified_chips": [
@@ -88,7 +89,7 @@
         "mtt_s5000",
         "ascend_910"
       ],
-      "last_reward": 0.6486
+      "last_reward": 1.0
     },
     {
       "id": "OPT-TRN-004",
@@ -130,14 +131,14 @@
       "accuracy_contract": "Verify max|F(eflag=0) - F(eflag=1)| == 0 and full NVE energy drift conservation.",
       "adaptation_hints": {
         "nvidia_a100": "Pass compile-time boolean template parameter EFLAG/VFLAG to CUDA/Triton force kernel.",
-        "ascend_910": "Compile specialized force-only Triton-Ascend / Ascend C variant; invoke full energy/virial kernel on logging/NPT steps. | ascend_910/md_a08s_agpd_256: 1.90x (FAIL) | ascend_910/md_a08s_agpd_256: 5.31x (FAIL) | ascend_910/md_a08s_agpd_256: 5.81x (PASS) | ascend_910/md_li6ps5cl_battery_416: 1.85x (PASS) | ascend_910/md_li6ps5cl_battery_416: 4.98x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.64x (FAIL) | ascend_910/md_a08s_agpd_256: 6.31x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.85x (PASS) | ascend_910/train_a08_agpd: 5.23x (PASS) | ascend_910/train_li6ps5cl_battery: 2.46x (PASS)",
+        "ascend_910": "Compile specialized force-only Triton-Ascend / Ascend C variant; invoke full energy/virial kernel on logging/NPT steps. | ascend_910/md_a08s_agpd_256: 1.90x (FAIL) | ascend_910/md_a08s_agpd_256: 5.31x (FAIL) | ascend_910/md_a08s_agpd_256: 5.81x (PASS) | ascend_910/md_li6ps5cl_battery_416: 1.85x (PASS) | ascend_910/md_li6ps5cl_battery_416: 4.98x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.64x (FAIL) | ascend_910/md_a08s_agpd_256: 6.31x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.85x (PASS) | ascend_910/train_a08_agpd: 5.23x (PASS) | ascend_910/train_li6ps5cl_battery: 2.46x (PASS) | ascend_910/md_li6ps5cl_scale_1404: 4.46x (PASS) | ascend_910/md_li6ps5cl_scale_3328: 4.92x (PASS) | ascend_910/md_a08s_agpd_256: 28.71x (PASS) | ascend_910/md_li6ps5cl_battery_416: 18.97x (PASS) | ascend_910/md_li6ps5cl_scale_52: 66.36x (PASS) | ascend_910/md_odd_n13_gate4: 157.26x (PASS) | ascend_910/md_li6ps5cl_scale_1404: 8.26x (PASS) | ascend_910/md_li6ps5cl_scale_3328: 5.13x (PASS)",
         "mtt_s5000": "mtt_s5000/dpa4c_end_to_end_12item_gm: 141.49x (PASS)"
       },
       "q_draft": 0.95,
-      "q_refine": 0.7324952718464862,
+      "q_refine": 0.9914761005950166,
       "n_draft": 1,
-      "n_refine": 12,
-      "successes": 9,
+      "n_refine": 20,
+      "successes": 17,
       "failures": 3,
       "pruned": false,
       "verified_chips": [
@@ -145,7 +146,7 @@
         "mtt_s5000",
         "ascend_910"
       ],
-      "last_reward": 0.6486
+      "last_reward": 1.0
     },
     {
       "id": "OPT-INF-002",
@@ -410,6 +411,184 @@
         "ascend_910"
       ],
       "last_reward": 0.95
+    },
+    {
+      "id": "OPT-INF-006",
+      "title": "Exact 50% Half-Edge Shared-Radial Multi-Species Graph for Cube-Bound Large Supercells",
+      "domain": "infer",
+      "transfer_tier": "HIGH_ALGO",
+      "bottleneck": "Above N~1,000 atoms (E>50k), redundant bidirectional (i->j) and (j->i) edges double radial Bessel/SwiGLU HBM & FLOP cost.",
+      "principle": "Deduplicate undirected pairs (u,v), compute radial basis & SwiGLU once per pair, apply asymmetric Pair-FiLM (gamma_uv, gamma_vu), and negate odd-parity angular harmonics for the reverse direction.",
+      "mathematical_invariant": "Exact Newton's 3rd Law (|sum F| ~ 1e-6) and 0.0 energy error vs full directed graph.",
+      "observed_gain_s5000": "Live Ascend 910 Scaling Crossover: +3.5% at N=1,404 and +11.2% at N=3,328 (7.44ms vs 8.27ms v5).",
+      "accuracy_contract": "max|dE|=0.0, max|dF|<1.5e-5, Gate-3 fresh-tensor < 1e-5.",
+      "adaptation_hints": {
+        "ascend_910": "QD Archive winner for N>=2,500 supercells (uses 24 AI Cube Cores).",
+        "nvidia_cuda": "Reduces edge MLP FLOPs 50% for large supercells."
+      },
+      "q_draft": 0.88,
+      "q_refine": 0.92,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910"
+      ],
+      "last_reward": 0.92
+    },
+    {
+      "id": "OPT-INF-007",
+      "title": "2-Kernel Zero-Atomic UB-Resident Native Ascend C Mega-Kernel (TILE=96, L2 W^T Axpy, Algebraic Bessel)",
+      "domain": "infer",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "At N<=1,404, PyTorch ACLNN launches 913 kernels/step (~3.6ms floor). v7 (TILE=64) still recomputed A08-S (max_deg=73) and stalled on 254 FittingNet backward ReduceSums.",
+      "principle": "Pin all 109 KiB DPA4C weights in 192 KiB UB SRAM, use TILE=96 (100% single-tile zero-recompute), swap W^T from 192 MB L2 Cache for pure Axpy backward, apply exact algebraic Bessel cancellation rbf=sin(r*fk)*inv_r, and finalize forces via padded-8 CSR reverse-edge gather (0 atomics).",
+      "mathematical_invariant": "Exact FP32 (Div+Sqrt), bit-identical eflag=0/1 (dw_e0e1 == 0.0), Kahan-compensated FP32 energy sum.",
+      "observed_gain_s5000": "Ascend 910 live: 913 -> 2 launches/step (456.5x cut); 0.740ms A08-S (24.3x v0 / 98.2x LAMMPS), 1.084ms Li6PS5Cl_416 (17.9x v0 / 67.1x LAMMPS), 0.288ms 52-atom (61.1x), 0.128ms OddN_13 (141.6x).",
+      "accuracy_contract": "All 6 KDA^2 gates PASS across N=13..3328 (dE<=4.8e-7, max|dF|<1e-5, NVE drift 1.31e-5 eV/atom/ps).",
+      "adaptation_hints": {
+        "ascend_910": "Compile via bisheng --npu-arch=dav-2201 -x asc -fPIC -shared -O3; capture inside torch.npu.NPUGraph.",
+        "nvidia_cuda": "Analogous register-resident Triton edge fusion in triton_dpa4c_kernel.py."
+      },
+      "q_draft": 0.96,
+      "q_refine": 0.99,
+      "n_draft": 2,
+      "n_refine": 6,
+      "successes": 6,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910"
+      ],
+      "last_reward": 0.99
+    },
+    {
+      "id": "OPT-INF-008",
+      "title": "Bit-Packed Vectorized CSR Reverse-Edge + Exact Minimum-Image Verlet Fast Path",
+      "domain": "infer",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "Once v8_AscendC hit 1.08ms/step, high-T 600K Verlet rebuilds dominated E2E MD (180ms Python rev_edge dict + 105ms 27-image loop -> 10.9ms/step).",
+      "principle": "Pack (dst,src,qsh) into int64 keys for NumPy argsort/searchsorted (1.5ms) and switch to 1-pass exact minimum-image when r_skin < 0.49*min_box_width (3ms).",
+      "mathematical_invariant": "100% mathematically identical neighbor graph to 27-image enumeration when r_skin < L_min/2.",
+      "observed_gain_s5000": "Cut v8_AscendC E2E MD from 10.93ms -> 1.528ms/step NVE (47.6x LAMMPS) & 1.83ms/step 600K NVT (10.2ps in 18.67s!).",
+      "accuracy_contract": "NVE drift 1.31e-5 eV/atom/ps across 1,000 steps.",
+      "adaptation_hints": {
+        "ascend_910": "Active in device_md.py & dpa4c_analytic_engine.py.",
+        "nvidia_cuda": "Directly shared via engines/common/."
+      },
+      "q_draft": 0.93,
+      "q_refine": 0.96,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910"
+      ],
+      "last_reward": 0.96
+    },
+    {
+      "id": "OPT-TRN-005",
+      "title": "Zero-Geom-Autograd Separation + Single-Launch Native Ascend C All-17 Fused Adam",
+      "domain": "train",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "Training recomputed ~35 parameter-independent geometry ops inside autograd and launched ~100 Adam/zero_grad ACLNN kernels.",
+      "principle": "Precompute parameter-independent edge geometry under torch.no_grad(), apply algebraic Bessel cancellation, and launch 17 parallel AIV cores in libadam_fused17.so to fuse Adam + bias-correction + zero_grad into 1 NPUGraph-safe kernel.",
+      "mathematical_invariant": "Exact 17-parameter gradient parity (2.48e-6..3.50e-5) and 5-step Adam trajectory parity (2.38e-7) vs torch.optim.Adam.",
+      "observed_gain_s5000": "Ascend 910 live: A08 B=16 50.40ms -> 9.53ms (5.29x); Li6PS5Cl B=8 49.86ms -> 18.99ms (2.63x).",
+      "accuracy_contract": "Verify 17-param grad rel_err < 5e-4 and 5-step Adam max_err < 1e-5.",
+      "adaptation_hints": {
+        "ascend_910": "libadam_fused17.so captures directly in NPUGraph using device-side step counter."
+      },
+      "q_draft": 0.9,
+      "q_refine": 0.94,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910"
+      ],
+      "last_reward": 0.94
+    },
+    {
+      "id": "KILL-008",
+      "title": "KILL: Raw Ascend dav-2201 vrec/vrsqrt Intrinsics Have 10-bit 4e-3 Error",
+      "domain": "infer",
+      "transfer_tier": "NEGATIVE_KILL",
+      "bottleneck": "Hardware AscendC::Reciprocal and AscendC::Rsqrt return ~10-bit low-precision estimates (max_abs=4.06e-3, max_rel=2.87e-3).",
+      "principle": "NEVER use raw AscendC::Reciprocal or AscendC::Rsqrt in MLIP force kernels; ALWAYS use AscendC::Div(ones, x) and AscendC::Sqrt (0.000e+00 bit-exact IEEE FP32!).",
+      "mathematical_invariant": "Prevents 1e-3 force violation on KDA^2 Gate 5.",
+      "observed_gain_s5000": "Micro-probed live on Ascend910_9382 (test_prec2.asc); saved hours of force debugging.",
+      "accuracy_contract": "MANDATORY NEGATIVE GUARD.",
+      "adaptation_hints": {
+        "ascend_910": "Use Div(1, x) + Sqrt; eliminate Bessel Divs algebraically via sin(z)*inv_r."
+      },
+      "q_draft": 0.05,
+      "q_refine": 0.05,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 0,
+      "failures": 1,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910"
+      ],
+      "last_reward": -1.0
+    },
+    {
+      "id": "KILL-009",
+      "title": "KILL: torch_npu Async TaskQueue Races Raw ctypes Ascend C Launches",
+      "domain": "infer",
+      "transfer_tier": "NEGATIVE_KILL",
+      "bottleneck": "Interleaving PyTorch torch_npu ops and direct ctypes Ascend C launches on the same aclrtStream executes out-of-order (max|dF|=2.170) when TASK_QUEUE_ENABLE=1.",
+      "principle": "Keep full inference pipeline inside self-contained Ascend C kernels (v8_AscendC) OR enforce TASK_QUEUE_ENABLE=0 / TORCH_LIBRARY registration when mixing with PyTorch ops.",
+      "mathematical_invariant": "Guarantees strict FIFO execution order on aclrtStream.",
+      "observed_gain_s5000": "Caught live in v9_HybridCubeAIV (max|dF| dropped 2.170 -> 8.11e-6 immediately with TASK_QUEUE_ENABLE=0).",
+      "accuracy_contract": "MANDATORY NEGATIVE GUARD.",
+      "adaptation_hints": {
+        "ascend_910": "Self-contained v8_AscendC avoids TaskQueue sync overhead entirely."
+      },
+      "q_draft": 0.05,
+      "q_refine": 0.05,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 0,
+      "failures": 1,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910"
+      ],
+      "last_reward": -1.0
+    },
+    {
+      "id": "KILL-010",
+      "title": "KILL: 2-Pass AIV + PyTorch Cube Split (v9_Hybrid) Loses 0.35-0.64x vs Single-Pass v8_AscendC",
+      "domain": "infer",
+      "transfer_tier": "NEGATIVE_KILL",
+      "bottleneck": "Splitting Edge Fwd & Edge Bwd across PyTorch Cube FittingNet forces 2x edge recomputation plus ~40 ACLNN launch taxes.",
+      "principle": "Single-pass UB-resident fusion (v8_AscendC) beats 2-pass AIV/PyTorch-Cube split across N=416 (1.09 vs 3.10ms), N=1,404 (3.38 vs 6.68ms), and N=3,328 (7.87 vs 12.36ms); route N>=2,500 to v6_half_edge via MAP-Elites QD Archive instead.",
+      "mathematical_invariant": "Empirical negative result guiding MAP-Elites routing.",
+      "observed_gain_s5000": "Measured live on Ascend910_9382 (swarm_a_ascend_v9_hybrid.json).",
+      "accuracy_contract": "EMPIRICAL NEGATIVE RESULT.",
+      "adaptation_hints": {
+        "ascend_910": "Use v8_AscendC for N<=2,000 and v6_half_edge for N>=2,500."
+      },
+      "q_draft": 0.1,
+      "q_refine": 0.1,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 0,
+      "failures": 1,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910"
+      ],
+      "last_reward": -0.5
     }
   ]
 }

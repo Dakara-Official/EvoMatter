@@ -1,0 +1,138 @@
+{
+  "a08s_256": {
+    "name": "A08-S_256",
+    "nat": 256,
+    "csr_meta": {
+      "E_real": 17308,
+      "E_pad": 18312,
+      "max_deg": 73,
+      "pct_single_tile": 7.0
+    },
+    "max_energy_abs_err_per_atom": 4.76837158203125e-07,
+    "max_force_abs_err": 4.5299530029296875e-06,
+    "force_rmse": 1.0125746712219552e-06,
+    "dw_e0e1": 0.0,
+    "net_force_conservation": 5.125999450683594e-06,
+    "gate3_fresh_tensor_max_err": 5.7220458984375e-06,
+    "v7_eager_ms": 1.7672,
+    "v7_npugraph_ms": 1.772,
+    "v5_vs_v7_npugraph": {
+      "baseline_gm_ms": 3.19,
+      "candidate_gm_ms": 1.772,
+      "speedup": 1.8003,
+      "speedup_vs_nexus001_lammps_72p7ms": 41.03,
+      "baseline_drift_pct": 0.0,
+      "candidate_drift_pct": 0.01
+    },
+    "v0_vs_v7_npugraph": {
+      "baseline_gm_ms": 20.0442,
+      "candidate_gm_ms": 1.7736,
+      "speedup": 11.3016,
+      "speedup_vs_nexus001_lammps_72p7ms": 40.99,
+      "baseline_drift_pct": 1.65,
+      "candidate_drift_pct": 0.02
+    }
+  },
+  "li6ps5cl_416": {
+    "name": "Li6PS5Cl_416",
+    "nat": 416,
+    "csr_meta": {
+      "E_real": 24432,
+      "E_pad": 25856,
+      "max_deg": 65,
+      "pct_single_tile": 98.1
+    },
+    "max_energy_abs_err_per_atom": 0.0,
+    "max_force_abs_err": 8.58306884765625e-06,
+    "force_rmse": 1.4013536429047235e-06,
+    "dw_e0e1": 0.0,
+    "net_force_conservation": 2.391636371612549e-06,
+    "gate3_fresh_tensor_max_err": 7.987022399902344e-06,
+    "v7_eager_ms": 1.3635,
+    "v7_npugraph_ms": 1.364,
+    "v5_vs_v7_npugraph": {
+      "baseline_gm_ms": 3.6437,
+      "candidate_gm_ms": 1.364,
+      "speedup": 2.6713,
+      "speedup_vs_nexus001_lammps_72p7ms": 53.3,
+      "baseline_drift_pct": 0.01,
+      "candidate_drift_pct": 0.01
+    },
+    "v0_vs_v7_npugraph": {
+      "baseline_gm_ms": 19.6695,
+      "candidate_gm_ms": 1.3656,
+      "speedup": 14.4035,
+      "speedup_vs_nexus001_lammps_72p7ms": 53.24,
+      "baseline_drift_pct": 0.52,
+      "candidate_drift_pct": 0.07
+    }
+  },
+  "odd_n13_gate4": {
+    "name": "OddN_13",
+    "nat": 13,
+    "csr_meta": {
+      "E_real": 180,
+      "E_pad": 208,
+      "max_deg": 16,
+      "pct_single_tile": 100.0
+    },
+    "max_energy_abs_err_per_atom": 1.4671912560096155e-07,
+    "max_force_abs_err": 4.470348358154297e-07,
+    "force_rmse": 1.5688945609326765e-07,
+    "dw_e0e1": 0.0,
+    "net_force_conservation": 7.450580596923828e-08,
+    "gate3_fresh_tensor_max_err": 4.3958425521850586e-07,
+    "v7_eager_ms": 0.1291,
+    "v7_npugraph_ms": 0.1436,
+    "v5_vs_v7_npugraph": {
+      "baseline_gm_ms": 1.8075,
+      "candidate_gm_ms": 0.1436,
+      "speedup": 12.5887,
+      "speedup_vs_nexus001_lammps_72p7ms": 506.33,
+      "baseline_drift_pct": 0.01,
+      "candidate_drift_pct": 0.23
+    },
+    "v0_vs_v7_npugraph": {
+      "baseline_gm_ms": 17.5239,
+      "candidate_gm_ms": 0.1426,
+      "speedup": 122.9123,
+      "speedup_vs_nexus001_lammps_72p7ms": 509.92,
+      "baseline_drift_pct": 0.26,
+      "candidate_drift_pct": 0.43
+    }
+  },
+  "li6ps5cl_3328": {
+    "name": "Li6PS5Cl_3328",
+    "nat": 3328,
+    "csr_meta": {
+      "E_real": 195456,
+      "E_pad": 206848,
+      "max_deg": 65,
+      "pct_single_tile": 98.1
+    },
+    "max_energy_abs_err_per_atom": 2.934382512019231e-07,
+    "max_force_abs_err": 1.0728836059570312e-05,
+    "force_rmse": 1.3191227026254637e-06,
+    "dw_e0e1": 0.0,
+    "net_force_conservation": 9.059906005859375e-06,
+    "gate3_fresh_tensor_max_err": 1.0251998901367188e-05,
+    "v7_eager_ms": 9.7588,
+    "v7_npugraph_ms": 9.7702,
+    "v5_vs_v7_npugraph": {
+      "baseline_gm_ms": 8.3079,
+      "candidate_gm_ms": 9.7702,
+      "speedup": 0.8503,
+      "speedup_vs_nexus001_lammps_72p7ms": 7.44,
+      "baseline_drift_pct": 0.03,
+      "candidate_drift_pct": 0.0
+    },
+    "v0_vs_v7_npugraph": {
+      "baseline_gm_ms": 41.0456,
+      "candidate_gm_ms": 9.7733,
+      "speedup": 4.1998,
+      "speedup_vs_nexus001_lammps_72p7ms": 7.44,
+      "baseline_drift_pct": 1.44,
+      "candidate_drift_pct": 0.04
+    }
+  }
+}

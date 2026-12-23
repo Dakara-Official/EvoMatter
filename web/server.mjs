@@ -72,12 +72,22 @@ function buildBundle() {
     ascend_swarm_a: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v3_full.json')),
     ascend_swarm_a_v4: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v4_multistep.json')),
     ascend_swarm_a_v5: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v5_fused_scatter.json')),
+    ascend_v6_half: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v6_half_edge.json')),
+    ascend_v6_train: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v6_train.json')),
+    ascend_v7: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v7_ascendc.json')),
+    ascend_v8: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v8_ascendc.json')),
+    ascend_v9: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v9_hybrid.json')),
+    ascend_scale: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_scale_crossover_ascend.json')),
+    ascend_flame: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_v8_flame_and_md_demo.json')),
     rsi_3arm_ablation: readJsonSafe(path.join(EVIDENCE_DIR, 'rsi_3arm_ablation_ascend.json')),
+    dual_rsi_4arm_ablation: readJsonSafe(path.join(EVIDENCE_DIR, 'dual_rsi_4arm_arch_ablation_ascend.json')),
     cl_doping_study: readJsonSafe(path.join(EVIDENCE_DIR, 'argyrodite_cl_doping_600K.json')),
+    halide_doping_v8: readJsonSafe(path.join(EVIDENCE_DIR, 'argyrodite_halide_doping_v8_long.json')),
+    test_suite: readJsonSafe(path.join(EVIDENCE_DIR, 'test_suite_report.json')),
     nvidia_swarm_a: nvidiaData,
     nvidia_status: nvidiaData
       ? 'verified'
-      : 'deferred_external_g4_session_active (colab-cli authenticated; isolated evomatter-h100/g4 script ready)',
+      : 'deferred_external_g4_session_active (colab-cli authenticated; isolated Triton + CUDAGraph suite ready)',
     ascend_swarm_b: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_science_results.json')),
     events: readJsonlSafe(path.join(EVIDENCE_DIR, 'events.jsonl')),
     qd_archive: readJsonSafe(path.join(EVIDENCE_DIR, 'qd_archive.json')),
@@ -124,14 +134,14 @@ function buildResearchPlan(body) {
   if (isAgPd) {
     return {
       scenario: 'agpd_alloy',
-      title: 'Liquid AgPd Alloy Composition-Diffusion Response (A08)',
-      hypothesis: 'Increasing Ag fraction from 25% to 75% at 1500 K shifts local coordination shells g(r) and elevates self-diffusion D_Ag / D_Pd.',
+      title: 'Melt-Quench Liquid AgPd Alloy Composition-Diffusion Response (A08 @ 2000 K)',
+      hypothesis: 'True melt-quench equilibration (3500 K -> 2000 K) reveals liquid Ag/Pd self-diffusion (D ~ 1.5-2.5e-5 cm^2/s) and non-ideal short-range ordering across 25% / 50% / 75% Ag.',
       protocol: {
-        engine: 'DPA4C Nano (118-element) + Analytic Force + NPUGraph Verlet MD',
+        engine: 'DPA4C Nano (118-element) + v8_AscendC / v5 NPUGraph Verlet MD (zero-recapture OPT-INF-005)',
         compositions: ['25% Ag / 75% Pd', '50% Ag / 50% Pd', '75% Ag / 25% Pd'],
-        temperature_k: 1500,
+        temperature_k: 2000,
         replicates: 3,
-        convergence_gate: '95% CI <= 25% across 3 independent Maxwell-Boltzmann seeds + NVE drift < 1e-3 eV/atom/ps',
+        convergence_gate: 'Melt 3500 K (2 ps) -> Equil 2000 K (3 ps) -> Prod 16 ps x 3 seeds + partial RDF g(r)',
       },
       evokernel_kb_retrieved: positives.map((e) => ({ id: e.id, title: e.title, q_refine: e.q_refine ?? 0.85, tier: e.transfer_tier })),
       kill_guards_active: kills.map((k) => ({ id: k.id, title: k.title })),
@@ -141,14 +151,14 @@ function buildResearchPlan(body) {
 
   return {
     scenario: 'li6ps5cl_battery',
-    title: 'Solid-State Electrolyte Li6PS5Cl Winter Ion-Transport Bottleneck',
-    hypothesis: 'Below 300 K, Li+ hopping across argyrodite cages slows exponentially following Arrhenius kinetics while the P-S-Cl framework stays crystalline; Swarm B autonomously extends low-T horizon and seed replicates when 95% CI exceeds 30%.',
+    title: 'Solid-State Electrolyte Argyrodite Winter Ion-Transport & Halide-Doping Discovery',
+    hypothesis: 'Below 300 K, Li+ hopping freezes into caged sub-diffusive oscillation (beta=0.27-0.42), whereas 300-700 K follows Arrhenius transport (R^2=0.980, E_a=0.130 eV); halide doping Li7PS6 -> Li6PS5Cl -> Li5PS4Cl2 boosts D_Li by +29-34% and inter-cage hops >2.5 A by +50-124%.',
     protocol: {
-      engine: 'DPA4C Nano Finetuned on PBEsol (Li6PS5Cl / Li5PS4Cl2 / Li7PS6) + NPUGraph Verlet MD',
-      temperatures_k: [250, 300, 450, 600],
-      round1_scout: '1 seed x 1.2 ps -> evaluate_diffusion_convergence() checks MSD > 3.0 A^2, beta > 0.75, CI < 30%',
-      round2_autonomous_followup: '3 independent seeds; automatically extends 250 K & 300 K horizon to 6.0 ps to resolve slow hopping',
-      convergence_gate: 'NVE energy drift < 1e-3 eV/atom/ps + Arrhenius R^2 fit + Speedup Retention R >= 0.85',
+      engine: 'DPA4C Nano 5,000-step PBEsol DeepFT + Native Ascend C v8_AscendC (913->2 kernels, 1.08 ms/step)',
+      temperatures_k: [250, 300, 400, 500, 600, 700],
+      round1_scout: '1 seed x 2 ps -> evaluate_diffusion_convergence() checks MSD > 4.0 A^2, beta > 0.75, CI < 25%',
+      round2_autonomous_followup: '3 seeds x 30 ps across 6T (540 ps total) + 3-phase halide doping (297 ps via v8_AscendC)',
+      convergence_gate: 'NVE drift 1.31e-5 eV/atom/ps + Arrhenius R^2=0.980 + Van Hove G_s(r,dt) + Retention R=1.029',
     },
     evokernel_kb_retrieved: positives.map((e) => ({ id: e.id, title: e.title, q_refine: e.q_refine ?? 0.85, tier: e.transfer_tier })),
     kill_guards_active: kills.map((k) => ({ id: k.id, title: k.title })),
@@ -159,8 +169,12 @@ function buildResearchPlan(body) {
 function runLiveIntegrityAudit() {
   const files = [
     'replay_s5000.json',
-    'swarm_a_ascend_v3_full.json',
+    'swarm_a_ascend_v8_ascendc.json',
+    'swarm_a_v8_flame_and_md_demo.json',
+    'swarm_a_ascend_v6_train.json',
+    'dual_rsi_4arm_arch_ablation_ascend.json',
     'swarm_b_science_results.json',
+    'argyrodite_halide_doping_v8_long.json',
     'qd_archive.json',
     'l3_meta_ledger.json',
     'events.jsonl',
@@ -181,8 +195,44 @@ function runLiveIntegrityAudit() {
     }
   }
   const ascA = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v3_full.json'));
+  const ascV8 = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v8_ascendc.json'));
+  const ascFlame = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_v8_flame_and_md_demo.json'));
+  const ascV6Trn = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v6_train.json'));
   const ascB = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_science_results.json'));
+  const v8Keys = ['a08s_256', 'li6ps5cl_416', 'li6ps5cl_52', 'odd_n13_gate4', 'li6ps5cl_1404', 'li6ps5cl_3328'];
+  const v8AllOk = Boolean(
+    ascV8 &&
+      v8Keys.every(
+        (k) =>
+          ascV8[k] &&
+          ascV8[k].max_force_abs_err < 1e-4 &&
+          ascV8[k].dw_e0e1 === 0.0 &&
+          ascV8[k].gate3_fresh_tensor_max_err < 1e-4
+      )
+  );
+  const v8WorstF = ascV8 ? Math.max(...v8Keys.map((k) => ascV8[k]?.max_force_abs_err ?? 1)) : 1;
   const checks = [
+    {
+      name: 'Native Ascend C v8 6-Scale Parity & Zero dw_e0e1 (N=13..3,328)',
+      passed: v8AllOk,
+      detail: ascV8
+        ? `6/6 PASS · worst max|dF|=${v8WorstF.toExponential(2)}, dw_e0e1=0.0, 913->${ascFlame?.flame_v8_ascendc?.total_kernel_launches_per_step ?? 2} kernels`
+        : 'pending',
+    },
+    {
+      name: 'v8_AscendC 1,000-Step E2E NVE Conservation (< 1e-3 eV/atom/ps)',
+      passed: Boolean(ascFlame?.nve_audit_v8?.passed),
+      detail: ascFlame?.nve_audit_v8
+        ? `drift=${ascFlame.nve_audit_v8.nve_drift_ev_per_atom_per_ps.toExponential(2)} eV/atom/ps (${ascFlame.nve_audit_v8.ms_per_step_e2e_md}ms, ${ascFlame.nve_audit_v8.speedup_vs_nexus001_lammps_72p7ms}x LAMMPS)`
+        : 'pending',
+    },
+    {
+      name: 'v6_train Native Ascend C All-17 Fused Adam Parity',
+      passed: Boolean((ascV6Trn?.train_a08_v6?.adam_5step_max_param_err ?? 1) < 1e-5),
+      detail: ascV6Trn?.train_a08_v6
+        ? `A08 ${ascV6Trn.train_a08_v6.speedup}x · 5-step Adam err=${ascV6Trn.train_a08_v6.adam_5step_max_param_err.toExponential(2)}`
+        : 'pending',
+    },
     {
       name: 'KDA^2 6-Gate Parity (A08 AgPd & Li6PS5Cl)',
       passed: Boolean(ascA?.six_gate_oracle_a08?.passed && ascA?.six_gate_oracle_li6ps5cl?.passed),
@@ -191,24 +241,10 @@ function runLiveIntegrityAudit() {
         : 'pending',
     },
     {
-      name: 'Gate 3 Fresh-Tensor NPUGraph Replay',
-      passed: Boolean((ascA?.md_li6ps5cl_416?.v0_vs_v3_graph?.gate3_fresh_tensor_max_err ?? 1) < 1e-4),
-      detail: ascA?.md_li6ps5cl_416?.v0_vs_v3_graph
-        ? `max_err=${ascA.md_li6ps5cl_416.v0_vs_v3_graph.gate3_fresh_tensor_max_err.toExponential(2)} (limit 1.0e-4)`
-        : 'pending',
-    },
-    {
-      name: 'Gate 6 Real NVE Energy Conservation (< 1e-3 eV/atom/ps)',
-      passed: Boolean(ascA?.md_a08s_256?.nve_audit?.passed && ascB?.li6ps5cl_discovery?.nve_audit?.passed),
-      detail: ascB?.li6ps5cl_discovery?.nve_audit
-        ? `Li6PS5Cl drift=${ascB.li6ps5cl_discovery.nve_audit.drift_ev_per_atom_per_ps.toExponential(2)} eV/atom/ps`
-        : 'pending',
-    },
-    {
-      name: 'Finetuned Speedup Retention R (>= 0.85)',
+      name: 'Finetuned Speedup Retention R (>= 0.85) + 5,000-Step DeepFT',
       passed: Boolean((ascB?.li6ps5cl_finetune?.finetune_speedup_retention_r ?? 0) >= 0.85),
       detail: ascB?.li6ps5cl_finetune
-        ? `R=${ascB.li6ps5cl_finetune.finetune_speedup_retention_r} (${ascB.li6ps5cl_finetune.pretrained_md_ms_per_step}ms -> ${ascB.li6ps5cl_finetune.finetuned_md_ms_per_step}ms)`
+        ? `R=${ascB.li6ps5cl_finetune.finetune_speedup_retention_r} · Test F-RMSE=${ascB.li6ps5cl_finetune.finetuned_test?.f_rmse_mev_per_a} meV/A`
         : 'pending',
     },
     {

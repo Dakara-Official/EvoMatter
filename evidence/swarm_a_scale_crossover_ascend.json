@@ -1,0 +1,58 @@
+{
+  "hardware": "ascend_Ascend910_9382",
+  "material": "Li6PS5Cl",
+  "scaling_crossover": [
+    {
+      "supercell": "1x1x1",
+      "natoms": 52,
+      "edges_full": 3054,
+      "edges_half": 1527,
+      "v0_autograd_ms": 16.6739,
+      "v5_full_edge_ms": 2.3956,
+      "v6_half_edge_ms": 2.4888,
+      "speedup_v5_vs_v0": 6.96,
+      "speedup_v6_vs_v0": 6.7,
+      "v6_vs_v5_ratio": 0.962,
+      "winner": "v5_full_edge"
+    },
+    {
+      "supercell": "2x2x2",
+      "natoms": 416,
+      "edges_full": 24432,
+      "edges_half": 12216,
+      "v0_autograd_ms": 18.7159,
+      "v5_full_edge_ms": 3.6098,
+      "v6_half_edge_ms": 3.6586,
+      "speedup_v5_vs_v0": 5.185,
+      "speedup_v6_vs_v0": 5.116,
+      "v6_vs_v5_ratio": 0.987,
+      "winner": "v5_full_edge"
+    },
+    {
+      "supercell": "3x3x3",
+      "natoms": 1404,
+      "edges_full": 82458,
+      "edges_half": 41229,
+      "v0_autograd_ms": 24.3668,
+      "v5_full_edge_ms": 5.6554,
+      "v6_half_edge_ms": 5.459,
+      "speedup_v5_vs_v0": 4.309,
+      "speedup_v6_vs_v0": 4.464,
+      "v6_vs_v5_ratio": 1.035,
+      "winner": "v6_half_edge"
+    },
+    {
+      "supercell": "4x4x4",
+      "natoms": 3328,
+      "edges_full": 195456,
+      "edges_half": 97728,
+      "v0_autograd_ms": 36.6265,
+      "v5_full_edge_ms": 8.2717,
+      "v6_half_edge_ms": 7.4406,
+      "speedup_v5_vs_v0": 4.428,
+      "speedup_v6_vs_v0": 4.923,
+      "v6_vs_v5_ratio": 1.112,
+      "winner": "v6_half_edge"
+    }
+  ]
+}

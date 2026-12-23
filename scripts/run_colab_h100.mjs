@@ -42,8 +42,12 @@ function buildBundle() {
     fs.copyFileSync(path.join(STAGE, f), path.join(STAGE, 'src', f));
   }
   fs.copyFileSync(path.join(ROOT, 'engines', 'common', 'dpa4c_analytic_engine.py'), path.join(STAGE, 'src', 'dpa4c_analytic_engine.py'));
+  fs.copyFileSync(path.join(ROOT, 'engines', 'common', 'dpa4c_v6_half_edge.py'), path.join(STAGE, 'src', 'dpa4c_v6_half_edge.py'));
   fs.copyFileSync(path.join(ROOT, 'engines', 'common', 'device_md.py'), path.join(STAGE, 'src', 'device_md.py'));
   fs.copyFileSync(path.join(ROOT, 'engines', 'ascend_cann', 'swarm_a_bench.py'), path.join(STAGE, 'src', 'swarm_a_bench.py'));
+  fs.copyFileSync(path.join(ROOT, 'engines', 'ascend_cann', 'swarm_a_v5_fused_scatter.py'), path.join(STAGE, 'src', 'swarm_a_v5_fused_scatter.py'));
+  fs.copyFileSync(path.join(ROOT, 'engines', 'nvidia_cuda', 'triton_dpa4c_kernel.py'), path.join(STAGE, 'src', 'triton_dpa4c_kernel.py'));
+  fs.copyFileSync(path.join(ROOT, 'engines', 'nvidia_cuda', 'swarm_a_nvidia_triton_bench.py'), path.join(STAGE, 'src', 'swarm_a_nvidia_triton_bench.py'));
 
   const liSeed = path.join(STAGE, 'li6ps5cl_sys00_n52_seed_2x2x2.npz');
   if (fs.existsSync(liSeed)) {
@@ -95,10 +99,15 @@ subprocess.check_call(["nvidia-smi", "--query-gpu=name,memory.total,driver_versi
 env = os.environ.copy()
 env["PYTHONPATH"] = "/content/evomatter/src"
 subprocess.check_call([
+    sys.executable, "-u", "/content/evomatter/src/swarm_a_nvidia_triton_bench.py",
+    "--root", "/content/evomatter",
+    "--out", "/content/evomatter/runs/swarm_a_cuda_v3_full.json",
+], env=env)
+subprocess.check_call([
     sys.executable, "-u", "/content/evomatter/src/swarm_a_bench.py",
     "--device", "cuda:0",
     "--root", "/content/evomatter",
-    "--out", "/content/evomatter/runs/swarm_a_cuda_v3_full.json",
+    "--out", "/content/evomatter/runs/swarm_a_cuda_train_full.json",
 ], env=env)
 print("COLAB_CUDA_DONE")
 `;

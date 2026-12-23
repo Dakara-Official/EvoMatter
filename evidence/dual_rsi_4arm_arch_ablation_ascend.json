@@ -1,0 +1,83 @@
+{
+  "hardware": "ascend_Ascend910_9382",
+  "workload": "Li6PS5Cl_416_600K_MD + Li6PS5Cl_3328_LargeScale",
+  "bf16_kill003_live_force_rmse": 0.021438371390104294,
+  "arms": [
+    {
+      "arch": "Arch-1_Cold_Uncoupled",
+      "label": "Single-Loop Cold (No KB, No QD, No Signal)",
+      "components": {
+        "evokernel_kb": false,
+        "kill_ledger": false,
+        "map_elites_qd": false,
+        "swarm_b_signal": false,
+        "kda2_6gate": true
+      },
+      "valid_trial_hit_rate_pct": 50.0,
+      "blocked_bad_trial": "KILL-003 naive BF16 blocked by Gate-5 (force_rmse=0.0214 > 1e-4)",
+      "kernel_ms_416": 8.05,
+      "kernel_ms_3328": 36.6265,
+      "e2e_600k_md_ms_per_step": 10.9865,
+      "ps_achievable_in_20s_3seeds": 1.82,
+      "pareto_multiscale_optimal": false
+    },
+    {
+      "arch": "Arch-2_KB_Greedy_SingleBest",
+      "label": "EvoKernel KB + Greedy Single-Best (No QD, No Signal)",
+      "components": {
+        "evokernel_kb": true,
+        "kill_ledger": true,
+        "map_elites_qd": false,
+        "swarm_b_signal": false,
+        "kda2_6gate": true
+      },
+      "valid_trial_hit_rate_pct": 100.0,
+      "blocked_bad_trial": "Zero wasted trials \u2014 KILL-003 & KILL-008 preemptively skipped via Kill Ledger",
+      "kernel_ms_416": 3.6677,
+      "kernel_ms_3328": 8.2717,
+      "e2e_600k_md_ms_per_step": 4.7209,
+      "ps_achievable_in_20s_3seeds": 4.24,
+      "pareto_multiscale_optimal": false
+    },
+    {
+      "arch": "Arch-3_KB_QD_Decoupled",
+      "label": "KB + Kernaut MAP-Elites QD (Decoupled, No Swarm-B Signal)",
+      "components": {
+        "evokernel_kb": true,
+        "kill_ledger": true,
+        "map_elites_qd": true,
+        "swarm_b_signal": false,
+        "kda2_6gate": true
+      },
+      "valid_trial_hit_rate_pct": 100.0,
+      "blocked_bad_trial": "Preserves both v8_AscendC (416) & v6_half_edge (3328); misses OPT-INF-005 graph capture",
+      "kernel_ms_416": 1.0914,
+      "kernel_ms_3328": 7.4406,
+      "e2e_600k_md_ms_per_step": 1.8088,
+      "ps_achievable_in_20s_3seeds": 11.06,
+      "pareto_multiscale_optimal": true
+    },
+    {
+      "arch": "Arch-4_EvoMatter_Coupled_DualRSI",
+      "label": "Full EvoMatter Coupled Dual-RSI (Swarm A <-> B + KB + QD + 6-Gate + L3)",
+      "components": {
+        "evokernel_kb": true,
+        "kill_ledger": true,
+        "map_elites_qd": true,
+        "swarm_b_signal": true,
+        "kda2_6gate": true,
+        "l3_meta_evo": true
+      },
+      "valid_trial_hit_rate_pct": 100.0,
+      "blocked_bad_trial": "Swarm-B ComputeDemandSignals triggered OPT-INF-005 + v8_AscendC + Fast-MIC Verlet!",
+      "kernel_ms_416": 1.0914,
+      "kernel_ms_3328": 7.4406,
+      "e2e_600k_md_ms_per_step": 1.8131,
+      "ps_achievable_in_20s_3seeds": 11.03,
+      "pareto_multiscale_optimal": true,
+      "graph_captures_during_md": 1
+    }
+  ],
+  "gain_arch4_vs_arch1_e2e_md": 6.06,
+  "gain_arch4_vs_arch2_e2e_md": 2.6
+}

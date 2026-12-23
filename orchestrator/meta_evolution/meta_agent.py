@@ -103,6 +103,22 @@ def default_swarm_topologies() -> Dict[str, SwarmTopologyConfig]:
             parent_version="swarm_v2.0_evokernel_kb",
             rationale="Humanize2 progressive synthesis split (halves feedback latency) + Kernaut QD Archive + KDA² 6-gate hardening.",
         ),
+        "swarm_v4.0_coupled_ascendc_dual": SwarmTopologyConfig(
+            version="swarm_v4.0_coupled_ascendc_dual",
+            swarm="dual_coupled",
+            roles=[
+                {"id": "A1-roofline-oracle", "harness": "antigravity", "scope": "cann_profiler_roofline_kb_ucb", "gpu": 0},
+                {"id": "A2-native-kernel-synth", "harness": "codex_cli", "scope": "native_ascendc_triton_musa_synthesis", "gpu": 1},
+                {"id": "A3-multiscale-generalizer", "harness": "claude_code", "scope": "oddN_multiscale_v6_v8_qd_routing", "gpu": 1},
+                {"id": "A4-immutable-verifier", "harness": "local_python", "scope": "kda2_6gate_abba_nve_lock", "gpu": 1},
+                {"id": "B1-B4-science-swarm", "harness": "antigravity", "scope": "dft_ft_6T_arrhenius_halide_doping_demand_signals", "gpu": 1},
+            ],
+            max_parallel_gpu_jobs=2,
+            kb_injection_enabled=True,
+            kill_ledger_enabled=True,
+            parent_version="swarm_v3.0_progressive_dual",
+            rationale="Coupled Dual-RSI Blackboard: Swarm-B ComputeDemandSignals trigger Swarm-A OPT-INF-005 + v8_AscendC (913->2 launches, 24.3x A08-S / 17.9x Li6PS5Cl) + MAP-Elites multi-scale routing (v8 <=2000, v6_half_edge >=2500).",
+        ),
     }
 
 
