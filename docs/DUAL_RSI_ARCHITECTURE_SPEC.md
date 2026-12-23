@@ -188,3 +188,34 @@ To turn the conceptual Dual-RSI specification above into an industrial, anti-hac
 | **GRM Dual-Track Judge** | `RSIBench-Infra/verify/grading/grm_rubric/` | `orchestrator/verifier/grm_compliance.py` | `succ_quality` vetoes illegal `rcut=4.5` shortcut at **Stage 0 (`0.000 s` GPU spend)**; `fail_blame` filters SSH timeout as `infra_outage` (`clean_agent_hit_rate` uncorrupted) |
 | **Atomic Whitebox Layers** | `RSIBench-Infra/verify/delivery/oci_layer.py` | `swarms/swarm_a_infra/delivery/layer_packager.py` | Phase-0 baseline layer + atomic `os.replace` commit + whiteout `.wh.` + clean-room `apply_layer_to_clean_root` (`10/10` unit tests PASS) |
 | **Modular Chip Skills** | `NVlabs/kda/{skills/, engine/skills/}` | `skills/{dpa4c-5layer-opt, ascend910-hardware, s5000-mp31-hardware, cuda-triton-hardware}/SKILL.md` | On-demand skill snapshots staged into every isolated Cell `.skills/` |
+
+---
+
+## 10. Swarm B v2.0 (EvoScientist-Inspired) & Live Proof of Swarm A ⇄ Swarm B Decoupling
+
+### 10.1 Empirical Theorem: Weight-Agnostic Runtime Decoupling
+
+Because DPA4C is a unified 118-element architecture (`rcut=6.0 Å, channels=8, lmax=2, n_radial=16, fitting=[96,96,96]`), **all 17 trainable parameter tensors have fixed shapes regardless of target chemistry or post-training direction**. Consequently, **Swarm A (cross-chip training & inference acceleration) and Swarm B (post-training & scientific discovery) decouple cleanly at runtime**:
+
+- **Live Ascend 910 Proof (`evidence/swarm_b_v2_evoscientist_campaign.json`)**: Using the **exact same compiled `libdpa4c_v8_ascendc.so` binary (`sha256: 134c80c8810bd03e...`, `0` recompilations)** across 3 genuinely distinct checkpoints (Universal 118-elem Base, 5,000-step PBEsol Solid-State Electrolyte FT, Live 30-step AgPd Metallic Alloy FT) on both `Li₆PS₅Cl_416` (`N=416, T_act=4`) and `A08-S_256` (`N=256, T_act=2`):
+
+| Workload | Post-Trained Checkpoint | Rel `ΔW` (L2) | Physical `ΔF` vs Base | Oracle `max\|dF\|` | `dw_e0e1` | v8 ABBA Latency | **Speedup Retention $R$** |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `Li₆PS₅Cl_416` | Universal 118-Elem Base | `0.0000` | `0.0 meV/Å` | `9.42e-06` | `0.0` | `1.0835 ms` | **`0.9974`** |
+| `Li₆PS₅Cl_416` | 5k-Step PBEsol Electrolyte FT | `0.0338` | `117.2 meV/Å` | `8.26e-06` | `0.0` | `1.0781 ms` | **`0.9983`** |
+| `Li₆PS₅Cl_416` | Live 30-Step AgPd Alloy FT | `0.0081` | `355.7 meV/Å` | `8.34e-06` | `0.0` | `1.0791 ms` | **`0.9992`** |
+| `A08-S_256` | Universal 118-Elem Base | `0.0000` | `0.0 meV/Å` | `6.68e-06` | `0.0` | `0.7280 ms` | **`1.0058`** |
+| `A08-S_256` | 5k-Step PBEsol Electrolyte FT | `0.0338` | `193.2 meV/Å` | `4.77e-06` | `0.0` | `0.7308 ms` | **`0.9960`** |
+| `A08-S_256` | Live 30-Step AgPd Alloy FT | `0.0081` | `63.8 meV/Å` | `3.10e-06` | `0.0` | `0.7295 ms` | **`1.0022`** |
+
+- **Exact Decoupling Contract**: Swarm B NEVER touches kernel code; it resolves engines purely by **workload envelope** `(chip, domain, natoms, t_act, precision_class)` through `DecoupledEngineRegistry`. The **ONLY** asynchronous signal from Swarm B back to Swarm A is a non-blocking `ComputeDemandSignal` (`evidence/compute_demand_queue.jsonl`) emitted when Swarm B encounters a workload envelope with high SOL headroom (e.g., `N=3,328` 100 ps `Br/Cl` co-doping or active-learning training `SOL=0.725`).
+
+### 10.2 Swarm B v2.0 Modules (Adapted from `EvoScientist/EvoScientist`)
+
+| Module | EvoScientist Pattern | Implemented File | Live Verification |
+|---|---|---|---|
+| **Observation Graph + Kill Ledger** | `memory/observations/store.py` | `swarms/swarm_b_science/memory/observation_graph.py` | `8` persistent Markdown+frontmatter observations, `6` causal edges (`supports`, `refines`, `contradicts`, `motivates`), `2` Science Kill Lessons (`SCI-KILL-001/002`) in `knowledge/science_memory/` |
+| **AutoSkills Distiller** | `memory/autoskills/` | `swarms/swarm_b_science/memory/autoskills.py` | Distilled `skills/science-argyrodite-ion-transport/SKILL.md` & `skills/science-melt-quench-liquid-alloy/SKILL.md` with embedded `kill_guards` |
+| **Dual-Mode Scientific Planner** | `subagents/planner.yaml` (`PLAN` / `REFLECTION`) | `swarms/swarm_b_science/planner/evo_planner.py` | `MODE: PLAN` routes via `DecoupledEngineRegistry`; `MODE: REFLECTION` emits `S4_large_supercell_100ps_and_br_cl_codoping` + 2 async `ComputeDemandSignal`s |
+| **Physics Rubric Grader** | `rubric.py` (Read-Only Independent Judge) | `swarms/swarm_b_science/verifier/physics_rubric_grader.py` | `Li₆PS₅Cl` 540 ps (`6/6 PASS`), `AgPd` 144 ps (`6/6 PASS`), synthetic anti-hallucination trap (disguised caged `β=0.27`) **CAUGHT & REJECTED** by `P3_DIFFUSIVE_REGIME_HONESTY` |
+| **Decoupled Engine Contract** | Envelope Registry + Async Blackboard | `swarms/swarm_b_science/engine_contract.py` | Unit-tested in `15/15 PASS` suite (`evidence/test_suite_report.json`) |

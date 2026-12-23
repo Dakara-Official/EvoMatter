@@ -44,6 +44,26 @@
     {
       "name": "eda_cross_model_and_gpu_broker",
       "passed": true
+    },
+    {
+      "name": "swarm_b_observation_graph_and_links",
+      "passed": true
+    },
+    {
+      "name": "swarm_b_autoskills_distillation",
+      "passed": true
+    },
+    {
+      "name": "swarm_b_decoupled_engine_registry",
+      "passed": true
+    },
+    {
+      "name": "swarm_b_physics_rubric_grader",
+      "passed": true
+    },
+    {
+      "name": "swarm_b_dual_mode_planner_and_demand_signals",
+      "passed": true
     }
   ]
 }

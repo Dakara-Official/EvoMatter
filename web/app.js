@@ -222,6 +222,143 @@ function renderResearchPage() {
     </thead>
     <tbody>${rows.join('')}</tbody>
   `;
+
+  renderSwarmBV2Section();
+}
+
+function renderSwarmBV2Section() {
+  const sb2 = state.bundle.swarm_b_v2;
+  const decTbl = document.getElementById('decouplingProofTable');
+  const decBadge = document.getElementById('decouplingProofBadge');
+  const obsBadge = document.getElementById('obsGraphBadge');
+  const rubBox = document.getElementById('physicsRubricBox');
+  const obsList = document.getElementById('obsGraphList');
+  const skBox = document.getElementById('autoSkillsBox');
+  const cdsBox = document.getElementById('computeDemandBox');
+  if (!decTbl) return;
+
+  if (!sb2) {
+    decTbl.innerHTML = '<tr><td class="muted">Awaiting Swarm B v2.0 decoupling proof telemetry...</td></tr>';
+    return;
+  }
+
+  const dp = sb2.weight_agnostic_decoupling_proof || {};
+  if (decBadge) {
+    decBadge.textContent = `R = ${dp.retention_r_min?.toFixed(4)}–${dp.retention_r_max?.toFixed(4)} · ${dp.recompilations_needed ?? 0} Recompiles · sha:${(dp.compiled_binary_sha256 || '').slice(0, 10)}`;
+    decBadge.className = `badge ${dp.decoupling_proven ? 'badge-emerald' : 'badge-amber'}`;
+  }
+
+  const mRows = (dp.measurements || [])
+    .map(
+      (m) => `
+      <tr>
+        <td class="mono"><strong>${m.workload}</strong><br/><span class="muted">N=${m.natoms} · T_act=${m.t_act}</span></td>
+        <td><strong>${m.checkpoint_label}</strong><br/><span class="mono muted" style="font-size:11px;">${m.checkpoint_id}</span></td>
+        <td class="mono">${m.rel_weight_delta_l2.toFixed(4)}</td>
+        <td class="mono">${m.physics_force_divergence_vs_base_mev_per_a.toFixed(1)} meV/&Aring;</td>
+        <td class="mono">${m.oracle_max_f_err_ev_per_a.toExponential(2)} · dw=${m.dw_e0e1}</td>
+        <td class="mono"><strong>${m.ckpt_ms_per_step.toFixed(4)} ms</strong> <span class="muted">(±${Math.max(m.base_abba_drift_pct, m.ckpt_abba_drift_pct).toFixed(2)}%)</span></td>
+        <td><span class="badge ${m.speedup_retention_r >= 0.95 ? 'badge-emerald' : 'badge-amber'}">R = ${m.speedup_retention_r.toFixed(4)}</span></td>
+      </tr>`
+    )
+    .join('');
+
+  decTbl.innerHTML = `
+    <thead>
+      <tr>
+        <th>Workload</th>
+        <th>Post-Trained Checkpoint</th>
+        <th>&Delta;W (Rel L2)</th>
+        <th>&Delta;F Physics vs Base</th>
+        <th>Oracle Parity &amp; dw_e0e1</th>
+        <th>v8_AscendC ABBA</th>
+        <th>Retention R</th>
+      </tr>
+    </thead>
+    <tbody>${mRows}</tbody>
+  `;
+
+  const og = sb2.observation_graph || {};
+  if (obsBadge) {
+    obsBadge.textContent = `${og.n_observations || 0} Obs · ${og.n_edges || 0} Causal Links · ${og.by_type?.negative_lesson || 0} Kill Lessons`;
+  }
+
+  const rub = sb2.physics_rubric_audits || {};
+  const rubItems = [
+    { label: 'Li6PS5Cl 540 ps Study', obj: rub.li6ps5cl_540ps_study, expectPass: true },
+    { label: 'Liquid AgPd 144 ps Study', obj: rub.agpd_2000k_liquid_study, expectPass: true },
+    { label: 'Anti-Hallucination Trap (Disguised Caged β=0.27)', obj: rub.antihallucination_trap_caught, expectPass: false },
+  ];
+  if (rubBox) {
+    rubBox.innerHTML = rubItems
+      .filter((x) => x.obj)
+      .map((x) => {
+        const good = x.expectPass ? x.obj.passed : !x.obj.passed;
+        const tag = x.expectPass
+          ? x.obj.passed
+            ? '6/6 PASS'
+            : `FAIL (${x.obj.failed_criteria.join(',')})`
+          : !x.obj.passed
+          ? `CAUGHT (${x.obj.failed_criteria.join(',')})`
+          : 'MISSED';
+        return `
+          <div class="row-between" style="padding:8px 10px;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--border);font-size:12px;">
+            <span><strong>${x.label}</strong></span>
+            <span class="badge ${good ? 'badge-emerald' : 'badge-rose'}">${tag}</span>
+          </div>`;
+      })
+      .join('');
+  }
+
+  if (obsList) {
+    obsList.innerHTML = (og.observations || [])
+      .slice(0, 6)
+      .map((o) => {
+        const isKill = o.memory_type === 'negative_lesson';
+        const linkTxt = (o.links || []).map((l) => `${l.relation}→${l.target_id}`).join(', ');
+        return `
+          <div style="padding:7px 10px;border-radius:10px;background:${isKill ? '#fff1f2' : 'var(--surface-subtle)'};border:1px solid ${isKill ? 'rgba(225,29,72,0.25)' : 'var(--border)'};font-size:11.5px;">
+            <div class="row-between">
+              <strong class="mono">${o.obs_id}</strong>
+              <span class="badge ${isKill ? 'badge-rose' : 'badge-gray'}">${o.memory_type}</span>
+            </div>
+            <div class="muted" style="margin-top:2px;">${o.title}${linkTxt ? ` · <span class="mono">${linkTxt}</span>` : ''}</div>
+          </div>`;
+      })
+      .join('');
+  }
+
+  if (skBox) {
+    skBox.innerHTML = (sb2.autoskills_distilled || [])
+      .map(
+        (s) => `
+        <div style="padding:9px 12px;border-radius:10px;background:var(--emerald-soft);border:1px solid rgba(13,148,136,0.25);font-size:12px;">
+          <div class="row-between">
+            <strong class="mono">${s.skill_name}</strong>
+            <span class="badge badge-emerald">${s.status}</span>
+          </div>
+          <div class="muted mono" style="font-size:11px;margin-top:3px;">${s.rel_path} · from [${(s.source_obs_ids || []).join(', ')}] · guards [${(s.negative_lesson_ids || []).join(', ')}]</div>
+        </div>`
+      )
+      .join('');
+  }
+
+  if (cdsBox) {
+    const sigs = sb2.reflection_decision?.compute_demand_signals || [];
+    cdsBox.innerHTML = sigs
+      .map(
+        (c) => `
+        <div style="padding:9px 12px;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--border);font-size:12px;">
+          <div class="row-between">
+            <strong class="mono">${c.signal_id}</strong>
+            <span class="badge badge-indigo">${c.priority_dimension} · ${c.requested_speedup_factor}&times;</span>
+          </div>
+          <div class="muted" style="font-size:11.5px;margin-top:3px;">${c.scientific_bottleneck}</div>
+          <div class="mono muted" style="font-size:11px;margin-top:2px;">Envelope: ${JSON.stringify(c.workload_envelope)}</div>
+        </div>`
+      )
+      .join('');
+  }
 }
 
 async function synthesizeResearchPlan(promptOverride = null) {

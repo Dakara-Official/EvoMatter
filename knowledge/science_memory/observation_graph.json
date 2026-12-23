@@ -1,0 +1,264 @@
+{
+  "schema_version": "evomatter.science.observation_graph.v1",
+  "n_observations": 8,
+  "n_edges": 6,
+  "n_negative_lessons": 2,
+  "observations": [
+    {
+      "obs_id": "OBS-FT-5K",
+      "title": "5,000-Step PBEsol Deep Finetuning on Argyrodite (Zenodo 18902499)",
+      "memory_type": "finding",
+      "material_system": "Li6PS5Cl_argyrodite_electrolyte",
+      "summary": "5,000-step PBEsol DeepFT reduced held-out F-RMSE 156.6 -> 69.1 meV/A (2.27x) and E-RMSE 22.5 -> 3.21 meV/atom while preserving Speedup Retention R=1.0286.",
+      "body_md": "Trained on 2,750 DFT frames and evaluated on 600 unseen PBEsol test frames on Huawei Ascend 910 (`npu:1`, 198.1 s wall time).",
+      "metrics": {
+        "f_rmse_before_mev_a": 156.592,
+        "f_rmse_after_mev_a": 69.12,
+        "e_rmse_after_mev_atom": 3.21,
+        "speedup_retention_r": 1.0286
+      },
+      "tags": [
+        "pbesol",
+        "finetune",
+        "argyrodite",
+        "retention_r"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_science_results.json",
+      "confidence": 0.98,
+      "links": [
+        {
+          "target_id": "OBS-LI-6T-ARRHENIUS",
+          "relation": "motivates",
+          "reason": "Accurate PBEsol force field unlocked quantitative 540 ps Arrhenius sweep.",
+          "linked_at_utc": "2026-12-23T11:44:37Z"
+        }
+      ],
+      "created_at_utc": "2026-12-23T11:44:37Z"
+    },
+    {
+      "obs_id": "OBS-DECOUPLED-RETENTION",
+      "title": "Live 3-Checkpoint Weight-Agnostic Decoupling Proof on Native Ascend C v8",
+      "memory_type": "protocol",
+      "material_system": "Li6PS5Cl_argyrodite_electrolyte_and_AgPd_alloy",
+      "summary": "Single compiled binary (libdpa4c_v8_ascendc.so, 0 recompilations) achieved Speedup Retention R in [0.9960, 1.0058] (mean 0.9998) across pretrained, 5k-step solid electrolyte, and live AgPd alloy checkpoints.",
+      "body_md": "Proves Swarm A (infra speedup) and Swarm B (post-training & scientific discovery) decouple cleanly along workload envelopes, not checkpoint weights.",
+      "metrics": {
+        "retention_r_min": 0.996,
+        "retention_r_mean": 0.9998,
+        "retention_r_max": 1.0058,
+        "recompilations_needed": 0
+      },
+      "tags": [
+        "decoupling",
+        "weight_agnostic",
+        "ascendc",
+        "retention_r"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_v2_evoscientist_campaign.json",
+      "confidence": 0.99,
+      "links": [
+        {
+          "target_id": "OBS-FT-5K",
+          "relation": "supports",
+          "reason": "Proves Swarm A compiled binary transfers at R~1.00 across post-trained weights.",
+          "linked_at_utc": "2026-12-23T11:44:37Z"
+        }
+      ],
+      "created_at_utc": "2026-12-23T11:44:37Z"
+    },
+    {
+      "obs_id": "OBS-LI-6T-ARRHENIUS",
+      "title": "540 ps 6-Temperature Li6PS5Cl Arrhenius & Winter Cage-Trapping Crossover",
+      "memory_type": "finding",
+      "material_system": "Li6PS5Cl_argyrodite_electrolyte",
+      "summary": "Across 250-700 K (30 ps x 3 seeds/T = 540 ps real MD), Li6PS5Cl yields E_a = 0.130 eV (R^2 = 0.9801 over 300-700 K), crystalline host framework (FW_MSD <= 1.69 A^2), and winter Li+ cage trapping at 250-300 K (hops >2.5 A drop 48.7% @ 700 K -> 1.7-2.8% @ <=300 K).",
+      "body_md": "NVE conservation verified to 1.314e-05 eV/atom/ps over 1,000 steps on v8_AscendC (and 1.72e-05 on v3).",
+      "metrics": {
+        "ea_ev_300_700K": 0.1303,
+        "arrhenius_r2": 0.9801,
+        "nve_drift_v8": 1.314e-05,
+        "max_fw_msd_a2": 1.692,
+        "van_hove_frac_700K": 0.487,
+        "van_hove_frac_300K": 0.0173
+      },
+      "tags": [
+        "arrhenius",
+        "li6ps5cl",
+        "van_hove",
+        "winter_battery",
+        "electrolyte"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_science_results.json",
+      "confidence": 0.95,
+      "links": [],
+      "created_at_utc": "2026-12-23T11:44:37Z"
+    },
+    {
+      "obs_id": "OBS-HALIDE-DOPING-V8",
+      "title": "297 ps 3-Phase Halide-Doping Mechanism (Li7PS6 -> Li6PS5Cl -> Li5PS4Cl2)",
+      "memory_type": "finding",
+      "material_system": "Li7PS6_Li6PS5Cl_Li5PS4Cl2_argyrodite_electrolyte",
+      "summary": "Cl-doping raises Li+ diffusion +34.1% @ 500 K (4.07 -> 5.45e-6 cm^2/s) and +28.6% @ 600 K (7.54 -> 9.69e-6 cm^2/s) while boosting >2.5 A inter-cage hops +124% @ 500 K (4.9% -> 11.0%) and +50% @ 600 K (17.5% -> 26.1%) with crystalline FW_MSD <= 1.04 A^2.",
+      "body_md": "Executed on v8_AscendC + NPUGraph (1.54-2.01 ms/step across 384-448 atoms, 1 graph capture/phase).",
+      "metrics": {
+        "d_ratio_500k_2cl": 1.341,
+        "d_ratio_600k_2cl": 1.286,
+        "hops_500k_0cl": 0.049,
+        "hops_500k_2cl": 0.1096,
+        "hops_600k_0cl": 0.1745,
+        "hops_600k_2cl": 0.2614,
+        "total_ps": 297.0
+      },
+      "tags": [
+        "halide_doping",
+        "li5ps4cl2",
+        "li7ps6",
+        "electrolyte",
+        "v8_ascendc"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/argyrodite_halide_doping_v8_long.json",
+      "confidence": 0.96,
+      "links": [
+        {
+          "target_id": "OBS-LI-6T-ARRHENIUS",
+          "relation": "refines",
+          "reason": "Resolves Cl-doping mechanism explaining fast inter-cage Li+ hopping.",
+          "linked_at_utc": "2026-12-23T11:44:37Z"
+        }
+      ],
+      "created_at_utc": "2026-12-23T11:44:37Z"
+    },
+    {
+      "obs_id": "OBS-AGPD-2000K-MELT",
+      "title": "144 ps Melt-Quench Liquid AgPd Alloy Diffusion & Partial RDF Study (25/50/75% Ag)",
+      "memory_type": "finding",
+      "material_system": "AgPd_liquid_alloy",
+      "summary": "3500 K melt -> 2000 K equil -> 16 ps x 3 seeds/comp achieved true liquid diffusion (MSD 16.9-21.9 A^2; D_Ag = 2.54/1.73/1.89e-5 cm^2/s, D_Pd = 2.42/1.83/1.53e-5 cm^2/s) and resolved smooth liquid partial RDFs g_Ag-Ag, g_Ag-Pd, g_Pd-Pd.",
+      "body_md": "Demonstrates cross-domain generalization of Swarm B + DPA4C from solid-state electrolytes to high-temperature metallic melts.",
+      "metrics": {
+        "total_ps": 144.0,
+        "min_liquid_msd_a2": 16.894,
+        "d_ag_25_50_75": [
+          2.5446e-05,
+          1.7286e-05,
+          1.8869e-05
+        ],
+        "d_pd_25_50_75": [
+          2.4165e-05,
+          1.8293e-05,
+          1.5283e-05
+        ]
+      },
+      "tags": [
+        "agpd",
+        "alloy",
+        "melt_quench",
+        "rdf",
+        "liquid_metal"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_science_results.json",
+      "confidence": 0.95,
+      "links": [
+        {
+          "target_id": "OBS-AGPD-PROTOCOL",
+          "relation": "supports",
+          "reason": "Confirmed true liquid MSD 16.9-21.9 A^2 across all 3 compositions.",
+          "linked_at_utc": "2026-12-23T11:44:37Z"
+        }
+      ],
+      "created_at_utc": "2026-12-23T11:44:37Z"
+    },
+    {
+      "obs_id": "OBS-AGPD-PROTOCOL",
+      "title": "3500 K Melt-Quench Equilibration Protocol for Metallic Alloys",
+      "memory_type": "protocol",
+      "material_system": "AgPd_liquid_alloy",
+      "summary": "Always expand FCC supercell ~5% linearly and melt at 3500 K (2 ps) before 2000 K equilibration to guarantee liquid MSD > 15 A^2.",
+      "body_md": "Prevents superheated FCC crystal trapping in metallic alloy diffusion sweeps.",
+      "metrics": {
+        "melt_temp_k": 3500.0,
+        "equil_temp_k": 2000.0,
+        "linear_expansion_pct": 5.0
+      },
+      "tags": [
+        "agpd",
+        "alloy",
+        "protocol",
+        "melt_quench"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_science_results.json",
+      "confidence": 0.97,
+      "links": [],
+      "created_at_utc": "2026-12-23T11:44:37Z"
+    },
+    {
+      "obs_id": "SCI-KILL-001",
+      "title": "Caged Sub-Diffusive Conductivity Trap (beta < 0.75 at 250-300 K)",
+      "memory_type": "negative_lesson",
+      "material_system": "Li6PS5Cl_argyrodite_electrolyte",
+      "summary": "At 250-300 K over <=30 ps, Li+ ions rattle inside cages (beta=0.27-0.42 < 0.75, hops >2.5 A only 1.7-2.8%); reporting raw Nernst-Einstein sigma as converged bulk conductivity is physically invalid.",
+      "body_md": "Mandatory guard: explicitly flag beta < 0.75 regimes, report 95% CI, and anchor Arrhenius fits on diffusive temperatures (300-700 K).",
+      "metrics": {
+        "beta_250K": 0.417,
+        "beta_300K": 0.265,
+        "beta_threshold": 0.75
+      },
+      "tags": [
+        "kill_lesson",
+        "subdiffusive",
+        "caged",
+        "beta",
+        "electrolyte"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_science_results.json",
+      "confidence": 1.0,
+      "links": [
+        {
+          "target_id": "OBS-LI-6T-ARRHENIUS",
+          "relation": "contradicts",
+          "reason": "Flags 250-300 K caged rattling (beta<0.75) against naive room-T conductivity claims.",
+          "linked_at_utc": "2026-12-23T11:44:37Z"
+        }
+      ],
+      "created_at_utc": "2026-12-23T11:44:37Z"
+    },
+    {
+      "obs_id": "SCI-KILL-002",
+      "title": "Superheated FCC Memory Trap in Direct 1500 K AgPd NVT Heating",
+      "memory_type": "negative_lesson",
+      "material_system": "AgPd_liquid_alloy",
+      "summary": "Direct NVT heating of crystalline FCC AgPd to 1500 K fails to melt within picoseconds (MSD < 1 A^2), yielding spurious solid-state diffusivity instead of liquid transport.",
+      "body_md": "Mandatory guard: apply 5% lattice expansion + 3500 K melt stage (2 ps) prior to 2000 K liquid equilibration.",
+      "metrics": {
+        "failed_temp_k": 1500.0,
+        "required_melt_k": 3500.0
+      },
+      "tags": [
+        "kill_lesson",
+        "agpd",
+        "alloy",
+        "superheating",
+        "melt_quench"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_science_results.json",
+      "confidence": 1.0,
+      "links": [
+        {
+          "target_id": "OBS-AGPD-PROTOCOL",
+          "relation": "motivates",
+          "reason": "Forced 3500 K melt-quench protocol to erase FCC crystalline memory.",
+          "linked_at_utc": "2026-12-23T11:44:37Z"
+        }
+      ],
+      "created_at_utc": "2026-12-23T11:44:37Z"
+    }
+  ]
+}

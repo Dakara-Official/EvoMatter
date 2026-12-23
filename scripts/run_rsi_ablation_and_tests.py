@@ -55,6 +55,15 @@ from swarms.swarm_a_infra.delivery.layer_packager import (
 )
 from swarms.swarm_a_infra.workflows.engine_to_kernel import ReviewVerdict, run_engine_to_kernel_workflow
 from swarms.swarm_b_science.discovery_agent import decide_followup, plan_material_study
+from swarms.swarm_b_science.engine_contract import (
+    ComputeDemandSignal,
+    DecoupledEngineRegistry,
+    emit_compute_demand_signal,
+)
+from swarms.swarm_b_science.memory.autoskills import distill_autoskills_from_observations
+from swarms.swarm_b_science.memory.observation_graph import ObservationGraphStore, ScientificObservation
+from swarms.swarm_b_science.planner.evo_planner import plan_scientific_campaign, reflect_on_stage_results
+from swarms.swarm_b_science.verifier.physics_rubric_grader import grade_material_science_study
 
 
 def test_kda2_six_gates() -> dict:
@@ -316,6 +325,129 @@ def test_eda_cross_model_enforcement_and_broker() -> dict:
     return {"name": "eda_cross_model_and_gpu_broker", "passed": True}
 
 
+def test_swarm_b_observation_graph_and_links() -> dict:
+    with tempfile.TemporaryDirectory() as td:
+        store = ObservationGraphStore(Path(td) / "sci_mem")
+        store.record(
+            ScientificObservation(
+                obs_id="O1", title="Argyrodite Cl doping", memory_type="finding",
+                material_system="Li6PS5Cl_electrolyte", summary="Cl boosts D_Li", body_md="Details",
+                tags=["electrolyte", "cl"],
+            )
+        )
+        store.record(
+            ScientificObservation(
+                obs_id="K1", title="Caged beta trap", memory_type="negative_lesson",
+                material_system="Li6PS5Cl_electrolyte", summary="Never hide beta<0.75", body_md="Guard",
+                tags=["beta"],
+            )
+        )
+        store.link("K1", "O1", "contradicts", "Low-T cage trapping contradicts naive bulk sigma")
+        # Reload from disk to verify persistence
+        reloaded = ObservationGraphStore(Path(td) / "sci_mem")
+        ret = reloaded.retrieve("Li6PS5Cl doping", material_system="electrolyte")
+        assert len(reloaded.observations) == 2 and reloaded.export_summary()["n_edges"] == 1
+        assert len(ret["relevant_observations"]) == 1 and len(ret["science_kill_lessons"]) == 1
+    return {"name": "swarm_b_observation_graph_and_links", "passed": True}
+
+
+def test_swarm_b_autoskills_distillation() -> dict:
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td)
+        store = ObservationGraphStore(p / "mem")
+        for idx in (1, 2):
+            store.record(
+                ScientificObservation(
+                    obs_id=f"E{idx}", title=f"Electrolyte finding {idx}", memory_type="finding",
+                    material_system="Li6PS5Cl_electrolyte", summary="Verified", body_md="Body",
+                )
+            )
+        store.record(
+            ScientificObservation(
+                obs_id="K1", title="Caged trap", memory_type="negative_lesson",
+                material_system="Li6PS5Cl_electrolyte", summary="Flag beta<0.75", body_md="Body",
+            )
+        )
+        emitted = distill_autoskills_from_observations(store, skills_root=p / "skills", auto_approve=True)
+        assert len(emitted) == 1 and emitted[0]["skill_name"] == "science-argyrodite-ion-transport"
+        skill_md = (p / "skills" / "science-argyrodite-ion-transport" / "SKILL.md").read_text(encoding="utf-8")
+        assert "kill_guards: [K1]" in skill_md and "Mandatory Physics Acceptance Rubric" in skill_md
+    return {"name": "swarm_b_autoskills_distillation", "passed": True}
+
+
+def test_swarm_b_decoupled_engine_registry() -> dict:
+    reg = DecoupledEngineRegistry.default_verified_releases()
+    # Small electrolyte -> native Ascend C v8 (N<=2000, T_act<=8)
+    e_small = reg.resolve(chip="ascend_910", domain="infer", natoms=416, t_act=4)
+    # Large 3,328-atom supercell -> v6 half-edge QD winner (N>2000)
+    e_large = reg.resolve(chip="ascend_910", domain="infer", natoms=3328, t_act=4)
+    # High-entropy alloy T_act=12 @ N=416 -> v8 supports T_act<=8, so verify clean fallback or None
+    e_hea = reg.resolve(chip="ascend_910", domain="infer", natoms=416, t_act=12)
+    assert e_small is not None and e_small.engine_id == "ascend_v8_native_ascendc_2kernel" and e_small.weight_agnostic
+    assert e_large is not None and e_large.engine_id == "ascend_v6_half_edge_cube_npugraph"
+    assert e_hea is None  # Explicitly surfaces uncovered envelope for ComputeDemandSignal!
+    return {"name": "swarm_b_decoupled_engine_registry", "passed": True}
+
+
+def test_swarm_b_physics_rubric_grader_antihallucination() -> dict:
+    good_ev = {
+        "nve_drift_ev_per_atom_per_ps": 1.31e-5,
+        "max_framework_msd_a2": 1.69,
+        "subdiffusive_temps_flagged": ["250K", "300K"],
+        "production_points": [
+            {"label": "300K", "n_seeds": 3, "rel_ci_pct": 120.0, "beta": 0.27, "flagged_subdiffusive": True},
+            {"label": "700K", "n_seeds": 3, "rel_ci_pct": 20.0, "beta": 0.82, "flagged_subdiffusive": False},
+        ],
+        "finetune_speedup_retention_r": 1.01,
+        "arrhenius_r2_diffusive": 0.98,
+        "evidence_ref": "evidence/swarm_b_science_results.json",
+    }
+    r_ok = grade_material_science_study(study_id="ok", material_class="solid_electrolyte", evidence=good_ev)
+    assert r_ok.passed
+
+    # Anti-hallucination test: unflagged beta=0.27 + degraded retention R=0.50 MUST be rejected!
+    bad_ev = dict(good_ev, finetune_speedup_retention_r=0.50, production_points=[
+        {"label": "300K", "n_seeds": 3, "rel_ci_pct": 120.0, "beta": 0.27, "flagged_subdiffusive": False},
+    ])
+    r_bad = grade_material_science_study(study_id="bad", material_class="solid_electrolyte", evidence=bad_ev)
+    assert (not r_bad.passed) and "P3_DIFFUSIVE_REGIME_HONESTY" in r_bad.failed_criteria and "P5_DECOUPLED_RETENTION_R" in r_bad.failed_criteria
+    return {"name": "swarm_b_physics_rubric_grader", "passed": True}
+
+
+def test_swarm_b_dual_mode_planner_and_demand_signals() -> dict:
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td)
+        store = ObservationGraphStore(p / "mem")
+        reg = DecoupledEngineRegistry.default_verified_releases()
+        plan = plan_scientific_campaign(
+            campaign_id="TEST-SBV2",
+            question="Why does Li6PS5Cl slow down in winter?",
+            target_chip="ascend_910",
+            obs_store=store,
+            engine_registry=reg,
+        )
+        assert len(plan.stages) == 3 and plan.stages[1].assigned_engine_id == "ascend_v8_native_ascendc_2kernel"
+        ref = reflect_on_stage_results(
+            plan=plan,
+            stage_metrics={
+                "ft_test_f_rmse_mev_per_a": 69.1,
+                "finetune_speedup_retention_r": 1.01,
+                "arrhenius_r2_300_700K": 0.98,
+                "beta_300K": 0.265,
+                "rel_ci_300K_pct": 197.2,
+                "halide_d_gain_500k_pct": 34.1,
+            },
+            engine_registry=reg,
+        )
+        assert len(ref.new_stages) == 1 and len(ref.compute_demand_signals) == 2
+        q_path = p / "demand.jsonl"
+        for s in ref.compute_demand_signals:
+            emit_compute_demand_signal(q_path, ComputeDemandSignal(**s))
+        lines = q_path.read_text(encoding="utf-8").strip().splitlines()
+        assert len(lines) == 2
+    return {"name": "swarm_b_dual_mode_planner_and_demand_signals", "passed": True}
+
+
 def main() -> None:
     results = [
         test_kda2_six_gates(),
@@ -328,6 +460,11 @@ def main() -> None:
         test_oci_layer_packager_and_whiteout(),
         test_five_stage_judge_and_graph_rebind(),
         test_eda_cross_model_enforcement_and_broker(),
+        test_swarm_b_observation_graph_and_links(),
+        test_swarm_b_autoskills_distillation(),
+        test_swarm_b_decoupled_engine_registry(),
+        test_swarm_b_physics_rubric_grader_antihallucination(),
+        test_swarm_b_dual_mode_planner_and_demand_signals(),
     ]
     report = {"all_passed": all(r["passed"] for r in results), "tests": results}
     out_p = REPO_ROOT / "evidence" / "test_suite_report.json"

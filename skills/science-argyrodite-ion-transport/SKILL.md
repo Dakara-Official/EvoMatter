@@ -1,0 +1,29 @@
+---
+name: science-argyrodite-ion-transport
+description: Verified multi-temperature Arrhenius, Van Hove jump, and halide-doping protocol for argyrodite solid-state electrolytes on DPA4C.
+domain: solid_state_electrolyte
+distilled_from: [OBS-FT-5K, OBS-DECOUPLED-RETENTION, OBS-LI-6T-ARRHENIUS, OBS-HALIDE-DOPING-V8]
+kill_guards: [SCI-KILL-001]
+---
+
+# science-argyrodite-ion-transport
+
+Verified multi-temperature Arrhenius, Van Hove jump, and halide-doping protocol for argyrodite solid-state electrolytes on DPA4C.
+
+## Standard Operating Protocol
+1. Calibrate PBEsol atomic energy bias and finetune 118-element DPA4C backbone; verify Speedup Retention R >= 0.85.
+2. Run 1,000-step NVE energy conservation audit (< 1e-3 eV/atom/ps) before any NVT production sweep.
+3. Execute 3-round progressive escalation (R1 2 ps scout -> R2 6 ps -> R3 30 ps x 3 independent seeds across 250-700 K).
+4. Compute Einstein D(T), 95% CI, log-log diffusive slope beta, Van Hove G_s(r, dt) hops > 2.5 A, and host framework MSD.
+5. Fit Arrhenius E_a strictly on diffusive temperatures (300-700 K) and flag caged sub-diffusive regimes (beta < 0.75) explicitly.
+
+## Mandatory Physics Acceptance Rubric
+- NVE drift < 1e-3 eV/atom/ps
+- Host P-S-Cl framework remains crystalline (FW_MSD < 2.5 A^2)
+- Never report raw Nernst-Einstein conductivity as converged when beta < 0.75
+- Finetuned engine retains >= 0.85x of pretrained Swarm-A kernel speed
+
+## Provenance
+- Distilled automatically by Swarm B AutoSkills at `2026-12-23T11:44:37Z`.
+- Supporting observations: `OBS-FT-5K, OBS-DECOUPLED-RETENTION, OBS-LI-6T-ARRHENIUS, OBS-HALIDE-DOPING-V8`.
+- Embedded negative-lesson guards: `SCI-KILL-001`.

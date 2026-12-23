@@ -181,6 +181,52 @@
           <table class="data-table" id="swarmBDecisionTable"></table>
         </div>
       </div>
+
+      <!-- Weight-Agnostic Swarm A <-> Swarm B Decoupling Proof (Ascend 910 Live) -->
+      <div class="card" style="margin-top:20px;">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <div class="eyebrow">Architectural Decoupling Proof &middot; Single Compiled Binary (0 Recompilations)</div>
+            <h3 class="card-title">Weight-Agnostic Speedup Retention Across Post-Training Directions (Ascend 910 Live)</h3>
+          </div>
+          <span class="badge badge-emerald" id="decouplingProofBadge">R &asymp; 1.00 &middot; Cleanly Decoupled</span>
+        </div>
+        <p class="muted" style="margin-bottom:12px;font-size:12.5px;line-height:1.5;">
+          Swarm A optimizes weight-agnostic DPA4C kernels per chip. Below, the <strong>exact same compiled <code>libdpa4c_v8_ascendc.so</code> binary</strong> runs across 3 distinct weight states (118-elem Pretrained, 5,000-step PBEsol Electrolyte FT, Live AgPd Alloy FT) with up to <strong>355.7 meV/&Aring;</strong> physical force divergence yet <strong>R &asymp; 1.00</strong> speedup retention and <code>dw_e0e1 = 0.0</code>.
+        </p>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="decouplingProofTable"></table>
+        </div>
+      </div>
+
+      <!-- Swarm B v2.0 (EvoScientist-Inspired): Observation Graph, Physics Rubric, AutoSkills & ComputeDemandSignals -->
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div class="eyebrow">Swarm B v2.0 &middot; EvoScientist Architecture</div>
+              <h3 class="card-title">Observation Graph &amp; Independent Physics Rubric Grader</h3>
+            </div>
+            <span class="badge badge-blue" id="obsGraphBadge">8 Obs &middot; 6 Edges</span>
+          </div>
+          <div id="physicsRubricBox" class="stack" style="gap:8px;margin-bottom:12px;"></div>
+          <div id="obsGraphList" class="stack" style="gap:6px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div class="eyebrow">AutoSkills &amp; Decoupled Swarm A Interface</div>
+              <h3 class="card-title">Distilled <code>SKILL.md</code> Protocols &amp; Async <code>ComputeDemandSignals</code></h3>
+            </div>
+            <span class="badge badge-indigo" id="demandSignalBadge">Async Envelope Contract</span>
+          </div>
+          <div style="font-size:12px;font-weight:600;margin-bottom:6px;">AutoSkills Distilled from Verified Observations:</div>
+          <div id="autoSkillsBox" class="stack" style="gap:8px;margin-bottom:14px;"></div>
+          <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Async ComputeDemandSignals (Emitted to Swarm A Only on Low-SOL Envelopes):</div>
+          <div id="computeDemandBox" class="stack" style="gap:8px;"></div>
+        </div>
+      </div>
     </section>
 
     <!-- ============================================================ -->

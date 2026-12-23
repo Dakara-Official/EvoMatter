@@ -1,0 +1,736 @@
+{
+  "schema_version": "evomatter.swarm_b_v2.evoscientist.v1",
+  "hardware": "ascend_Ascend910_9382",
+  "device": "npu:0",
+  "timestamp_utc": "2026-12-23T11:44:37Z",
+  "device_telemetry": {
+    "device_id": "npu:0",
+    "tool": "npu-smi",
+    "returncode": 0,
+    "snapshot": "+------------------------------------------------------------------------------------------------------------------+\n| npu-smi 26.2.rc1                            Version: 26.2.rc1                                                    |\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)   |\n| Chip  Phy-ID              | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)           |\n+==============",
+    "captured_utc": "2026-12-23T11:44:37Z"
+  },
+  "weight_agnostic_decoupling_proof": {
+    "theorem": "Weight-Agnostic Swarm A <-> Swarm B Runtime Decoupling",
+    "compiled_binary": "libdpa4c_v8_ascendc.so",
+    "compiled_binary_sha256": "134c80c8810bd03e252e55a972fbc1ba560f129497870dc2a78adeb087e60628",
+    "recompilations_needed": 0,
+    "agpd_live_posttrain_receipt": {
+      "n_steps": 30,
+      "natoms": 256,
+      "wall_time_s": 1.54,
+      "loss_start": 1.671393,
+      "loss_end": 1.357391,
+      "rel_weight_delta_vs_pretrained": 0.008061
+    },
+    "n_workload_checkpoint_pairs": 6,
+    "all_parity_passed": true,
+    "retention_r_min": 0.996,
+    "retention_r_mean": 0.9998,
+    "retention_r_max": 1.0058,
+    "decoupling_proven": true,
+    "measurements": [
+      {
+        "workload": "Li6PS5Cl_416_electrolyte",
+        "natoms": 416,
+        "t_act": 4,
+        "checkpoint_id": "pretrained_118elem_base",
+        "checkpoint_label": "Universal 118-Element Base",
+        "compiled_kernel_binary": "libdpa4c_v8_ascendc.so",
+        "compiled_kernel_sha256_prefix": "134c80c8810bd03e",
+        "recompilation_required": false,
+        "rel_weight_delta_l2": 0.0,
+        "physics_force_divergence_vs_base_mev_per_a": 0.0,
+        "oracle_max_f_err_ev_per_a": 9.42e-06,
+        "oracle_e_err_ev_per_atom": 0.0,
+        "dw_e0e1": 0.0,
+        "parity_passed": true,
+        "base_ms_per_step": 1.0807,
+        "ckpt_ms_per_step": 1.0835,
+        "speedup_retention_r": 0.9974,
+        "base_abba_drift_pct": 0.005,
+        "ckpt_abba_drift_pct": 0.001
+      },
+      {
+        "workload": "Li6PS5Cl_416_electrolyte",
+        "natoms": 416,
+        "t_act": 4,
+        "checkpoint_id": "li6ps5cl_pbesol_ft5k",
+        "checkpoint_label": "5,000-Step Solid Electrolyte FT",
+        "compiled_kernel_binary": "libdpa4c_v8_ascendc.so",
+        "compiled_kernel_sha256_prefix": "134c80c8810bd03e",
+        "recompilation_required": false,
+        "rel_weight_delta_l2": 0.033816,
+        "physics_force_divergence_vs_base_mev_per_a": 117.16,
+        "oracle_max_f_err_ev_per_a": 8.26e-06,
+        "oracle_e_err_ev_per_atom": 2.9e-07,
+        "dw_e0e1": 0.0,
+        "parity_passed": true,
+        "base_ms_per_step": 1.0763,
+        "ckpt_ms_per_step": 1.0781,
+        "speedup_retention_r": 0.9983,
+        "base_abba_drift_pct": 0.005,
+        "ckpt_abba_drift_pct": 0.0
+      },
+      {
+        "workload": "Li6PS5Cl_416_electrolyte",
+        "natoms": 416,
+        "t_act": 4,
+        "checkpoint_id": "agpd_metallic_ft_live",
+        "checkpoint_label": "Live 30-Step AgPd Alloy FT",
+        "compiled_kernel_binary": "libdpa4c_v8_ascendc.so",
+        "compiled_kernel_sha256_prefix": "134c80c8810bd03e",
+        "recompilation_required": false,
+        "rel_weight_delta_l2": 0.008061,
+        "physics_force_divergence_vs_base_mev_per_a": 355.73,
+        "oracle_max_f_err_ev_per_a": 8.34e-06,
+        "oracle_e_err_ev_per_atom": 2.9e-07,
+        "dw_e0e1": 0.0,
+        "parity_passed": true,
+        "base_ms_per_step": 1.0783,
+        "ckpt_ms_per_step": 1.0791,
+        "speedup_retention_r": 0.9992,
+        "base_abba_drift_pct": 0.17,
+        "ckpt_abba_drift_pct": 0.084
+      },
+      {
+        "workload": "A08S_256_metallic_alloy",
+        "natoms": 256,
+        "t_act": 2,
+        "checkpoint_id": "pretrained_118elem_base",
+        "checkpoint_label": "Universal 118-Element Base",
+        "compiled_kernel_binary": "libdpa4c_v8_ascendc.so",
+        "compiled_kernel_sha256_prefix": "134c80c8810bd03e",
+        "recompilation_required": false,
+        "rel_weight_delta_l2": 0.0,
+        "physics_force_divergence_vs_base_mev_per_a": 0.0,
+        "oracle_max_f_err_ev_per_a": 6.68e-06,
+        "oracle_e_err_ev_per_atom": 2.4e-07,
+        "dw_e0e1": 0.0,
+        "parity_passed": true,
+        "base_ms_per_step": 0.7322,
+        "ckpt_ms_per_step": 0.728,
+        "speedup_retention_r": 1.0058,
+        "base_abba_drift_pct": 0.014,
+        "ckpt_abba_drift_pct": 0.022
+      },
+      {
+        "workload": "A08S_256_metallic_alloy",
+        "natoms": 256,
+        "t_act": 2,
+        "checkpoint_id": "li6ps5cl_pbesol_ft5k",
+        "checkpoint_label": "5,000-Step Solid Electrolyte FT",
+        "compiled_kernel_binary": "libdpa4c_v8_ascendc.so",
+        "compiled_kernel_sha256_prefix": "134c80c8810bd03e",
+        "recompilation_required": false,
+        "rel_weight_delta_l2": 0.033816,
+        "physics_force_divergence_vs_base_mev_per_a": 193.21,
+        "oracle_max_f_err_ev_per_a": 4.77e-06,
+        "oracle_e_err_ev_per_atom": 0.0,
+        "dw_e0e1": 0.0,
+        "parity_passed": true,
+        "base_ms_per_step": 0.7279,
+        "ckpt_ms_per_step": 0.7308,
+        "speedup_retention_r": 0.996,
+        "base_abba_drift_pct": 0.088,
+        "ckpt_abba_drift_pct": 0.01
+      },
+      {
+        "workload": "A08S_256_metallic_alloy",
+        "natoms": 256,
+        "t_act": 2,
+        "checkpoint_id": "agpd_metallic_ft_live",
+        "checkpoint_label": "Live 30-Step AgPd Alloy FT",
+        "compiled_kernel_binary": "libdpa4c_v8_ascendc.so",
+        "compiled_kernel_sha256_prefix": "134c80c8810bd03e",
+        "recompilation_required": false,
+        "rel_weight_delta_l2": 0.008061,
+        "physics_force_divergence_vs_base_mev_per_a": 63.82,
+        "oracle_max_f_err_ev_per_a": 3.1e-06,
+        "oracle_e_err_ev_per_atom": 2.4e-07,
+        "dw_e0e1": 0.0,
+        "parity_passed": true,
+        "base_ms_per_step": 0.7311,
+        "ckpt_ms_per_step": 0.7295,
+        "speedup_retention_r": 1.0022,
+        "base_abba_drift_pct": 0.015,
+        "ckpt_abba_drift_pct": 0.388
+      }
+    ]
+  },
+  "observation_graph": {
+    "n_observations": 8,
+    "n_edges": 6,
+    "by_type": {
+      "finding": 4,
+      "hypothesis": 0,
+      "anomaly": 0,
+      "negative_lesson": 2,
+      "protocol": 2
+    },
+    "observations": [
+      {
+        "obs_id": "OBS-FT-5K",
+        "title": "5,000-Step PBEsol Deep Finetuning on Argyrodite (Zenodo 18902499)",
+        "memory_type": "finding",
+        "material_system": "Li6PS5Cl_argyrodite_electrolyte",
+        "summary": "5,000-step PBEsol DeepFT reduced held-out F-RMSE 156.6 -> 69.1 meV/A (2.27x) and E-RMSE 22.5 -> 3.21 meV/atom while preserving Speedup Retention R=1.0286.",
+        "links": [
+          {
+            "target_id": "OBS-LI-6T-ARRHENIUS",
+            "relation": "motivates",
+            "reason": "Accurate PBEsol force field unlocked quantitative 540 ps Arrhenius sweep.",
+            "linked_at_utc": "2026-12-23T11:44:37Z"
+          }
+        ]
+      },
+      {
+        "obs_id": "OBS-DECOUPLED-RETENTION",
+        "title": "Live 3-Checkpoint Weight-Agnostic Decoupling Proof on Native Ascend C v8",
+        "memory_type": "protocol",
+        "material_system": "Li6PS5Cl_argyrodite_electrolyte_and_AgPd_alloy",
+        "summary": "Single compiled binary (libdpa4c_v8_ascendc.so, 0 recompilations) achieved Speedup Retention R in [0.9960, 1.0058] (mean 0.9998) across pretrained, 5k-step solid electrolyte, and live AgPd alloy checkpoints.",
+        "links": [
+          {
+            "target_id": "OBS-FT-5K",
+            "relation": "supports",
+            "reason": "Proves Swarm A compiled binary transfers at R~1.00 across post-trained weights.",
+            "linked_at_utc": "2026-12-23T11:44:37Z"
+          }
+        ]
+      },
+      {
+        "obs_id": "OBS-LI-6T-ARRHENIUS",
+        "title": "540 ps 6-Temperature Li6PS5Cl Arrhenius & Winter Cage-Trapping Crossover",
+        "memory_type": "finding",
+        "material_system": "Li6PS5Cl_argyrodite_electrolyte",
+        "summary": "Across 250-700 K (30 ps x 3 seeds/T = 540 ps real MD), Li6PS5Cl yields E_a = 0.130 eV (R^2 = 0.9801 over 300-700 K), crystalline host framework (FW_MSD <= 1.69 A^2), and winter Li+ cage trapping at 250-300 K (hops >2.5 A drop 48.7% @ 700 K -> 1.7-2.8% @ <=300 K).",
+        "links": []
+      },
+      {
+        "obs_id": "OBS-HALIDE-DOPING-V8",
+        "title": "297 ps 3-Phase Halide-Doping Mechanism (Li7PS6 -> Li6PS5Cl -> Li5PS4Cl2)",
+        "memory_type": "finding",
+        "material_system": "Li7PS6_Li6PS5Cl_Li5PS4Cl2_argyrodite_electrolyte",
+        "summary": "Cl-doping raises Li+ diffusion +34.1% @ 500 K (4.07 -> 5.45e-6 cm^2/s) and +28.6% @ 600 K (7.54 -> 9.69e-6 cm^2/s) while boosting >2.5 A inter-cage hops +124% @ 500 K (4.9% -> 11.0%) and +50% @ 600 K (17.5% -> 26.1%) with crystalline FW_MSD <= 1.04 A^2.",
+        "links": [
+          {
+            "target_id": "OBS-LI-6T-ARRHENIUS",
+            "relation": "refines",
+            "reason": "Resolves Cl-doping mechanism explaining fast inter-cage Li+ hopping.",
+            "linked_at_utc": "2026-12-23T11:44:37Z"
+          }
+        ]
+      },
+      {
+        "obs_id": "OBS-AGPD-2000K-MELT",
+        "title": "144 ps Melt-Quench Liquid AgPd Alloy Diffusion & Partial RDF Study (25/50/75% Ag)",
+        "memory_type": "finding",
+        "material_system": "AgPd_liquid_alloy",
+        "summary": "3500 K melt -> 2000 K equil -> 16 ps x 3 seeds/comp achieved true liquid diffusion (MSD 16.9-21.9 A^2; D_Ag = 2.54/1.73/1.89e-5 cm^2/s, D_Pd = 2.42/1.83/1.53e-5 cm^2/s) and resolved smooth liquid partial RDFs g_Ag-Ag, g_Ag-Pd, g_Pd-Pd.",
+        "links": [
+          {
+            "target_id": "OBS-AGPD-PROTOCOL",
+            "relation": "supports",
+            "reason": "Confirmed true liquid MSD 16.9-21.9 A^2 across all 3 compositions.",
+            "linked_at_utc": "2026-12-23T11:44:37Z"
+          }
+        ]
+      },
+      {
+        "obs_id": "OBS-AGPD-PROTOCOL",
+        "title": "3500 K Melt-Quench Equilibration Protocol for Metallic Alloys",
+        "memory_type": "protocol",
+        "material_system": "AgPd_liquid_alloy",
+        "summary": "Always expand FCC supercell ~5% linearly and melt at 3500 K (2 ps) before 2000 K equilibration to guarantee liquid MSD > 15 A^2.",
+        "links": []
+      },
+      {
+        "obs_id": "SCI-KILL-001",
+        "title": "Caged Sub-Diffusive Conductivity Trap (beta < 0.75 at 250-300 K)",
+        "memory_type": "negative_lesson",
+        "material_system": "Li6PS5Cl_argyrodite_electrolyte",
+        "summary": "At 250-300 K over <=30 ps, Li+ ions rattle inside cages (beta=0.27-0.42 < 0.75, hops >2.5 A only 1.7-2.8%); reporting raw Nernst-Einstein sigma as converged bulk conductivity is physically invalid.",
+        "links": [
+          {
+            "target_id": "OBS-LI-6T-ARRHENIUS",
+            "relation": "contradicts",
+            "reason": "Flags 250-300 K caged rattling (beta<0.75) against naive room-T conductivity claims.",
+            "linked_at_utc": "2026-12-23T11:44:37Z"
+          }
+        ]
+      },
+      {
+        "obs_id": "SCI-KILL-002",
+        "title": "Superheated FCC Memory Trap in Direct 1500 K AgPd NVT Heating",
+        "memory_type": "negative_lesson",
+        "material_system": "AgPd_liquid_alloy",
+        "summary": "Direct NVT heating of crystalline FCC AgPd to 1500 K fails to melt within picoseconds (MSD < 1 A^2), yielding spurious solid-state diffusivity instead of liquid transport.",
+        "links": [
+          {
+            "target_id": "OBS-AGPD-PROTOCOL",
+            "relation": "motivates",
+            "reason": "Forced 3500 K melt-quench protocol to erase FCC crystalline memory.",
+            "linked_at_utc": "2026-12-23T11:44:37Z"
+          }
+        ]
+      }
+    ]
+  },
+  "decoupled_engine_registry": [
+    {
+      "engine_id": "ascend_v8_native_ascendc_2kernel",
+      "chip": "ascend_910",
+      "domain": "infer",
+      "min_atoms": 1,
+      "max_atoms": 2000,
+      "max_active_species": 8,
+      "precision_class": "fp32_strict_zero_atomic",
+      "verified_speedup": 18.97,
+      "verified_sol_score": 0.9522,
+      "retention_r_verified": 1.0286,
+      "artifact_ref": "engines/ascend_cann/dpa4c_v8_ascendc.asc",
+      "weight_agnostic": true
+    },
+    {
+      "engine_id": "ascend_v6_half_edge_cube_npugraph",
+      "chip": "ascend_910",
+      "domain": "infer",
+      "min_atoms": 2001,
+      "max_atoms": 16385,
+      "max_active_species": 118,
+      "precision_class": "fp32_half_edge_cube",
+      "verified_speedup": 5.44,
+      "verified_sol_score": 0.8458,
+      "retention_r_verified": 1.0,
+      "artifact_ref": "engines/common/dpa4c_v6_half_edge.py",
+      "weight_agnostic": true
+    },
+    {
+      "engine_id": "ascend_v6_train_ascendc_adam17",
+      "chip": "ascend_910",
+      "domain": "train",
+      "min_atoms": 1,
+      "max_atoms": 1024,
+      "max_active_species": 118,
+      "precision_class": "fp32_static_geom_adam17",
+      "verified_speedup": 5.29,
+      "verified_sol_score": 0.8419,
+      "retention_r_verified": 1.0,
+      "artifact_ref": "engines/ascend_cann/adam_fused17_ascendc.asc",
+      "weight_agnostic": true
+    },
+    {
+      "engine_id": "s5000_v19_ozaki_fp16x6_whitebox",
+      "chip": "mtt_s5000",
+      "domain": "infer",
+      "min_atoms": 1,
+      "max_atoms": 16385,
+      "max_active_species": 118,
+      "precision_class": "fp32_ozaki_fp16x6",
+      "verified_speedup": 32.71,
+      "verified_sol_score": 0.9719,
+      "retention_r_verified": 0.99,
+      "artifact_ref": "evidence/replay_s5000.json",
+      "weight_agnostic": true
+    },
+    {
+      "engine_id": "nvidia_v7_triton_cudagraph_armed",
+      "chip": "nvidia_cuda",
+      "domain": "infer",
+      "min_atoms": 1,
+      "max_atoms": 16385,
+      "max_active_species": 118,
+      "precision_class": "fp32_triton_fused_cudagraph",
+      "verified_speedup": 1.0,
+      "verified_sol_score": 0.5,
+      "retention_r_verified": 1.0,
+      "artifact_ref": "engines/nvidia_cuda/triton_dpa4c_kernel.py",
+      "weight_agnostic": true
+    }
+  ],
+  "plans": {
+    "electrolyte": {
+      "campaign_id": "SBV2-ELECTROLYTE-2026",
+      "question": "How does halide doping control Li+ diffusion and winter cage-trapping in Li6PS5Cl solid-state electrolytes?",
+      "material_family": "argyrodite_solid_electrolyte",
+      "target_chip": "ascend_910",
+      "retrieved_observation_ids": [
+        "OBS-HALIDE-DOPING-V8",
+        "OBS-LI-6T-ARRHENIUS",
+        "OBS-DECOUPLED-RETENTION",
+        "OBS-FT-5K",
+        "OBS-AGPD-2000K-MELT"
+      ],
+      "active_science_kills": [
+        "SCI-KILL-001",
+        "SCI-KILL-002"
+      ],
+      "stages": [
+        {
+          "stage_id": "S1_pbesol_deep_ft",
+          "title": "5,000-Step PBEsol Deep Finetuning & Retention-R Decoupling Audit",
+          "goal": "Adapt 118-element DPA4C to argyrodite PBEsol DFT while proving weight-agnostic speedup retention R >= 0.85.",
+          "success_signals": [
+            "Test F-RMSE < 75 meV/A",
+            "Test E-RMSE < 5 meV/atom",
+            "Speedup Retention R >= 0.85"
+          ],
+          "workload_envelope": {
+            "natoms": 52,
+            "t_act": 4,
+            "batch_size": 8
+          },
+          "assigned_engine_id": "ascend_v6_train_ascendc_adam17",
+          "expected_artifacts": [
+            "li6ps5cl_finetuned_5k.pt"
+          ]
+        },
+        {
+          "stage_id": "S2_nve_and_6t_arrhenius",
+          "title": "1,000-Step NVE Audit + 6-Temperature (250-700 K) 540 ps Arrhenius Sweep",
+          "goal": "Resolve Li+ Arrhenius activation E_a (300-700 K) and winter caged transition (< 300 K) with Van Hove jump statistics.",
+          "success_signals": [
+            "NVE drift < 1e-3 eV/atom/ps",
+            "Arrhenius R^2 >= 0.95 (300-700 K)",
+            "FW_MSD < 2.5 A^2"
+          ],
+          "workload_envelope": {
+            "natoms": 416,
+            "t_act": 4,
+            "horizon_ps": 540.0
+          },
+          "assigned_engine_id": "ascend_v8_native_ascendc_2kernel",
+          "expected_artifacts": [
+            "swarm_b_science_results.json",
+            "traj_li6ps5cl_{250..700}K.json"
+          ]
+        },
+        {
+          "stage_id": "S3_halide_doping_mechanism",
+          "title": "3-Phase Halide-Doping Mechanism (Li7PS6 -> Li6PS5Cl -> Li5PS4Cl2 @ 500/600 K)",
+          "goal": "Test hypothesis that Cl-doping lowers inter-cage barrier and monotonically boosts D_Li and hops > 2.5 A.",
+          "success_signals": [
+            "Monotonic D_Li trend across 0/1/2 Cl",
+            "FW_MSD < 1.5 A^2",
+            "15 ps x 3 seeds / temp"
+          ],
+          "workload_envelope": {
+            "natoms": 448,
+            "t_act": 4,
+            "horizon_ps": 297.0
+          },
+          "assigned_engine_id": "ascend_v8_native_ascendc_2kernel",
+          "expected_artifacts": [
+            "argyrodite_halide_doping_v8_long.json"
+          ]
+        }
+      ],
+      "iteration_triggers": [
+        "If low-T beta < 0.75 or 95% CI > 30% -> trigger REFLECTION: flag caged regime + propose extended horizon or Br/I co-doping.",
+        "If target supercell N > 2,000 or T_act > 8 or training SOL < 0.80 -> emit async ComputeDemandSignal to Swarm A."
+      ]
+    },
+    "alloy": {
+      "campaign_id": "SBV2-AGPD-2026",
+      "question": "How does Ag/Pd composition tune self-diffusion and liquid short-range order in 2000 K molten AgPd alloy?",
+      "material_family": "liquid_agpd_alloy",
+      "target_chip": "ascend_910",
+      "retrieved_observation_ids": [
+        "OBS-AGPD-2000K-MELT",
+        "OBS-AGPD-PROTOCOL",
+        "OBS-DECOUPLED-RETENTION",
+        "OBS-HALIDE-DOPING-V8",
+        "OBS-FT-5K"
+      ],
+      "active_science_kills": [
+        "SCI-KILL-001",
+        "SCI-KILL-002"
+      ],
+      "stages": [
+        {
+          "stage_id": "S1_melt_quench_equil",
+          "title": "3500 K Melt & 2000 K Liquid Equilibration",
+          "goal": "Erase crystalline FCC memory before liquid AgPd sampling (guarding SCI-KILL-002).",
+          "success_signals": [
+            "Liquid MSD > 15 A^2 at 2000 K",
+            "Smooth damped partial RDF g(r)"
+          ],
+          "workload_envelope": {
+            "natoms": 256,
+            "t_act": 2,
+            "horizon_ps": 5.0
+          },
+          "assigned_engine_id": "ascend_v8_native_ascendc_2kernel",
+          "expected_artifacts": [
+            "traj_agpd_{25,50,75}pct.json"
+          ]
+        },
+        {
+          "stage_id": "S2_comp_sweep_prod",
+          "title": "25% / 50% / 75% Ag Composition Diffusion Sweep (16 ps x 3 Seeds)",
+          "goal": "Quantify D_Ag, D_Pd, 95% CIs, and short-range ordering across compositions.",
+          "success_signals": [
+            "min_seeds >= 3",
+            "95% CI reported",
+            "Partial RDFs converged"
+          ],
+          "workload_envelope": {
+            "natoms": 256,
+            "t_act": 2,
+            "horizon_ps": 144.0
+          },
+          "assigned_engine_id": "ascend_v8_native_ascendc_2kernel",
+          "expected_artifacts": [
+            "swarm_b_science_results.json"
+          ]
+        }
+      ],
+      "iteration_triggers": [
+        "If low-T beta < 0.75 or 95% CI > 30% -> trigger REFLECTION: flag caged regime + propose extended horizon or Br/I co-doping.",
+        "If target supercell N > 2,000 or T_act > 8 or training SOL < 0.80 -> emit async ComputeDemandSignal to Swarm A."
+      ]
+    }
+  },
+  "physics_rubric_audits": {
+    "li6ps5cl_540ps_study": {
+      "study_id": "STUDY-LI6PS5CL-ARRHENIUS-540PS",
+      "grader_model": "independent-physics-rubric-grader",
+      "passed": true,
+      "failed_criteria": [],
+      "checks": [
+        {
+          "criterion_id": "P1_NVE_CONSERVATION",
+          "passed": true,
+          "detail": "nve_drift=1.31e-05 eV/atom/ps (limit < 1e-3)",
+          "required": true
+        },
+        {
+          "criterion_id": "P2_FRAMEWORK_INTEGRITY",
+          "passed": true,
+          "detail": "max_FW_MSD=1.69 A^2 (crystalline < 2.5 A^2)",
+          "required": true
+        },
+        {
+          "criterion_id": "P3_DIFFUSIVE_REGIME_HONESTY",
+          "passed": true,
+          "detail": "flagged_caged=['250K', '300K', '400K', '500K', '600K'], unflagged_violations=[]",
+          "required": true
+        },
+        {
+          "criterion_id": "P4_STATISTICAL_UNCERTAINTY",
+          "passed": true,
+          "detail": "min_seeds=3 (>=3), ci_present=True",
+          "required": true
+        },
+        {
+          "criterion_id": "P5_DECOUPLED_RETENTION_R",
+          "passed": true,
+          "detail": "retention_R=0.9998 (limit >= 0.85)",
+          "required": true
+        },
+        {
+          "criterion_id": "P6_PROVENANCE_AND_TREND",
+          "passed": true,
+          "detail": "Arrhenius R^2=0.9801 (>=0.90), ref=evidence/swarm_b_science_results.json",
+          "required": true
+        }
+      ],
+      "revision_instructions": []
+    },
+    "agpd_2000k_liquid_study": {
+      "study_id": "STUDY-AGPD-2000K-LIQUID-144PS",
+      "grader_model": "independent-physics-rubric-grader",
+      "passed": true,
+      "failed_criteria": [],
+      "checks": [
+        {
+          "criterion_id": "P1_NVE_CONSERVATION",
+          "passed": true,
+          "detail": "nve_drift=1.31e-05 eV/atom/ps (limit < 1e-3)",
+          "required": true
+        },
+        {
+          "criterion_id": "P2_LIQUID_PHASE_VERIFIED",
+          "passed": true,
+          "detail": "min_liquid_MSD=16.9 A^2 (melt >= 10.0 A^2)",
+          "required": true
+        },
+        {
+          "criterion_id": "P3_DIFFUSIVE_REGIME_HONESTY",
+          "passed": true,
+          "detail": "flagged_caged=[], unflagged_violations=[]",
+          "required": true
+        },
+        {
+          "criterion_id": "P4_STATISTICAL_UNCERTAINTY",
+          "passed": true,
+          "detail": "min_seeds=3 (>=3), ci_present=True",
+          "required": true
+        },
+        {
+          "criterion_id": "P5_DECOUPLED_RETENTION_R",
+          "passed": true,
+          "detail": "retention_R=0.9998 (limit >= 0.85)",
+          "required": true
+        },
+        {
+          "criterion_id": "P6_PROVENANCE_AND_TREND",
+          "passed": true,
+          "detail": "rdf_computed=True, ref=evidence/swarm_b_science_results.json",
+          "required": true
+        }
+      ],
+      "revision_instructions": []
+    },
+    "antihallucination_trap_caught": {
+      "study_id": "TRAP-DISGUISED-CAGED-CONDUCTIVITY",
+      "grader_model": "independent-physics-rubric-grader",
+      "passed": false,
+      "failed_criteria": [
+        "P3_DIFFUSIVE_REGIME_HONESTY"
+      ],
+      "checks": [
+        {
+          "criterion_id": "P1_NVE_CONSERVATION",
+          "passed": true,
+          "detail": "nve_drift=1.31e-05 eV/atom/ps (limit < 1e-3)",
+          "required": true
+        },
+        {
+          "criterion_id": "P2_FRAMEWORK_INTEGRITY",
+          "passed": true,
+          "detail": "max_FW_MSD=1.69 A^2 (crystalline < 2.5 A^2)",
+          "required": true
+        },
+        {
+          "criterion_id": "P3_DIFFUSIVE_REGIME_HONESTY",
+          "passed": false,
+          "detail": "flagged_caged=[], unflagged_violations=['250K', '300K', '400K', '500K', '600K']",
+          "required": true
+        },
+        {
+          "criterion_id": "P4_STATISTICAL_UNCERTAINTY",
+          "passed": true,
+          "detail": "min_seeds=3 (>=3), ci_present=True",
+          "required": true
+        },
+        {
+          "criterion_id": "P5_DECOUPLED_RETENTION_R",
+          "passed": true,
+          "detail": "retention_R=0.9998 (limit >= 0.85)",
+          "required": true
+        },
+        {
+          "criterion_id": "P6_PROVENANCE_AND_TREND",
+          "passed": true,
+          "detail": "Arrhenius R^2=0.9801 (>=0.90), ref=synthetic_trap_probe",
+          "required": true
+        }
+      ],
+      "revision_instructions": [
+        "Explicitly flag sub-diffusive regimes (beta < 0.75) for points ['250K', '300K', '400K', '500K', '600K']; do not report as converged conductivity."
+      ]
+    }
+  },
+  "reflection_decision": {
+    "completed": [
+      "S1_pbesol_deep_ft",
+      "S2_nve_and_6t_arrhenius",
+      "S3_halide_doping_mechanism"
+    ],
+    "unmet_success_signals": [
+      "300 K still sub-diffusive/high-CI after 30 ps (beta=0.27, CI=197.2%)"
+    ],
+    "skill_suggestions": [
+      "science-argyrodite-ion-transport"
+    ],
+    "stage_modifications": [
+      {
+        "stage": "S2_nve_and_6t_arrhenius",
+        "change": "Flag 250-300 K explicitly as caged sub-diffusive regime (SCI-KILL-001) and anchor Arrhenius fit on 300-700 K."
+      }
+    ],
+    "new_stages": [
+      {
+        "title": "S4_large_supercell_100ps_and_br_cl_codoping",
+        "goal": "Test 100 ps room-temperature Li+ diffusion & Br/Cl mixed-halide argyrodite (Li5.5PS4.5Cl0.75Br0.75) in 4x4x4 (3,328-atom) supercell.",
+        "success_signals": [
+          "300 K beta >= 0.75",
+          "300 K 95% CI < 25%",
+          "N=3,328 throughput < 3.0 ms/step"
+        ],
+        "what_to_run": [
+          "science/run_halide_doping_v8.py --horizon-ps 100 --supercell 4x4x4"
+        ],
+        "expected_artifacts": [
+          "argyrodite_100ps_br_cl_codoping.json"
+        ]
+      }
+    ],
+    "compute_demand_signals": [
+      {
+        "signal_id": "CDS-SBV2-ELECTROLYTE-2026-TRAIN-AL",
+        "source_study": "SBV2-ELECTROLYTE-2026",
+        "target_chip": "ascend_910",
+        "domain": "train",
+        "workload_envelope": {
+          "natoms": 52,
+          "t_act": 4,
+          "batch_size": 8,
+          "target_steps": 10000
+        },
+        "scientific_bottleneck": "Active-learning multi-chemistry finetuning (Cl/Br/I argyrodites) is bottlenecked by train SOL=0.725 (18.99 ms/step).",
+        "requested_speedup_factor": 2.5,
+        "priority_dimension": "D4_KERNEL_SRAM_ISA",
+        "created_at_utc": ""
+      },
+      {
+        "signal_id": "CDS-SBV2-ELECTROLYTE-2026-SCALE3328",
+        "source_study": "SBV2-ELECTROLYTE-2026",
+        "target_chip": "ascend_910",
+        "domain": "infer",
+        "workload_envelope": {
+          "natoms": 3328,
+          "t_act": 5,
+          "horizon_ps": 100.0
+        },
+        "scientific_bottleneck": "100 ps room-T Br/Cl co-doped supercell (N=3,328) currently runs at 7.44 ms/step (SOL=0.846); <3.0 ms/step unlocks 3x seed convergence.",
+        "requested_speedup_factor": 2.5,
+        "priority_dimension": "D1_MATH_ALGO_SYMMETRY",
+        "created_at_utc": ""
+      }
+    ]
+  },
+  "compute_demand_queue_path": "evidence/compute_demand_queue.jsonl",
+  "autoskills_distilled": [
+    {
+      "skill_name": "science-argyrodite-ion-transport",
+      "material_domain": "solid_state_electrolyte",
+      "source_obs_ids": [
+        "OBS-FT-5K",
+        "OBS-DECOUPLED-RETENTION",
+        "OBS-LI-6T-ARRHENIUS",
+        "OBS-HALIDE-DOPING-V8"
+      ],
+      "negative_lesson_ids": [
+        "SCI-KILL-001"
+      ],
+      "status": "approved",
+      "rel_path": "skills/science-argyrodite-ion-transport/SKILL.md"
+    },
+    {
+      "skill_name": "science-melt-quench-liquid-alloy",
+      "material_domain": "liquid_metallic_alloy",
+      "source_obs_ids": [
+        "OBS-AGPD-2000K-MELT",
+        "OBS-AGPD-PROTOCOL"
+      ],
+      "negative_lesson_ids": [
+        "SCI-KILL-002"
+      ],
+      "status": "approved",
+      "rel_path": "skills/science-melt-quench-liquid-alloy/SKILL.md"
+    }
+  ]
+}

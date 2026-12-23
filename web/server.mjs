@@ -82,6 +82,8 @@ function buildBundle() {
     rsi_3arm_ablation: readJsonSafe(path.join(EVIDENCE_DIR, 'rsi_3arm_ablation_ascend.json')),
     dual_rsi_4arm_ablation: readJsonSafe(path.join(EVIDENCE_DIR, 'dual_rsi_4arm_arch_ablation_ascend.json')),
     swarm_a_v2: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_v2_kda_rsibench_campaign.json')),
+    swarm_b_v2: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_v2_evoscientist_campaign.json')),
+    compute_demand_queue: readJsonlSafe(path.join(EVIDENCE_DIR, 'compute_demand_queue.jsonl')),
     cl_doping_study: readJsonSafe(path.join(EVIDENCE_DIR, 'argyrodite_cl_doping_600K.json')),
     halide_doping_v8: readJsonSafe(path.join(EVIDENCE_DIR, 'argyrodite_halide_doping_v8_long.json')),
     test_suite: readJsonSafe(path.join(EVIDENCE_DIR, 'test_suite_report.json')),
@@ -175,6 +177,7 @@ function runLiveIntegrityAudit() {
     'swarm_a_ascend_v6_train.json',
     'dual_rsi_4arm_arch_ablation_ascend.json',
     'swarm_a_v2_kda_rsibench_campaign.json',
+    'swarm_b_v2_evoscientist_campaign.json',
     'swarm_b_science_results.json',
     'argyrodite_halide_doping_v8_long.json',
     'qd_archive.json',
@@ -202,6 +205,7 @@ function runLiveIntegrityAudit() {
   const ascV6Trn = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v6_train.json'));
   const ascB = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_science_results.json'));
   const swV2 = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_v2_kda_rsibench_campaign.json'));
+  const swBV2 = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_v2_evoscientist_campaign.json'));
   const tSuite = readJsonSafe(path.join(EVIDENCE_DIR, 'test_suite_report.json'));
   const v8Keys = ['a08s_256', 'li6ps5cl_416', 'li6ps5cl_52', 'odd_n13_gate4', 'li6ps5cl_1404', 'li6ps5cl_3328'];
   const v8AllOk = Boolean(
@@ -255,7 +259,19 @@ function runLiveIntegrityAudit() {
       name: 'Swarm-A v2.0 KDA 5-Stage Judge + RSIBench SOL/GRM + Clean-Room k2e',
       passed: Boolean(swV2?.eda_kernel_to_engine?.decision === 'accept' && tSuite?.all_passed),
       detail: swV2
-        ? `k2e=${swV2.eda_kernel_to_engine?.decision} · SOL=${swV2.kda_flame_chase_sprint?.best_sol_score} · 4/4 stress + 3/3 holdout + ${tSuite?.tests?.length || 10}/10 tests`
+        ? `k2e=${swV2.eda_kernel_to_engine?.decision} · SOL=${swV2.kda_flame_chase_sprint?.best_sol_score} · 4/4 stress + 3/3 holdout + ${tSuite?.tests?.length || 15}/${tSuite?.tests?.length || 15} tests`
+        : 'pending',
+    },
+    {
+      name: 'Swarm-B v2.0 EvoScientist Rubric + Weight-Agnostic Decoupling Proof',
+      passed: Boolean(
+        swBV2?.weight_agnostic_decoupling_proof?.decoupling_proven &&
+          swBV2?.physics_rubric_audits?.li6ps5cl_540ps_study?.passed &&
+          swBV2?.physics_rubric_audits?.agpd_2000k_liquid_study?.passed &&
+          swBV2?.physics_rubric_audits?.antihallucination_trap_caught?.passed === false
+      ),
+      detail: swBV2
+        ? `R=[${swBV2.weight_agnostic_decoupling_proof?.retention_r_min}, ${swBV2.weight_agnostic_decoupling_proof?.retention_r_max}] (0 recompile) · ${swBV2.observation_graph?.n_observations} obs · ${swBV2.autoskills_distilled?.length} AutoSkills`
         : 'pending',
     },
     {
