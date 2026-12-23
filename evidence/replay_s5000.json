@@ -1,0 +1,328 @@
+{
+  "schema_version": "evomatter.replay.v1",
+  "generated_at_utc": "2026-12-23T00:34:45.924Z",
+  "hardware": {
+    "vendor": "Moore Threads",
+    "chip": "MTT S5000",
+    "arch": "mp_31",
+    "vram_gb": 80,
+    "peak_fp32_tflops": 22.84
+  },
+  "model": {
+    "architecture": "dpa4c",
+    "checkpoint_sha256": "f894ac16adfb7f5030d4fe4e2849db6c608f9c7074badfafb4a50c9b9afed00a",
+    "ntypes": 118,
+    "rcut_angstrom": 6
+  },
+  "provenance": "Extracted verbatim from official Playground cloud evaluations on challenge dpa-mtt-s5000-400f6b3d",
+  "milestones": [
+    {
+      "step": 0,
+      "version": "v0-starter",
+      "attempt_id": null,
+      "eval_id": "baseline_t4r4_unmodified",
+      "timestamp_utc": "2026-12-11T00:00:00Z",
+      "label": "Unmodified Official T4-r4 PyTorch/DeePMD Starter Baseline",
+      "speedup_total": 1,
+      "speedup_train": 1,
+      "speedup_infer": 1,
+      "app_total_score": 95.3023,
+      "eligible": true,
+      "speedup_detail": {
+        "train": {
+          "A01": 1,
+          "A08": 1,
+          "G06": 1
+        },
+        "infer": {
+          "A01_L": 1,
+          "A01_M": 1,
+          "A01_S": 1,
+          "A08_L": 1,
+          "A08_M": 1,
+          "A08_S": 1,
+          "G06_L": 1,
+          "G06_M": 1,
+          "G06_S": 1
+        }
+      },
+      "l1_changes": [
+        "Baseline reference PyTorch eager execution"
+      ],
+      "l2_changes": [
+        "Initial profiling baseline"
+      ],
+      "l3_changes": [
+        "Human-initiated baseline check"
+      ]
+    },
+    {
+      "step": 1,
+      "version": "v5",
+      "attempt_id": 160423,
+      "eval_id": "eval_dpa_20261214_97f19d2617",
+      "timestamp_utc": "2026-12-13T23:15:16Z",
+      "submitted_at_utc": "2026-12-13T16:10:34Z",
+      "label": "Phase A Static Precompute + PyTorch Vectorized Analytic Double-Backward",
+      "speedup_total": 59.7472,
+      "speedup_train": 219.3721,
+      "speedup_infer": 16.2725,
+      "app_total_score": 95.3023,
+      "eligible": true,
+      "speedup_detail": {
+        "infer": {
+          "A01_L": 17.0869,
+          "A01_M": 14.214,
+          "A01_S": 16.1837,
+          "A08_L": 15.9348,
+          "A08_M": 14.1626,
+          "A08_S": 20.0088,
+          "G06_L": 12.1762,
+          "G06_M": 16.3413,
+          "G06_S": 22.6525
+        },
+        "train": {
+          "A01": 187.743,
+          "A08": 236.1564,
+          "G06": 238.1116
+        }
+      },
+      "l1_changes": [
+        "Static training neighbor graph & geometry precompute (HBM-resident)",
+        "Analytic double-backward eliminating 2nd-order autograd graph",
+        "Initial fused inference kernels"
+      ],
+      "l2_changes": [
+        "Baseline roofline profiling & separation of training vs inference bottlenecks"
+      ],
+      "l3_changes": [
+        "Single-agent iterative optimization loop (Swarm v0.5)"
+      ]
+    },
+    {
+      "step": 2,
+      "version": "v11",
+      "attempt_id": 165755,
+      "eval_id": "eval_dpa_20261216_3ec4c4409c",
+      "timestamp_utc": "2026-12-16T09:23:40Z",
+      "submitted_at_utc": "2026-12-15T18:07:47Z",
+      "label": "Native MUSA C++ Kernels + MUSAGraph K=500 Unroll + Half-Edge MD",
+      "speedup_total": 104.1,
+      "speedup_train": 482.8918,
+      "speedup_infer": 22.4415,
+      "app_total_score": 95.3023,
+      "eligible": true,
+      "speedup_detail": {
+        "infer": {
+          "A01_L": 24.2395,
+          "A01_M": 23.5684,
+          "A01_S": 20.6057,
+          "A08_L": 23.4659,
+          "A08_M": 22.6007,
+          "A08_S": 24.9873,
+          "G06_L": 19.8529,
+          "G06_M": 20.9802,
+          "G06_S": 22.2184
+        },
+        "train": {
+          "A01": 429.2859,
+          "A08": 534.0866,
+          "G06": 491.124
+        }
+      },
+      "l1_changes": [
+        "Native zero-spill MUSA C++ training & inference kernels",
+        "MUSAGraph replay K=500 amortizing host launch floor",
+        "Half-edge neighbor traversal for large MD systems"
+      ],
+      "l2_changes": [
+        "Introduced paired same-GPU ABBA benchmarking protocol",
+        "Formalized Empirical Kill Ledger to eliminate dead-end retries"
+      ],
+      "l3_changes": [
+        "Multi-worktree parallel agents (Swarm v1.0: 4-6 workers)"
+      ]
+    },
+    {
+      "step": 3,
+      "version": "v13",
+      "attempt_id": 168795,
+      "eval_id": "eval_dpa_20261218_ffc524fffb",
+      "timestamp_utc": "2026-12-18T16:42:34Z",
+      "submitted_at_utc": "2026-12-18T10:49:45Z",
+      "label": "4-Op FMA Newton-Raphson Bit-Exact Adam + Zero-Spill Production Gate",
+      "speedup_total": 107.6319,
+      "speedup_train": 489.5269,
+      "speedup_infer": 23.6649,
+      "app_total_score": 95.3023,
+      "eligible": true,
+      "speedup_detail": {
+        "infer": {
+          "A01_L": 25.6355,
+          "A01_M": 23.6484,
+          "A01_S": 21.9847,
+          "A08_L": 24.1916,
+          "A08_M": 23.0186,
+          "A08_S": 24.4339,
+          "G06_L": 20.4774,
+          "G06_M": 22.8669,
+          "G06_S": 27.4137
+        },
+        "train": {
+          "A01": 404.9185,
+          "A08": 616.8472,
+          "G06": 469.6608
+        }
+      },
+      "l1_changes": [
+        "Train-H1 branchless 4-op FMA polish (-8.8 us bit-exact)",
+        "Strict zero-spill & banned-MIR automated static audits"
+      ],
+      "l2_changes": [
+        "Automated pre-ABBA static compiler/ELF gate rejecting spills before GPU spend"
+      ],
+      "l3_changes": [
+        "Added dedicated Independent Verifier & Integrator roles (Swarm v1.5)"
+      ]
+    },
+    {
+      "step": 4,
+      "version": "v17",
+      "attempt_id": 171037,
+      "eval_id": "eval_dpa_20261219_0c093034fa",
+      "timestamp_utc": "2026-12-19T17:34:19Z",
+      "submitted_at_utc": "2026-12-19T12:33:28Z",
+      "label": "Fused K12 Inference + Native v6/v7 Multi-Launch Training Pipeline",
+      "speedup_total": 123.0025,
+      "speedup_train": 527.7219,
+      "speedup_infer": 28.6697,
+      "app_total_score": 95.3023,
+      "eligible": true,
+      "speedup_detail": {
+        "infer": {
+          "A01_L": 27.5639,
+          "A01_M": 29.0494,
+          "A01_S": 24.1846,
+          "A08_L": 29.8562,
+          "A08_M": 29.3266,
+          "A08_S": 29.5539,
+          "G06_L": 26.9994,
+          "G06_M": 27.9389,
+          "G06_S": 34.6187
+        },
+        "train": {
+          "A01": 438.5722,
+          "A08": 655.0625,
+          "G06": 511.5539
+        }
+      },
+      "l1_changes": [
+        "Fused K12 descriptor+radial kernel for G06-L/M-tier",
+        "Native v7 multi-launch training eliminating global spinlock barriers",
+        "FP64 global E/V accumulator isolation with FP32 SFU fast-math"
+      ],
+      "l2_changes": [
+        "Mega-batch parallel compilation (4-8 arms/job) with per-arm fault isolation",
+        "Strict G06 dual-seed 120k accuracy gate after rollback incident"
+      ],
+      "l3_changes": [
+        "Orthogonal 9-seat swarm split: 6 GPU specialists + ISA Oracle + Integrator + Verifier (Swarm v2.0)"
+      ]
+    },
+    {
+      "step": 5,
+      "version": "v18",
+      "attempt_id": 173327,
+      "eval_id": "eval_dpa_20261220_ce9cfd2990",
+      "timestamp_utc": "2026-12-20T20:55:25Z",
+      "submitted_at_utc": "2026-12-20T15:41:22Z",
+      "label": "BF16/TF32 Tensor-Core Backmix + 0-Barrier Readout + S-Tier I/O Overlap",
+      "speedup_total": 130.75,
+      "speedup_train": 580.998,
+      "speedup_infer": 29.4245,
+      "app_total_score": 95.3023,
+      "eligible": true,
+      "speedup_detail": {
+        "infer": {
+          "A01_L": 34.1086,
+          "A01_M": 27.0839,
+          "A01_S": 23.219,
+          "A08_L": 33.1733,
+          "A08_M": 27.2926,
+          "A08_S": 28.9662,
+          "G06_L": 29.7095,
+          "G06_M": 27.592,
+          "G06_S": 35.8555
+        },
+        "train": {
+          "A01": 471.7467,
+          "A08": 785.5795,
+          "G06": 529.2061
+        }
+      },
+      "l1_changes": [
+        "3-launch BF16 backmix + 1-wave B4 on A08 (785.6x cloud)",
+        "Deterministic int32 4-bin F_SELF on A01 (471.7x cloud)",
+        "Compliant S-tier MD I/O overlap preserving os.fsync()"
+      ],
+      "l2_changes": [
+        "Cross-pillar Roofline bottleneck reallocation prioritizing lowest-GM sub-items"
+      ],
+      "l3_changes": [
+        "Pure-model homogeneous swarm with zero-overlap worktree locking (Swarm v2.5)"
+      ]
+    },
+    {
+      "step": 6,
+      "version": "v19",
+      "attempt_id": 174184,
+      "eval_id": "eval_dpa_20261221_f0c95f1519",
+      "timestamp_utc": "2026-12-22T05:42:21Z",
+      "submitted_at_utc": "2026-12-21T08:18:42Z",
+      "label": "Ozaki fp16x6 SQMMA Inference + 644/644 Zero-Spill Whitebox Final",
+      "speedup_total": 141.4925,
+      "speedup_train": 612.1185,
+      "speedup_infer": 32.7063,
+      "app_total_score": 95.3023,
+      "eligible": true,
+      "speedup_detail": {
+        "infer": {
+          "A01_L": 36.5716,
+          "A01_M": 29.0384,
+          "A01_S": 26.6265,
+          "A08_L": 36.2925,
+          "A08_M": 29.3852,
+          "A08_S": 30.0942,
+          "G06_L": 35.6947,
+          "G06_M": 34.9239,
+          "G06_S": 37.8526
+        },
+        "train": {
+          "A01": 487.5597,
+          "A08": 781.9717,
+          "G06": 601.5721
+        }
+      },
+      "l1_changes": [
+        "Exact 3-slice 6-term Ozaki fp16x6 matrix acceleration in inference (+11.2% infer GM: 29.42x -> 32.71x)",
+        "G06 training breakthrough (529.2x -> 601.6x cloud) passing strict dual-seed 120k gate",
+        "644/644 zero-spill whitebox build verified by single-card 4-leg ABBA cloud-mimic (146.59x vs 141.49x real cloud)"
+      ],
+      "l2_changes": [
+        "Single-card 4-leg ABBA cloud-mimic calibration explaining dev-vs-cloud denominator scaling to 3.5%"
+      ],
+      "l3_changes": [
+        "10-seat Swarm v3.0 adding dedicated Train ISA Oracle + rolling freeze-and-certify pipeline"
+      ]
+    }
+  ],
+  "single_card_cloud_mimic_validation": {
+    "version": "v19",
+    "s_total_cloud_mimic": 146.5862,
+    "i_cloud_mimic": 34.4778,
+    "t_cloud_mimic": 623.2279,
+    "s_total_real_cloud": 141.4925,
+    "prediction_error_pct": 3.6,
+    "elapsed_s": 6948.665
+  }
+}

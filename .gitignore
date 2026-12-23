@@ -1,0 +1,32 @@
+# Python / Node / OS artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+node_modules/
+.next/
+dist/
+.DS_Store
+Thumbs.db
+
+# Large datasets, model checkpoints & raw MD trajectories (keep manifests/metadata in git)
+data/
+*.pt
+*.pt2
+*.pth
+*.ckpt
+*.tar.gz
+*.zip
+*.npz
+*.lammpstrj
+*.dump
+
+# Secrets & local configs (NEVER commit)
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+tokens*.json
+.evomatter_prompts/
