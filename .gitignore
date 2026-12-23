@@ -4,6 +4,7 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+.runs/
 node_modules/
 .next/
 dist/

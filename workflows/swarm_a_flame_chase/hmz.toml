@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "swarm_a_flame_chase"
+name = "Swarm A — Fork + Dual-Model Flame-Chase"
+description = "KDA flame_chase + prefix-shared agent.fork() worktrees + EvoKernel KB/Kill hooks + on_stop parity gate + EnvPool + read-only Review."
+
+[entries.swarm_a_flame_chase]
+function = "__init__:swarm_a_flame_chase"
+name = "Swarm A Flame-Chase Sprint"
+description = "Run cross-chip optimization sprint with immutable judge fence, parallel D1..D5 forks, dual-model flame-chase, and cross-model review."

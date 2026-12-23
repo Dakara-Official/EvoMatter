@@ -1,0 +1,5 @@
+format = "0"
+type = "flowverse"
+name = "EvoMatter Dual-RSI Flowverse"
+description = "KDA x RSIBench-Infra x EvoScientist Humanize workflows for Cross-Chip AI Infra (Swarm A), Autonomous Material Science (Swarm B), Dual-Swarm ROI Coordination, and L3 Meta-Evolution."
+flows = "."

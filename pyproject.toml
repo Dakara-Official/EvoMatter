@@ -1,0 +1,32 @@
+[project]
+name = "evomatter"
+version = "3.0.0"
+description = "KDA x RSIBench-Infra x Humanize Dual-Swarm Self-Evolving AI Platform for Cross-Chip AI Infra and Autonomous Material Science."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2.0",
+]
+
+[project.scripts]
+evomatter = "evomatter.cli:main"
+accel-run = "evomatter.accel_run:main"
+
+[dependency-groups]
+host = ["hmz>=0.4.5"]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/evomatter"]
+
+[tool.uv.dependency-groups]
+host = {requires-python = ">=3.13"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]

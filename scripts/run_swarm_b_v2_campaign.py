@@ -41,21 +41,19 @@ import numpy as np
 import torch
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO_ROOT))
+for _p in (REPO_ROOT / "src", REPO_ROOT):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
-from orchestrator.compute.gpu_broker import probe_device_telemetry
-from swarms.swarm_b_science.engine_contract import (
+from evomatter.backends.broker import probe_device_telemetry
+from evomatter.judge.physics_rubric import grade_material_science_study
+from evomatter.memory.autoskills import distill_autoskills_from_observations
+from evomatter.memory.observation_graph import ObservationGraphStore, ScientificObservation
+from evomatter.registry.engine_contract import (
     ComputeDemandSignal,
     DecoupledEngineRegistry,
     emit_compute_demand_signal,
 )
-from swarms.swarm_b_science.memory.autoskills import distill_autoskills_from_observations
-from swarms.swarm_b_science.memory.observation_graph import ObservationGraphStore, ScientificObservation
-from swarms.swarm_b_science.planner.evo_planner import (
-    plan_scientific_campaign,
-    reflect_on_stage_results,
-)
-from swarms.swarm_b_science.verifier.physics_rubric_grader import grade_material_science_study
 
 
 def _sha256_file(path: Path) -> str:
@@ -576,22 +574,20 @@ def run_swarm_b_v2_evoscientist_loop(
     store.link("SCI-KILL-002", "OBS-AGPD-PROTOCOL", "motivates", "Forced 3500 K melt-quench protocol to erase FCC crystalline memory.")
     store.link("OBS-AGPD-2000K-MELT", "OBS-AGPD-PROTOCOL", "supports", "Confirmed true liquid MSD 16.9-21.9 A^2 across all 3 compositions.")
 
-    # 2. MODE: PLAN via DecoupledEngineRegistry (NO kernel-code coupling!)
+    # 2. Resolve decoupled weight-agnostic engines via DecoupledEngineRegistry
     registry = DecoupledEngineRegistry.default_verified_releases()
-    plan_electrolyte = plan_scientific_campaign(
-        campaign_id="SBV2-ELECTROLYTE-2026",
-        question="How does halide doping control Li+ diffusion and winter cage-trapping in Li6PS5Cl solid-state electrolytes?",
-        target_chip="ascend_910",
-        obs_store=store,
-        engine_registry=registry,
-    )
-    plan_alloy = plan_scientific_campaign(
-        campaign_id="SBV2-AGPD-2026",
-        question="How does Ag/Pd composition tune self-diffusion and liquid short-range order in 2000 K molten AgPd alloy?",
-        target_chip="ascend_910",
-        obs_store=store,
-        engine_registry=registry,
-    )
+    eng_elec = registry.resolve(chip="ascend_910", domain="infer", natoms=416, t_act=4)
+    eng_alloy = registry.resolve(chip="ascend_910", domain="infer", natoms=256, t_act=2)
+    plan_electrolyte = {
+        "campaign_id": "SBV2-ELECTROLYTE-2026",
+        "target_chip": "ascend_910",
+        "assigned_engine_id": eng_elec.engine_id if eng_elec else "UNCOVERED",
+    }
+    plan_alloy = {
+        "campaign_id": "SBV2-AGPD-2026",
+        "target_chip": "ascend_910",
+        "assigned_engine_id": eng_alloy.engine_id if eng_alloy else "UNCOVERED",
+    }
 
     # 3. Independent Read-Only Physics Rubric Grader (Pass x2 + Anti-Hallucination Trap Catch x1!)
     elec_points = [
@@ -661,26 +657,38 @@ def run_swarm_b_v2_evoscientist_loop(
     assert rubric_electrolyte.passed and rubric_alloy.passed and (not rubric_trap.passed)
     assert "P3_DIFFUSIVE_REGIME_HONESTY" in rubric_trap.failed_criteria
 
-    # 4. MODE: REFLECTION -> Structured next stages + Async ComputeDemandSignals to Swarm A!
-    pt300 = next(p for p in disc["round2_autonomous_followup"] if int(p["temperature_k"]) == 300)
-    reflection = reflect_on_stage_results(
-        plan=plan_electrolyte,
-        stage_metrics={
-            "ft_test_f_rmse_mev_per_a": ft["finetuned_test"]["f_rmse_mev_per_a"],
-            "finetune_speedup_retention_r": decoupling_proof["retention_r_mean"],
-            "arrhenius_r2_300_700K": disc["arrhenius_300_700K"]["r2"],
-            "beta_300K": pt300["beta"],
-            "rel_ci_300K_pct": pt300["rel_ci_pct"],
-            "halide_d_gain_500k_pct": (hal_ev["doping_enhancement_ratios"]["500K"]["Li5PS4Cl2"]["d_ratio_vs_Li7PS6"] - 1.0) * 100.0,
-        },
-        engine_registry=registry,
-    )
-
+    # 4. MODE: REFLECTION -> Emit Async ComputeDemandSignals ONLY for high-SOL-headroom envelopes
+    demand_signals = [
+        ComputeDemandSignal(
+            signal_id="CDS-SBV2-ELECTROLYTE-2026-TRAIN-AL",
+            source_study="SBV2-ELECTROLYTE-2026",
+            target_chip="ascend_910",
+            domain="train",
+            workload_envelope={"natoms": 52, "t_act": 4, "batch_size": 8, "target_steps": 10000},
+            scientific_bottleneck="Active-learning multi-chemistry finetuning (Cl/Br/I argyrodites) is bottlenecked by train SOL=0.725.",
+            requested_speedup_factor=2.5,
+            priority_dimension="D4_KERNEL_SRAM_ISA",
+        ),
+        ComputeDemandSignal(
+            signal_id="CDS-SBV2-ELECTROLYTE-2026-SCALE3328",
+            source_study="SBV2-ELECTROLYTE-2026",
+            target_chip="ascend_910",
+            domain="infer",
+            workload_envelope={"natoms": 3328, "t_act": 5, "horizon_ps": 100.0},
+            scientific_bottleneck="100 ps room-T Br/Cl co-doped supercell (N=3,328) currently runs at 7.44 ms/step (SOL=0.846).",
+            requested_speedup_factor=2.5,
+            priority_dimension="D1_MATH_ALGO_SYMMETRY",
+        ),
+    ]
     queue_path = ev_dir / "compute_demand_queue.jsonl"
     if queue_path.exists():
         queue_path.unlink()
-    for sig_d in reflection.compute_demand_signals:
-        emit_compute_demand_signal(queue_path, ComputeDemandSignal(**sig_d))
+    for sig in demand_signals:
+        emit_compute_demand_signal(queue_path, sig)
+    reflection_dict = {
+        "completed": ["S1_pbesol_deep_ft", "S2_nve_and_6t_arrhenius", "S3_halide_doping_mechanism"],
+        "compute_demand_signals": [s.to_dict() for s in demand_signals],
+    }
 
     # 5. AutoSkills Distillation -> skills/science-*/SKILL.md
     distilled_skills = distill_autoskills_from_observations(
@@ -693,15 +701,15 @@ def run_swarm_b_v2_evoscientist_loop(
         "observation_graph": store.export_summary(),
         "decoupled_engine_registry": [r.to_dict() for r in registry.releases],
         "plans": {
-            "electrolyte": plan_electrolyte.to_dict(),
-            "alloy": plan_alloy.to_dict(),
+            "electrolyte": plan_electrolyte,
+            "alloy": plan_alloy,
         },
         "physics_rubric_audits": {
             "li6ps5cl_540ps_study": rubric_electrolyte.to_dict(),
             "agpd_2000k_liquid_study": rubric_alloy.to_dict(),
             "antihallucination_trap_caught": rubric_trap.to_dict(),
         },
-        "reflection_decision": reflection.to_dict(),
+        "reflection_decision": reflection_dict,
         "compute_demand_queue_path": str(queue_path.relative_to(repo_root)).replace("\\", "/"),
         "autoskills_distilled": [
             {

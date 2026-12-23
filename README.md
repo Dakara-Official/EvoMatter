@@ -38,8 +38,8 @@ Team: **RSI AI for Scientific Discovery**
    - **6-Temperature `Li₆PS₅Cl` Long-Horizon Arrhenius (`540 ps` = `6T × 30 ps × 3 seeds`, `250–700 K`)**: Diffusive `300–700 K` **`R² = 0.9801`**, **`Eₐ = 0.130 eV`**, `Li_MSD = 25.13 Å²` vs crystalline `FW_MSD = 1.69 Å²` at `700 K`, Van Hove hops `> 2.5 Å` rising **`2.8% (250 K) → 48.7% (700 K)`**.
    - **3-Phase Halide-Doping Mechanism via `v8_AscendC` (`297 ps` in `532 s`, `1` graph capture)**: `Li₇PS₆ → Li₆PS₅Cl → Li₅PS₄Cl₂` monotonically boosts $D_{\mathrm{Li}}$ **`+29%` at `600 K`** and **`+34%` at `500 K`** (`+50%–124%` inter-cage hops `> 2.5 Å`) while framework stays crystalline (`0.86–1.04 Å²`).
    - **Melt-Quench Liquid `AgPd` (`2000 K`, `144 ps` = `3 comp × 16 ps × 3 seeds`)**: True liquid diffusivity `D = 1.5–2.5 × 10⁻⁵ cm²/s` (`MSD = 17–22 Å²`) + partial RDF `g(r)` across `25% / 50% / 75% Ag`.
-4. **Unified Humanize (`hmz`) 7-Dimension RSI Flows (`.hmz/flows/`) & `20/20` Automated Verification Suite**:
-   - Production-ready `hmz` project flows: `@local/swarm_a_infra`, `@local/swarm_b_science`, `@local/evomatter_root` (Compute-ROI coordinator + zero-network HTML `Outworlder` `Face`), and `@local/meta_evolution` (L3 Flow-as-Code / Skill / Hook / Nous-Routing with mandatory auto-rollback). See [.hmz/README.md](.hmz/README.md) and `tests/test_hmz_flows.py` (`20/20` tests PASS in `evidence/test_suite_report.json`).
+4. **Unified KDA × RSIBench-Infra × Humanize (`hmz`) Architecture (`src/evomatter/` + `launcher/` + `workflows/`)**:
+   - Installable Python package (`pyproject.toml`) with unified CLIs (`evomatter {tasks,sol,registry,submit,science-grade,roi,distill-skills,audit}` and `accel-run`), KDA-grade physical cell isolation (`launcher/{stage_cells.py, broker.py, launch.py, cellctl.sh}`), and an official **9-Flow Humanize Flowverse** (`workflows/hmz.toml`: 5 Swarm A KDA/RSIBench flows + 2 decoupled Swarm B EvoScientist flows + `dual_swarm_root` with Compute-ROI & zero-network HTML `Outworlder` `Face` + `meta_evolution` with auto-rollback). Verified directly against real `hmz-core` on Python 3.13 + full `16/16` verification suites PASS ([evidence/test_suite_report.json](evidence/test_suite_report.json)).
 5. **NVIDIA CUDA + Custom OpenAI Triton Suite (Chip #3 — Collision-Guarded & Armed)**:
    - Full Fwd + Bwd custom Triton kernels (`engines/nvidia_cuda/triton_dpa4c_kernel.py`), 6-gate ABBA harness (`swarm_a_nvidia_triton_bench.py`), and 1-command headless runner (`scripts/run_colab_h100.mjs`) ready for immediate execution once sibling Colab slot `infini-g4` frees up.
 
@@ -58,46 +58,40 @@ See [docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md) for
 
 ---
 
-## Monorepo Architecture (`evomatter/`)
+## Clean-Core Architecture (`evomatter/` v3.0 — KDA × RSIBench-Infra × Humanize)
 
 ```text
-neXus-2027/
-├── EvoMatter.html / EvoMatter-16x9.{png,svg,pdf}   # Early design & pitch visuals
-├── neXus001-A3/                                    # Dec 16 Ascend A3 feasibility evidence
-└── evomatter/                                      # Main Hackbridge x neXus 2027 codebase
-    ├── README.md                                   # Project overview & quickstart
-    ├── docs/
-    │   ├── WEEK1_SCIENCE_PLAN.md                   # Li6PS5Cl + AgPd validation protocol
-    │   ├── CHECKPOINTS_ROADMAP.md                  # CP1 -> CP2 -> CP3 -> Semi-Final checklist
-    │   └── ARCHITECTURE.md                         # Dual-Swarm + Orchestrator + Verification spec
-    ├── orchestrator/                               # Self-built RSI Swarm Orchestrator (Python)
-    │   ├── core/                                   # Event bus, DAG scheduler, git worktree sandbox
-    │   ├── adapters/                               # Native Harness adapters (Codex CLI / Claude Code / AGY)
-    │   ├── compute/                                # Remote runners: HiDevLab SSH (910B/910C) + Google Colab/GCP (A100/L4)
-    │   ├── verifier/                               # Immutable accuracy, physics & ABBA speed gates
-    │   └── meta_evolution/                         # L2 strategy & L3 swarm topology evolution + rollback
-    ├── swarms/
-    │   ├── swarm_a_infra/                          # AI Infra Engine Evolution (Profiler, Kernel, Validator, Integrator)
-    │   └── swarm_b_science/                        # Autonomous Material Science (Planner, Finetuner, MD, Analyst)
-    ├── engines/
-    │   ├── common/                                 # DPA4C PyTorch baseline, static neighbor graph, DP exporter
-    │   ├── nvidia_cuda/                            # NVIDIA A100/L4/H100 (CUDA + Triton + CUDA Graph)
-    │   ├── ascend_cann/                            # Huawei Ascend 910B/910C/A3 (CANN + Triton-Ascend + Ascend C)
-    │   └── metax_maca/                             # [P1] MetaX C500/C550
-    ├── science/
-    │   ├── datasets/                               # Download & DeepMD conversion scripts (Li6PS5Cl Zenodo 18902499, AgPd A08)
-    │   ├── scenarios/
-    │   │   ├── agpd_alloy/                         # Expert scenario: composition -> RDF, MSD, diffusion
-    │   │   └── li6ps5cl_battery/                   # Public scenario: temperature -> Li-ion diffusion & Arrhenius curve
-    │   └── analysis/                               # RDF, MSD, Einstein D(T), multi-seed confidence intervals, auto-followup logic
-    ├── knowledge/
-    │   ├── s5000_kb_v0.json                        # Structured architecture-agnostic optimization KB from S5000 141.49x
-    │   └── transfer_matrix.json                    # Cross-chip transfer & finetuned speedup retention R records
-    ├── evidence/                                   # Immutable experiment logs, ABBA receipts, replay timelines, trajectories
-    ├── web/                                        # Apple-minimalist 5-page Web UI (Next.js/React + Three.js 3D viewer)
-    │   ├── Home / Research / Swarm / Laboratory / Evolution
-    │   └── Live / Replay (Time Machine) / Compare (10s live re-benchmark)
-    └── scripts/                                    # Reproducible 1-command setup, benchmark & checkpoint packaging scripts
+evomatter/
+├── pyproject.toml                       # Installable package exposing `evomatter` & `accel-run` CLIs
+├── src/evomatter/                       # Single-Source-of-Truth Core Package
+│   ├── cli.py / accel_run.py            # Unified agent/judge CLI + cross-chip exclusive device runner
+│   ├── judge/                           # [IMMUTABLE BOUNDARY] 6-Gate, 5-Stage + Rebind, SOL, GRM, Physics Rubric
+│   ├── delivery/oci_layer.py            # RSIBench-Infra Deliver-Before-Optimize atomic OCI whitebox layers
+│   ├── registry/engine_contract.py      # Weight-agnostic DecoupledEngineRegistry + ComputeDemandSignal + ROI
+│   ├── memory/                          # EvoKernel UCB KB, Kernaut QD, Observation Graph, AutoSkills, EventBus
+│   ├── tasks/spec.py                    # Unified `task.toml` discovery across Infra & Science tasks
+│   ├── backends/broker.py               # Multi-chip AcceleratorBroker (`npu-smi`, `nvidia-smi`, `mthreads-gmi`)
+│   └── meta/meta_evolution.py           # L3 Meta-Evolution regression gate with mandatory AUTO-ROLLBACK
+├── launcher/                            # KDA-Grade Physical Isolation & Cell Staging
+│   ├── stage_cells.py                   # Stages isolated cells (`repo/`, `TASK.md`, `.skills/`, Phase-0 OCI layer)
+│   ├── broker.py                        # Exclusive cross-chip accelerator broker entrypoint
+│   ├── launch.py                        # Humanize launcher + KDA `tightened()` fence hiding judge & holdout
+│   └── cellctl.sh                       # One-command Linux/WSL2 cell lifecycle script
+├── workflows/                           # Official Humanize (`hmz`) Flowverse (`type = "flowverse"`)
+│   ├── hmz.toml                         # Flowverse manifest (`flows = "."`)
+│   ├── swarm_a_{engine_to_kernel, daily_meeting, flame_chase, ralph_loop, kernel_to_engine}/
+│   ├── swarm_b_{science_discovery, autoskill_distill}/
+│   ├── dual_swarm_root/                 # Compute-ROI Coordinator + zero-network HTML `review_face.html`
+│   └── meta_evolution/                  # L3 Flow-as-Code / Skill / Hook / Nous-Routing RSI + Auto-Rollback
+├── tasks/                               # Frozen Task Contracts (`dpa4c/*` Infra + `science/*` Material Science)
+├── engines/                             # Real Silicon Kernels (Ascend C v8, Adam17, Half-Edge, CUDA Triton)
+├── science/                             # Real 981 ps Ascend 910 MD & Diffusion/Arrhenius/Van Hove Analysis
+├── skills/                              # Modular Chip Skills (4) + Distilled Science AutoSkills (2)
+├── knowledge/                           # EvoKernel KB v1 (22 entries) + Persistent Observation Graph (8 obs)
+├── evidence/                            # Verified Silicon Benchmarks, Trajectories, Campaigns & Test Receipts
+├── web/                                 # Apple-Minimalist 5-Page 3D Web App (`http://127.0.0.1:8787`)
+├── scripts/                             # Live Silicon Campaign & Test Runners
+└── tests/                               # Unified Flowverse, Launcher, CLI & Judge Verification Suite
 ```
 
 ---

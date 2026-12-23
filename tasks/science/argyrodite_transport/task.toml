@@ -1,0 +1,26 @@
+[task]
+name = "argyrodite_ion_transport"
+domain = "science"
+engine = "dpa4c_nano_118elem"
+material_class = "solid_electrolyte"
+default_chip = "ascend_910"
+natoms = 416
+t_act = 4
+
+[contract]
+weight_agnostic_engine_required = true
+kernel_edits_forbidden = true
+min_independent_seeds = 3
+require_95_ci = true
+flag_subdiffusive_beta_below = 0.75
+
+[rubric]
+max_nve_drift_ev_per_atom_per_ps = 1.0e-3
+max_framework_msd_a2 = 2.5
+min_finetune_retention_r = 0.85
+min_arrhenius_r2_diffusive = 0.90
+
+[workloads]
+phases = ["Li7PS6", "Li6PS5Cl", "Li5PS4Cl2"]
+temperatures_k = [250, 300, 400, 500, 600, 700]
+dataset_source = "Zenodo 18902499 (PBEsol argyrodite DFT)"

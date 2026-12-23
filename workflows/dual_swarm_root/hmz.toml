@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "dual_swarm_root"
+name = "EvoMatter Root — Dual-Swarm ROI Coordinator"
+description = "Top-level Humanize coordinator composing Swarm B (Science) + Compute-ROI gated Swarm A (Infra) on a shared EnvPool with Outworlder HTML Face review."
+
+[entries.dual_swarm_root]
+function = "__init__:dual_swarm_root"
+name = "Dual-Swarm ROI Coordinator"
+description = "Run decoupled Swarm B, evaluate ComputeDemandSignal ROI, conditionally preempt EnvPool for Swarm A, and optionally invoke human Expert Gate."

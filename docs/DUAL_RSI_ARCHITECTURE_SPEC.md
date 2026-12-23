@@ -222,15 +222,15 @@ Because DPA4C is a unified 118-element architecture (`rcut=6.0 Å, channels=8, l
 
 ---
 
-## 11. Unified Humanize (`hmz`) 7-Dimension RSI Flow Architecture (`.hmz/flows/`)
+## 11. EvoMatter v3.0 Clean-Core Refactor: Unified KDA × RSIBench-Infra × Humanize Flowverse
 
-Mounting both **Swarm A v2.0** and **Swarm B v2.0** onto a unified [Humanize (`hmz`)](https://github.com/humanfia/humanize) runtime layer in `.hmz/flows/` expands EvoMatter from L1 artifact evolution into **7 orthogonal RSI dimensions**, while physically locking immutable verifiers at the runtime permission layer:
+EvoMatter v3.0 retires all legacy multi-layer orchestrator glue (`orchestrator/`, `swarms/`, `.hmz/`) into a single clean **NVlabs/kda × RSIBench-Infra × Humanize (`hmz`)** monorepo architecture while preserving 100% of verified real-silicon kernels (`engines/`), MD science (`science/`), evidence (`evidence/`), knowledge (`knowledge/`), modular skills (`skills/`), and 3D Web UI (`web/`):
 
-| Flow Ref | Entry Point | Core `hmz` Primitives & Unlocked RSI Dimensions |
-|---|---|---|
-| `@local/swarm_a_infra` | `.hmz/flows/swarm_a_infra/__init__.py:swarm_a_infra` | `Permission` read-only fence on `./orchestrator/verifier` & `./tasks`; `on_session_start` EvoKernel KB/Kill-Ledger injection; `on_stop` parity/SOL gate; `agent.fork()` + `derive_worktree()` parallel D1..D5 search; alternating dual-model `flame_chase`; `Budget` time-boxing; `EnvPool` |
-| `@local/swarm_b_science` | `.hmz/flows/swarm_b_science/__init__.py:swarm_b_science` | Physical `read_only("./engines")` decoupling lock; weight-agnostic `DecoupledEngineRegistry` routing; `on_session_start` Observation Graph + `SCI-KILL-*` hook; anti-hallucination `on_stop` 95% CI / `β < 0.75` gate; forked hypothesis trees; read-only `PhysicsGrader`; async `ComputeDemandSignal` emission |
-| `@local/evomatter_root` | `.hmz/flows/evomatter_root/__init__.py:evomatter_root` | Hierarchical `load("@local/swarm_b_science")` + conditional `load("@local/swarm_a_infra")` gated by explicit Compute-ROI ($T_{\text{opt}} + T_{\text{MD,old}}/S < T_{\text{MD,old}}$); shared heterogeneous `EnvPool`; `Outworlder` + zero-network single-file HTML `Face` (`review_face.html`) with graceful `OutworlderAway` fallback |
-| `@local/meta_evolution` | `.hmz/flows/meta_evolution/__init__.py:meta_evolution` | L3 `Flow-as-Code`, `Skill`, `Hook`, and `Nous-Routing` self-evolution inside isolated `derive_worktree()` sandboxes with immutable verifier locks and mandatory **AUTO-ROLLBACK** on hit-rate regression |
+1. **`pyproject.toml` + `src/evomatter/`** — Installable Python package & unified CLIs (`evomatter {tasks,sol,registry,submit,science-grade,roi,distill-skills,audit}` + `accel-run`), placing ALL immutable anti-hack verifiers (`six_gates.py`, `five_stage.py`, `grm_rubric.py`, `sol_scorer.py`, `physics_rubric.py`) under the single SHA-256-locked trust boundary `src/evomatter/judge/`.
+2. **`launcher/` (KDA-Grade Physical Isolation)** — `stage_cells.py` (stages isolated cells with `TASK.md`, `.skills/`, Phase-0 Deliver-Before-Optimize OCI whitebox layer, and hidden `cell.env`), `broker.py` (exclusive multi-chip `npu-smi` / `nvidia-smi` / `mthreads-gmi` leases), `launch.py` (KDA `tightened()` fence hook hiding `src/evomatter/judge/` and private holdout from agent sessions), and `cellctl.sh`.
+3. **`workflows/` (Official 9-Flow Humanize Flowverse, `workflows/hmz.toml`)**:
+   - **Swarm A (5 KDA/RSIBench flows)**: `swarm_a_engine_to_kernel`, `swarm_a_daily_meeting`, `swarm_a_flame_chase`, `swarm_a_ralph_loop`, `swarm_a_kernel_to_engine`.
+   - **Swarm B (2 Decoupled EvoScientist flows)**: `swarm_b_science_discovery` (`read_only("./engines")` fence + anti-hallucination Stop Hook + `DecoupledEngineRegistry`), `swarm_b_autoskill_distill`.
+   - **Meta & Coordination (2 flows)**: `dual_swarm_root` (Compute-ROI + shared `EnvPool` + zero-network HTML `Outworlder` `review_face.html`), `meta_evolution` (L3 Flow-as-Code / Skill / Hook / Nous-Routing with mandatory **AUTO-ROLLBACK**).
 
-All 4 `hmz.toml` manifests, official `hmz.flows` symbol contracts, zero-network `review_face.html` rules, `on_stop` blocking hooks, Compute-ROI gating, `Outworlder` Face workflows, and L3 auto-rollback are automatically verified by `tests/test_hmz_flows.py` (part of the `20/20 PASS` suite in `scripts/run_rsi_ablation_and_tests.py`).
+All 9 flows, `workflows/hmz.toml`, official `hmz.flows` exports, KDA `launcher/`, and unified `evomatter` CLI are verified both against the **real `humanfia/humanize` `hmz-core` package** on Python 3.13 and end-to-end in `tests/test_hmz_flows.py` + `scripts/run_rsi_ablation_and_tests.py`.

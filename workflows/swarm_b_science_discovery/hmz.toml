@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "swarm_b_science_discovery"
+name = "Swarm B — Autonomous Material Science RSI"
+description = "EvoScientist-inspired decoupled discovery loop: weight-agnostic engine routing, forked hypotheses, anti-hallucination Stop Hook, read-only Physics Rubric, and async ComputeDemandSignals."
+
+[entries.swarm_b_science_discovery]
+function = "__init__:swarm_b_science_discovery"
+name = "Swarm B Science Discovery"
+description = "Execute decoupled material science discovery with read_only(./engines) fence, Observation Graph hooks, and independent PhysicsGrader."

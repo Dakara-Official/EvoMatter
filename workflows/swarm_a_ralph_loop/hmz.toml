@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "swarm_a_ralph_loop"
+name = "Swarm A — Offline Ralph Loop"
+description = "NVlabs/kda ralph_loop_offline adapted to EvoMatter: fresh-session single-nous iterative sprint with immutable judge fence & stop-hook parity gate."
+
+[entries.swarm_a_ralph_loop]
+function = "__init__:swarm_a_ralph_loop"
+name = "Swarm A Offline Ralph Loop"
+description = "Iteratively optimize a cross-chip DPA4C task in fresh sessions with bounded per-turn budget and evomatter submit validation."

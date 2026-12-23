@@ -256,10 +256,10 @@ function runLiveIntegrityAudit() {
         : 'pending',
     },
     {
-      name: 'Swarm-A v2.0 KDA 5-Stage Judge + RSIBench SOL/GRM + Clean-Room k2e',
+      name: 'Swarm-A v3.0 KDA 5-Stage Judge + RSIBench SOL/GRM + Humanize Flowverse',
       passed: Boolean(swV2?.eda_kernel_to_engine?.decision === 'accept' && tSuite?.all_passed),
       detail: swV2
-        ? `k2e=${swV2.eda_kernel_to_engine?.decision} · SOL=${swV2.kda_flame_chase_sprint?.best_sol_score} · 4/4 stress + 3/3 holdout + ${tSuite?.tests?.length || 15}/${tSuite?.tests?.length || 15} tests`
+        ? `k2e=${swV2.eda_kernel_to_engine?.decision} · SOL=${swV2.kda_flame_chase_sprint?.best_sol_score} · 9 hmz flows + ${tSuite?.tests?.length || 16}/${tSuite?.tests?.length || 16} suites`
         : 'pending',
     },
     {
@@ -275,11 +275,11 @@ function runLiveIntegrityAudit() {
         : 'pending',
     },
     {
-      name: 'Immutable Verifier SHA-256 Lock',
-      passed: fs.existsSync(path.join(REPO_ROOT, 'orchestrator', 'verifier', 'anti_hack_gates.py')),
+      name: 'Immutable Judge SHA-256 Lock (src/evomatter/judge/six_gates.py)',
+      passed: fs.existsSync(path.join(REPO_ROOT, 'src', 'evomatter', 'judge', 'six_gates.py')),
       detail: crypto
         .createHash('sha256')
-        .update(fs.readFileSync(path.join(REPO_ROOT, 'orchestrator', 'verifier', 'anti_hack_gates.py')))
+        .update(fs.readFileSync(path.join(REPO_ROOT, 'src', 'evomatter', 'judge', 'six_gates.py')))
         .digest('hex')
         .slice(0, 16),
     },

@@ -21,10 +21,6 @@
       "ea_recovered": 0.32
     },
     {
-      "name": "swarm_contracts_and_planner",
-      "passed": true
-    },
-    {
       "name": "rsibench_sol_scorer",
       "passed": true,
       "sample_sol_score": 0.952185
@@ -42,55 +38,42 @@
       "passed": true
     },
     {
-      "name": "eda_cross_model_and_gpu_broker",
+      "name": "accelerator_broker_exclusive_lease",
       "passed": true
     },
     {
-      "name": "swarm_b_observation_graph_and_links",
+      "name": "swarm_b_observation_graph_and_autoskills",
       "passed": true
     },
     {
-      "name": "swarm_b_autoskills_distillation",
+      "name": "decoupled_registry_roi_and_physics_rubric",
       "passed": true
     },
     {
-      "name": "swarm_b_decoupled_engine_registry",
-      "passed": true
-    },
-    {
-      "name": "swarm_b_physics_rubric_grader",
-      "passed": true
-    },
-    {
-      "name": "swarm_b_dual_mode_planner_and_demand_signals",
-      "passed": true
-    },
-    {
-      "name": "hmz_manifests_symbols_and_face",
+      "name": "hmz_flowverse_manifests_and_face",
       "passed": true,
-      "flows": 4,
-      "symbols_checked": 91
+      "flows": 9,
+      "symbols_checked": 153
     },
     {
-      "name": "hmz_swarm_a_flow_behavioral",
+      "name": "hmz_swarm_a_all_5_flows",
       "passed": true,
-      "stop_blocks": 1,
-      "forks": 2
+      "stop_blocks": 1
     },
     {
-      "name": "hmz_swarm_b_flow_decoupled",
+      "name": "hmz_swarm_b_both_flows",
       "passed": true,
-      "stop_blocks": 1,
-      "signals": 1
+      "stop_blocks": 1
     },
     {
-      "name": "hmz_evomatter_root_roi_and_face",
+      "name": "hmz_root_and_meta_flows",
       "passed": true,
-      "face_sha256_prefix": "64b50d49bb6f8a4e"
+      "face_sha256_prefix": "86584acad3fc6b60"
     },
     {
-      "name": "hmz_meta_evolution_promote_and_rollback",
-      "passed": true
+      "name": "kda_launcher_and_unified_cli",
+      "passed": true,
+      "tasks_discovered": 3
     }
   ]
 }

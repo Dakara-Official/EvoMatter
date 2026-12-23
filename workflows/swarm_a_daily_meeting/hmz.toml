@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "swarm_a_daily_meeting"
+name = "Swarm A — Dual-Model Brainstorm Meeting"
+description = "KDA daily_meeting adapted to EvoMatter: parallel cross-model ideators filtered by EvoKernel Kill Ledger -> ranked Cell briefs."
+
+[entries.swarm_a_daily_meeting]
+function = "__init__:swarm_a_daily_meeting"
+name = "Dual-Model Brainstorm Meeting"
+description = "Run parallel ideators across D1..D5, veto KILL-* collisions deterministically, and synthesize ranked cell briefs."

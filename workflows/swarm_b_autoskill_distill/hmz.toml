@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "swarm_b_autoskill_distill"
+name = "Swarm B — AutoSkills Protocol Distiller"
+description = "EvoScientist AutoSkills flow: distills verified Observation Graph chains into reusable skills/science-*/SKILL.md bundles gated by a read-only PhysicsGrader."
+
+[entries.swarm_b_autoskill_distill]
+function = "__init__:swarm_b_autoskill_distill"
+name = "AutoSkills Distiller"
+description = "Extract verified protocols & kill guards from knowledge/science_memory/ into validated SKILL.md modules."
