@@ -1,0 +1,94 @@
+{
+  "swarm_v1.0_cold": {
+    "version": "swarm_v1.0_cold",
+    "swarm": "swarm_a_infra",
+    "roles": [
+      {
+        "id": "mono-worker",
+        "harness": "codex_cli",
+        "scope": "all_shapes_and_stages"
+      }
+    ],
+    "max_parallel_gpu_jobs": 1,
+    "kb_injection_enabled": false,
+    "kill_ledger_enabled": false,
+    "parent_version": null,
+    "rationale": "Baseline monolithic cold-start agent without KB transfer or progressive split."
+  },
+  "swarm_v2.0_evokernel_kb": {
+    "version": "swarm_v2.0_evokernel_kb",
+    "swarm": "swarm_a_infra",
+    "roles": [
+      {
+        "id": "profiler-oracle",
+        "harness": "antigravity",
+        "scope": "roofline_and_kb_retrieval",
+        "gpu": 0
+      },
+      {
+        "id": "train-specialist",
+        "harness": "codex_cli",
+        "scope": "train_pipeline",
+        "gpu": 1
+      },
+      {
+        "id": "infer-specialist",
+        "harness": "claude_code",
+        "scope": "infer_md_pipeline",
+        "gpu": 1
+      },
+      {
+        "id": "immutable-verifier",
+        "harness": "local_python",
+        "scope": "6_gate_antihack_abba",
+        "gpu": 1
+      }
+    ],
+    "max_parallel_gpu_jobs": 2,
+    "kb_injection_enabled": true,
+    "kill_ledger_enabled": true,
+    "parent_version": "swarm_v1.0_cold",
+    "rationale": "Injects EvoKernel Q-ranked S5000 KB + Kill Ledger + Immutable Verifier."
+  },
+  "swarm_v3.0_progressive_dual": {
+    "version": "swarm_v3.0_progressive_dual",
+    "swarm": "swarm_a_infra",
+    "roles": [
+      {
+        "id": "flame-chase-oracle",
+        "harness": "antigravity",
+        "scope": "profiler_wiki_autolink",
+        "gpu": 0
+      },
+      {
+        "id": "progressive-core-worker",
+        "harness": "codex_cli",
+        "scope": "single_shape_fast_loop",
+        "gpu": 1
+      },
+      {
+        "id": "generalizer-worker",
+        "harness": "claude_code",
+        "scope": "multi_chemistry_retention_R",
+        "gpu": 1
+      },
+      {
+        "id": "qd-integrator",
+        "harness": "local_python",
+        "scope": "worktree_merge_qd_archive",
+        "gpu": 0
+      },
+      {
+        "id": "immutable-verifier",
+        "harness": "local_python",
+        "scope": "6_gate_antihack_abba",
+        "gpu": 1
+      }
+    ],
+    "max_parallel_gpu_jobs": 2,
+    "kb_injection_enabled": true,
+    "kill_ledger_enabled": true,
+    "parent_version": "swarm_v2.0_evokernel_kb",
+    "rationale": "Humanize2 progressive synthesis split (halves feedback latency) + Kernaut QD Archive + KDA\u00b2 6-gate hardening."
+  }
+}

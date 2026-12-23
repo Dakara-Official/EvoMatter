@@ -1,0 +1,45 @@
+{
+  "temperature_k": 600.0,
+  "timestamp": "2026-12-23T01:41:57+0000",
+  "phases": [
+    {
+      "phase": "Li7PS6 (Cl=0)",
+      "natoms": 448,
+      "n_li": 224,
+      "temperature_k": 600.0,
+      "n_seeds": 3,
+      "ps_per_seed": 3.0,
+      "d_li_cm2_s": 1.436444807095246e-05,
+      "rel_ci_pct": 72.38,
+      "max_msd_li_a2": 3.2422,
+      "max_msd_framework_a2": 0.4845,
+      "ms_per_step": 22.149
+    },
+    {
+      "phase": "Li6PS5Cl (Cl=1)",
+      "natoms": 416,
+      "n_li": 192,
+      "temperature_k": 600.0,
+      "n_seeds": 3,
+      "ps_per_seed": 3.0,
+      "d_li_cm2_s": 1.2356134664234635e-05,
+      "rel_ci_pct": 55.33,
+      "max_msd_li_a2": 2.6139,
+      "max_msd_framework_a2": 0.4391,
+      "ms_per_step": 23.521
+    },
+    {
+      "phase": "Li5PS4Cl2 (Cl=2)",
+      "natoms": 384,
+      "n_li": 160,
+      "temperature_k": 600.0,
+      "n_seeds": 3,
+      "ps_per_seed": 3.0,
+      "d_li_cm2_s": 9.0708466673229e-06,
+      "rel_ci_pct": 82.69,
+      "max_msd_li_a2": 2.7932,
+      "max_msd_framework_a2": 0.5884,
+      "ms_per_step": 21.619
+    }
+  ]
+}

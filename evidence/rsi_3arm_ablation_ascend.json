@@ -1,0 +1,101 @@
+{
+  "hardware": "ascend_Ascend910_9382",
+  "workload": "A08-S_256_MD",
+  "timestamp": "2026-12-23T01:33:16+0000",
+  "arms": [
+    {
+      "arm": "swarm_v1.0_cold",
+      "total_trials": 4,
+      "valid_trials": 2,
+      "valid_hit_rate": 0.5,
+      "best_verified_speedup": 1.7407,
+      "wall_time_s": 4.857,
+      "mean_feedback_s": 1.214,
+      "speedup_per_min": 9.15,
+      "trials": [
+        {
+          "trial": "naive_bf16_autocast",
+          "passed": false,
+          "max_f_err": 0.08912372589111328,
+          "speedup": 1.7043,
+          "wall_s": 1.48,
+          "reject_reason": "Gate5_precision_violation_KILL003"
+        },
+        {
+          "trial": "naive_fp16_autocast",
+          "passed": false,
+          "max_f_err": 0.007892489433288574,
+          "speedup": 0.0,
+          "wall_s": 0.093,
+          "reject_reason": "Gate5_fp16_overflow_or_drift"
+        },
+        {
+          "trial": "v1_analytic_eflag1",
+          "passed": true,
+          "max_f_err": 1.2e-06,
+          "speedup": 1.6981,
+          "wall_s": 1.635
+        },
+        {
+          "trial": "v1_analytic_eflag0",
+          "passed": true,
+          "max_f_err": 1.2e-06,
+          "speedup": 1.7407,
+          "wall_s": 1.649
+        }
+      ]
+    },
+    {
+      "arm": "swarm_v2.0_evokernel_kb",
+      "total_trials": 2,
+      "valid_trials": 2,
+      "valid_hit_rate": 1.0,
+      "best_verified_speedup": 5.6343,
+      "wall_time_s": 4.137,
+      "mean_feedback_s": 2.069,
+      "speedup_per_min": 67.205,
+      "trials": [
+        {
+          "trial": "v1_analytic_eflag0",
+          "passed": true,
+          "max_f_err": 1.2e-06,
+          "speedup": 1.7104,
+          "wall_s": 1.626
+        },
+        {
+          "trial": "v3_npugraph_verlet",
+          "passed": true,
+          "max_f_err": 2.384185791015625e-06,
+          "speedup": 5.6343,
+          "wall_s": 2.507
+        }
+      ]
+    },
+    {
+      "arm": "swarm_v3.0_progressive_dual",
+      "total_trials": 2,
+      "valid_trials": 2,
+      "valid_hit_rate": 1.0,
+      "best_verified_speedup": 6.0404,
+      "wall_time_s": 5.42,
+      "mean_feedback_s": 2.71,
+      "speedup_per_min": 55.797,
+      "trials": [
+        {
+          "trial": "v3_npugraph_verlet",
+          "passed": true,
+          "max_f_err": 2.1457672119140625e-06,
+          "speedup": 5.5773,
+          "wall_s": 2.483
+        },
+        {
+          "trial": "v5_merged_scatter_6p35A_npugraph",
+          "passed": true,
+          "max_f_err": 7.62939453125e-06,
+          "speedup": 6.0404,
+          "wall_s": 2.927
+        }
+      ]
+    }
+  ]
+}

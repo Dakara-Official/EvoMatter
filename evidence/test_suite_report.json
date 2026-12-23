@@ -1,0 +1,28 @@
+{
+  "all_passed": true,
+  "tests": [
+    {
+      "name": "kda2_six_gates",
+      "passed": true,
+      "attacks_blocked": 3
+    },
+    {
+      "name": "evokernel_memory_rl",
+      "passed": true,
+      "pruning_verified": true
+    },
+    {
+      "name": "kernaut_qd_and_l3_rollback",
+      "passed": true
+    },
+    {
+      "name": "md_metrics_arrhenius_and_policy",
+      "passed": true,
+      "ea_recovered": 0.32
+    },
+    {
+      "name": "swarm_contracts_and_planner",
+      "passed": true
+    }
+  ]
+}

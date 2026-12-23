@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EvoMatter — Dual-RSI AI Infra &times; Material Science</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" data-nav="home">
+      <div class="brand-mark">EM</div>
+      <span>EvoMatter</span>
+      <span class="brand-sub">Dual-RSI Scientific Platform</span>
+    </div>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <button class="nav-btn active" data-nav="home">Home</button>
+      <button class="nav-btn" data-nav="research">Research</button>
+      <button class="nav-btn" data-nav="swarm">Swarm</button>
+      <button class="nav-btn" data-nav="laboratory">Laboratory</button>
+      <button class="nav-btn" data-nav="evolution">Evolution</button>
+    </nav>
+
+    <div class="mode-seg" role="group" aria-label="Operating Mode">
+      <button class="mode-btn active" data-mode="live">Live</button>
+      <button class="mode-btn" data-mode="replay">Replay</button>
+      <button class="mode-btn" data-mode="compare">Compare</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Dynamic Mode Status Strip -->
+    <div class="mode-banner" id="modeBanner">
+      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Evidence Mode</strong> &middot; <span id="modeDesc">Streaming verified MTT S5000 (141.49&times;) + Huawei Ascend 910 Dual-Die live runs.</span></div>
+      <div class="mono" id="modeTelemetry">Loading evidence bundle...</div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 01 · HOME                                                     -->
+    <!-- ============================================================ -->
+    <section class="page active" id="page-home">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Hackbridge &times; neXus 2027 &middot; Track 03 AI for Science</div>
+          <h1 class="hero-title">Science,<br />evolving itself.</h1>
+          <p class="subtitle">
+            One self-evolving <strong>AI Infra Swarm</strong> turns 1&times; PyTorch MLIPs into verified hardware-native engines across heterogeneous AI chips.
+            A second <strong>Material Science Swarm</strong> turns that compute multiplier into faster, tighter-CI atomic discovery.
+          </p>
+
+          <form class="prompt-bar" id="homePromptForm">
+            <input id="homePromptInput" type="text" placeholder="Ask a material science or AI-infra question (e.g. Why do solid-state batteries slow down in winter?)..." />
+            <button type="submit" class="btn-primary">Plan &amp; Inspect</button>
+          </form>
+
+          <div class="pill-row">
+            <button class="pill" data-quick-prompt="Why do phones and solid-state Li6PS5Cl batteries lose power in winter?" data-target-page="laboratory">
+              <span>&#x1F50B;</span> Li&#8326;PS&#8325;Cl Winter Battery Bottleneck
+            </button>
+            <button class="pill" data-quick-prompt="Analyze liquid AgPd alloy diffusion and RDF across 25%, 50%, and 75% Ag at 1500 K" data-target-page="laboratory" data-lab-scenario="agpd">
+              <span>&#x269B;&#xFE0F;</span> Liquid AgPd Alloy Composition Sweep
+            </button>
+            <button class="pill" data-quick-prompt="Inspect cross-chip transfer from MTT S5000 141.49x to Huawei Ascend 910 NPUGraph" data-target-page="evolution">
+              <span>&#x26A1;</span> Cross-Chip S5000 &rarr; Ascend 910 Evolution
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-canvas-card">
+          <canvas id="heroCanvas" style="width:100%;height:100%;display:block;"></canvas>
+          <div class="canvas-overlay-top">
+            <span class="badge badge-indigo" id="heroCrystalBadge">Li&#8326;PS&#8325;Cl &middot; 416 Atoms &middot; 600 K Live Trajectory</span>
+            <span class="badge badge-gray">Drag to Orbit &middot; Scroll to Zoom</span>
+          </div>
+          <div class="canvas-overlay-bottom">
+            <span class="badge badge-emerald" id="heroDpaBadge">Unified 118-Element DPA4C Engine</span>
+            <span class="mono" style="font-size:11.5px;color:#6e6e73;" id="heroFrameLabel">t = 0.00 ps</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Verified Numbers Strip -->
+      <div class="grid-4" id="homeKpiGrid"></div>
+
+      <!-- Dual-RSI Architecture Overview Cards -->
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card">
+          <div class="row-between">
+            <span class="badge badge-blue">Swarm A &middot; AI Infra Evolution</span>
+            <span class="mono muted">Humanize2 &times; KDA&sup2; &times; Kernaut &times; EvoKernel</span>
+          </div>
+          <h3 class="card-title" style="margin-top:12px;">Cross-Chip Verified Kernel &amp; Graph Synthesis</h3>
+          <p class="muted" style="line-height:1.55;">
+            Distills 14 structured principles &amp; kills from our verified <strong>141.49&times; MTT S5000</strong> run into stage-aware
+            <strong>EvoKernel</strong> Q-values, transfers them automatically onto <strong>Huawei Ascend 910</strong> (<code>NPUGraph</code> + <code>torchair</code>)
+            and <strong>NVIDIA CUDA</strong>, gated by an immutable <strong>KDA&sup2; 6-Gate Anti-Reward-Hacking Verifier</strong>.
+          </p>
+          <div style="margin-top:14px;">
+            <button class="btn-secondary" data-nav="evolution">Open Evolution Time Machine &rarr;</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <span class="badge badge-emerald">Swarm B &middot; Material Science Discovery</span>
+            <span class="mono muted">Autonomous 2-Round Experimental Loop</span>
+          </div>
+          <h3 class="card-title" style="margin-top:12px;">Compute Speedup &rarr; Tighter Scientific Confidence</h3>
+          <p class="muted" style="line-height:1.55;">
+            Finetunes DPA4C on real <strong>Zenodo 18902499 PBEsol DFT</strong> data (<code>Li&#8326;PS&#8325;Cl</code> / <code>Li&#8325;PS&#8324;Cl&#8322;</code> / <code>Li&#8327;PS&#8326;</code>),
+            runs NVE-verified multi-temperature MD, autonomously detects wide low-T 95% confidence intervals, and reallocates compute to multi-seed extended horizons.
+          </p>
+          <div style="margin-top:14px;">
+            <button class="btn-secondary" data-nav="laboratory">Open 3D Laboratory &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 02 · RESEARCH (Apple Configurator + Autonomous Protocol)     -->
+    <!-- ============================================================ -->
+    <section class="page" id="page-research">
+      <div class="row-between" style="margin-bottom:18px;">
+        <div>
+          <div class="eyebrow">02 &middot; Autonomous Research Studio</div>
+          <h2 class="section-title">Design &amp; Dispatch Scientific Discovery</h2>
+        </div>
+        <span class="badge badge-emerald">EvoKernel KB Transfer: Active</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card stack">
+          <div>
+            <h3 class="card-title">1. Choose Material System</h3>
+            <div class="pill-row" id="cfgMaterial">
+              <button class="btn-secondary active" data-val="li6ps5cl">Li&#8326;PS&#8325;Cl Solid-State Battery (Public)</button>
+              <button class="btn-secondary" data-val="agpd">Liquid AgPd Alloy A08 (Expert)</button>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="card-title">2. Target Accelerator Fleet</h3>
+            <div class="pill-row" id="cfgHardware">
+              <button class="btn-secondary active" data-val="ascend_910">Huawei Ascend 910 Dual-Die (Live)</button>
+              <button class="btn-secondary" data-val="mtt_s5000">Moore Threads MTT S5000 (141.49&times; Seed)</button>
+              <button class="btn-secondary" data-val="nvidia_cuda">NVIDIA Colab PRO 6000 / H100 (CLI Ready)</button>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="card-title">3. Scientific Question / Objective</h3>
+            <textarea id="researchPrompt" rows="3" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border-strong);font-family:inherit;font-size:13.5px;resize:vertical;">Why do Li6PS5Cl solid-state batteries slow down in winter (250 K vs 600 K), and what is the Arrhenius activation energy E_a with 95% confidence bounds?</textarea>
+          </div>
+
+          <div class="row-between">
+            <span class="muted">Retrieves top EvoKernel UCB strategies &amp; Kill Guards via <code>POST /api/research/plan</code></span>
+            <button class="btn-primary" id="generatePlanBtn">Synthesize Autonomous Protocol</button>
+          </div>
+        </div>
+
+        <div class="card" id="researchPlanOutput">
+          <div class="eyebrow">Synthesized Protocol &amp; Memory Retrieval</div>
+          <h3 class="card-title">Ready to Plan</h3>
+          <p class="muted">Click "Synthesize Autonomous Protocol" or submit a question from Home to inspect how EvoKernel memory retrieval and Swarm B's convergence gate plan the experiment.</p>
+        </div>
+      </div>
+
+      <!-- Autonomous 2-Round Swarm B Decision Log -->
+      <div class="card" style="margin-top:20px;">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <div class="eyebrow">Real Ascend 910 NPU1 Execution Trace</div>
+            <h3 class="card-title">Swarm B Closed-Loop Experimental Decisions (Round 1 Scout &rarr; Autonomous Round 2 Follow-Up)</h3>
+          </div>
+          <span class="badge badge-amber">Self-Triggering Statistical Policy</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="swarmBDecisionTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 03 · SWARM (Dual-Swarm Topology + L3 Meta-Evolution)         -->
+    <!-- ============================================================ -->
+    <section class="page" id="page-swarm">
+      <div class="row-between" style="margin-bottom:18px;">
+        <div>
+          <div class="eyebrow">03 &middot; Dual-Swarm Orchestrator &amp; L3 Meta-Evolution</div>
+          <h2 class="section-title">Humanize2 &times; KDA&sup2; &times; Kernaut &times; EvoKernel</h2>
+        </div>
+        <div class="pill-row" style="margin-top:0;">
+          <span class="badge badge-blue">L1 Artifact</span>
+          <span class="badge badge-emerald">L2 Strategy &amp; Memory</span>
+          <span class="badge badge-indigo">L3 Swarm Architecture</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Interactive SVG Dual-Swarm Topology -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <h3 class="card-title">Interactive Dual-Swarm Architecture</h3>
+            <span class="muted">Click any node to inspect live contract</span>
+          </div>
+          <svg id="swarmTopologySvg" viewBox="0 0 600 350" style="width:100%;height:auto;display:block;">
+            <defs>
+              <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 z" fill="#0071e3" />
+              </marker>
+              <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 z" fill="#0d9488" />
+              </marker>
+              <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 z" fill="#5856d6" />
+              </marker>
+            </defs>
+
+            <!-- Connecting Arrows -->
+            <path d="M185,95 L230,95" stroke="#0071e3" stroke-width="2" marker-end="url(#arrowBlue)" />
+            <path d="M370,95 L415,95" stroke="#0d9488" stroke-width="2" marker-end="url(#arrowGreen)" />
+            <path d="M300,130 L300,165" stroke="#0071e3" stroke-width="2" marker-end="url(#arrowBlue)" />
+            <path d="M300,235 L300,270" stroke="#5856d6" stroke-width="2" marker-end="url(#arrowIndigo)" />
+            <path d="M210,300 C110,300 95,210 95,140" fill="none" stroke="#5856d6" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowIndigo)" />
+            <path d="M390,300 C490,300 505,210 505,140" fill="none" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrowGreen)" />
+
+            <!-- Swarm A Node -->
+            <g class="topo-node" data-agent="swarm_a">
+              <rect x="20" y="45" width="165" height="95" rx="16" fill="#eff6ff" stroke="#0071e3" stroke-width="1.6" />
+              <text x="102" y="72" text-anchor="middle" fill="#0071e3" font-size="11" font-weight="700">SWARM A &middot; AI INFRA</text>
+              <text x="102" y="95" text-anchor="middle" fill="#1d1d1f" font-size="13.5" font-weight="700">Flame-Chase Workers</text>
+              <text x="102" y="116" text-anchor="middle" fill="#6e6e73" font-size="11">S5000 &middot; Ascend 910 &middot; CUDA</text>
+            </g>
+
+            <!-- Immutable Verifier Node -->
+            <g class="topo-node" data-agent="verifier">
+              <rect x="230" y="45" width="140" height="85" rx="16" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6" />
+              <text x="300" y="70" text-anchor="middle" fill="#e11d48" font-size="10.5" font-weight="700">IMMUTABLE LOCK</text>
+              <text x="300" y="92" text-anchor="middle" fill="#1d1d1f" font-size="13" font-weight="700">KDA&sup2; 6-Gate</text>
+              <text x="300" y="112" text-anchor="middle" fill="#6e6e73" font-size="10.5">Anti-Hack + ABBA</text>
+            </g>
+
+            <!-- Swarm B Node -->
+            <g class="topo-node" data-agent="swarm_b">
+              <rect x="415" y="45" width="165" height="95" rx="16" fill="#ecfdf5" stroke="#0d9488" stroke-width="1.6" />
+              <text x="497" y="72" text-anchor="middle" fill="#0d9488" font-size="11" font-weight="700">SWARM B &middot; SCIENCE</text>
+              <text x="497" y="95" text-anchor="middle" fill="#1d1d1f" font-size="13.5" font-weight="700">Discovery Scientists</text>
+              <text x="497" y="116" text-anchor="middle" fill="#6e6e73" font-size="11">Li&#8326;PS&#8325;Cl &middot; Liquid AgPd</text>
+            </g>
+
+            <!-- EvoKernel KB + Kernaut QD -->
+            <g class="topo-node" data-agent="memory_qd">
+              <rect x="195" y="165" width="210" height="70" rx="16" fill="#ffffff" stroke="#1d1d1f" stroke-width="1.4" />
+              <text x="300" y="191" text-anchor="middle" fill="#1d1d1f" font-size="13" font-weight="700">EvoKernel KB + Kernaut QD</text>
+              <text x="300" y="213" text-anchor="middle" fill="#6e6e73" font-size="11">Stage-Aware UCB Q-RL &middot; MAP-Elites</text>
+            </g>
+
+            <!-- L3 Meta-Evolution -->
+            <g class="topo-node" data-agent="meta_evo">
+              <rect x="205" y="270" width="190" height="62" rx="16" fill="#eef2ff" stroke="#5856d6" stroke-width="1.6" />
+              <text x="300" y="294" text-anchor="middle" fill="#5856d6" font-size="10.5" font-weight="700">L3 META-EVOLUTION</text>
+              <text x="300" y="315" text-anchor="middle" fill="#1d1d1f" font-size="12.5" font-weight="700">Topology Diff + Auto-Rollback</text>
+            </g>
+          </svg>
+          <div id="agentInspectorBox" style="margin-top:12px;padding:14px;border-radius:12px;background:var(--surface-subtle);border:1px solid var(--border);font-size:12.5px;"></div>
+        </div>
+
+        <!-- L3 Meta-Evolution Ledger -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 class="card-title">L3 Swarm Topology Evolution &amp; Rollback Audit</h3>
+            <span class="badge badge-indigo">Verifier Write-Protected</span>
+          </div>
+          <div id="l3LedgerList" class="stack" style="gap:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Real 3-Arm Controlled RSI Ablation (Ascend 910 Live) -->
+      <div class="card" style="margin-top:20px;">
+        <div class="row-between" style="margin-bottom:12px;">
+          <div>
+            <div class="eyebrow">Real Hardware Proof of Cross-Chip RSI Transfer</div>
+            <h3 class="card-title">Controlled 3-Arm RSI Ablation on Huawei Ascend 910 (<code>A08-S 256 MD</code>)</h3>
+          </div>
+          <span class="badge badge-emerald">100% Live Measured</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="ablationTable"></table>
+        </div>
+      </div>
+
+      <!-- Unified Event Stream -->
+      <div class="card" style="margin-top:20px;">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <h3 class="card-title">Unified Dual-Swarm EventBus Stream (<code>evidence/events.jsonl</code>)</h3>
+            <span class="muted">Every proposal, KDA&sup2; verdict, EvoKernel Q-update, Swarm-B decision, and L3 upgrade</span>
+          </div>
+          <div class="pill-row" style="margin-top:0;" id="eventFilterRow">
+            <button class="btn-secondary active" data-evfilter="all">All</button>
+            <button class="btn-secondary" data-evfilter="swarm_a_infra">Swarm A</button>
+            <button class="btn-secondary" data-evfilter="swarm_b_science">Swarm B</button>
+            <button class="btn-secondary" data-evfilter="meta_evolution">L3 Meta</button>
+          </div>
+        </div>
+        <div class="event-list" id="eventFeed"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 04 · LABORATORY (Synced 3D Atomic Players + Science Plots)   -->
+    <!-- ============================================================ -->
+    <section class="page" id="page-laboratory">
+      <div class="row-between" style="margin-bottom:18px;">
+        <div>
+          <div class="eyebrow">04 &middot; Interactive 3D Molecular Laboratory</div>
+          <h2 class="section-title" id="labHeading">Why Do Solid-State Batteries Lose Range in Winter?</h2>
+        </div>
+        <div class="pill-row" style="margin-top:0;">
+          <button class="btn-secondary active" id="labBtnLi">Li&#8326;PS&#8325;Cl Battery (250 K vs 600 K)</button>
+          <button class="btn-secondary" id="labBtnAgPd">Liquid AgPd Alloy (25% vs 75% Ag)</button>
+        </div>
+      </div>
+
+      <!-- Synchronized Dual 3D Viewports -->
+      <div class="grid-2">
+        <div class="card card-compact">
+          <div class="row-between" style="margin-bottom:10px;">
+            <strong id="labLeftTitle">250 K &middot; Winter Sub-Zero Lock-In</strong>
+            <span class="badge badge-blue mono" id="labLeftBadge">MSD: -- &Aring;&sup2;</span>
+          </div>
+          <div class="lab-viewport">
+            <canvas id="labCanvasLeft" style="width:100%;height:100%;display:block;"></canvas>
+          </div>
+        </div>
+
+        <div class="card card-compact">
+          <div class="row-between" style="margin-bottom:10px;">
+            <strong id="labRightTitle">600 K &middot; Superionic Hopping Regime</strong>
+            <span class="badge badge-emerald mono" id="labRightBadge">MSD: -- &Aring;&sup2;</span>
+          </div>
+          <div class="lab-viewport">
+            <canvas id="labCanvasRight" style="width:100%;height:100%;display:block;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synchronized Scrubber -->
+      <div class="scrubber-bar" style="margin-top:16px;">
+        <button class="btn-primary" id="labPlayBtn" style="min-width:94px;">Play</button>
+        <input type="range" id="labScrubber" min="0" max="49" value="0" />
+        <span class="mono" id="labTimeReadout" style="min-width:110px;text-align:right;font-size:13px;">t = 0.00 ps</span>
+      </div>
+
+      <!-- Synchronized Scientific Plots -->
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h3 class="card-title" id="labChart1Title">Mean Squared Displacement MSD(t)</h3>
+            <span class="muted" id="labChart1Sub">Live playback cursor synchronized with 3D cells</span>
+          </div>
+          <div id="labChart1"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <h3 class="card-title" id="labChart2Title">Arrhenius Plot &middot; ln(D) vs 1000/T</h3>
+            <span class="badge badge-indigo mono" id="labChart2Badge">E_a = -- eV</span>
+          </div>
+          <div id="labChart2"></div>
+        </div>
+      </div>
+
+      <!-- Finetuning Impact & Same-Budget Scientific Confidence -->
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card">
+          <div class="eyebrow">DPA4C Generalization Proof</div>
+          <h3 class="card-title">Zero-Shot vs Finetuned Accuracy on Held-Out PBEsol DFT</h3>
+          <div id="finetuneSummaryBox" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">AI Infra &rarr; Science Causal Link</div>
+          <h3 class="card-title">Fixed 20-Second Wall-Clock Budget: v0 vs Swarm-A Evolved Engine</h3>
+          <div id="sameBudgetBox" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Bonus Halide-Doping Chemistry Discovery -->
+      <div class="card" style="margin-top:20px;">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div class="eyebrow">Autonomous Chemistry Extension &middot; Zenodo 18902499 PBEsol</div>
+            <h3 class="card-title">Halide-Doping Mechanism in Argyrodite Electrolytes (Li&#8327;PS&#8326; &rarr; Li&#8326;PS&#8325;Cl &rarr; Li&#8325;PS&#8324;Cl&#8322; @ 600 K)</h3>
+          </div>
+          <span class="badge badge-indigo">3-Seed Multi-Phase MD</span>
+        </div>
+        <div id="clDopingBox"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 05 · EVOLUTION (Cross-Chip + Time Machine + QD + EvoKernel)  -->
+    <!-- ============================================================ -->
+    <section class="page" id="page-evolution">
+      <div class="row-between" style="margin-bottom:18px;">
+        <div>
+          <div class="eyebrow">05 &middot; Cross-Chip Evolution &amp; Anti-Hack Audit</div>
+          <h2 class="section-title">MTT S5000 &rarr; Huawei Ascend 910 &rarr; NVIDIA CUDA</h2>
+        </div>
+        <button class="btn-primary" id="runCompareAuditBtn">Run Live Integrity Audit</button>
+      </div>
+
+      <!-- Live Integrity Audit Output (Visible on click or in Compare Mode) -->
+      <div class="card" id="liveAuditCard" style="display:none;margin-bottom:20px;border-color:var(--emerald);"></div>
+
+      <!-- 3 Heterogeneous Hardware Cards -->
+      <div class="grid-3" id="hardwareFleetGrid"></div>
+
+      <!-- macOS Time Machine Scrubber (MTT S5000 1x -> 141.49x) -->
+      <div class="card" style="margin-top:20px;">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div class="eyebrow">Verified Cloud Time Machine</div>
+            <h3 class="card-title">MTT S5000 Official Progression (1.00&times; &rarr; 141.49&times;)</h3>
+          </div>
+          <span class="badge badge-blue mono" id="tmSelectedBadge">v19 &middot; 141.49&times;</span>
+        </div>
+        <div id="s5000Chart"></div>
+        <div class="tm-track" id="tmTrack" style="margin-top:12px;"></div>
+        <div id="tmDetailBox" style="margin-top:14px;padding:16px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--border);"></div>
+      </div>
+
+      <!-- Ascend 910 4-Leg ABBA Ladder & KDA^2 6-Gate Audit -->
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card">
+          <div class="eyebrow">Cross-Chip Transfer Proof (Same-Card 4-Leg ABBA)</div>
+          <h3 class="card-title">Huawei Ascend 910 Evolution Ladder (v0 &rarr; v3 NPUGraph)</h3>
+          <div id="ascendAbbaBars" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">KDA&sup2; Immutable Verifier</div>
+          <h3 class="card-title">6-Gate Anti-Reward-Hacking Scorecard</h3>
+          <div id="sixGateScorecard" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Kernaut QD Archive & EvoKernel Q-Memory -->
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card">
+          <div class="eyebrow">Kernaut MAP-Elites</div>
+          <h3 class="card-title">Quality-Diversity (QD) Niche Archive</h3>
+          <div style="overflow-x:auto;margin-top:10px;">
+            <table class="data-table" id="qdTable"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">EvoKernel Stage-Aware Memory RL</div>
+          <h3 class="card-title">Cross-Chip Knowledge Base (Q_draft / Q_refine &amp; Kill Ledger)</h3>
+          <div style="overflow-x:auto;margin-top:10px;">
+            <table class="data-table" id="kbTable"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

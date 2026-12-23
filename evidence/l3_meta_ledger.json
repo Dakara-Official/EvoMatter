@@ -1,0 +1,65 @@
+[
+  {
+    "promoted": true,
+    "from_version": "swarm_v1.0_cold",
+    "to_version": "swarm_v2.0_evokernel_kb",
+    "rationale": "Inject EvoKernel Q-ranked S5000 KB + Kill Ledger (skips KILL-003 BF16/FP16 dead ends on Ascend 910)",
+    "metrics_before": {
+      "version": "swarm_v1.0_cold",
+      "valid_hit_rate": 0.5,
+      "best_speedup": 1.7407,
+      "mean_feedback_s": 1.21,
+      "speedup_per_min": 9.1501
+    },
+    "metrics_after": {
+      "version": "swarm_v2.0_evokernel_kb",
+      "valid_hit_rate": 1.0,
+      "best_speedup": 5.6343,
+      "mean_feedback_s": 2.07,
+      "speedup_per_min": 67.2125
+    },
+    "rollback_triggered": false
+  },
+  {
+    "promoted": true,
+    "from_version": "swarm_v2.0_evokernel_kb",
+    "to_version": "swarm_v3.0_progressive_dual",
+    "rationale": "Apply Humanize2 progressive single-shape split + v5 merged-scatter/branchless-Bessel + Kernaut QD",
+    "metrics_before": {
+      "version": "swarm_v2.0_evokernel_kb",
+      "valid_hit_rate": 1.0,
+      "best_speedup": 5.6343,
+      "mean_feedback_s": 2.07,
+      "speedup_per_min": 67.2125
+    },
+    "metrics_after": {
+      "version": "swarm_v3.0_progressive_dual",
+      "valid_hit_rate": 1.0,
+      "best_speedup": 6.0404,
+      "mean_feedback_s": 2.71,
+      "speedup_per_min": 55.7978
+    },
+    "rollback_triggered": false
+  },
+  {
+    "promoted": false,
+    "from_version": "swarm_v3.0_progressive_dual",
+    "to_version": "swarm_v3.0_progressive_dual",
+    "rationale": "Rollback stress test: candidate removing static pre-gate regresses hit-rate (100% -> 50%) -> auto-rollback",
+    "metrics_before": {
+      "version": "swarm_v3.0_progressive_dual",
+      "valid_hit_rate": 1.0,
+      "best_speedup": 6.0404,
+      "mean_feedback_s": 2.71,
+      "speedup_per_min": 55.7978
+    },
+    "metrics_after": {
+      "version": "swarm_v3.1_no_pregate_cand",
+      "valid_hit_rate": 0.5,
+      "best_speedup": 5.678,
+      "mean_feedback_s": 3.79,
+      "speedup_per_min": 36.9898
+    },
+    "rollback_triggered": true
+  }
+]

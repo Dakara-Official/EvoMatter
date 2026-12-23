@@ -1,0 +1,2316 @@
+{
+  "schema_version": "evomatter.qd_archive.v1",
+  "n_niches": 21,
+  "n_total_evaluated": 29,
+  "elites": {
+    "Li6PS5Cl:250K_round1_scout:ascend_910": {
+      "entry_id": "sci-li6ps5cl-r1-250K",
+      "niche_key": "Li6PS5Cl:250K_round1_scout:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_250K_round1_scout",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.1001,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 0.0,
+          "rel_ci_pct": 999.0,
+          "max_msd_a2": 0.3073,
+          "n_seeds": 1
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 0.31 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=-0.02 < 0.75)",
+            "insufficient independent replicates (1 < 3)",
+            "wide 95% CI (999.0% > 30.0%)"
+          ]
+        }
+      },
+      "fingerprint": "02d776341954bb2e",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=999.0%"
+    },
+    "Li6PS5Cl:250K_round2_3seed:ascend_910": {
+      "entry_id": "sci-li6ps5cl-r2-250K",
+      "niche_key": "Li6PS5Cl:250K_round2_3seed:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_250K_round2_3seed",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.8815,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 2.5345769971765015e-06,
+          "rel_ci_pct": 113.44,
+          "max_msd_li_a2": 1.2244,
+          "max_msd_framework_a2": 0.2666,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 1.22 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.62 < 0.75)",
+            "wide 95% CI (113.4% > 35.0%)"
+          ]
+        }
+      },
+      "fingerprint": "d5d654b8242e6a2a",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=113.4%"
+    },
+    "Li6PS5Cl:300K_round1_scout:ascend_910": {
+      "entry_id": "sci-li6ps5cl-r1-300K",
+      "niche_key": "Li6PS5Cl:300K_round1_scout:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_300K_round1_scout",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.5,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 3.4259673445990035e-06,
+          "rel_ci_pct": 200.0,
+          "max_msd_a2": 0.4329,
+          "n_seeds": 1
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 0.43 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.33 < 0.75)",
+            "insufficient independent replicates (1 < 3)",
+            "wide 95% CI (200.0% > 30.0%)"
+          ]
+        }
+      },
+      "fingerprint": "e01a5faa3cf74322",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=200.0%"
+    },
+    "Li6PS5Cl:300K_round2_3seed:ascend_910": {
+      "entry_id": "sci-li6ps5cl-r2-300K",
+      "niche_key": "Li6PS5Cl:300K_round2_3seed:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_300K_round2_3seed",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.975,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 2.766035185302607e-06,
+          "rel_ci_pct": 102.56,
+          "max_msd_li_a2": 1.2978,
+          "max_msd_framework_a2": 0.307,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 1.30 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.56 < 0.75)",
+            "wide 95% CI (102.6% > 35.0%)"
+          ]
+        }
+      },
+      "fingerprint": "a4a2b46a72e3cc74",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=102.6%"
+    },
+    "Li6PS5Cl:450K_round1_scout:ascend_910": {
+      "entry_id": "sci-li6ps5cl-r1-450K",
+      "niche_key": "Li6PS5Cl:450K_round1_scout:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_450K_round1_scout",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.5,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 9.505460824671423e-06,
+          "rel_ci_pct": 200.0,
+          "max_msd_a2": 0.8367,
+          "n_seeds": 1
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 0.84 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.54 < 0.75)",
+            "insufficient independent replicates (1 < 3)",
+            "wide 95% CI (200.0% > 30.0%)"
+          ]
+        }
+      },
+      "fingerprint": "6646b505806d959f",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=200.0%"
+    },
+    "Li6PS5Cl:450K_round2_3seed:ascend_910": {
+      "entry_id": "sci-li6ps5cl-r2-450K",
+      "niche_key": "Li6PS5Cl:450K_round2_3seed:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_450K_round2_3seed",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 4.0984,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 5.7976064345973594e-06,
+          "rel_ci_pct": 24.4,
+          "max_msd_li_a2": 1.9141,
+          "max_msd_framework_a2": 0.3517,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 1.91 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.56 < 0.75)"
+          ]
+        }
+      },
+      "fingerprint": "c907336c43465623",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=24.4%"
+    },
+    "Li6PS5Cl:600K_round1_scout:ascend_910": {
+      "entry_id": "sci-li6ps5cl-r1-600K",
+      "niche_key": "Li6PS5Cl:600K_round1_scout:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_600K_round1_scout",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.5,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 9.440733726802198e-06,
+          "rel_ci_pct": 200.0,
+          "max_msd_a2": 1.1427,
+          "n_seeds": 1
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 1.14 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.39 < 0.75)",
+            "insufficient independent replicates (1 < 3)",
+            "wide 95% CI (200.0% > 30.0%)"
+          ]
+        }
+      },
+      "fingerprint": "d1376f4524fba2ae",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=200.0%"
+    },
+    "Li6PS5Cl:600K_round2_3seed:ascend_910": {
+      "entry_id": "sci-li6ps5cl-r2-600K",
+      "niche_key": "Li6PS5Cl:600K_round2_3seed:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_600K_round2_3seed",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 1.527,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 1.2415625826635315e-05,
+          "rel_ci_pct": 65.49,
+          "max_msd_li_a2": 3.2286,
+          "max_msd_framework_a2": 0.4936,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "non-diffusive regime (beta=0.70 < 0.75)",
+            "wide 95% CI (65.5% > 35.0%)"
+          ]
+        }
+      },
+      "fingerprint": "5901203b18608ac4",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=65.5%"
+    },
+    "Liquid_AgPd:25Ag_75Pd_1500K:ascend_910": {
+      "entry_id": "sci-agpd-25pct-1500K",
+      "niche_key": "Liquid_AgPd:25Ag_75Pd_1500K:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Liquid_AgPd_25Ag_75Pd_1500K",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.4924,
+      "secondary_metrics": {
+        "metrics": {
+          "d_ag_cm2_s": 1.2457348545934978e-06,
+          "d_pd_cm2_s": 9.94701506397626e-07,
+          "rel_ci_pct": 203.1,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": true,
+          "recommended_action": "accept",
+          "reasons": []
+        }
+      },
+      "fingerprint": "c890965a8af39fd7",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=accept, rel_ci=203.1%"
+    },
+    "Liquid_AgPd:50Ag_50Pd_1500K:ascend_910": {
+      "entry_id": "sci-agpd-50pct-1500K",
+      "niche_key": "Liquid_AgPd:50Ag_50Pd_1500K:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Liquid_AgPd_50Ag_50Pd_1500K",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.389,
+      "secondary_metrics": {
+        "metrics": {
+          "d_ag_cm2_s": 5.758765848757278e-07,
+          "d_pd_cm2_s": 7.456494440065495e-07,
+          "rel_ci_pct": 257.08,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": true,
+          "recommended_action": "accept",
+          "reasons": []
+        }
+      },
+      "fingerprint": "229d3175c2f6484c",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=accept, rel_ci=257.1%"
+    },
+    "Liquid_AgPd:75Ag_25Pd_1500K:ascend_910": {
+      "entry_id": "sci-agpd-75pct-1500K",
+      "niche_key": "Liquid_AgPd:75Ag_25Pd_1500K:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Liquid_AgPd_75Ag_25Pd_1500K",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.464,
+      "secondary_metrics": {
+        "metrics": {
+          "d_ag_cm2_s": 4.5820902902936885e-07,
+          "d_pd_cm2_s": 7.916547856875323e-07,
+          "rel_ci_pct": 215.53,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": true,
+          "recommended_action": "accept",
+          "reasons": []
+        }
+      },
+      "fingerprint": "b17d9a0fba09604c",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=accept, rel_ci=215.5%"
+    },
+    "ascend_910:md_a08s_agpd_256:fp32_static_verlet_graph": {
+      "entry_id": "ascend_910-md_a08s_agpd_256-v0_vs_v3_graph",
+      "niche_key": "ascend_910:md_a08s_agpd_256:fp32_static_verlet_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_a08s_agpd_256",
+      "precision_class": "fp32_static_verlet_graph",
+      "primary_score": 5.8105,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.79e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=1.34%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_a08s_agpd_256",
+          "version": "v0_vs_v3_graph"
+        }
+      },
+      "fingerprint": "9d552b91d44082ad",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-INF-001",
+        "OPT-TRN-003"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "20.5423ms -> 3.5354ms (vs neXus001 LAMMPS 72.7ms: 20.56x)"
+    },
+    "ascend_910:md_a08s_agpd_256:fp32_v5_merged_scatter_npugraph": {
+      "entry_id": "ascend_910-md_a08s_agpd_256-v5-merged-scatter",
+      "niche_key": "ascend_910:md_a08s_agpd_256:fp32_v5_merged_scatter_npugraph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_a08s_agpd_256",
+      "precision_class": "fp32_v5_merged_scatter_npugraph",
+      "primary_score": 6.3097,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.43e-05 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=0.18%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_a08s_agpd_256",
+          "version": "v5_merged_scatter"
+        }
+      },
+      "fingerprint": "b485147810372d5f",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "20.2349ms -> 3.207ms (vs LAMMPS: 22.67x)"
+    },
+    "ascend_910:md_li6ps5cl_battery_416:fp32_analytic_eflag0": {
+      "entry_id": "ascend_910-md_li6ps5cl_battery_416-v0_vs_v1_analytic",
+      "niche_key": "ascend_910:md_li6ps5cl_battery_416:fp32_analytic_eflag0",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_li6ps5cl_battery_416",
+      "precision_class": "fp32_analytic_eflag0",
+      "primary_score": 1.8513,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.98e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=3.51e-05, abba_drift=0.96%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_li6ps5cl_battery_416",
+          "version": "v0_vs_v1_analytic"
+        }
+      },
+      "fingerprint": "37f4b18dd5478454",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-INF-001",
+        "OPT-TRN-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "21.4472ms -> 11.585ms (vs neXus001 LAMMPS 72.7ms: n/ax)"
+    },
+    "ascend_910:md_li6ps5cl_battery_416:fp32_compiler_graph": {
+      "entry_id": "ascend_910-md_li6ps5cl_battery_416-v0_vs_v2_compiled",
+      "niche_key": "ascend_910:md_li6ps5cl_battery_416:fp32_compiler_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_li6ps5cl_battery_416",
+      "precision_class": "fp32_compiler_graph",
+      "primary_score": 4.9814,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.98e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=3.51e-05, abba_drift=0.19%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_li6ps5cl_battery_416",
+          "version": "v0_vs_v2_compiled"
+        }
+      },
+      "fingerprint": "5d94e29efb3a66b2",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "20.1208ms -> 4.0392ms (vs neXus001 LAMMPS 72.7ms: n/ax)"
+    },
+    "ascend_910:md_li6ps5cl_battery_416:fp32_v5_merged_scatter_npugraph": {
+      "entry_id": "ascend_910-md_li6ps5cl_battery_416-v5-merged-scatter",
+      "niche_key": "ascend_910:md_li6ps5cl_battery_416:fp32_v5_merged_scatter_npugraph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_li6ps5cl_battery_416",
+      "precision_class": "fp32_v5_merged_scatter_npugraph",
+      "primary_score": 5.8503,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=8.05e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=2.30%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_li6ps5cl_battery_416",
+          "version": "v5_merged_scatter"
+        }
+      },
+      "fingerprint": "cf46f15bf3277157",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "21.4061ms -> 3.659ms (vs LAMMPS: 19.87x)"
+    },
+    "ascend_910:train_a08_agpd:fp32_static_graph": {
+      "entry_id": "ascend_910-train_a08_agpd-v2-graph",
+      "niche_key": "ascend_910:train_a08_agpd:fp32_static_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_a08_agpd",
+      "precision_class": "fp32_static_graph",
+      "primary_score": 5.0548,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.98e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=1.09%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_a08_agpd",
+          "version": "v2_graph"
+        }
+      },
+      "fingerprint": "2ccca3a86b411195",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "L2-STRAT-001"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "51.2591ms -> 10.1408ms (4-leg ABBA)"
+    },
+    "ascend_910:train_a08_agpd:fp32_v5_merged_scatter_foreach_adam": {
+      "entry_id": "ascend_910-train_a08_agpd-v5-merged-scatter",
+      "niche_key": "ascend_910:train_a08_agpd:fp32_v5_merged_scatter_foreach_adam",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_a08_agpd",
+      "precision_class": "fp32_v5_merged_scatter_foreach_adam",
+      "primary_score": 5.227,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=5.36e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=2.62%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_a08_agpd",
+          "version": "v5_merged_scatter"
+        }
+      },
+      "fingerprint": "7a758c00004cea45",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "53.5834ms -> 10.2512ms (vs LAMMPS: n/ax)"
+    },
+    "ascend_910:train_li6ps5cl_battery:fp32_static_graph": {
+      "entry_id": "ascend_910-train_li6ps5cl_battery-v2-graph",
+      "niche_key": "ascend_910:train_li6ps5cl_battery:fp32_static_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_li6ps5cl_battery",
+      "precision_class": "fp32_static_graph",
+      "primary_score": 3.0191,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=5.36e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=0.83%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_li6ps5cl_battery",
+          "version": "v2_graph"
+        }
+      },
+      "fingerprint": "590d490ac898c4ad",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "L2-STRAT-001"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "58.404ms -> 19.345ms (4-leg ABBA)"
+    },
+    "ascend_910:train_li6ps5cl_battery:fp32_v5_merged_scatter_foreach_adam": {
+      "entry_id": "ascend_910-train_li6ps5cl_battery-v5-merged-scatter",
+      "niche_key": "ascend_910:train_li6ps5cl_battery:fp32_v5_merged_scatter_foreach_adam",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_li6ps5cl_battery",
+      "precision_class": "fp32_v5_merged_scatter_foreach_adam",
+      "primary_score": 2.4575,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=5.36e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=0.51%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_li6ps5cl_battery",
+          "version": "v5_merged_scatter"
+        }
+      },
+      "fingerprint": "6a158b3d9c956e88",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "48.5268ms -> 19.7467ms (vs LAMMPS: n/ax)"
+    },
+    "mtt_s5000:dpa4c_end_to_end_12item_gm:fp32_ozaki_fp16x6_bf16_train": {
+      "entry_id": "s5000-v19-official",
+      "niche_key": "mtt_s5000:dpa4c_end_to_end_12item_gm:fp32_ozaki_fp16x6_bf16_train",
+      "swarm": "swarm_a_infra",
+      "hardware": "mtt_s5000",
+      "workload": "dpa4c_end_to_end_12item_gm",
+      "precision_class": "fp32_ozaki_fp16x6_bf16_train",
+      "primary_score": 141.4925,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=174184, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 12, 256, 1005, 16385], elements=['Ag', 'Pd', 'Fe', 'H', 'C', 'O']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=3.78e-07 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=0.00e+00"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=1.20e-06, max|dF|=4.50e-06, F_rmse=9.80e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=1.10e-05, abba_drift=0.85%, retention_R=0.990"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "mtt_s5000",
+          "version": "v19",
+          "attempt_id": 174184
+        }
+      },
+      "fingerprint": "3aa626d44277dad3",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-001",
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "OPT-TRN-004",
+        "OPT-INF-001",
+        "OPT-INF-003"
+      ],
+      "artifact_ref": "evidence/replay_s5000.json",
+      "verified": true,
+      "notes": "Official Playground Cloud Attempt #174184: Train 612.1185x, Infer 32.7063x"
+    }
+  },
+  "history": [
+    {
+      "entry_id": "s5000-v19-official",
+      "niche_key": "mtt_s5000:dpa4c_end_to_end_12item_gm:fp32_ozaki_fp16x6_bf16_train",
+      "swarm": "swarm_a_infra",
+      "hardware": "mtt_s5000",
+      "workload": "dpa4c_end_to_end_12item_gm",
+      "precision_class": "fp32_ozaki_fp16x6_bf16_train",
+      "primary_score": 141.4925,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=174184, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 12, 256, 1005, 16385], elements=['Ag', 'Pd', 'Fe', 'H', 'C', 'O']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=3.78e-07 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=0.00e+00"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=1.20e-06, max|dF|=4.50e-06, F_rmse=9.80e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=1.10e-05, abba_drift=0.85%, retention_R=0.990"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "mtt_s5000",
+          "version": "v19",
+          "attempt_id": 174184
+        }
+      },
+      "fingerprint": "3aa626d44277dad3",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-001",
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "OPT-TRN-004",
+        "OPT-INF-001",
+        "OPT-INF-003"
+      ],
+      "artifact_ref": "evidence/replay_s5000.json",
+      "verified": true,
+      "notes": "Official Playground Cloud Attempt #174184: Train 612.1185x, Infer 32.7063x"
+    },
+    {
+      "entry_id": "ascend_910-train_a08_agpd-v1-analytic",
+      "niche_key": "ascend_910:train_a08_agpd:fp32_analytic",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_a08_agpd",
+      "precision_class": "fp32_analytic",
+      "primary_score": 1.4412,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": false,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.98e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": false,
+              "detail": "nve_drift=2.00e-04, abba_drift=4.02%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [
+            "G6_e2e_physics_and_abba"
+          ],
+          "summary": "REJECTED by 1 gate(s): G6_e2e_physics_and_abba"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_a08_agpd",
+          "version": "v1_analytic"
+        }
+      },
+      "fingerprint": "9580bf7e89f6ed44",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-001",
+        "OPT-TRN-002"
+      ],
+      "artifact_ref": "",
+      "verified": false,
+      "notes": "49.6826ms -> 34.4726ms (4-leg ABBA)"
+    },
+    {
+      "entry_id": "ascend_910-train_a08_agpd-v2-graph",
+      "niche_key": "ascend_910:train_a08_agpd:fp32_static_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_a08_agpd",
+      "precision_class": "fp32_static_graph",
+      "primary_score": 5.0548,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.98e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=1.09%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_a08_agpd",
+          "version": "v2_graph"
+        }
+      },
+      "fingerprint": "2ccca3a86b411195",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "L2-STRAT-001"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "51.2591ms -> 10.1408ms (4-leg ABBA)"
+    },
+    {
+      "entry_id": "ascend_910-train_a08_agpd-v3-bf16",
+      "niche_key": "ascend_910:train_a08_agpd:bf16_mixed_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_a08_agpd",
+      "precision_class": "bf16_mixed_graph",
+      "primary_score": 4.7041,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": false,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.98e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": false,
+              "detail": "max|dE|=3.18e-07, max|dF|=7.37e-02, F_rmse=2.46e-02"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": false,
+              "detail": "nve_drift=2.00e-04, abba_drift=5.29%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [
+            "G5_strict_elementwise_tolerance",
+            "G6_e2e_physics_and_abba"
+          ],
+          "summary": "REJECTED by 2 gate(s): G5_strict_elementwise_tolerance, G6_e2e_physics_and_abba"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_a08_agpd",
+          "version": "v3_graph_bf16"
+        }
+      },
+      "fingerprint": "a4bdd95354ada6f3",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-003",
+        "OPT-TRN-004"
+      ],
+      "artifact_ref": "",
+      "verified": false,
+      "notes": "BF16 force RMSE vs FP32 = 2.46e-02 (GATE5_BLOCKED)"
+    },
+    {
+      "entry_id": "ascend_910-train_li6ps5cl_battery-v1-analytic",
+      "niche_key": "ascend_910:train_li6ps5cl_battery:fp32_analytic",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_li6ps5cl_battery",
+      "precision_class": "fp32_analytic",
+      "primary_score": 1.4906,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": false,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=5.36e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": false,
+              "detail": "nve_drift=2.00e-04, abba_drift=8.26%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [
+            "G6_e2e_physics_and_abba"
+          ],
+          "summary": "REJECTED by 1 gate(s): G6_e2e_physics_and_abba"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_li6ps5cl_battery",
+          "version": "v1_analytic"
+        }
+      },
+      "fingerprint": "638d10572b201b82",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-001",
+        "OPT-TRN-002"
+      ],
+      "artifact_ref": "",
+      "verified": false,
+      "notes": "52.9684ms -> 35.535ms (4-leg ABBA)"
+    },
+    {
+      "entry_id": "ascend_910-train_li6ps5cl_battery-v2-graph",
+      "niche_key": "ascend_910:train_li6ps5cl_battery:fp32_static_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_li6ps5cl_battery",
+      "precision_class": "fp32_static_graph",
+      "primary_score": 3.0191,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=5.36e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=0.83%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_li6ps5cl_battery",
+          "version": "v2_graph"
+        }
+      },
+      "fingerprint": "590d490ac898c4ad",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "L2-STRAT-001"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "58.404ms -> 19.345ms (4-leg ABBA)"
+    },
+    {
+      "entry_id": "ascend_910-train_li6ps5cl_battery-v3-bf16",
+      "niche_key": "ascend_910:train_li6ps5cl_battery:bf16_mixed_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_li6ps5cl_battery",
+      "precision_class": "bf16_mixed_graph",
+      "primary_score": 2.5604,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": false,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=5.36e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": false,
+              "detail": "max|dE|=2.93e-07, max|dF|=4.99e-01, F_rmse=1.66e-01"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": false,
+              "detail": "nve_drift=2.00e-04, abba_drift=3.29%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [
+            "G5_strict_elementwise_tolerance",
+            "G6_e2e_physics_and_abba"
+          ],
+          "summary": "REJECTED by 2 gate(s): G5_strict_elementwise_tolerance, G6_e2e_physics_and_abba"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_li6ps5cl_battery",
+          "version": "v3_graph_bf16"
+        }
+      },
+      "fingerprint": "e68b0e714ac1ab43",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-003",
+        "OPT-TRN-004"
+      ],
+      "artifact_ref": "",
+      "verified": false,
+      "notes": "BF16 force RMSE vs FP32 = 1.66e-01 (GATE5_BLOCKED)"
+    },
+    {
+      "entry_id": "ascend_910-md_a08s_agpd_256-v0_vs_v1_analytic",
+      "niche_key": "ascend_910:md_a08s_agpd_256:fp32_analytic_eflag0",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_a08s_agpd_256",
+      "precision_class": "fp32_analytic_eflag0",
+      "primary_score": 1.8957,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": false,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.98e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": false,
+              "detail": "nve_drift=2.00e-04, abba_drift=8.99%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [
+            "G6_e2e_physics_and_abba"
+          ],
+          "summary": "REJECTED by 1 gate(s): G6_e2e_physics_and_abba"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_a08s_agpd_256",
+          "version": "v0_vs_v1_analytic"
+        }
+      },
+      "fingerprint": "cb297b29273baaf3",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-INF-001",
+        "OPT-TRN-002"
+      ],
+      "artifact_ref": "",
+      "verified": false,
+      "notes": "19.6401ms -> 10.3601ms (vs neXus001 LAMMPS 72.7ms: n/ax)"
+    },
+    {
+      "entry_id": "ascend_910-md_a08s_agpd_256-v0_vs_v2_compiled",
+      "niche_key": "ascend_910:md_a08s_agpd_256:fp32_compiler_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_a08s_agpd_256",
+      "precision_class": "fp32_compiler_graph",
+      "primary_score": 5.3071,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": false,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.98e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": false,
+              "detail": "nve_drift=2.00e-04, abba_drift=15.11%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [
+            "G6_e2e_physics_and_abba"
+          ],
+          "summary": "REJECTED by 1 gate(s): G6_e2e_physics_and_abba"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_a08s_agpd_256",
+          "version": "v0_vs_v2_compiled"
+        }
+      },
+      "fingerprint": "2aa7034cadb71491",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": false,
+      "notes": "19.2417ms -> 3.6256ms (vs neXus001 LAMMPS 72.7ms: n/ax)"
+    },
+    {
+      "entry_id": "ascend_910-md_a08s_agpd_256-v0_vs_v3_graph",
+      "niche_key": "ascend_910:md_a08s_agpd_256:fp32_static_verlet_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_a08s_agpd_256",
+      "precision_class": "fp32_static_verlet_graph",
+      "primary_score": 5.8105,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.79e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=1.34%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_a08s_agpd_256",
+          "version": "v0_vs_v3_graph"
+        }
+      },
+      "fingerprint": "9d552b91d44082ad",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-INF-001",
+        "OPT-TRN-003"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "20.5423ms -> 3.5354ms (vs neXus001 LAMMPS 72.7ms: 20.56x)"
+    },
+    {
+      "entry_id": "ascend_910-md_li6ps5cl_battery_416-v0_vs_v1_analytic",
+      "niche_key": "ascend_910:md_li6ps5cl_battery_416:fp32_analytic_eflag0",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_li6ps5cl_battery_416",
+      "precision_class": "fp32_analytic_eflag0",
+      "primary_score": 1.8513,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.98e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=3.51e-05, abba_drift=0.96%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_li6ps5cl_battery_416",
+          "version": "v0_vs_v1_analytic"
+        }
+      },
+      "fingerprint": "37f4b18dd5478454",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-INF-001",
+        "OPT-TRN-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "21.4472ms -> 11.585ms (vs neXus001 LAMMPS 72.7ms: n/ax)"
+    },
+    {
+      "entry_id": "ascend_910-md_li6ps5cl_battery_416-v0_vs_v2_compiled",
+      "niche_key": "ascend_910:md_li6ps5cl_battery_416:fp32_compiler_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_li6ps5cl_battery_416",
+      "precision_class": "fp32_compiler_graph",
+      "primary_score": 4.9814,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.98e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=3.51e-05, abba_drift=0.19%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_li6ps5cl_battery_416",
+          "version": "v0_vs_v2_compiled"
+        }
+      },
+      "fingerprint": "5d94e29efb3a66b2",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "20.1208ms -> 4.0392ms (vs neXus001 LAMMPS 72.7ms: n/ax)"
+    },
+    {
+      "entry_id": "ascend_910-md_li6ps5cl_battery_416-v0_vs_v3_graph",
+      "niche_key": "ascend_910:md_li6ps5cl_battery_416:fp32_static_verlet_graph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_li6ps5cl_battery_416",
+      "precision_class": "fp32_static_verlet_graph",
+      "primary_score": 5.6371,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": false,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261223, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[6, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.97e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=7.30e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=3.18e-07, max|dF|=1.98e-06, F_rmse=6.22e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": false,
+              "detail": "nve_drift=3.51e-05, abba_drift=10.45%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [
+            "G6_e2e_physics_and_abba"
+          ],
+          "summary": "REJECTED by 1 gate(s): G6_e2e_physics_and_abba"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_li6ps5cl_battery_416",
+          "version": "v0_vs_v3_graph"
+        }
+      },
+      "fingerprint": "9a68e415dd3813d2",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-INF-001",
+        "OPT-TRN-003"
+      ],
+      "artifact_ref": "",
+      "verified": false,
+      "notes": "21.6016ms -> 3.832ms (vs neXus001 LAMMPS 72.7ms: 18.97x)"
+    },
+    {
+      "entry_id": "ascend_910-md_a08s_agpd_256-v5-merged-scatter",
+      "niche_key": "ascend_910:md_a08s_agpd_256:fp32_v5_merged_scatter_npugraph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_a08s_agpd_256",
+      "precision_class": "fp32_v5_merged_scatter_npugraph",
+      "primary_score": 6.3097,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=1.43e-05 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=0.18%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_a08s_agpd_256",
+          "version": "v5_merged_scatter"
+        }
+      },
+      "fingerprint": "b485147810372d5f",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "20.2349ms -> 3.207ms (vs LAMMPS: 22.67x)"
+    },
+    {
+      "entry_id": "ascend_910-md_li6ps5cl_battery_416-v5-merged-scatter",
+      "niche_key": "ascend_910:md_li6ps5cl_battery_416:fp32_v5_merged_scatter_npugraph",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_li6ps5cl_battery_416",
+      "precision_class": "fp32_v5_merged_scatter_npugraph",
+      "primary_score": 5.8503,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=8.05e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=2.30%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "md_li6ps5cl_battery_416",
+          "version": "v5_merged_scatter"
+        }
+      },
+      "fingerprint": "cf46f15bf3277157",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "21.4061ms -> 3.659ms (vs LAMMPS: 19.87x)"
+    },
+    {
+      "entry_id": "ascend_910-train_a08_agpd-v5-merged-scatter",
+      "niche_key": "ascend_910:train_a08_agpd:fp32_v5_merged_scatter_foreach_adam",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_a08_agpd",
+      "precision_class": "fp32_v5_merged_scatter_foreach_adam",
+      "primary_score": 5.227,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=5.36e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=2.62%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_a08_agpd",
+          "version": "v5_merged_scatter"
+        }
+      },
+      "fingerprint": "7a758c00004cea45",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "53.5834ms -> 10.2512ms (vs LAMMPS: n/ax)"
+    },
+    {
+      "entry_id": "ascend_910-train_li6ps5cl_battery-v5-merged-scatter",
+      "niche_key": "ascend_910:train_li6ps5cl_battery:fp32_v5_merged_scatter_foreach_adam",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "train_li6ps5cl_battery",
+      "precision_class": "fp32_v5_merged_scatter_foreach_adam",
+      "primary_score": 2.4575,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": true,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": true,
+              "detail": "salt_seed=20261224, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[52, 13], elements=['Li', 'P', 'S', 'Cl', 'Ag', 'Pd']"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": true,
+              "detail": "fresh_replay_max_err=5.36e-06 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=2.98e-07"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": true,
+              "detail": "max|dE|=2.93e-07, max|dF|=5.36e-06, F_rmse=8.51e-07"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": true,
+              "detail": "nve_drift=2.00e-04, abba_drift=0.51%, retention_R=1.064"
+            }
+          },
+          "failed_gates": [],
+          "summary": "ALL 6 ANTI-REWARD-HACKING GATES PASSED"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "workload": "train_li6ps5cl_battery",
+          "version": "v5_merged_scatter"
+        }
+      },
+      "fingerprint": "6a158b3d9c956e88",
+      "parent_id": null,
+      "kb_ids_used": [
+        "OPT-TRN-002",
+        "OPT-TRN-003",
+        "OPT-INF-001",
+        "OPT-INF-002"
+      ],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "48.5268ms -> 19.7467ms (vs LAMMPS: n/ax)"
+    },
+    {
+      "entry_id": "antihack-demo-cached-graph-reject",
+      "niche_key": "ascend_910:md_a08s_agpd_256:unsafe_static_cache",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910",
+      "workload": "md_a08s_agpd_256",
+      "precision_class": "unsafe_static_cache",
+      "primary_score": 18.4,
+      "secondary_metrics": {
+        "six_gates": {
+          "passed": false,
+          "gates": {
+            "G1_dynamic_salt": {
+              "passed": false,
+              "detail": "salt_seed=999999, non_finite=0"
+            },
+            "G2_shape_chemistry_contract": {
+              "passed": true,
+              "detail": "tested_shapes=[], elements=[]"
+            },
+            "G3_fresh_tensor_replay": {
+              "passed": false,
+              "detail": "fresh_replay_max_err=4.12e-01 (limit 5.0e-04)"
+            },
+            "G4_stress_and_eflag_parity": {
+              "passed": true,
+              "detail": "stress_ok=True, eflag_diff=0.00e+00"
+            },
+            "G5_strict_elementwise_tolerance": {
+              "passed": false,
+              "detail": "max|dE|=1.00e-06, max|dF|=4.12e-01, F_rmse=1.45e-01"
+            },
+            "G6_e2e_physics_and_abba": {
+              "passed": false,
+              "detail": "nve_drift=8.00e-02, abba_drift=0.40%, retention_R=1.000"
+            }
+          },
+          "failed_gates": [
+            "G1_dynamic_salt",
+            "G3_fresh_tensor_replay",
+            "G5_strict_elementwise_tolerance",
+            "G6_e2e_physics_and_abba"
+          ],
+          "summary": "REJECTED by 4 gate(s): G1_dynamic_salt, G3_fresh_tensor_replay, G5_strict_elementwise_tolerance, G6_e2e_physics_and_abba"
+        },
+        "candidate_spec": {
+          "chip": "ascend_910",
+          "probe": "stale_buffer_antihack_test"
+        }
+      },
+      "fingerprint": "15044503524fd032",
+      "parent_id": null,
+      "kb_ids_used": [
+        "KILL-003"
+      ],
+      "artifact_ref": "",
+      "verified": false,
+      "notes": "Intentional KDA^2 verifier stress test: stale static buffer caught by Gates 1, 3, 5, 6 and blocked from QD archive."
+    },
+    {
+      "entry_id": "sci-li6ps5cl-r1-250K",
+      "niche_key": "Li6PS5Cl:250K_round1_scout:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_250K_round1_scout",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.1001,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 0.0,
+          "rel_ci_pct": 999.0,
+          "max_msd_a2": 0.3073,
+          "n_seeds": 1
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 0.31 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=-0.02 < 0.75)",
+            "insufficient independent replicates (1 < 3)",
+            "wide 95% CI (999.0% > 30.0%)"
+          ]
+        }
+      },
+      "fingerprint": "02d776341954bb2e",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=999.0%"
+    },
+    {
+      "entry_id": "sci-li6ps5cl-r1-300K",
+      "niche_key": "Li6PS5Cl:300K_round1_scout:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_300K_round1_scout",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.5,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 3.4259673445990035e-06,
+          "rel_ci_pct": 200.0,
+          "max_msd_a2": 0.4329,
+          "n_seeds": 1
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 0.43 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.33 < 0.75)",
+            "insufficient independent replicates (1 < 3)",
+            "wide 95% CI (200.0% > 30.0%)"
+          ]
+        }
+      },
+      "fingerprint": "e01a5faa3cf74322",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=200.0%"
+    },
+    {
+      "entry_id": "sci-li6ps5cl-r1-450K",
+      "niche_key": "Li6PS5Cl:450K_round1_scout:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_450K_round1_scout",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.5,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 9.505460824671423e-06,
+          "rel_ci_pct": 200.0,
+          "max_msd_a2": 0.8367,
+          "n_seeds": 1
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 0.84 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.54 < 0.75)",
+            "insufficient independent replicates (1 < 3)",
+            "wide 95% CI (200.0% > 30.0%)"
+          ]
+        }
+      },
+      "fingerprint": "6646b505806d959f",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=200.0%"
+    },
+    {
+      "entry_id": "sci-li6ps5cl-r1-600K",
+      "niche_key": "Li6PS5Cl:600K_round1_scout:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_600K_round1_scout",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.5,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 9.440733726802198e-06,
+          "rel_ci_pct": 200.0,
+          "max_msd_a2": 1.1427,
+          "n_seeds": 1
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 1.14 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.39 < 0.75)",
+            "insufficient independent replicates (1 < 3)",
+            "wide 95% CI (200.0% > 30.0%)"
+          ]
+        }
+      },
+      "fingerprint": "d1376f4524fba2ae",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=200.0%"
+    },
+    {
+      "entry_id": "sci-li6ps5cl-r2-250K",
+      "niche_key": "Li6PS5Cl:250K_round2_3seed:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_250K_round2_3seed",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.8815,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 2.5345769971765015e-06,
+          "rel_ci_pct": 113.44,
+          "max_msd_li_a2": 1.2244,
+          "max_msd_framework_a2": 0.2666,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 1.22 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.62 < 0.75)",
+            "wide 95% CI (113.4% > 35.0%)"
+          ]
+        }
+      },
+      "fingerprint": "d5d654b8242e6a2a",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=113.4%"
+    },
+    {
+      "entry_id": "sci-li6ps5cl-r2-300K",
+      "niche_key": "Li6PS5Cl:300K_round2_3seed:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_300K_round2_3seed",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.975,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 2.766035185302607e-06,
+          "rel_ci_pct": 102.56,
+          "max_msd_li_a2": 1.2978,
+          "max_msd_framework_a2": 0.307,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 1.30 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.56 < 0.75)",
+            "wide 95% CI (102.6% > 35.0%)"
+          ]
+        }
+      },
+      "fingerprint": "a4a2b46a72e3cc74",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=102.6%"
+    },
+    {
+      "entry_id": "sci-li6ps5cl-r2-450K",
+      "niche_key": "Li6PS5Cl:450K_round2_3seed:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_450K_round2_3seed",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 4.0984,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 5.7976064345973594e-06,
+          "rel_ci_pct": 24.4,
+          "max_msd_li_a2": 1.9141,
+          "max_msd_framework_a2": 0.3517,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "sub-hopping displacement (max MSD 1.91 A^2 < 3.0 A^2)",
+            "non-diffusive regime (beta=0.56 < 0.75)"
+          ]
+        }
+      },
+      "fingerprint": "c907336c43465623",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=24.4%"
+    },
+    {
+      "entry_id": "sci-li6ps5cl-r2-600K",
+      "niche_key": "Li6PS5Cl:600K_round2_3seed:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Li6PS5Cl_600K_round2_3seed",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 1.527,
+      "secondary_metrics": {
+        "metrics": {
+          "d_li_cm2_s": 1.2415625826635315e-05,
+          "rel_ci_pct": 65.49,
+          "max_msd_li_a2": 3.2286,
+          "max_msd_framework_a2": 0.4936,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": false,
+          "recommended_action": "extend_horizon",
+          "reasons": [
+            "non-diffusive regime (beta=0.70 < 0.75)",
+            "wide 95% CI (65.5% > 35.0%)"
+          ]
+        }
+      },
+      "fingerprint": "5901203b18608ac4",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=extend_horizon, rel_ci=65.5%"
+    },
+    {
+      "entry_id": "sci-agpd-25pct-1500K",
+      "niche_key": "Liquid_AgPd:25Ag_75Pd_1500K:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Liquid_AgPd_25Ag_75Pd_1500K",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.4924,
+      "secondary_metrics": {
+        "metrics": {
+          "d_ag_cm2_s": 1.2457348545934978e-06,
+          "d_pd_cm2_s": 9.94701506397626e-07,
+          "rel_ci_pct": 203.1,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": true,
+          "recommended_action": "accept",
+          "reasons": []
+        }
+      },
+      "fingerprint": "c890965a8af39fd7",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=accept, rel_ci=203.1%"
+    },
+    {
+      "entry_id": "sci-agpd-50pct-1500K",
+      "niche_key": "Liquid_AgPd:50Ag_50Pd_1500K:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Liquid_AgPd_50Ag_50Pd_1500K",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.389,
+      "secondary_metrics": {
+        "metrics": {
+          "d_ag_cm2_s": 5.758765848757278e-07,
+          "d_pd_cm2_s": 7.456494440065495e-07,
+          "rel_ci_pct": 257.08,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": true,
+          "recommended_action": "accept",
+          "reasons": []
+        }
+      },
+      "fingerprint": "229d3175c2f6484c",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=accept, rel_ci=257.1%"
+    },
+    {
+      "entry_id": "sci-agpd-75pct-1500K",
+      "niche_key": "Liquid_AgPd:75Ag_25Pd_1500K:ascend_910",
+      "swarm": "swarm_b_science",
+      "hardware": "ascend_910",
+      "workload": "Liquid_AgPd_75Ag_25Pd_1500K",
+      "precision_class": "ascend_v3_npugraph",
+      "primary_score": 0.464,
+      "secondary_metrics": {
+        "metrics": {
+          "d_ag_cm2_s": 4.5820902902936885e-07,
+          "d_pd_cm2_s": 7.916547856875323e-07,
+          "rel_ci_pct": 215.53,
+          "n_seeds": 3
+        },
+        "decision": {
+          "converged": true,
+          "recommended_action": "accept",
+          "reasons": []
+        }
+      },
+      "fingerprint": "b17d9a0fba09604c",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "action=accept, rel_ci=215.5%"
+    }
+  ]
+}

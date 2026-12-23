@@ -32,6 +32,19 @@ Team: **RSI AI for Scientific Discovery**
 
 ---
 
+## Prototype Quickstart (Zero-Install Web App)
+
+Start the Apple-minimalist 5-page 3D EvoMatter Web App locally (requires only Node.js):
+
+```powershell
+node web/server.mjs
+```
+
+Open **`http://127.0.0.1:8787`** (`Home` / `Research` / `Swarm` / `Laboratory` / `Evolution` · `Live` / `Replay` / `Compare`).  
+See [docs/PROTOTYPE_WALKTHROUGH.md](docs/PROTOTYPE_WALKTHROUGH.md) for the full Dual-RSI architecture (`Humanize2 × KDA² × Kernaut × EvoKernel`), Ascend 910 & MTT S5000 verified numbers, and collision-guarded `google-colab-cli` NVIDIA H100/PRO 6000 execution instructions.
+
+---
+
 ## Monorepo Architecture (`evomatter/`)
 
 ```text

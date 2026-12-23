@@ -1,0 +1,415 @@
+{
+  "schema_version": "evomatter.evokernel_memory.v1",
+  "total_retrievals": 11,
+  "active_entries": 15,
+  "pruned_entries": 0,
+  "entries": [
+    {
+      "id": "OPT-TRN-001",
+      "title": "HBM-Resident Static Neighbor Graph & Parameter-Independent Geometry Precomputation",
+      "domain": "train",
+      "transfer_tier": "HIGH_MATH_ALGO",
+      "bottleneck": "Rebuilding periodic triclinic neighbor lists and edge geometry (r, inv_r, unit vector u, smooth cutoff env & denv/dr) every training step.",
+      "principle": "Training frame geometries are static across all epochs; precompute multi-image triclinic neighbor graphs and parameter-independent edge features once at startup in FP64, then cache compact FP32 tensors in device HBM.",
+      "mathematical_invariant": "Exact algebraic equivalence (0-ULP geometry error vs on-the-fly FP64 build) when atomic coordinates and cell boxes do not change during training.",
+      "observed_gain_s5000": "Core driver of v0->v5 training jump (1x -> 219.4x).",
+      "accuracy_contract": "Bit-exact geometry; must recompute only when switching to a new finetuning dataset.",
+      "adaptation_hints": {
+        "nvidia_a100": "Directly portable in PyTorch/CUDA; 40GB HBM comfortably holds >50k frames (<400MB typical). Combine with pinned-memory preload.",
+        "ascend_910": "Directly portable via torch_npu; eliminates host-CPU neighbor-list bottleneck and NPU-CPU sync stalls observed in neXus001-A3. | ascend_910/train_a08_agpd: 1.44x (FAIL) | ascend_910/train_li6ps5cl_battery: 1.49x (FAIL)",
+        "mtt_s5000": "mtt_s5000/dpa4c_end_to_end_12item_gm: 141.49x (PASS)"
+      },
+      "q_draft": 0.05487499999999998,
+      "q_refine": 0.9674999999999999,
+      "n_draft": 3,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 2,
+      "pruned": false,
+      "verified_chips": [
+        "s5000",
+        "mtt_s5000"
+      ],
+      "last_reward": -0.6
+    },
+    {
+      "id": "OPT-TRN-002",
+      "title": "Forward-over-Reverse Analytic Double-Backward (Zero 2nd-Order Autograd Graph)",
+      "domain": "train",
+      "transfer_tier": "HIGH_MATH_ALGO",
+      "bottleneck": "Force loss requires d/dtheta (dE/dR); PyTorch autograd.grad(..., create_graph=True) builds massive dynamic 2nd-order computation graphs with hundreds of small launches.",
+      "principle": "Derive exact analytic forward-over-reverse gradients for descriptor + fitting MLP so forward energy/forces and parameter gradients execute in a flat, static kernel pipeline without PyTorch autograd graph construction.",
+      "mathematical_invariant": "Matches PyTorch create_graph=True autograd to <1.5e-5 max relative error in FP32.",
+      "observed_gain_s5000": "Eliminates Python/autograd dispatch overhead; enables 200x-600x training regime.",
+      "accuracy_contract": "Mandatory finite-difference and autograd oracle check (<5e-5 rel err) before any kernel fusion.",
+      "adaptation_hints": {
+        "nvidia_a100": "Implement in Triton/CUDA fused kernels; pairs naturally with CUDA Graph capture.",
+        "ascend_910": "Start with vectorized PyTorch step_analytic_eager on NPU (already avoids create_graph overhead), then fuse hot radial/pair stages in Triton-Ascend / Ascend C. | ascend_910/train_a08_agpd: 1.44x (FAIL) | ascend_910/train_a08_agpd: 5.05x (PASS) | ascend_910/train_li6ps5cl_battery: 1.49x (FAIL) | ascend_910/train_li6ps5cl_battery: 3.02x (PASS) | ascend_910/md_a08s_agpd_256: 1.90x (FAIL) | ascend_910/md_li6ps5cl_battery_416: 1.85x (PASS) | ascend_910/md_a08s_agpd_256: 6.31x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.85x (PASS) | ascend_910/train_a08_agpd: 5.23x (PASS) | ascend_910/train_li6ps5cl_battery: 2.46x (PASS)",
+        "mtt_s5000": "mtt_s5000/dpa4c_end_to_end_12item_gm: 141.49x (PASS)"
+      },
+      "q_draft": 0.05487499999999998,
+      "q_refine": 0.7709191916417026,
+      "n_draft": 3,
+      "n_refine": 10,
+      "successes": 9,
+      "failures": 3,
+      "pruned": false,
+      "verified_chips": [
+        "s5000",
+        "mtt_s5000",
+        "ascend_910"
+      ],
+      "last_reward": 0.6486
+    },
+    {
+      "id": "OPT-TRN-003",
+      "title": "Multi-Step Static Graph Capture & Single-Sync Display Amortization",
+      "domain": "train",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "Host-side Python dispatch and per-step host-device synchronization dominate sub-millisecond training steps.",
+      "principle": "Capture K=500 training steps (or fused multi-step replay) in a static device graph and defer loss/logging synchronization to display intervals (single_sync_display=1).",
+      "mathematical_invariant": "Identical deterministic parameter trajectory when RNG/step indices advance on device.",
+      "observed_gain_s5000": "Amortizes ~155 us graph replay floor across K=500 steps (<0.32 us/step overhead). Note: K=2000 regressed command processor; sweep K in [64, 500].",
+      "accuracy_contract": "Zero numerical change; preserve full validation hooks and checkpoint writes.",
+      "adaptation_hints": {
+        "nvidia_a100": "Use torch.cuda.CUDAGraph with static input/RNG buffers; expect even lower replay overhead (~5-15 us).",
+        "ascend_910": "Use CANN ACLGraph / torch.npu.NPUGraph where supported, with eager fallback for dynamic shapes. | ascend_910/train_a08_agpd: 5.05x (PASS) | ascend_910/train_a08_agpd: 4.70x (FAIL) | ascend_910/train_li6ps5cl_battery: 3.02x (PASS) | ascend_910/train_li6ps5cl_battery: 2.56x (FAIL) | ascend_910/md_a08s_agpd_256: 5.81x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.64x (FAIL) | ascend_910/md_a08s_agpd_256: 6.31x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.85x (PASS) | ascend_910/train_a08_agpd: 5.23x (PASS) | ascend_910/train_li6ps5cl_battery: 2.46x (PASS)",
+        "mtt_s5000": "mtt_s5000/dpa4c_end_to_end_12item_gm: 141.49x (PASS)"
+      },
+      "q_draft": 0.85,
+      "q_refine": 0.7121716762052426,
+      "n_draft": 1,
+      "n_refine": 12,
+      "successes": 9,
+      "failures": 3,
+      "pruned": false,
+      "verified_chips": [
+        "s5000",
+        "mtt_s5000",
+        "ascend_910"
+      ],
+      "last_reward": 0.6486
+    },
+    {
+      "id": "OPT-TRN-004",
+      "title": "Mixed-Precision Tensor-Core Backmix with FP32 Master Weights & FP64 Loss Reduction",
+      "domain": "train",
+      "transfer_tier": "MEDIUM_KERNEL",
+      "bottleneck": "FP32 scalar/vector FMA saturates compute ceiling in backward/mixing matmuls.",
+      "principle": "Use BF16/TF32 Tensor-Core MMA selectively in backward/mixing GEMMs while keeping primal forward critical paths >=20-bit, FP32 master weights, FP32 Adam moments, and FP64 global loss reduction.",
+      "mathematical_invariant": "Preserves convergence trajectory under dual-seed full-horizon accuracy gate (RMSE <= 1.0005x FP32 baseline).",
+      "observed_gain_s5000": "+15-26% training speedup on A08 (782x) and G06 (602x).",
+      "accuracy_contract": "MUST verify full-horizon dual-seed E/F RMSE + exported frozen.pt2 parity; narrow-cliff chemistries (e.g. G06 or ionic electrolytes) require primal forward FP32/high precision.",
+      "adaptation_hints": {
+        "nvidia_a100": "A100 TF32 Tensor Cores give 156 TF/s (8x FP32) and BF16 gives 312 TF/s with native hardware accumulation in FP32.",
+        "ascend_910": "Ascend Cube Unit excels at FP16/BF16 matmuls (FP32 accum); isolate vector-unit radial/SiLU ops and check accuracy gate strictly. | ascend_910/train_a08_agpd: 4.70x (FAIL) | ascend_910/train_li6ps5cl_battery: 2.56x (FAIL)",
+        "mtt_s5000": "mtt_s5000/dpa4c_end_to_end_12item_gm: 141.49x (PASS)"
+      },
+      "q_draft": 0.65,
+      "q_refine": -0.020118749999999935,
+      "n_draft": 1,
+      "n_refine": 4,
+      "successes": 2,
+      "failures": 2,
+      "pruned": false,
+      "verified_chips": [
+        "s5000",
+        "mtt_s5000"
+      ],
+      "last_reward": -0.6
+    },
+    {
+      "id": "OPT-INF-001",
+      "title": "Force-Only MD Fast Path (eflag=0, vflag=0) with Identical Force Kernel Parity",
+      "domain": "infer",
+      "transfer_tier": "HIGH_MATH_ALGO",
+      "bottleneck": "Computing per-atom energy/virial reductions on every MD step when thermostat/integrator only consumes forces between dump intervals.",
+      "principle": "Skip energy/virial global reductions on non-audit MD steps while executing the exact same force kernel (dw_e0e1 == 0 bit-exact force parity between eflag=0 and eflag=1).",
+      "mathematical_invariant": "Exact same atomic forces F_i (0-ULP difference) and identical MD phase-space trajectory.",
+      "observed_gain_s5000": "Saves 5-15% on S-tier and M-tier MD workloads without altering physics.",
+      "accuracy_contract": "Verify max|F(eflag=0) - F(eflag=1)| == 0 and full NVE energy drift conservation.",
+      "adaptation_hints": {
+        "nvidia_a100": "Pass compile-time boolean template parameter EFLAG/VFLAG to CUDA/Triton force kernel.",
+        "ascend_910": "Compile specialized force-only Triton-Ascend / Ascend C variant; invoke full energy/virial kernel on logging/NPT steps. | ascend_910/md_a08s_agpd_256: 1.90x (FAIL) | ascend_910/md_a08s_agpd_256: 5.31x (FAIL) | ascend_910/md_a08s_agpd_256: 5.81x (PASS) | ascend_910/md_li6ps5cl_battery_416: 1.85x (PASS) | ascend_910/md_li6ps5cl_battery_416: 4.98x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.64x (FAIL) | ascend_910/md_a08s_agpd_256: 6.31x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.85x (PASS) | ascend_910/train_a08_agpd: 5.23x (PASS) | ascend_910/train_li6ps5cl_battery: 2.46x (PASS)",
+        "mtt_s5000": "mtt_s5000/dpa4c_end_to_end_12item_gm: 141.49x (PASS)"
+      },
+      "q_draft": 0.95,
+      "q_refine": 0.7324952718464862,
+      "n_draft": 1,
+      "n_refine": 12,
+      "successes": 9,
+      "failures": 3,
+      "pruned": false,
+      "verified_chips": [
+        "s5000",
+        "mtt_s5000",
+        "ascend_910"
+      ],
+      "last_reward": 0.6486
+    },
+    {
+      "id": "OPT-INF-002",
+      "title": "Fused Descriptor + Fitting MLP Pipeline with FP64 Global Accumulator Isolation",
+      "domain": "infer",
+      "transfer_tier": "MEDIUM_KERNEL",
+      "bottleneck": "Unfused PyTorch/BLAS launches incur massive intermediate HBM traffic for narrow channels (channels=8, fitting=[96,96,96]).",
+      "principle": "Fuse radial basis, pair-FiLM, spherical harmonic readout, and narrow fitting MLP epilogues (SiLU/dSiLU) in on-chip SRAM/registers; keep global energy/virial sums isolated in FP64.",
+      "mathematical_invariant": "Matches FP64 reference within <1e-5 eV/atom and <1e-4 eV/A force RMSE.",
+      "observed_gain_s5000": "28x -> 36.6x inference speedup on large/medium systems vs PyTorch/BLAS.",
+      "accuracy_contract": "L1-L4 physics audit: single-point E/F/V parity, NVE energy conservation, odd-N edge cases.",
+      "adaptation_hints": {
+        "nvidia_a100": "Fuse 96-wide SiLU MLP + readout into shared-memory CUDA/Triton persistent tile kernels; avoid cuBLASLt unfused HBM round-trips.",
+        "ascend_910": "Map narrow 96-wide MLP into Ascend AI Core UB (Unified Buffer) / L0 buffers to eliminate GM round-trips. | ascend_910/md_a08s_agpd_256: 5.31x (FAIL) | ascend_910/md_li6ps5cl_battery_416: 4.98x (PASS) | ascend_910/md_a08s_agpd_256: 6.31x (PASS) | ascend_910/md_li6ps5cl_battery_416: 5.85x (PASS) | ascend_910/train_a08_agpd: 5.23x (PASS) | ascend_910/train_li6ps5cl_battery: 2.46x (PASS)"
+      },
+      "q_draft": 0.65,
+      "q_refine": 0.7856356111802748,
+      "n_draft": 1,
+      "n_refine": 7,
+      "successes": 6,
+      "failures": 1,
+      "pruned": false,
+      "verified_chips": [
+        "s5000",
+        "ascend_910"
+      ],
+      "last_reward": 0.6486
+    },
+    {
+      "id": "OPT-INF-003",
+      "title": "Exact 3-Slice 6-Term Ozaki FP16x6 Matrix Emulation for FP32-Grade Inference",
+      "domain": "infer",
+      "transfer_tier": "MEDIUM_KERNEL",
+      "bottleneck": "Strict FP32 inference cannot use lossy FP16/BF16/TF32 matrix cores directly without breaking force accuracy or NVE conservation.",
+      "principle": "Split FP32 operands into 3 exact FP16 slices and evaluate the 6 leading cross-products on FP16 Tensor Cores with FP32 accumulation (Ozaki-3x6), recovering full FP32 mantissa accuracy at Tensor-Core throughput.",
+      "mathematical_invariant": "Reproduces FP32 matmul to ~1e-7 relative accuracy (passes strict NVE conservation & force parity).",
+      "observed_gain_s5000": "+11.2% geometric-mean inference jump (v18 29.42x -> v19 32.71x cloud).",
+      "accuracy_contract": "Reject 2-slice/3-term approximations if force RMSE or NVE drift degrades.",
+      "adaptation_hints": {
+        "nvidia_a100": "Huge potential on A100 FP16 Tensor Cores (312 TF/s vs 19.5 TF/s FP32 = 16x ratio -> 3x6 Ozaki still nets ~2.6x theoretical peak over FP32!).",
+        "ascend_910": "High potential on Ascend Cube FP16 units where Cube:Vector ratio is >10x; validate slice-splitting overhead on Vector unit.",
+        "mtt_s5000": "mtt_s5000/dpa4c_end_to_end_12item_gm: 141.49x (PASS)"
+      },
+      "q_draft": 0.65,
+      "q_refine": 0.7725,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "s5000",
+        "mtt_s5000"
+      ],
+      "last_reward": 1.0
+    },
+    {
+      "id": "OPT-INF-004",
+      "title": "Half-Edge Newton-Third-Law Neighbor Traversal with Register-Budget Awareness",
+      "domain": "infer",
+      "transfer_tier": "MEDIUM_KERNEL",
+      "bottleneck": "Full directed neighbor list evaluates every pair (i,j) and (j,i) twice.",
+      "principle": "Exploit pair symmetry (half-edge) on large dense systems (N >= 2000) where occupancy stays high; fall back to full-edge on small systems where atomic contention or register pressure exceeds savings.",
+      "mathematical_invariant": "F_ij = -F_ji guarantees exact momentum conservation.",
+      "observed_gain_s5000": "Major win on A01-L / A08-L (>36x), negative on small G06-L/M-tier (guarded by automatic dispatch threshold).",
+      "accuracy_contract": "Verify zero net momentum drift and half-edge vs full-edge force diff <1e-6.",
+      "adaptation_hints": {
+        "nvidia_a100": "Check shared-memory/L2 atomicAdd throughput on A100 before enabling for N < 1000.",
+        "ascend_910": "Avoid fine-grained global atomics on Ascend; prefer deterministic gather/block-reduce layouts."
+      },
+      "q_draft": 0.65,
+      "q_refine": 0.65,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 1,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "s5000"
+      ],
+      "last_reward": 0.0
+    },
+    {
+      "id": "KILL-001",
+      "title": "Software Global Spinlock Barriers (__threadfence + atomicAdd) Across Multi-CTA Grids",
+      "domain": "train",
+      "transfer_tier": "NEGATIVE_KILL",
+      "bottleneck": "Attempted single-launch persistent megakernel fusing B0..B5 with global spinlock synchronization.",
+      "principle": "DO NOT use software spinlock barriers across full-chip grids when static graph launches are available; spinlock cost (10-75 us) exceeds multi-launch graph overhead by 5-15x and blows register budgets.",
+      "mathematical_invariant": "N/A (performance anti-pattern)",
+      "observed_gain_s5000": "1.33x-2.15x SLOWER (killed permanently).",
+      "accuracy_contract": "N/A",
+      "adaptation_hints": {
+        "nvidia_a100": "Prefer CUDA Graph multi-kernel launch or hardware Cooperative Groups only if grid <= active SM capacity.",
+        "ascend_910": "Avoid cross-core spinlocks; use CANN stream/graph scheduling between well-sized kernels."
+      },
+      "q_draft": -0.8,
+      "q_refine": -0.8,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 0,
+      "failures": 1,
+      "pruned": false,
+      "verified_chips": [
+        "s5000"
+      ],
+      "last_reward": 0.0
+    },
+    {
+      "id": "KILL-002",
+      "title": "Unfused Vendor BLAS for Narrow Channels (channels=8, MLP width=96)",
+      "domain": "infer",
+      "transfer_tier": "NEGATIVE_KILL",
+      "bottleneck": "Calling unfused cuBLAS/muBLAS/CANN GEMM + separate SiLU kernels for narrow 96-wide fitting MLPs.",
+      "principle": "DO NOT replace fused narrow-MLP kernels with unfused BLAS calls; HBM read/write traffic for intermediate activations dominates compute.",
+      "mathematical_invariant": "N/A (memory-bound anti-pattern)",
+      "observed_gain_s5000": "243 us vs 152.5 us (-90 us regression; killed).",
+      "accuracy_contract": "N/A",
+      "adaptation_hints": {
+        "nvidia_a100": "Keep 96-wide MLP fused in Triton/CUDA shared memory/registers.",
+        "ascend_910": "Keep narrow MLP fused in UB/L0 rather than bouncing through HBM."
+      },
+      "q_draft": -0.8,
+      "q_refine": -0.8,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 0,
+      "failures": 1,
+      "pruned": false,
+      "verified_chips": [
+        "s5000"
+      ],
+      "last_reward": 0.0
+    },
+    {
+      "id": "KILL-003",
+      "title": "Memory-Only BF16 Packing Without Tensor-Core Compute Acceleration",
+      "domain": "train",
+      "transfer_tier": "NEGATIVE_KILL",
+      "bottleneck": "Converting FP32 activations to BF16 solely to shrink memory while still running FP32 scalar math.",
+      "principle": "DO NOT pack to BF16 without switching the compute instruction to Tensor/Cube MMA; conversion overhead slows execution AND degrades convergence.",
+      "mathematical_invariant": "N/A",
+      "observed_gain_s5000": "Slower by 0.55-1.60 us/step and failed G06 accuracy gate (2.60x error).",
+      "accuracy_contract": "Only enable low-precision formats when backed by hardware matrix cores + dual-seed accuracy pass.",
+      "adaptation_hints": {
+        "nvidia_a100": "Only use BF16/TF32 when dispatching to MMA Tensor Cores.",
+        "ascend_910": "Only cast to FP16/BF16 for Cube Unit matmuls; keep Vector ops in FP32. | ascend_910/md_a08s_agpd_256: 18.40x (FAIL)"
+      },
+      "q_draft": -0.8,
+      "q_refine": -0.73,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 0,
+      "failures": 2,
+      "pruned": false,
+      "verified_chips": [
+        "s5000"
+      ],
+      "last_reward": -0.6
+    },
+    {
+      "id": "L2-STRAT-001",
+      "title": "Same-Card Paired 4-Leg ABBA Benchmarking + Clock/Thermal Gate",
+      "domain": "l2_strategy",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "Cross-card clock variance (1750 vs 1900 MHz) and stale static baselines caused 7-10% false-positive speedup illusions.",
+      "principle": "Always benchmark candidate vs unmodified baseline on the SAME physical accelerator in interleaved ABBA order (A1 -> B1 -> B2 -> A2) with before/after clock & thermal gating (<1% leg drift).",
+      "mathematical_invariant": "Cancels linear thermal/clock drift across paired measurements.",
+      "observed_gain_s5000": "Predicted final official cloud score within 3.5% (146.59x mimic vs 141.49x cloud; 0.11% error on A01).",
+      "accuracy_contract": "Reject any speedup claim with >2% A1-vs-A2 drift or missing clock telemetry.",
+      "adaptation_hints": {
+        "nvidia_a100": "Log nvidia-smi clocks.gr, temperature.gpu, power.draw before/after each ABBA leg.",
+        "ascend_910": "Log npu-smi info power/temp/AICore utilization before/after each ABBA leg. | ascend_910/train_a08_agpd: 5.05x (PASS) | ascend_910/train_li6ps5cl_battery: 3.02x (PASS)"
+      },
+      "q_draft": 0.85,
+      "q_refine": 0.8655957450674646,
+      "n_draft": 1,
+      "n_refine": 3,
+      "successes": 3,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "s5000",
+        "ascend_910"
+      ],
+      "last_reward": 0.7971
+    },
+    {
+      "id": "L2-STRAT-002",
+      "title": "Fault-Isolated Mega-Batch Exploration + Static Pre-Gate",
+      "domain": "l2_strategy",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "One broken kernel variant aborting an entire multi-variant GPU job; running unverified kernels burning GPU queue time.",
+      "principle": "Pack 4-8 orthogonal hypotheses per remote GPU job with per-arm compile/runtime fault isolation, gated by fast local static checks (register spill, syntax, shape parity).",
+      "mathematical_invariant": "N/A",
+      "observed_gain_s5000": "3x-5x increase in valid hypotheses tested per GPU-hour.",
+      "accuracy_contract": "Every passing arm must run automated numerical parity before entering ABBA timing.",
+      "adaptation_hints": {
+        "nvidia_a100": "Compile Triton/CUDA variants with isolated try/except per arm in Colab/GCE batch runner.",
+        "ascend_910": "Isolate Triton-Ascend/CANN compile arms per process so NPU context faults never poison sibling arms."
+      },
+      "q_draft": 0.85,
+      "q_refine": 0.85,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 1,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "s5000"
+      ],
+      "last_reward": 0.0
+    },
+    {
+      "id": "L3-SWARM-001",
+      "title": "Orthogonal Worktree Ownership + Dedicated Immutable Verifier + Zero-GPU Oracle",
+      "domain": "l3_swarm",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "Unstructured multi-agent swarms suffer from duplicate exploration, git merge conflicts, optimism bias, and wasted GPU slots.",
+      "principle": "Decompose swarm into (a) orthogonal specialists each owning an isolated git worktree, (b) a zero-GPU Roofline/ISA Oracle feeding exact specs & maintaining the Kill Ledger, (c) a dedicated CPU Integrator, and (d) an immutable Independent Verifier whose accuracy/ABBA gates cannot be weakened by L3 meta-evolution.",
+      "mathematical_invariant": "Strict separation of proposal (Swarm workers) and acceptance (Immutable Verifier).",
+      "observed_gain_s5000": "Drove S5000 score from 104.1x (Swarm v1.0) -> 123.0x (v2.0) -> 141.49x (v3.0) with 100% clean whitebox certification.",
+      "accuracy_contract": "Verifier thresholds and physics checks are read-only constants outside Meta-Evolution's write scope.",
+      "adaptation_hints": {
+        "nvidia_a100": "Directly encoded as EvoMatter Orchestrator v1.0 topology template.",
+        "ascend_910": "Directly encoded as EvoMatter Orchestrator v1.0 topology template."
+      },
+      "q_draft": 0.85,
+      "q_refine": 0.85,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 1,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "s5000"
+      ],
+      "last_reward": 0.0
+    },
+    {
+      "id": "OPT-INF-005",
+      "title": "Fixed-Capacity Zero-Recapture Static Graph Buffer for High-T Verlet MD",
+      "domain": "infer",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "High-temperature MD (600-2000 K) triggers frequent Verlet neighbor rebuilds; recapturing NPUGraph/CUDAGraph on every rebuild added +15 ms/step overhead.",
+      "principle": "Pre-allocate static edge buffers at E_cap = 1.25x E with zero-masked tail and update (src,dst,sh,pid,mask_f) in-place on rebuilds -> 1 single graph capture across the entire MD campaign.",
+      "mathematical_invariant": "Zero-masked tail edges contribute identically 0 to cutoff env, harmonics, descriptor, and forces.",
+      "observed_gain_s5000": "Discovered live on Huawei Ascend 910 (22.18ms -> ~5ms at 600K Li6PS5Cl MD; transferable to CUDA & S5000).",
+      "accuracy_contract": "Verify Gate-3 fresh-tensor replay & NVE conservation < 1e-3 eV/atom/ps.",
+      "adaptation_hints": {
+        "ascend_910": "Verified: 1 capture across 101 rebuilds (2.76x 20s sampling gain).",
+        "nvidia_a100": "Directly applicable to torch.cuda.CUDAGraph Verlet MD loops."
+      },
+      "q_draft": 0.92,
+      "q_refine": 0.95,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910"
+      ],
+      "last_reward": 0.95
+    }
+  ]
+}
