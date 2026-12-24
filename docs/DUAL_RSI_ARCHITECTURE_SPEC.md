@@ -1,6 +1,6 @@
-# EvoMatter: Dual-RSI Swarm Architecture Specification (v3.0)
+# EvoMatter: Layered Dual-RSI Architecture Specification (v3.0)
 
-> **Empirically Grounded Dual-RSI Architecture for Cross-Chip AI Infrastructure & Autonomous Materials Discovery**
+> **Self-Evolving Cross-Chip Compute Foundation (`Swarm A`) Powering Fast Decoupled Autonomous Materials Discovery (`Swarm B`)**
 > Prepared for Hackbridge × neXus AI Hackathon 2027 (Track `03 AI for Science`)
 
 ---

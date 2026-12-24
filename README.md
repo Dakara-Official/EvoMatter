@@ -1,10 +1,10 @@
-# EvoMatter — Dual-Swarm Self-Evolving AI for Scientific Discovery & AI Infra
+# EvoMatter — 以异构算力自进化为底座的自主材料科研双 RSI 平台
 
 **Hackbridge × neXus AI Hackathon 2027 · Track 03: AI for Science**  
 Team: **RSI AI for Scientific Discovery** ｜ License: **[MITNC-1.0](LICENSE)** (`LicenseRef-MITNC-1.0`)
 
-> **Science, evolving itself.**  
-> One RSI Agent Swarm continuously evolves heterogeneous scientific-computing engines (**Swarm A · AI Infra**), while a second decoupled RSI Agent Swarm autonomously designs, finetunes, simulates, and statistically validates materials-science experiments (**Swarm B · Scientific Discovery**). Same hardware and time budget — order-of-magnitude more rigorous, reproducible science.
+> **Science, evolving itself — powered by a self-evolving cross-chip compute foundation.**  
+> **Swarm A（底层算力自进化底座）**持续在多款异构芯片上进化权重无关的百倍级高性能计算引擎，**Swarm B（上层自主材料科研蜂群）**在此解耦底座之上高速迭代模型微调、长程分子动力学模拟与统计科学发现；相同硬件与时间预算下，将底层算力加速直接转化为数量级跃升的科研迭代速度与结论可信度。
 
 ![EvoMatter Dual-Swarm Architecture](docs/assets/EvoMatter-16x9.png)
 
@@ -15,15 +15,15 @@ Team: **RSI AI for Scientific Discovery** ｜ License: **[MITNC-1.0](LICENSE)** 
 1. **解决什么问题（Problem）**：  
    大原子模型（DPA / Deep Potential）正在重塑材料科研，但一线研究存在两道结构性瓶颈：① 在国产异构芯片（华为昇腾 910B/910C、摩尔线程 S5000）及主流 GPU（NVIDIA CUDA）上，原始 PyTorch 框架运行模型微调与分子动力学（MD）面临高频小算子发射、频繁邻居表重捕获与二阶自动微分开销，有限算力下模拟时长与独立种子数不足，低温扩散（如 250–300 K 固态电池）统计误差极大；② 现有 AI Scientist 只能调用静态软件栈，既无法自主进化底层计算引擎，也缺少防幻觉与统计收敛门禁。
 
-2. **怎么做的（Solution — Decoupled Dual-RSI Swarms & End-to-End Execution Flow）**：  
-   EvoMatter 构建了基于共享黑板与不可变裁判边界的 **双递归自我改进（Dual-RSI）蜂群平台**：
-   - **Swarm A（跨芯片计算引擎进化蜂群 · AI Infra RSI）**：面向异构芯片自主执行火焰图剖析（Flame-Chase）、Roofline / SOL 理论上限建模、原生算子编写与融合、6 门禁反作弊 + 5 阶段验收与同卡 4-Leg ABBA 标定，并将可迁移优化原理与避坑账本（Kill Ledger）沉淀进 EvoKernel 记忆库与 MAP-Elites 质量多样性（QD）档案。
-   - **Swarm B（自主材料科学发现蜂群 · Science RSI）**：基于统一 118 元素 DPA4C 底座，按工作负载包络解耦调用 Swarm A 已验证引擎，自主执行 DFT 数据微调、多温度/多成分长程 MD、Arrhenius / Van Hove / RDF 统计分析与 6 维物理防幻觉评审。
-   - **端到端闭环运行流（`workflows/dual_swarm_root`）**：
+2. **怎么做的（Solution — 底层算力底座支撑上层科研高速迭代的解耦双 RSI 架构）**：  
+   EvoMatter 采用 **「底层算力自进化底座 → 上层自主科研高速迭代」** 的分层解耦双 RSI（递归自我改进）架构，两层通过权重无关的引擎注册契约与 SHA-256 不可变裁判边界清晰解耦、上下咬合：
+   - **底层底座 · Swarm A（跨芯片异构算力自进化蜂群 · AI Infra RSI）**：作为整个平台的高性能基座，离线持续面向华为昇腾 910、摩尔线程 S5000、NVIDIA CUDA 等异构芯片开展火焰图剖析（Flame-Chase）、Roofline / SOL 理论上限建模、原生算子编写与融合、6 门禁反作弊 + 5 阶段验收与同卡 4-Leg ABBA 标定，持续向下游交付权重无关的百倍级加速引擎，并将跨芯片优化规律与避坑账本（Kill Ledger）沉淀进 EvoKernel 记忆库与 MAP-Elites 质量多样性（QD）档案。
+   - **上层应用 · Swarm B（自主材料科学发现蜂群 · Science RSI）**：立足于 Swarm A 锻造的跨芯片高速底座（完全解耦底层硬件与算子细节），基于统一 118 元素 DPA4C 模型高速迭代 DFT 数据微调、多温度/多成分长程分子动力学（MD）、Arrhenius / Van Hove / RDF 统计分析与 6 维物理防幻觉评审；正因为底座将单步 MD 从几十毫秒压至 ~1 毫秒，上层科研才能在相同预算内把模拟规模放大 1–2 个数量级，彻底告别低温扩散噪声。
+   - **端到端分层闭环运行流（`workflows/dual_swarm_root`）**：
      ```text
-     科研任务 / 预算 ─▶ Swarm B (`swarm_b_science_discovery`) 按包络查询 DecoupledEngineRegistry
-       ├─ 命中高 SOL 已验证引擎（如昇腾 v8_AscendC / v6_half_edge）─▶ 零重编译直接跑长程 MD ─▶ 6 维 Physics Rubric 验收 ─▶ 写入 Observation Graph & AutoSkills
-       └─ 遇到低 SOL 瓶颈包络 ─▶ 异步发射 ComputeDemandSignal ─▶ Compute-ROI 门禁放行 ─▶ Swarm A (`swarm_a_flame_chase`) 检索 EvoKernel KB/Kill Ledger ─▶ 隔离 Cell 合成原生核 ─▶ SHA-256 不可变 Judge (6-Gate + 5-Stage + SOL/GRM) 验收 ─▶ 原子 OCI 白盒层发布进 Registry ─▶ Swarm B 立即复用
+     科研任务 / 预算 ─▶ 上层 Swarm B (`swarm_b_science_discovery`) 按工作负载包络向底层 DecoupledEngineRegistry 请求高速底座
+       ├─ 命中高 SOL 已验证底座（如昇腾 v8_AscendC / v6_half_edge）─▶ 零重编译直接展开高速微调与长程 MD 迭代 ─▶ 6 维 Physics Rubric 验收 ─▶ 沉淀 Observation Graph & AutoSkills
+       └─ 遇到低 SOL 算力瓶颈包络 ─▶ 向下异步发射 ComputeDemandSignal ─▶ Compute-ROI 门禁放行 ─▶ 底层 Swarm A (`swarm_a_flame_chase`) 检索 EvoKernel KB/Kill Ledger ─▶ 隔离 Cell 合成原生核 ─▶ SHA-256 不可变 Judge (6-Gate + 5-Stage + SOL/GRM) 验收 ─▶ 原子 OCI 白盒层升级底座并入库 ─▶ 上层 Swarm B 立即复用提速
      ```
 
 3. **用了哪些技术（Tech Stack）**：  
