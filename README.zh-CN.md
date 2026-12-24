@@ -1,0 +1,173 @@
+<div align="center">
+
+# EvoMatter
+
+**以异构算力自进化为底座的自主材料科研双 RSI 平台**
+
+<p>
+  <a href="README.md"><img src="https://img.shields.io/badge/Language-English-0071E3?style=for-the-badge" alt="English" /></a>
+  <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/语言-简体中文-6E56CF?style=for-the-badge" alt="简体中文" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/协议-MITNC--1.0-4338CA?style=for-the-badge" alt="MITNC-1.0" /></a>
+  <a href="PROGRESS.md"><img src="https://img.shields.io/badge/周报-W1–W2%20实测-0D9488?style=for-the-badge" alt="每周进度" /></a>
+</p>
+
+<p>
+  <a href="README.md">English</a> &nbsp;|&nbsp; <b>简体中文</b>
+</p>
+
+**Hackbridge × neXus AI Hackathon 2027 · 赛道 03：AI for Science（科学智能）**  
+团队：**RSI AI for Scientific Discovery**
+
+</div>
+
+> **以自进化的跨芯片异构算力底座，驱动自主材料科研高速迭代。**  
+> **Swarm A（底层算力自进化底座）**持续在多款异构芯片上进化权重无关的百倍级高性能计算引擎，**Swarm B（上层自主材料科研蜂群）**立足于该解耦底座高速迭代模型微调、长程分子动力学模拟与统计科学发现；在相同硬件与时间预算下，将底层算力加速直接转化为数量级跃升的科研迭代速度与结论可信度。
+
+![EvoMatter v3.0 分层双 RSI 架构图](docs/assets/EvoMatter-16x9.png)
+
+---
+
+## 项目说明
+
+1. **解决什么问题**：  
+   大原子模型（如 DPA / Deep Potential）正在重塑材料科学研究，但一线研究面临根本的底层算力瓶颈：在华为昇腾 910B/910C、摩尔线程 MTT S5000 等国产异构芯片及主流 NVIDIA GPU 上，原始 PyTorch 框架运行模型微调与分子动力学（MD）面临每步数百次小算子发射、频繁邻居表重捕获与二阶自动微分开销，单步耗时长达数十毫秒，有限算力下模拟时长与独立种子数严重不足，导致低温扩散（如 `250–300 K` 固态锂电池电解质）深陷统计噪声；同时，现有 AI Scientist 只能被动调用固定慢速软件栈，既无法自主进化底层算力底座，也缺乏物理守恒与统计置信度防幻觉门禁。
+
+2. **怎么做的（底层算力底座支撑上层科研高速迭代的解耦双 RSI 架构）**：  
+   EvoMatter 采用 **「底层算力自进化底座 → 上层自主科研高速迭代」** 的分层解耦双 RSI（递归自我改进）架构，两层通过权重无关的引擎注册契约与 SHA-256 不可变裁判边界清晰解耦、上下咬合：
+   - **底层底座 · Swarm A（跨芯片异构算力自进化蜂群 · AI Infra RSI）**：作为整个平台的高性能基座，离线持续面向华为昇腾 910、摩尔线程 S5000、NVIDIA CUDA 等异构芯片开展火焰图剖析（Flame-Chase）、Roofline / SOL 理论上限建模、原生算子编写与融合、6 门禁反作弊 + 5 阶段验收与同卡 4-Leg ABBA 标定，持续向下游交付权重无关的百倍级加速底座，并将跨芯片优化规律与避坑账本（Kill Ledger）沉淀进 EvoKernel 记忆库与 MAP-Elites 质量多样性（QD）档案。
+   - **上层应用 · Swarm B（自主材料科学发现蜂群 · Science RSI）**：立足于 Swarm A 锻造的跨芯片高速底座（完全解耦底层硬件与算子细节），基于统一 118 元素 DPA4C 模型高速迭代 DFT 数据微调、多温度/多成分长程分子动力学（MD）、Arrhenius / Van Hove / RDF 统计分析与 6 维物理防幻觉评审；正因为底座将单步 MD 从几十毫秒压至 `~1 ms`，上层科研才能在相同预算内把模拟规模放大 1–2 个数量级，彻底告别低温扩散噪声。
+   - **端到端分层闭环运行流（`workflows/dual_swarm_root`）**：
+     ```text
+     科研任务 / 预算 ─▶ 上层 Swarm B (`swarm_b_science_discovery`) 按工作负载包络向底层 DecoupledEngineRegistry 请求高速底座
+       ├─ 命中高 SOL 已验证底座（如昇腾 v8_AscendC / v6_half_edge）─▶ 零重编译直接展开高速微调与长程 MD 迭代 ─▶ 6 维物理防幻觉评审 ─▶ 沉淀因果观测图 & AutoSkills
+       └─ 遇到低 SOL 算力瓶颈包络 ─▶ 向下异步发射 ComputeDemandSignal ─▶ Compute-ROI 门禁放行 ─▶ 底层 Swarm A (`swarm_a_flame_chase`) 检索 EvoKernel 记忆库与避坑账本 ─▶ 隔离 Cell 合成原生核 ─▶ SHA-256 不可变裁判 (6 门禁 + 5 阶段 + SOL/GRM) 验收 ─▶ 原子 OCI 白盒层升级底座并入库 ─▶ 上层 Swarm B 立即复用提速
+     ```
+
+3. **用了哪些技术**：  
+   - **统一 v3.0 精炼编排底座**：融合 `NVlabs/kda` 隔离 Cell 与 5 阶段 Judge、`RSIBench-Infra` 原子白盒 OCI 层 / SOL / GRM 裁判、`EvoScientist` 因果观测图与 AutoSkills 蒸馏，并以 `humanfia/humanize`（`hmz`）编写 9 个标准 Flowverse 工作流（`workflows/`）+ `evomatter` / `accel-run` 统一 Python CLI（`pyproject.toml`、`src/evomatter/`）。全部裁判集中锁定于 SHA-256 不可变只读边界 `src/evomatter/judge/`。
+   - **三芯片原生算子底座**：华为昇腾 910（手写原生 **Ascend C** `dav-2201` 2-Kernel UB 常驻核 + 全 17 参融合 Adam + 零重捕获 `NPUGraph`）、摩尔线程 S5000（原生 MUSA C++ `.mu`/`.mubin` 知识种子 `141.49×`）、NVIDIA CUDA（自定义 **OpenAI Triton** 前反向核 + `CUDAGraph` 无头套件）。
+   - **零依赖 3D 交互演示平台**：纯 Node.js + Canvas 60-FPS 3D 原子轨迹渲染 + SVG 科学图表（`web/`，5 页 Apple 极简风 Web 应用 + 实时加密完整性审计）。
+
+4. **做到哪一步（截至 2026-12-24，100% 实机测得）**：  
+   - 详细周报与国产芯片排雷卡点记录见 **[PROGRESS.md](PROGRESS.md)**；完整学术架构规范见 **[docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md)**。
+   - **底层算力底座实测（华为昇腾 910 `Ascend910_9382`，CANN 9.2.0）**：
+     - 原生 `v8_AscendC` 经真实 `torch_npu.profiler` 实证将每步 **`913 → 2`** 个核发射（`456.5×` 削减）：`A08-S (256)` 达 **`0.736 ms`（`28.71×` vs v0 / `98.75×` vs LAMMPS）**，`Li₆PS₅Cl (416)` 达 **`1.085 ms`（`18.97×` vs v0 / `67.01×` vs LAMMPS）**，6/6 尺度（`N=13..3,328`）全过 KDA² 6 门禁（`dw_e0e1 == 0.0`、1,000 步 NVE 漂移 `1.31e-5 eV/atom/ps`）。
+     - 原生 Ascend C 全 17 参数融合 Adam（`v6_train`）在 `A08 (B=16)` 提速 **`5.29×`**（5 步轨迹误差 `2.38e-7`）。
+     - 4 臂双 RSI 实机消融验证完整架构较冷启动端到端 MD 提速 **`6.06×`**（有效命中率 `50% → 100%`）；大超胞 `N=3,328` 上 AI Cube 路径（`v6_half_edge: 7.44 ms`）反超纯 AIV `v8`（`7.88 ms`），直接实证 MAP-Elites 多尺度路由必要性。
+   - **权重无关解耦实证与 `981 ps` 真实 MD 汇总**：
+     - **零重编译解耦实证**（[swarm_b_v2_evoscientist_campaign.json](evidence/swarm_b_v2_evoscientist_campaign.json)）：同一份 `libdpa4c_v8_ascendc.so`（`0` 重编译）跨 3 组不同后训练权重（118 元素基座、5k 步 PBEsol 电解质微调、AgPd 合金微调）取得 **Speedup Retention `R = 0.9960–1.0058`**（均值 `0.9998`、`max|ΔF| <= 9.42e-6`、`dw_e0e1 == 0.0`）。
+     - **`981 ps` 总真实生产 MD 口径**：`540 ps` 6 温度 `Li₆PS₅Cl` 阿伦尼乌斯发现（`300–700 K` `R²=0.9801, Eₐ=0.130 eV`，[swarm_b_science_results.json](evidence/swarm_b_science_results.json)）+ `297 ps` 三相卤素掺杂 `Li₇PS₆ → Li₆PS₅Cl → Li₅PS₄Cl₂`（$D_{\mathrm{Li}}$ 单调提升 `+29%–34%`，[argyrodite_halide_doping_v8_long.json](evidence/argyrodite_halide_doping_v8_long.json)）[= `837 ps` 固态电解质] + `144 ps` `2000 K` 熔融淬火液态 `AgPd` 合金，基于 Zenodo 18902499 PBEsol 5,000 步深度微调（测试力 RMSE `156.6 → 69.1 meV/Å`）。
+   - **三芯片与自动化验证状态**：昇腾 910 与摩尔线程 S5000（`1× → 141.4925×`, `Attempt #174184`）已 100% 实机落盘；NVIDIA CUDA/Triton 前反向核与无头脚本已就绪（待共用 Colab 槽位空闲后补齐实测 JSON）；`pytest` **16/16** 全通过 + **9/9** `hmz-core` 工作流实测通过 + 3D Web 平台 **8/8** 实时完整性审计全绿。
+
+---
+
+## 仓库材料与完成度索引
+
+| 类别 | 关键文件 / 目录 | 说明 | 完成度 |
+|---|---|---|---|
+| **进度周报与卡点记录** | [PROGRESS.md](PROGRESS.md) | 按周记录研发进展、国产芯片踩坑/解法（`KILL-008`、`OPT-INF-005`、UB 排布）与下阶段计划 | **持续更新 (W1–W2)** |
+| **技术架构白皮书与图稿** | [docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md), [docs/assets/EvoMatter-16x9.png](docs/assets/EvoMatter-16x9.png) | 分层双 RSI 形式化规范、三芯片实测矩阵、解耦定理与 4K 分层架构图 | **100% 完成** |
+| **核心包与不可变裁判** | [pyproject.toml](pyproject.toml), [src/evomatter/](src/evomatter/) | `evomatter` / `accel-run` CLI、SHA-256 锁定 `judge/`（6 门禁/5 阶段/SOL/GRM/物理评审）、OCI 层与记忆库 | **100% 完成 & 审计全绿** |
+| **隔离启动器与 9-Flow 编排** | [launcher/](launcher/), [workflows/](workflows/), [tasks/](tasks/), [skills/](skills/) | KDA `tightened()` 物理围栏、多芯片独占 Broker、9 个 `hmz` 工作流与 6 份技能卡 | **100% 完成 (`hmz-core` 实测)** |
+| **跨芯片原生算子引擎** | [engines/ascend_cann/](engines/ascend_cann/), [engines/common/](engines/common/), [engines/nvidia_cuda/](engines/nvidia_cuda/) | 昇腾 `v8_AscendC`（2-Kernel）+ `adam_fused17` + 半边核；CUDA 自定义 Triton 前反向核 | **昇腾/S5000 100% 实测；CUDA 就绪** |
+| **自主材料科研与记忆库** | [science/](science/), [knowledge/](knowledge/) | 981 ps 真实 MD 与扩散/阿伦尼乌斯/Van Hove 分析、22 条 EvoKernel KB、8 节点因果观测图 | **100% 完成** |
+| **实机证据与 3D 轨迹** | [evidence/](evidence/) | 全部带哈希时间戳的实机 JSON 跑分、消融记录与 9 组三维原子轨迹 | **100% 完成** |
+| **5 页 3D 交互 Web 原型** | [web/](web/) (`node web/server.mjs`) | 零依赖 Apple 极简风 5 页 3D 平台（首页 / 科研 / 蜂群 / 实验室 / 进化中心） | **100% 完成 (8/8 审计全绿)** |
+| **统一自动化测试套件** | [tests/test_core_platform.py](tests/test_core_platform.py), [tests/test_hmz_flows.py](tests/test_hmz_flows.py) | 覆盖反作弊门禁、OCI 层、物理防幻觉裁判、9 个工作流与 CLI 的 16 项自动化测试 | **16/16 全绿** |
+
+---
+
+## 快速启动与验证
+
+### 1. 启动零依赖 5 页 3D Web 原型（仅需 Node.js）
+
+```powershell
+node web/server.mjs
+```
+
+浏览器打开 **`http://127.0.0.1:8787`**：
+- **01 · Home（首页）**：可交互旋转 3D `Li₆PS₅Cl` 晶体、自然语言科研入口与实机核心指标卡（S5000 `141.49×`、昇腾 `v8_AscendC` `28.71×`、阿伦尼乌斯 `R²=0.980`）。
+- **02 · Research（科研工作台）**：材料/芯片配置器、实时 EvoKernel 知识库检索、Swarm B v2.0 权重无关解耦实测表（`R = 0.9960–1.0058`）与三轮（`2 ps → 6 ps → 30 ps`）六温度扩长结果。
+- **03 · Swarm（蜂群指挥中心）**：可交互双蜂群架构图、实机 4 臂双 RSI 架构消融（`6.06×`）、L3 元进化自动回滚账本与实时事件流。
+- **04 · Laboratory（三维对比实验室）**：同步双视角 3D 原子轨迹播放器（`Li₆PS₅Cl` 250 K vs 300–700 K 与 `2000 K` 液态 `AgPd`）、同步 MSD / 阿伦尼乌斯 / RDF / Van Hove `G_s(r, 10 ps)` 曲线、20 秒同预算对比（`v8_AscendC` 跑出 `10.2 ps`）与 `297 ps` 三相卤素掺杂机理。
+- **05 · Evolution（算力进化中心）**：三芯片卡片、MTT S5000 时间机器回放（`1× → 141.49×`）、真实 CANN Profiler 火焰图（`913 → 2` 核）、多尺度拐点对比（`v8_AscendC` vs `v6_half_edge`）、KDA² 6 门禁评分卡及一键 **实时加密完整性审计**（`8/8 全绿`）。
+
+### 2. 运行统一 `16/16` 自动化测试与 CLI 审计
+
+```powershell
+uv run --python 3.13 --group dev pytest -v
+uv run --python 3.13 --with-editable . evomatter audit --repo .
+```
+
+### 3. 一键运行无头 NVIDIA CUDA / Triton 评测（第三芯片）
+
+```powershell
+node scripts/run_colab_h100.mjs
+```
+通过带碰撞检测的 `google-colab-cli` 隔离会话（`evomatter-*` 前缀）在 NVIDIA CUDA 上执行同一套 KDA² 6 门禁 + 4-Leg ABBA 评测套件（`engines/nvidia_cuda/triton_dpa4c_kernel.py` + `swarm_a_nvidia_triton_bench.py`）。
+
+---
+
+## 仓库目录结构（v3.0 Clean-Core）
+
+```text
+evomatter/
+├── README.md                            # 英文主说明（English Default）
+├── README.zh-CN.md                      # 简体中文说明（当前文档）
+├── PROGRESS.md                          # 每周研发进度与国产芯片适配排雷日志
+├── LICENSE                              # MIT + NO CLAUDE 协议 (MITNC-1.0)
+├── THIRD_PARTY_NOTICES.md               # 上游开源协议（Apache-2.0 / MIT / CC-BY-4.0）与 BibTeX 引用
+├── pyproject.toml                       # 可安装 Python 包配置（导出 evomatter & accel-run CLI）
+├── src/evomatter/                       # 单一真源核心包
+│   ├── cli.py / accel_run.py            # 统一智能体/裁判 CLI 与跨芯片独占运行器
+│   ├── judge/                           # [不可变边界] 6 门禁、5 阶段 + Rebind、SOL、GRM、物理防幻觉评审
+│   ├── delivery/oci_layer.py            # RSIBench-Infra 先交付后优化原子 OCI 白盒增量层
+│   ├── registry/engine_contract.py      # 权重无关解耦引擎注册表 + ComputeDemandSignal + ROI 门禁
+│   ├── memory/                          # EvoKernel 记忆库、Kernaut QD 档案、因果观测图、AutoSkills、事件总线
+│   ├── tasks/spec.py                    # 算力与材料科研统一 task.toml 发现器
+│   ├── backends/broker.py               # 多芯片独占调度 Broker（npu-smi / nvidia-smi / mthreads-gmi）
+│   └── meta/meta_evolution.py           # L3 元进化门禁（性能回归强制自动回滚）
+├── launcher/                            # KDA 级物理隔离启动器（stage_cells / broker / launch / cellctl）
+├── workflows/                           # 9 个标准 Humanize (hmz) Flowverse 工作流（workflows/hmz.toml）
+├── tasks/                               # 冻结任务契约（dpa4c/* 算力任务 + science/* 材料科研任务）
+├── engines/                             # 实机原生算子（ascend_cann/、common/、nvidia_cuda/）
+├── science/                             # 核心 MD 指标库、数据转换器与实测实验脚本（experiments/）
+├── skills/                              # 模块化芯片技能卡（4）与蒸馏科研技能卡（2）
+├── knowledge/                           # EvoKernel 记忆库 v1（22 条）与持久化因果观测图（8 节点）
+├── evidence/                            # 带时间戳的实机基准、消融数据与 9 组 3D 原子轨迹
+├── web/                                 # 零依赖 5 页 3D Web 应用（http://127.0.0.1:8787）
+├── docs/                                # 正式分层双 RSI 架构白皮书（v3.0）与 4K 分层架构图
+├── scripts/                             # 实机集成验证与测试报告生成脚本
+└── tests/                               # 统一 16/16 Pytest 自动化测试套件（test_core_platform、test_hmz_flows）
+```
+
+---
+
+## 三芯片实机算力矩阵
+
+| 芯片厂商 | 硬件型号 | 接入方式 | 实测状态 |
+|---|---|---|---|
+| **华为昇腾** | `Ascend910_9382`（双芯，CANN 9.2.0） | HiDevLab / OpenLiBing SSH | **主实测平台**：`v8_AscendC` `28.71×`（`98.75×` LAMMPS）、`913→2` 核、`v6_train` `5.29×`、`981 ps` 真实 MD、`R = 0.9960–1.0058` |
+| **摩尔线程** | MTT S5000（`MUSA`） | 官方云端评测 | **已验证知识种子**：`1× → 141.4925×`（训练 `612.12×`、推理 `32.71×`、应用分 `95.30`，`Attempt #174184`） |
+| **NVIDIA** | H100 / PRO 6000 / A100 | Google AI Ultra (`colab-cli`) | **套件就绪**：自定义 Triton 前反向核 + `CUDAGraph` + 一键无头脚本（`scripts/run_colab_h100.mjs`），待共用 Colab 槽位空闲补齐实测 JSON |
+
+---
+
+## 致谢、第三方声明与引用
+
+EvoMatter 借鉴并诚挚致谢以下开源项目、基准框架与公开科研数据集（所有参考设计均针对 DPA4C 与异构芯片进行了洁净室重构，并完整保留上游归属与原始协议）：
+
+- **[Humanize (`hmz`)](https://github.com/humanfia/humanize)**（*Apache-2.0*，Copyright 2026 Zijian Zhang / Humanfia；Liu et al., `arXiv:2610.08900`）—— Flowverse 运行时接口（`hmz>=0.4.5`）与 `Outworlder` `Face` 协议。
+- **[NVlabs/kda](https://github.com/NVlabs/kda)**（*Apache-2.0*，Copyright 2026 NVIDIA CORPORATION & AFFILIATES）—— 隔离 Cell 编排、`tightened()` 权限围栏、5 阶段裁判与图重绑及 EDA/KDA 工作流范式。
+- **[GenSI-THUAIR/RSIBench-Infra](https://github.com/GenSI-THUAIR/RSIBench-Infra)**（*MIT*，Copyright 2026 RSIBench contributors；Wu et al., 2026）—— 先交付后优化 OCI 白盒增量层契约、解析 SOL Roofline 评分与双轨 GRM 合规/归因裁判。
+- **[EvoScientist/EvoScientist](https://github.com/EvoScientist/EvoScientist)**（*Apache-2.0*，Copyright 2026 EvoScientist；Lyu, Zhang et al., `arXiv:2603.08127`）—— 持久化因果观测图、AutoSkills 技能蒸馏与独立物理评审机制。
+- **[Zenodo 18902499](https://doi.org/10.5281/zenodo.18902499)**（*CC-BY-4.0*，A. Poletayev, 2026）—— `Li₆PS₅Cl` 硫银锗矿固态电解质 PBEsol DFT 数据集（通过 `science/datasets/prepare_li6ps5cl.py` 按需下载切分，本仓库不分发原始数据）。
+- **DeePMD-kit / DPA 相关文献**（Wang et al., *Comput. Phys. Comm.* 2018）—— 仅作为 DPA4C 数学模型文献引用（未打包、未链接任何 `deepmd-kit` LGPL-3.0 源码）。
+
+完整版权声明、Apache-2.0 / MIT 逐字协议原文、改编说明与 BibTeX 引用见 **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**。
+
+---
+
+## 开源协议
+
+EvoMatter 原创代码、原生算子、工作流与文档采用 **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）开源。第三方依赖、公开数据集与上游参考声明均继续受其各自原始协议约束，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
