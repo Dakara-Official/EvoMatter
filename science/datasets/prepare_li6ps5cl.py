@@ -14,7 +14,29 @@ import re
 import urllib.request
 import zipfile
 from collections import defaultdict
+import os
+import sys
 from pathlib import Path
+
+_HERE = Path(__file__).resolve()
+for _cand in (_HERE.parent, *_HERE.parents):
+    if (_cand / "engines" / "common" / "paths.py").is_file():
+        if str(_cand) not in sys.path:
+            sys.path.insert(0, str(_cand))
+        break
+try:
+    from engines.common.paths import bootstrap_evomatter_paths, resolve_ascendc_so, resolve_evomatter_root
+    bootstrap_evomatter_paths(_HERE)
+except ImportError:
+    def resolve_evomatter_root(explicit=None):
+        return Path(explicit).resolve() if explicit else Path(os.environ.get("EVOMATTER_ROOT", str(_HERE.parent))).resolve()
+    def resolve_ascendc_so(so_name, root=None):
+        r = resolve_evomatter_root(root)
+        for c in (r / "engines" / "ascend_cann" / "build" / so_name, r / "ascendc_lab" / so_name):
+            if c.is_file():
+                return c
+        return r / "ascendc_lab" / so_name
+
 from typing import Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
@@ -220,7 +242,7 @@ def convert_extxyz_tree(
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-dir", type=Path, default=Path("/workspace/evomatter/data/li6ps5cl"))
+    ap.add_argument("--work-dir", type=Path, default=(resolve_evomatter_root() / "data" / "li6ps5cl"))
     ap.add_argument("--out-subdir", type=str, default="deepmd_pbesol")
     ap.add_argument("--only-file", type=str, default="230923_PBEsol_28100.extxyz")
     ap.add_argument("--max-frames", type=int, default=2000)

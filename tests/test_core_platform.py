@@ -24,6 +24,7 @@ for p in (REPO_ROOT / "src", REPO_ROOT):
 
 from evomatter.backends.broker import AcceleratorBroker
 from evomatter.delivery.oci_layer import LayerContractError, apply_layer_to_clean_root, build_and_commit_layer
+from evomatter.hmz_runtime import load_live_measured_speedups, run_live_dual_swarm_campaign
 from evomatter.judge.five_stage import FiveStageJudge, rebind_graph_inputs
 from evomatter.judge.grm_rubric import evaluate_fail_blame, evaluate_succ_quality
 from evomatter.judge.physics_rubric import grade_material_science_study
@@ -266,6 +267,27 @@ def _check_decoupled_registry_roi_and_physics_rubric() -> dict:
     return {"name": "decoupled_registry_roi_and_physics_rubric", "passed": True}
 
 
+def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
+    measured = load_live_measured_speedups(REPO_ROOT)
+    assert "ascend_infer_a08s_256" in measured and measured["ascend_infer_a08s_256"] > 20.0
+    assert "s5000_train_gm3" in measured and measured["s5000_train_gm3"] > 500.0
+    with tempfile.TemporaryDirectory() as td:
+        out_p = Path(td) / "hmz_dry_trace.json"
+        rep = run_live_dual_swarm_campaign(
+            repo_root=REPO_ROOT,
+            data_root=REPO_ROOT,
+            chip="ascend_910",
+            device_id="cpu_mock:0",
+            out_trace_path=out_p,
+        )
+        assert out_p.is_file()
+        assert rep["humanize2_foundation"]["kda_tightened_fence_verified"] is True
+        assert rep["humanize2_foundation"]["rsibench_stage0_grm_passed"] is True
+        assert rep["humanize2_foundation"]["rsibench_oci_layer"]["clean_room_verified_files"] >= 2
+        assert len(rep["humanize2_foundation"]["flows_discovered"]) == 9
+    return {"name": "live_hmz_runtime_and_dynamic_sol", "passed": True, "measured_tasks_loaded": len(measured)}
+
+
 # Pytest entrypoints (return None to avoid PytestReturnNotNoneWarning)
 def test_kda2_six_gates() -> None:
     assert _check_kda2_six_gates()["passed"]
@@ -311,6 +333,10 @@ def test_decoupled_registry_roi_and_physics_rubric() -> None:
     assert _check_decoupled_registry_roi_and_physics_rubric()["passed"]
 
 
+def test_live_hmz_runtime_and_dynamic_sol() -> None:
+    assert _check_live_hmz_runtime_and_dynamic_sol()["passed"]
+
+
 def run_core_platform_tests() -> List[dict]:
     return [
         _check_kda2_six_gates(),
@@ -324,4 +350,5 @@ def run_core_platform_tests() -> List[dict]:
         _check_accelerator_broker(),
         _check_swarm_b_observation_graph_and_autoskills(),
         _check_decoupled_registry_roi_and_physics_rubric(),
+        _check_live_hmz_runtime_and_dynamic_sol(),
     ]

@@ -17,10 +17,31 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 import time
 from pathlib import Path
+
+_HERE = Path(__file__).resolve()
+for _cand in (_HERE.parent, *_HERE.parents):
+    if (_cand / "engines" / "common" / "paths.py").is_file():
+        if str(_cand) not in sys.path:
+            sys.path.insert(0, str(_cand))
+        break
+try:
+    from engines.common.paths import bootstrap_evomatter_paths, resolve_ascendc_so, resolve_evomatter_root
+    bootstrap_evomatter_paths(_HERE)
+except ImportError:
+    def resolve_evomatter_root(explicit=None):
+        return Path(explicit).resolve() if explicit else Path(os.environ.get("EVOMATTER_ROOT", str(_HERE.parent))).resolve()
+    def resolve_ascendc_so(so_name, root=None):
+        r = resolve_evomatter_root(root)
+        for c in (r / "engines" / "ascend_cann" / "build" / so_name, r / "ascendc_lab" / so_name):
+            if c.is_file():
+                return c
+        return r / "ascendc_lab" / so_name
+
 from typing import Any, Dict, List, Sequence
 
 import numpy as np
@@ -183,7 +204,7 @@ def _live_graph_rebind_test(*, engine_kind: str, pretrained: Path, tmap: List[st
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo-root", type=Path, default=REPO_ROOT)
-    ap.add_argument("--runtime-root", type=Path, default=Path("/workspace/evomatter"))
+    ap.add_argument("--runtime-root", type=Path, default=resolve_evomatter_root())
     ap.add_argument("--device", type=str, default="npu:0")
     args = ap.parse_args()
 

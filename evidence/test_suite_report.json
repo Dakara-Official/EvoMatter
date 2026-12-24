@@ -50,6 +50,11 @@
       "passed": true
     },
     {
+      "name": "live_hmz_runtime_and_dynamic_sol",
+      "passed": true,
+      "measured_tasks_loaded": 8
+    },
+    {
       "name": "hmz_flowverse_manifests_and_face",
       "passed": true,
       "flows": 9,

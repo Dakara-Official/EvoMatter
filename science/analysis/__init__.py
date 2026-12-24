@@ -1,1 +1,1 @@
-﻿"""EvoMatter package."""
+"""EvoMatter package."""

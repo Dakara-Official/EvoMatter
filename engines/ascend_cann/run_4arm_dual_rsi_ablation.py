@@ -21,6 +21,7 @@ using 100% real measured latencies, KDA^2 6-gate checks, and 600 K Li6PS5Cl MD t
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -32,6 +33,25 @@ import torch_npu
 
 SRC_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC_DIR))
+_HERE = Path(__file__).resolve()
+for _cand in (_HERE.parent, *_HERE.parents):
+    if (_cand / "engines" / "common" / "paths.py").is_file():
+        if str(_cand) not in sys.path:
+            sys.path.insert(0, str(_cand))
+        break
+try:
+    from engines.common.paths import bootstrap_evomatter_paths, resolve_ascendc_so, resolve_evomatter_root
+    bootstrap_evomatter_paths(_HERE)
+except ImportError:
+    def resolve_evomatter_root(explicit=None):
+        return Path(explicit).resolve() if explicit else Path(os.environ.get("EVOMATTER_ROOT", str(_HERE.parent))).resolve()
+    def resolve_ascendc_so(so_name, root=None):
+        r = resolve_evomatter_root(root)
+        for c in (r / "engines" / "ascend_cann" / "build" / so_name, r / "ascendc_lab" / so_name):
+            if c.is_file():
+                return c
+        return r / "ascendc_lab" / so_name
+
 
 from device_md import DeviceDPA4CMDSimulator, dev_sync
 from dpa4c_analytic_engine import build_periodic_verlet_neighbors_device, forward_ef_analytic_edges
@@ -54,7 +74,7 @@ def time_fn(fn, dev: torch.device, warmup: int = 8, iters: int = 40) -> float:
 def main() -> None:
     dev = torch.device("npu:0")
     torch.npu.set_device(dev)
-    root = Path("/workspace/evomatter")
+    root = resolve_evomatter_root()
     pretrained = root / "models" / "pretrained-dev.pt"
     ft5k = root / "runs" / "li6ps5cl_finetuned_5k.pt"
     so_v8 = root / "ascendc_lab" / "libdpa4c_v8_ascendc.so"

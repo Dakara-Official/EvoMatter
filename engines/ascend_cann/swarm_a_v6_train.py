@@ -14,6 +14,7 @@ from __future__ import annotations
 import ctypes
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,6 +26,25 @@ import torch_npu
 
 SRC_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC_DIR))
+_HERE = Path(__file__).resolve()
+for _cand in (_HERE.parent, *_HERE.parents):
+    if (_cand / "engines" / "common" / "paths.py").is_file():
+        if str(_cand) not in sys.path:
+            sys.path.insert(0, str(_cand))
+        break
+try:
+    from engines.common.paths import bootstrap_evomatter_paths, resolve_ascendc_so, resolve_evomatter_root
+    bootstrap_evomatter_paths(_HERE)
+except ImportError:
+    def resolve_evomatter_root(explicit=None):
+        return Path(explicit).resolve() if explicit else Path(os.environ.get("EVOMATTER_ROOT", str(_HERE.parent))).resolve()
+    def resolve_ascendc_so(so_name, root=None):
+        r = resolve_evomatter_root(root)
+        for c in (r / "engines" / "ascend_cann" / "build" / so_name, r / "ascendc_lab" / so_name):
+            if c.is_file():
+                return c
+        return r / "ascendc_lab" / so_name
+
 
 from dataset import GPUStaticDataset
 from dpa4c_analytic_engine import (
@@ -403,7 +423,7 @@ def bench_trn_v6(name: str, sys_dir: Path, pretrained: Path, tmap, so_adam: Path
 def main():
     dev = torch.device("npu:0")
     torch.npu.set_device(dev)
-    root = Path("/workspace/evomatter")
+    root = resolve_evomatter_root()
     pretrained = root / "models" / "pretrained-dev.pt"
     so_adam = root / "ascendc_lab" / "libadam_fused17.so"
     tmap = load_model_type_map(str(pretrained))

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from evomatter.delivery.oci_layer import build_and_commit_layer
+from evomatter.hmz_runtime import load_live_measured_speedups, run_live_dual_swarm_campaign
 from evomatter.judge.five_stage import run_stage0_static_check
 from evomatter.judge.physics_rubric import grade_material_science_study
 from evomatter.judge.sol_scorer import (
@@ -31,24 +32,16 @@ def _cmd_tasks(args: argparse.Namespace) -> int:
 
 def _cmd_sol(args: argparse.Namespace) -> int:
     table = build_default_dpa4c_sol_table()
-    # Bind latest verified Ascend 910 / S5000 speedups if evidence present, else baseline=1.0
-    defaults = {
-        "ascend_infer_a08s_256": 28.71,
-        "ascend_infer_li6ps5cl_416": 18.97,
-        "ascend_infer_li6ps5cl_1404": 8.26,
-        "ascend_infer_li6ps5cl_3328": 5.44,
-        "ascend_train_a08_b16": 5.29,
-        "ascend_train_li6ps5cl_b8": 2.63,
-        "s5000_infer_gm9": 32.71,
-        "s5000_train_gm3": 612.12,
-    }
+    # Dynamically load real measured silicon speedups from evidence/*.json (no hardcoded table)
+    repo = Path(args.repo).resolve()
+    measured = load_live_measured_speedups(repo)
     rows = [
-        score_with_sol(raw_speedup=defaults.get(tid, 1.0), gates_passed=True, grm_compliant=True, ref=ref)
+        score_with_sol(raw_speedup=measured.get(tid, 1.0), gates_passed=True, grm_compliant=True, ref=ref)
         for tid, ref in table.items()
         if not args.chip or ref.chip == args.chip
     ]
     ranked = rank_bottlenecks_by_sol_headroom(rows)
-    print(json.dumps({"ranked_by_sol_headroom": ranked}, indent=2))
+    print(json.dumps({"evidence_loaded_tasks": sorted(measured.keys()), "ranked_by_sol_headroom": ranked}, indent=2))
     return 0
 
 
@@ -119,18 +112,51 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         digests[py.name] = hashlib.sha256(py.read_bytes()).hexdigest()[:16]
     tasks = list(discover_tasks(root / "tasks").keys())
     reg = DecoupledEngineRegistry.default_verified_releases()
+    measured = load_live_measured_speedups(root)
+    engines_self_contained = (
+        (root / "engines" / "common" / "model.py").is_file()
+        and (root / "engines" / "common" / "dataset.py").is_file()
+        and (root / "engines" / "common" / "paths.py").is_file()
+        and (root / "engines" / "ascend_cann" / "build_ascendc.sh").is_file()
+    )
+    flows = sorted(p.parent.name for p in (root / "workflows").glob("*/hmz.toml"))
     print(
         json.dumps(
             {
                 "immutable_judge_sha256": digests,
                 "discovered_tasks": tasks,
+                "hmz_flows": flows,
                 "registered_engines": len(reg.releases),
-                "ok": len(digests) >= 5 and len(tasks) >= 3,
+                "evidence_measured_tasks": len(measured),
+                "engines_self_contained": engines_self_contained,
+                "ok": len(digests) >= 5 and len(tasks) >= 3 and len(flows) == 9 and engines_self_contained,
             },
             indent=2,
         )
     )
     return 0
+
+
+def _cmd_run_swarms(args: argparse.Namespace) -> int:
+    repo = Path(args.repo).resolve()
+    data_root = Path(args.data_root).resolve() if args.data_root else repo
+    sa_cmd = args.swarm_a_cmd.split() if args.swarm_a_cmd else None
+    sb_cmd = args.swarm_b_cmd.split() if args.swarm_b_cmd else None
+    rep = run_live_dual_swarm_campaign(
+        repo_root=repo,
+        data_root=data_root,
+        chip=args.chip,
+        device_id=args.device,
+        swarm_a_cmd=sa_cmd,
+        swarm_a_result_path=args.swarm_a_out,
+        swarm_b_cmd=sb_cmd,
+        swarm_b_result_path=args.swarm_b_out,
+        out_trace_path=args.out,
+    )
+    print(json.dumps({k: v for k, v in rep.items() if k != "hmz_trace"}, indent=2))
+    a_ok = (not rep["swarm_a"]["executed"]) or rep["swarm_a"].get("exit_code") == 0
+    b_ok = (not rep["swarm_b"]["executed"]) or rep["swarm_b"].get("exit_code") == 0
+    return 0 if (a_ok and b_ok) else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -141,7 +167,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_tasks.add_argument("--tasks-root", type=Path, default=Path("tasks"))
     p_tasks.set_defaults(func=_cmd_tasks)
 
-    p_sol = sub.add_parser("sol", help="Rank cross-chip workloads by analytical SOL headroom")
+    p_sol = sub.add_parser("sol", help="Rank cross-chip workloads by analytical SOL headroom (live from evidence/*.json)")
+    p_sol.add_argument("--repo", type=Path, default=Path("."))
     p_sol.add_argument("--chip", default="")
     p_sol.set_defaults(func=_cmd_sol)
 
@@ -179,9 +206,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_sk.add_argument("--skills-root", type=Path, default=Path("skills"))
     p_sk.set_defaults(func=_cmd_distill_skills)
 
-    p_aud = sub.add_parser("audit", help="Verify immutable judge digests, tasks, and decoupled registry")
+    p_aud = sub.add_parser("audit", help="Verify immutable judge digests, tasks, hmz flows, and self-contained engines")
     p_aud.add_argument("--repo", type=Path, default=Path("."))
     p_aud.set_defaults(func=_cmd_audit)
+
+    p_run = sub.add_parser("run-swarms", help="Run live Humanize2 (hmz) Dual-Swarm (Swarm A + Swarm B) campaign on silicon")
+    p_run.add_argument("--repo", type=Path, default=Path("."))
+    p_run.add_argument("--data-root", type=Path, default=None)
+    p_run.add_argument("--chip", choices=("ascend_910", "nvidia_cuda", "mtt_s5000"), required=True)
+    p_run.add_argument("--device", required=True, help="e.g. cuda:0 or npu:0")
+    p_run.add_argument("--swarm-a-cmd", default="")
+    p_run.add_argument("--swarm-a-out", type=Path, default=None)
+    p_run.add_argument("--swarm-b-cmd", default="")
+    p_run.add_argument("--swarm-b-out", type=Path, default=None)
+    p_run.add_argument("--out", type=Path, default=None)
+    p_run.set_defaults(func=_cmd_run_swarms)
 
     return ap
 

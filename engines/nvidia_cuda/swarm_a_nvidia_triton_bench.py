@@ -15,6 +15,7 @@ import argparse
 import json
 import math
 import re
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,6 +26,25 @@ import torch
 
 SRC_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC_DIR))
+_HERE = Path(__file__).resolve()
+for _cand in (_HERE.parent, *_HERE.parents):
+    if (_cand / "engines" / "common" / "paths.py").is_file():
+        if str(_cand) not in sys.path:
+            sys.path.insert(0, str(_cand))
+        break
+try:
+    from engines.common.paths import bootstrap_evomatter_paths, resolve_ascendc_so, resolve_evomatter_root
+    bootstrap_evomatter_paths(_HERE)
+except ImportError:
+    def resolve_evomatter_root(explicit=None):
+        return Path(explicit).resolve() if explicit else Path(os.environ.get("EVOMATTER_ROOT", str(_HERE.parent))).resolve()
+    def resolve_ascendc_so(so_name, root=None):
+        r = resolve_evomatter_root(root)
+        for c in (r / "engines" / "ascend_cann" / "build" / so_name, r / "ascendc_lab" / so_name):
+            if c.is_file():
+                return c
+        return r / "ascendc_lab" / so_name
+
 
 from device_md import DeviceDPA4CMDSimulator
 from dpa4c_analytic_engine import (
@@ -34,7 +54,12 @@ from dpa4c_analytic_engine import (
 from dpa4c_v6_half_edge import build_periodic_half_edge_neighbors, forward_ef_analytic_v6_half_edge
 from model import DPA4CModelState, SHORT_NAMES, forward_ef_autograd, load_model_type_map
 from swarm_a_v5_fused_scatter import forward_ef_analytic_v5_fused_scatter
-from triton_dpa4c_kernel import HAS_TRITON, forward_ef_triton_fused
+from triton_dpa4c_kernel import (
+    HAS_TRITON,
+    build_radial_hermite_spline_fp64,
+    forward_ef_triton_fused,
+    forward_ef_triton_spline,
+)
 
 
 def dev_sync(dev: torch.device) -> None:
@@ -225,6 +250,57 @@ def bench_system_cuda(
         res_triton_vs_v5 = abba(run_v5, run_triton, dev, warmup=15, iters=200)
         triton_parity["v5_vs_triton"] = res_triton_vs_v5
 
+        # v8 Cross-Chip Transferred OPT-INF-009: Triton 1D Cubic Hermite Spline (M=512, 64 KiB)!
+        spline_tbl = build_radial_hermite_spline_fp64(p["freqs"], p["rad_w0"], p["rad_w1"], rcut=6.0, m_bins=512, device=dev)
+        with torch.no_grad():
+            E_sp, F_sp_e1 = forward_ef_triton_spline(coords0, src32, dst32, sh_c, pid32, m_c, atype, p, state, spline_tbl, eflag=True)
+            _, F_sp_e0 = forward_ef_triton_spline(coords0, src32, dst32, sh_c, pid32, m_c, atype, p, state, spline_tbl, eflag=False)
+            F_sp1, F_sp0 = F_sp_e1.reshape(nat, 3), F_sp_e0.reshape(nat, 3)
+            sp_e_err = abs(float(E_sp.item()) - float(E_ref.item())) / float(nat)
+            sp_f_err = float((F_sp1 - F_ref).abs().max().item())
+            sp_dw = float((F_sp1 - F_sp0).abs().max().item())
+            sp_net = float(F_sp1.sum(dim=0).abs().max().item())
+
+        ss = torch.cuda.Stream(device=dev)
+        cs = coords0.clone()
+        gs = torch.cuda.CUDAGraph()
+        with torch.no_grad():
+            with torch.cuda.stream(ss):
+                for _ in range(3):
+                    forward_ef_triton_spline(cs, src32, dst32, sh_c, pid32, m_c, atype, p, state, spline_tbl, eflag=False)
+            dev_sync(dev)
+            with torch.cuda.graph(gs, stream=ss):
+                _, F_gs = forward_ef_triton_spline(cs, src32, dst32, sh_c, pid32, m_c, atype, p, state, spline_tbl, eflag=False)
+        dev_sync(dev)
+
+        cs.copy_(coords0 + pert)
+        gs.replay()
+        dev_sync(dev)
+        sp_g3 = float((F_gs.reshape(nat, 3) - F_ref_p.reshape(nat, 3)).abs().max().item())
+
+        triton_spline_parity = {
+            "spline_m_bins": 512,
+            "spline_kib": 64.0,
+            "max_energy_abs_err_per_atom": sp_e_err,
+            "max_force_abs_err": sp_f_err,
+            "dw_e0e1": sp_dw,
+            "net_force_conservation": sp_net,
+            "gate3_fresh_tensor_max_err": sp_g3,
+            "passed_6gates": bool(sp_e_err < 5e-5 and sp_f_err < 1e-4 and sp_g3 < 1e-4 and sp_dw < 1e-6),
+        }
+        print(f"[NVIDIA Triton-Spline {name} PARITY]", json.dumps(triton_spline_parity))
+        assert triton_spline_parity["passed_6gates"], f"Triton-Spline parity failed: {triton_spline_parity}"
+
+        def run_triton_spline():
+            cs.copy_(coords0)
+            gs.replay()
+
+        res_triton_spline = abba(run_v0, run_triton_spline, dev, warmup=15, iters=200)
+        triton_spline_parity["v7_mlp_vs_v8_spline"] = abba(run_triton, run_triton_spline, dev, warmup=15, iters=200)
+    else:
+        res_triton_spline = None
+        triton_spline_parity = {}
+
     nve_res = None
     if run_nve:
         sim = DeviceDPA4CMDSimulator(
@@ -249,6 +325,8 @@ def bench_system_cuda(
         "v0_vs_v6_half_edge_cudagraph": res_v6,
         "v0_vs_v7_triton_cudagraph": res_triton,
         "triton_kda2_gates": triton_parity,
+        "v0_vs_v8_triton_spline_cudagraph": res_triton_spline,
+        "triton_spline_kda2_gates": triton_spline_parity,
         "nve_audit": nve_res,
     }
     print(f"[NVIDIA {name} SUMMARY]", json.dumps(out))

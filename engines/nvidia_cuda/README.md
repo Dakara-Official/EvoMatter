@@ -8,6 +8,6 @@ Uses the exact same hardware-agnostic `dpa4c_analytic_engine.py`, `device_md.py`
 ## Headless Execution (`google-colab-cli`)
 Run zero-browser via:
 ```powershell
-node C:\Users\dakara\Desktop\neXus-2027\evomatter\scripts\run_colab_h100.mjs
+node scripts/run_colab_h100.mjs
 ```
 Hard-isolated to `evomatter-*` session names; automatically defers if an external GPU session (e.g. `infini-g4`) is currently active on the account.
