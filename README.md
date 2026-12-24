@@ -15,10 +15,16 @@ Team: **RSI AI for Scientific Discovery** ｜ License: **[MITNC-1.0](LICENSE)** 
 1. **解决什么问题（Problem）**：  
    大原子模型（DPA / Deep Potential）正在重塑材料科研，但一线研究存在两道结构性瓶颈：① 在国产异构芯片（华为昇腾 910B/910C、摩尔线程 S5000）及主流 GPU（NVIDIA CUDA）上，原始 PyTorch 框架运行模型微调与分子动力学（MD）面临高频小算子发射、频繁邻居表重捕获与二阶自动微分开销，有限算力下模拟时长与独立种子数不足，低温扩散（如 250–300 K 固态电池）统计误差极大；② 现有 AI Scientist 只能调用静态软件栈，既无法自主进化底层计算引擎，也缺少防幻觉与统计收敛门禁。
 
-2. **怎么做的（Solution — Decoupled Dual-RSI Swarms）**：  
+2. **怎么做的（Solution — Decoupled Dual-RSI Swarms & End-to-End Execution Flow）**：  
    EvoMatter 构建了基于共享黑板与不可变裁判边界的 **双递归自我改进（Dual-RSI）蜂群平台**：
    - **Swarm A（跨芯片计算引擎进化蜂群 · AI Infra RSI）**：面向异构芯片自主执行火焰图剖析（Flame-Chase）、Roofline / SOL 理论上限建模、原生算子编写与融合、6 门禁反作弊 + 5 阶段验收与同卡 4-Leg ABBA 标定，并将可迁移优化原理与避坑账本（Kill Ledger）沉淀进 EvoKernel 记忆库与 MAP-Elites 质量多样性（QD）档案。
-   - **Swarm B（自主材料科学发现蜂群 · Science RSI）**：基于统一 118 元素 DPA4C 底座，按工作负载包络解耦调用 Swarm A 已验证引擎，自主执行 DFT 数据微调、多温度/多成分长程 MD、Arrhenius / Van Hove / RDF 统计分析与 6 维物理防幻觉评审；仅当遇到低 SOL 包络瓶颈时向 Swarm A 异步发送 `ComputeDemandSignal` 触发按需算力进化。
+   - **Swarm B（自主材料科学发现蜂群 · Science RSI）**：基于统一 118 元素 DPA4C 底座，按工作负载包络解耦调用 Swarm A 已验证引擎，自主执行 DFT 数据微调、多温度/多成分长程 MD、Arrhenius / Van Hove / RDF 统计分析与 6 维物理防幻觉评审。
+   - **端到端闭环运行流（`workflows/dual_swarm_root`）**：
+     ```text
+     科研任务 / 预算 ─▶ Swarm B (`swarm_b_science_discovery`) 按包络查询 DecoupledEngineRegistry
+       ├─ 命中高 SOL 已验证引擎（如昇腾 v8_AscendC / v6_half_edge）─▶ 零重编译直接跑长程 MD ─▶ 6 维 Physics Rubric 验收 ─▶ 写入 Observation Graph & AutoSkills
+       └─ 遇到低 SOL 瓶颈包络 ─▶ 异步发射 ComputeDemandSignal ─▶ Compute-ROI 门禁放行 ─▶ Swarm A (`swarm_a_flame_chase`) 检索 EvoKernel KB/Kill Ledger ─▶ 隔离 Cell 合成原生核 ─▶ SHA-256 不可变 Judge (6-Gate + 5-Stage + SOL/GRM) 验收 ─▶ 原子 OCI 白盒层发布进 Registry ─▶ Swarm B 立即复用
+     ```
 
 3. **用了哪些技术（Tech Stack）**：  
    - **统一编排底座（v3.0 Clean-Core）**：融合 `NVlabs/kda` 隔离 Cell 与 5 阶段 Judge、`RSIBench-Infra` 原子白盒 OCI 层 / SOL / GRM 裁判、`EvoScientist` 因果观测图与 AutoSkills 蒸馏，并以 `humanfia/humanize`（`hmz`）编写 9 个标准 Flowverse 工作流（`workflows/`）+ `evomatter` / `accel-run` 统一 Python CLI（`pyproject.toml` + `src/evomatter/`）。
@@ -28,8 +34,10 @@ Team: **RSI AI for Scientific Discovery** ｜ License: **[MITNC-1.0](LICENSE)** 
 4. **做到哪一步（Current Status · 2026-12-24，100% 实机测得）**：  
    - 详细周报与国产芯片排雷卡点记录见 **[PROGRESS.md](PROGRESS.md)**；完整学术规范见 **[docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md)**。
    - **昇腾 910 实测**：原生 `v8_AscendC` 经真实 CANN Profiler 实证将每步 **`913 → 2`** 个核发射（`456.5×` 削减），`A08-S (256)` 达 **`0.736 ms`（`28.71×` vs v0 / `98.75×` vs LAMMPS）**，`Li₆PS₅Cl (416)` 达 **`1.085 ms`（`18.97×` vs v0 / `67.01×` vs LAMMPS）**，6/6 尺度（`N=13..3,328`）通过 KDA² 6 门禁（`dw_e0e1 == 0.0`、1,000 步 NVE 漂移 `1.31e-5 eV/atom/ps`）；`v6_train` 原生融合 Adam 达 **`5.29×`**；4 臂双 RSI 架构消融验证完整系统较冷启动提速 **`6.06×`**（有效命中率 `50% → 100%`）。
-   - **权重无关解耦实证与 981 ps 自主科研**：同一份 `libdpa4c_v8_ascendc.so`（`0` 重编译）跨 3 组不同后训练权重取得 **Speedup Retention `R = 0.9960–1.0058`**；完成 Zenodo 18902499 PBEsol 5,000 步深度微调（测试力 RMSE `156.6 → 69.1 meV/Å`）、`Li₆PS₅Cl` 6 温度 `540 ps` 阿伦尼乌斯发现（`R²=0.9801, Eₐ=0.130 eV`）、三相卤素掺杂 `297 ps` 机理验证（$D_{\mathrm{Li}}$ 单调提升 `+29%–34%`）及 `2000 K` 熔融淬火液态 `AgPd` 合金 `144 ps` 模拟。
-   - **自动化验证全绿**：`pytest` **16/16** 全通过 + 全部 **9/9** Humanize 工作流经真实 `hmz-core` 校验 + 3D Web 平台 **8/8** 实时完整性审计全绿。
+   - **权重无关解耦实证与 `981 ps` 真实 MD 汇总**（`540 ps` 6 温度 `Li₆PS₅Cl` + `297 ps` 三相卤素掺杂 `Li₇PS₆/Li₆PS₅Cl/Li₅PS₄Cl₂` = `837 ps` 电解质，加上 `144 ps` `2000 K` 熔融淬火液态 `AgPd` 合金 = **`981 ps` 总真实生产 MD**）：
+     - 同一份 `libdpa4c_v8_ascendc.so`（`0` 重编译）跨 3 组不同后训练权重取得 **Speedup Retention `R = 0.9960–1.0058`**（[swarm_b_v2_evoscientist_campaign.json](evidence/swarm_b_v2_evoscientist_campaign.json)）；
+     - Zenodo 18902499 PBEsol 5,000 步深度微调测试力 RMSE `156.6 → 69.1 meV/Å`；`Li₆PS₅Cl` `300–700 K` 阿伦尼乌斯 `R²=0.9801, Eₐ=0.130 eV`（[swarm_b_science_results.json](evidence/swarm_b_science_results.json)）；三相卤素掺杂 $D_{\mathrm{Li}}$ 单调提升 `+29%–34%`（[argyrodite_halide_doping_v8_long.json](evidence/argyrodite_halide_doping_v8_long.json)）。
+   - **三芯片与自动化验证状态**：昇腾 910 与摩尔线程 S5000 已 100% 实机落盘；NVIDIA CUDA/Triton 前反向核与无头评测脚本已就绪（因共用 Colab 槽位暂缓上卡，待槽位空闲补齐实测 JSON）；`pytest` **16/16** 全绿 + **9/9** `hmz-core` 校验通过 + 3D Web 平台 **8/8** 实时完整性审计全绿。
 
 ---
 
