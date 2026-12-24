@@ -136,6 +136,7 @@ class DeviceDPA4CMDSimulator:
         force_fn=None,
         use_graph: bool = True,
         ascendc_engine=None,
+        native_engine=None,
     ) -> None:
         self.symbols = list(symbols)
         self.nat = len(self.symbols)
@@ -149,7 +150,7 @@ class DeviceDPA4CMDSimulator:
         self.skin_thresh2 = float(((r_skin - RCUT) * 0.45) ** 2)
         self.force_fn = force_fn if force_fn is not None else forward_ef_analytic_edges
         self.use_graph = bool(use_graph)
-        self.ascendc_engine = ascendc_engine
+        self.ascendc_engine = native_engine if native_engine is not None else ascendc_engine
 
         masses = [ATOMIC_MASSES.get(s, 28.0) for s in self.symbols]
         self.mass = torch.tensor(masses, dtype=torch.float32, device=device)  # [N]
@@ -199,6 +200,22 @@ class DeviceDPA4CMDSimulator:
                 with torch.npu.graph(g, stream=stream):
                     _, F_g = self.ascendc_engine.launch(static_c, eflag=False)
                 torch.npu.synchronize()
+                self._graph = g
+                self._static_coords = static_c
+                self._static_forces = F_g
+                self.n_graph_captures += 1
+            elif self.ascendc_engine is not None and self.dev.type == "cuda":
+                stream = self._graph_stream or torch.cuda.Stream(device=self.dev)
+                self._graph_stream = stream
+                static_c = coords.detach().clone().contiguous()
+                g = torch.cuda.CUDAGraph()
+                with torch.cuda.stream(stream):
+                    for _ in range(2):
+                        self.ascendc_engine.launch(static_c, eflag=False)
+                torch.cuda.synchronize()
+                with torch.cuda.graph(g, stream=stream):
+                    _, F_g = self.ascendc_engine.launch(static_c, eflag=False)
+                torch.cuda.synchronize()
                 self._graph = g
                 self._static_coords = static_c
                 self._static_forces = F_g
@@ -367,8 +384,8 @@ class DeviceDPA4CMDSimulator:
         seed: int = 42,
         equil_steps: int = 0,
     ) -> MDTrajectoryResult:
-        coords = torch.tensor(init_coords_a, dtype=torch.float32, device=self.dev)
-        vel = self._init_velocities(temperature_k, seed=seed)
+        coords = torch.tensor(init_coords_a, dtype=torch.float32, device=self.dev).contiguous()
+        vel = self._init_velocities(temperature_k, seed=seed).contiguous()
         self.n_rebuilds = 0
         self._rebuild_neighbors(coords)
 
@@ -378,6 +395,141 @@ class DeviceDPA4CMDSimulator:
         sigma_v = torch.sqrt(KB_EV_PER_K * max(1.0, float(temperature_k)) * self.inv_mass)  # [N, 1]
         noise_scale = c2_base * sigma_v
         rng = torch.Generator(device="cpu").manual_seed(int(seed) + 777)
+
+        # Fast-Path: Full Native CUDA Fused BAOAB/NVE CUDAGraph (k4 -> K1 -> K2 -> k5 in ONE replay!)
+        if (
+            self.ascendc_engine is not None
+            and self.use_graph
+            and self.dev.type == "cuda"
+            and hasattr(self.ascendc_engine, "launch_fused_md_step")
+        ):
+            eng = self.ascendc_engine
+            inv_mass_1d = self.inv_mass.reshape(-1).contiguous()
+            noise_scale_1d = noise_scale.reshape(-1).contiguous()
+            slab_len = 512
+            noise_slab = torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32).to(self.dev).contiguous()
+            step_buf = torch.zeros((4,), dtype=torch.int32, device=self.dev)
+            half_dt = 0.5 * dt_fs
+            is_nvt = ensemble == "nvt"
+            md_stream = torch.cuda.Stream(device=self.dev)
+
+            def _capture_full_md_graph():
+                c_bak = coords.clone()
+                v_bak = vel.clone()
+                f_bak = eng.F_out.clone()
+                s_bak = step_buf.clone()
+                g = torch.cuda.CUDAGraph()
+                with torch.cuda.stream(md_stream):
+                    for _ in range(2):
+                        eng.launch_fused_md_step(
+                            coords, vel, inv_mass_1d, noise_scale_1d, noise_slab, step_buf,
+                            half_dt=half_dt, c1=c1, is_nvt=is_nvt, slab_len=slab_len,
+                        )
+                torch.cuda.synchronize(self.dev)
+                coords.copy_(c_bak)
+                vel.copy_(v_bak)
+                eng.F_out.copy_(f_bak)
+                step_buf.copy_(s_bak)
+                with torch.cuda.graph(g, stream=md_stream):
+                    eng.launch_fused_md_step(
+                        coords, vel, inv_mass_1d, noise_scale_1d, noise_slab, step_buf,
+                        half_dt=half_dt, c1=c1, is_nvt=is_nvt, slab_len=slab_len,
+                    )
+                torch.cuda.synchronize(self.dev)
+                coords.copy_(c_bak)
+                vel.copy_(v_bak)
+                eng.F_out.copy_(f_bak)
+                step_buf.copy_(s_bak)
+                self.n_graph_captures += 1
+                return g
+
+            def _maybe_rebuild_fused():
+                nonlocal md_graph
+                d = coords - self.ref_coords
+                if float((d * d).sum(dim=-1).max().item()) > self.skin_thresh2:
+                    src, dst, sh = build_periodic_verlet_neighbors_device(coords, self.box, r_skin=self.r_skin)
+                    self.src, self.dst, self.sh = src, dst, sh
+                    self.ref_coords = coords.detach().clone()
+                    self.n_rebuilds += 1
+                    grew = eng.update_neighbors_from_edges(src, dst, sh)
+                    if grew:
+                        md_graph = _capture_full_md_graph()
+
+            # Initialize F_out at t=0 and capture fused MD CUDAGraph
+            self.n_graph_captures = 0
+            eng.launch(coords, eflag=True)
+            md_graph = _capture_full_md_graph()
+
+            slab_used = 0
+            for step in range(equil_steps):
+                if is_nvt and slab_used >= slab_len:
+                    noise_slab.copy_(torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32), non_blocking=True)
+                    slab_used = 0
+                md_graph.replay()
+                slab_used += 1
+                if (step + 1) % check_skin_interval == 0:
+                    _maybe_rebuild_fused()
+
+            # Production trajectory
+            times_list: List[float] = []
+            coords_list: List[np.ndarray] = []
+            temps_list: List[float] = []
+            pe_list: List[float] = []
+            ke_list: List[float] = []
+
+            e_init_t, _ = eng.launch(coords, eflag=True)
+            ke_init = self._kinetic_energy_ev(vel)
+            dof = 3.0 * max(1, self.nat - 1)
+            times_list.append(0.0)
+            coords_list.append(coords.detach().cpu().numpy().copy())
+            pe_list.append(float(e_init_t.item()))
+            ke_list.append(ke_init)
+            temps_list.append(2.0 * ke_init / (dof * KB_EV_PER_K))
+
+            dev_sync(self.dev)
+            t0 = time.perf_counter()
+
+            for step in range(1, n_steps + 1):
+                if is_nvt and slab_used >= slab_len:
+                    noise_slab.copy_(torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32), non_blocking=True)
+                    slab_used = 0
+                md_graph.replay()
+                slab_used += 1
+                if step % check_skin_interval == 0:
+                    _maybe_rebuild_fused()
+                if (step % dump_interval == 0) or (step == n_steps):
+                    e_val = float(eng.y_out.sum().item())
+                    ke = self._kinetic_energy_ev(vel)
+                    times_list.append(step * dt_fs / 1000.0)
+                    coords_list.append(coords.detach().cpu().numpy().copy())
+                    pe_list.append(e_val)
+                    ke_list.append(ke)
+                    temps_list.append(2.0 * ke / (dof * KB_EV_PER_K))
+
+            dev_sync(self.dev)
+            wall_s = time.perf_counter() - t0
+            pe_arr = np.asarray(pe_list, dtype=np.float64)
+            ke_arr = np.asarray(ke_list, dtype=np.float64)
+            tot_arr = pe_arr + ke_arr
+            t_arr = np.asarray(times_list, dtype=np.float64)
+            total_ps = max(1e-6, float(t_arr[-1]))
+            drift = float(np.max(np.abs(tot_arr - tot_arr[0]))) / (self.nat * total_ps)
+            return MDTrajectoryResult(
+                symbols=self.symbols,
+                box_a=self.box_np,
+                times_ps=t_arr,
+                unwrapped_coords_a=np.stack(coords_list, axis=0),
+                temperatures_k=np.asarray(temps_list, dtype=np.float64),
+                potential_e_ev=pe_arr,
+                kinetic_e_ev=ke_arr,
+                total_e_ev=tot_arr,
+                n_steps=n_steps,
+                dt_fs=dt_fs,
+                wall_time_s=wall_s,
+                ms_per_step=(wall_s * 1000.0 / max(1, n_steps)),
+                n_neighbor_rebuilds=self.n_rebuilds,
+                nve_drift_ev_per_atom_per_ps=drift,
+            )
 
         # Slab-batched RNG (eliminates per-step CPU->NPU H2D noise transfer overhead!)
         noise_slab = None

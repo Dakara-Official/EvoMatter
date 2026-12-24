@@ -52,7 +52,7 @@
     {
       "name": "live_hmz_runtime_and_dynamic_sol",
       "passed": true,
-      "measured_tasks_loaded": 8
+      "measured_tasks_loaded": 13
     },
     {
       "name": "hmz_flowverse_manifests_and_face",

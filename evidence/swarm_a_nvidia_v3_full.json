@@ -1,0 +1,419 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.1+cu130",
+  "has_triton": true,
+  "a08s_256": {
+    "name": "A08-S_256",
+    "nat": 256,
+    "edges_full_6p35A": 17308,
+    "edges_half_6p35A": 8654,
+    "v0_vs_v5_cudagraph": {
+      "baseline_gm_ms": 5.916,
+      "candidate_gm_ms": 0.9231,
+      "speedup": 6.4086,
+      "speedup_vs_nexus001_lammps_72p7ms": 78.75,
+      "baseline_drift_pct": 8.38,
+      "candidate_drift_pct": 0.03
+    },
+    "v0_vs_v6_half_edge_cudagraph": {
+      "baseline_gm_ms": 5.6591,
+      "candidate_gm_ms": 0.9552,
+      "speedup": 5.9248,
+      "speedup_vs_nexus001_lammps_72p7ms": 76.11,
+      "baseline_drift_pct": 0.06,
+      "candidate_drift_pct": 0.04
+    },
+    "v0_vs_v7_triton_cudagraph": {
+      "baseline_gm_ms": 5.8075,
+      "candidate_gm_ms": 0.7117,
+      "speedup": 8.1598,
+      "speedup_vs_nexus001_lammps_72p7ms": 102.15,
+      "baseline_drift_pct": 6.12,
+      "candidate_drift_pct": 0.01
+    },
+    "triton_kda2_gates": {
+      "max_energy_abs_err_per_atom": 2.2118911147117615e-08,
+      "max_force_abs_err": 6.079673767089844e-06,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 2.86102294921875e-06,
+      "gate3_fresh_tensor_max_err": 5.602836608886719e-06,
+      "passed_6gates": true,
+      "v5_vs_triton": {
+        "baseline_gm_ms": 0.9223,
+        "candidate_gm_ms": 0.7116,
+        "speedup": 1.2961,
+        "speedup_vs_nexus001_lammps_72p7ms": 102.17,
+        "baseline_drift_pct": 0.01,
+        "candidate_drift_pct": 0.0
+      }
+    },
+    "v0_vs_v8_triton_spline_cudagraph": {
+      "baseline_gm_ms": 5.5932,
+      "candidate_gm_ms": 0.6267,
+      "speedup": 8.9244,
+      "speedup_vs_nexus001_lammps_72p7ms": 116.0,
+      "baseline_drift_pct": 0.65,
+      "candidate_drift_pct": 0.01
+    },
+    "triton_spline_kda2_gates": {
+      "spline_m_bins": 512,
+      "spline_kib": 64.0,
+      "max_energy_abs_err_per_atom": 4.0046870708465576e-08,
+      "max_force_abs_err": 1.0728836059570312e-05,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 3.814697265625e-06,
+      "gate3_fresh_tensor_max_err": 1.0371208190917969e-05,
+      "passed_6gates": true,
+      "v7_mlp_vs_v8_spline": {
+        "baseline_gm_ms": 0.6975,
+        "candidate_gm_ms": 0.6265,
+        "speedup": 1.1134,
+        "speedup_vs_nexus001_lammps_72p7ms": 116.05,
+        "baseline_drift_pct": 4.09,
+        "candidate_drift_pct": 0.53
+      }
+    },
+    "v0_vs_v9_cuda_2kernel_cudagraph": {
+      "baseline_gm_ms": 5.6268,
+      "candidate_gm_ms": 0.0346,
+      "speedup": 162.6323,
+      "speedup_vs_nexus001_lammps_72p7ms": 2101.25,
+      "baseline_drift_pct": 0.29,
+      "candidate_drift_pct": 0.47
+    },
+    "cuda_v9_kda2_gates": {
+      "kernel_launches": 2,
+      "zero_atomic": true,
+      "spline_m_bins": 512,
+      "max_energy_abs_err_per_atom": 3.2134740379774485e-07,
+      "max_force_abs_err": 1.0728836059570312e-05,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 1.049041748046875e-05,
+      "gate3_fresh_tensor_max_err": 9.5367431640625e-06,
+      "passed_6gates": true,
+      "v8_triton_spline_vs_v9_cuda": {
+        "baseline_gm_ms": 0.6262,
+        "candidate_gm_ms": 0.0347,
+        "speedup": 18.0578,
+        "speedup_vs_nexus001_lammps_72p7ms": 2096.52,
+        "baseline_drift_pct": 0.54,
+        "candidate_drift_pct": 0.42
+      }
+    },
+    "nve_audit": {
+      "engine": "nvidia_v9_cuda_2kernel_zero_atomic",
+      "n_steps": 1000,
+      "ms_per_step_e2e_md": 0.0553,
+      "nve_drift_ev_per_atom_per_ps": 5.765e-05,
+      "n_graph_captures": 1,
+      "passed": true
+    }
+  },
+  "li6ps5cl_416": {
+    "name": "Li6PS5Cl_416",
+    "nat": 416,
+    "edges_full_6p35A": 24432,
+    "edges_half_6p35A": 12216,
+    "v0_vs_v5_cudagraph": {
+      "baseline_gm_ms": 5.6327,
+      "candidate_gm_ms": 0.9719,
+      "speedup": 5.7956,
+      "speedup_vs_nexus001_lammps_72p7ms": 74.8,
+      "baseline_drift_pct": 0.2,
+      "candidate_drift_pct": 0.09
+    },
+    "v0_vs_v6_half_edge_cudagraph": {
+      "baseline_gm_ms": 5.654,
+      "candidate_gm_ms": 1.0078,
+      "speedup": 5.6103,
+      "speedup_vs_nexus001_lammps_72p7ms": 72.14,
+      "baseline_drift_pct": 0.37,
+      "candidate_drift_pct": 0.0
+    },
+    "v0_vs_v7_triton_cudagraph": {
+      "baseline_gm_ms": 5.6657,
+      "candidate_gm_ms": 0.7464,
+      "speedup": 7.5905,
+      "speedup_vs_nexus001_lammps_72p7ms": 97.4,
+      "baseline_drift_pct": 0.04,
+      "candidate_drift_pct": 0.01
+    },
+    "triton_kda2_gates": {
+      "max_energy_abs_err_per_atom": 3.7467823578761177e-08,
+      "max_force_abs_err": 9.179115295410156e-06,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 1.9073486328125e-06,
+      "gate3_fresh_tensor_max_err": 9.834766387939453e-06,
+      "passed_6gates": true,
+      "v5_vs_triton": {
+        "baseline_gm_ms": 0.9713,
+        "candidate_gm_ms": 0.7461,
+        "speedup": 1.3018,
+        "speedup_vs_nexus001_lammps_72p7ms": 97.44,
+        "baseline_drift_pct": 0.0,
+        "candidate_drift_pct": 0.01
+      }
+    },
+    "v0_vs_v8_triton_spline_cudagraph": {
+      "baseline_gm_ms": 5.6499,
+      "candidate_gm_ms": 0.6613,
+      "speedup": 8.5431,
+      "speedup_vs_nexus001_lammps_72p7ms": 109.93,
+      "baseline_drift_pct": 0.38,
+      "candidate_drift_pct": 0.27
+    },
+    "triton_spline_kda2_gates": {
+      "spline_m_bins": 512,
+      "spline_kib": 64.0,
+      "max_energy_abs_err_per_atom": 4.3199039422548736e-08,
+      "max_force_abs_err": 1.1906027793884277e-05,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 0.0,
+      "gate3_fresh_tensor_max_err": 1.2714415788650513e-05,
+      "passed_6gates": true,
+      "v7_mlp_vs_v8_spline": {
+        "baseline_gm_ms": 0.7457,
+        "candidate_gm_ms": 0.663,
+        "speedup": 1.1248,
+        "speedup_vs_nexus001_lammps_72p7ms": 109.65,
+        "baseline_drift_pct": 0.17,
+        "candidate_drift_pct": 0.14
+      }
+    },
+    "v0_vs_v9_cuda_2kernel_cudagraph": {
+      "baseline_gm_ms": 5.653,
+      "candidate_gm_ms": 0.0369,
+      "speedup": 153.0515,
+      "speedup_vs_nexus001_lammps_72p7ms": 1968.32,
+      "baseline_drift_pct": 0.06,
+      "candidate_drift_pct": 0.14
+    },
+    "cuda_v9_kda2_gates": {
+      "kernel_launches": 2,
+      "zero_atomic": true,
+      "spline_m_bins": 512,
+      "max_energy_abs_err_per_atom": 9.829018119070007e-08,
+      "max_force_abs_err": 9.98377799987793e-06,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 1.1444091796875e-05,
+      "gate3_fresh_tensor_max_err": 1.0967254638671875e-05,
+      "passed_6gates": true,
+      "v8_triton_spline_vs_v9_cuda": {
+        "baseline_gm_ms": 0.6628,
+        "candidate_gm_ms": 0.0369,
+        "speedup": 17.9546,
+        "speedup_vs_nexus001_lammps_72p7ms": 1969.41,
+        "baseline_drift_pct": 0.54,
+        "candidate_drift_pct": 0.04
+      }
+    },
+    "nve_audit": {
+      "engine": "nvidia_v9_cuda_2kernel_zero_atomic",
+      "n_steps": 1000,
+      "ms_per_step_e2e_md": 0.0597,
+      "nve_drift_ev_per_atom_per_ps": 9.42e-06,
+      "n_graph_captures": 1,
+      "passed": true
+    }
+  },
+  "odd_n13_gate4": {
+    "name": "OddN_13",
+    "nat": 13,
+    "edges_full_6p35A": 94,
+    "edges_half_6p35A": 47,
+    "v0_vs_v5_cudagraph": {
+      "baseline_gm_ms": 5.5286,
+      "candidate_gm_ms": 0.7584,
+      "speedup": 7.2896,
+      "speedup_vs_nexus001_lammps_72p7ms": 95.86,
+      "baseline_drift_pct": 0.16,
+      "candidate_drift_pct": 0.01
+    },
+    "v0_vs_v6_half_edge_cudagraph": {
+      "baseline_gm_ms": 5.5199,
+      "candidate_gm_ms": 0.7994,
+      "speedup": 6.9048,
+      "speedup_vs_nexus001_lammps_72p7ms": 90.94,
+      "baseline_drift_pct": 0.28,
+      "candidate_drift_pct": 0.02
+    },
+    "v0_vs_v7_triton_cudagraph": {
+      "baseline_gm_ms": 5.5103,
+      "candidate_gm_ms": 0.6197,
+      "speedup": 8.8919,
+      "speedup_vs_nexus001_lammps_72p7ms": 117.31,
+      "baseline_drift_pct": 0.18,
+      "candidate_drift_pct": 0.01
+    },
+    "triton_kda2_gates": {
+      "max_energy_abs_err_per_atom": 8.252950815054086e-08,
+      "max_force_abs_err": 3.8743019104003906e-07,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 4.470348358154297e-08,
+      "gate3_fresh_tensor_max_err": 2.980232238769531e-07,
+      "passed_6gates": true,
+      "v5_vs_triton": {
+        "baseline_gm_ms": 0.7581,
+        "candidate_gm_ms": 0.6195,
+        "speedup": 1.2238,
+        "speedup_vs_nexus001_lammps_72p7ms": 117.36,
+        "baseline_drift_pct": 0.05,
+        "candidate_drift_pct": 0.03
+      }
+    },
+    "v0_vs_v8_triton_spline_cudagraph": {
+      "baseline_gm_ms": 5.5255,
+      "candidate_gm_ms": 0.5381,
+      "speedup": 10.2691,
+      "speedup_vs_nexus001_lammps_72p7ms": 135.11,
+      "baseline_drift_pct": 0.24,
+      "candidate_drift_pct": 0.7
+    },
+    "triton_spline_kda2_gates": {
+      "spline_m_bins": 512,
+      "spline_kib": 64.0,
+      "max_energy_abs_err_per_atom": 4.584972675030048e-09,
+      "max_force_abs_err": 4.76837158203125e-07,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 5.960464477539063e-08,
+      "gate3_fresh_tensor_max_err": 4.76837158203125e-07,
+      "passed_6gates": true,
+      "v7_mlp_vs_v8_spline": {
+        "baseline_gm_ms": 0.6163,
+        "candidate_gm_ms": 0.538,
+        "speedup": 1.1454,
+        "speedup_vs_nexus001_lammps_72p7ms": 135.12,
+        "baseline_drift_pct": 1.04,
+        "candidate_drift_pct": 0.65
+      }
+    },
+    "v0_vs_v9_cuda_2kernel_cudagraph": {
+      "baseline_gm_ms": 5.4755,
+      "candidate_gm_ms": 0.0287,
+      "speedup": 190.7567,
+      "speedup_vs_nexus001_lammps_72p7ms": 2532.73,
+      "baseline_drift_pct": 0.34,
+      "candidate_drift_pct": 0.14
+    },
+    "cuda_v9_kda2_gates": {
+      "kernel_launches": 2,
+      "zero_atomic": true,
+      "spline_m_bins": 512,
+      "max_energy_abs_err_per_atom": 6.270084458474929e-08,
+      "max_force_abs_err": 7.37607479095459e-07,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 8.940696716308594e-08,
+      "gate3_fresh_tensor_max_err": 7.152557373046875e-07,
+      "passed_6gates": true,
+      "v8_triton_spline_vs_v9_cuda": {
+        "baseline_gm_ms": 0.5367,
+        "candidate_gm_ms": 0.0287,
+        "speedup": 18.7091,
+        "speedup_vs_nexus001_lammps_72p7ms": 2534.51,
+        "baseline_drift_pct": 0.2,
+        "candidate_drift_pct": 0.03
+      }
+    },
+    "nve_audit": null
+  },
+  "li6ps5cl_1664": {
+    "name": "Li6PS5Cl_1664",
+    "nat": 1664,
+    "edges_full_6p35A": 97728,
+    "edges_half_6p35A": 48864,
+    "v0_vs_v5_cudagraph": {
+      "baseline_gm_ms": 5.7179,
+      "candidate_gm_ms": 1.4864,
+      "speedup": 3.8469,
+      "speedup_vs_nexus001_lammps_72p7ms": 48.91,
+      "baseline_drift_pct": 0.26,
+      "candidate_drift_pct": 0.04
+    },
+    "v0_vs_v6_half_edge_cudagraph": {
+      "baseline_gm_ms": 5.7702,
+      "candidate_gm_ms": 1.424,
+      "speedup": 4.0521,
+      "speedup_vs_nexus001_lammps_72p7ms": 51.05,
+      "baseline_drift_pct": 1.88,
+      "candidate_drift_pct": 0.0
+    },
+    "v0_vs_v7_triton_cudagraph": {
+      "baseline_gm_ms": 5.9189,
+      "candidate_gm_ms": 0.8813,
+      "speedup": 6.7163,
+      "speedup_vs_nexus001_lammps_72p7ms": 82.49,
+      "baseline_drift_pct": 0.03,
+      "candidate_drift_pct": 0.33
+    },
+    "triton_kda2_gates": {
+      "max_energy_abs_err_per_atom": 2.813668778309455e-08,
+      "max_force_abs_err": 1.2218952178955078e-05,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 7.62939453125e-06,
+      "gate3_fresh_tensor_max_err": 1.2040138244628906e-05,
+      "passed_6gates": true,
+      "v5_vs_triton": {
+        "baseline_gm_ms": 1.2628,
+        "candidate_gm_ms": 0.8418,
+        "speedup": 1.5002,
+        "speedup_vs_nexus001_lammps_72p7ms": 86.37,
+        "baseline_drift_pct": 0.0,
+        "candidate_drift_pct": 0.01
+      }
+    },
+    "v0_vs_v8_triton_spline_cudagraph": {
+      "baseline_gm_ms": 5.9034,
+      "candidate_gm_ms": 0.802,
+      "speedup": 7.3613,
+      "speedup_vs_nexus001_lammps_72p7ms": 90.65,
+      "baseline_drift_pct": 0.03,
+      "candidate_drift_pct": 0.07
+    },
+    "triton_spline_kda2_gates": {
+      "spline_m_bins": 512,
+      "spline_kib": 64.0,
+      "max_energy_abs_err_per_atom": 7.289390151317303e-09,
+      "max_force_abs_err": 1.2159347534179688e-05,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 7.62939453125e-06,
+      "gate3_fresh_tensor_max_err": 1.2636184692382812e-05,
+      "passed_6gates": true,
+      "v7_mlp_vs_v8_spline": {
+        "baseline_gm_ms": 0.9037,
+        "candidate_gm_ms": 0.8017,
+        "speedup": 1.1273,
+        "speedup_vs_nexus001_lammps_72p7ms": 90.69,
+        "baseline_drift_pct": 0.02,
+        "candidate_drift_pct": 0.03
+      }
+    },
+    "v0_vs_v9_cuda_2kernel_cudagraph": {
+      "baseline_gm_ms": 5.9173,
+      "candidate_gm_ms": 0.086,
+      "speedup": 68.7876,
+      "speedup_vs_nexus001_lammps_72p7ms": 845.13,
+      "baseline_drift_pct": 0.09,
+      "candidate_drift_pct": 0.53
+    },
+    "cuda_v9_kda2_gates": {
+      "kernel_launches": 2,
+      "zero_atomic": true,
+      "spline_m_bins": 512,
+      "max_energy_abs_err_per_atom": 8.715484511867544e-08,
+      "max_force_abs_err": 1.3113021850585938e-05,
+      "dw_e0e1": 0.0,
+      "net_force_conservation": 3.4332275390625e-05,
+      "gate3_fresh_tensor_max_err": 1.627206802368164e-05,
+      "passed_6gates": true,
+      "v8_triton_spline_vs_v9_cuda": {
+        "baseline_gm_ms": 0.8017,
+        "candidate_gm_ms": 0.0859,
+        "speedup": 9.3288,
+        "speedup_vs_nexus001_lammps_72p7ms": 845.92,
+        "baseline_drift_pct": 0.05,
+        "candidate_drift_pct": 0.24
+      }
+    },
+    "nve_audit": null
+  }
+}

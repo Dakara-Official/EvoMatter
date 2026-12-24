@@ -52,6 +52,7 @@ from dpa4c_analytic_engine import (
     forward_ef_analytic_edges,
 )
 from dpa4c_v6_half_edge import build_periodic_half_edge_neighbors, forward_ef_analytic_v6_half_edge
+from dpa4c_v9_cuda_engine import CUDAv9Engine
 from model import DPA4CModelState, SHORT_NAMES, forward_ef_autograd, load_model_type_map
 from swarm_a_v5_fused_scatter import forward_ef_analytic_v5_fused_scatter
 from triton_dpa4c_kernel import (
@@ -301,14 +302,75 @@ def bench_system_cuda(
         res_triton_spline = None
         triton_spline_parity = {}
 
+    # v9 Native CUDA C++ 2-Kernel Zero-Atomic Engine (sm_120 / sm_90 / sm_80) + CUDAGraph!
+    # Eliminates ALL ~65 intermediate PyTorch readout/fitting/Pair-FiLM kernels -> 2 native CUDA launches!
+    eng_v9 = CUDAv9Engine(nat=nat, atype_act=atype, params=p, state=state, device=dev, m_bins=512)
+    eng_v9.update_neighbors_from_edges(src63, dst63, sh63)
+    with torch.no_grad():
+        E_v9, F_v9_e1 = eng_v9.launch(coords0, eflag=True)
+        F_v9_1 = F_v9_e1.clone()
+        _, F_v9_e0 = eng_v9.launch(coords0, eflag=False)
+        F_v9_0 = F_v9_e0.clone()
+        v9_e_err = abs(float(E_v9.item()) - float(E_ref.item())) / float(nat)
+        v9_f_err = float((F_v9_1 - F_ref).abs().max().item())
+        v9_dw = float((F_v9_1 - F_v9_0).abs().max().item())
+        v9_net = float(F_v9_1.sum(dim=0).abs().max().item())
+
+    s9 = torch.cuda.Stream(device=dev)
+    c9 = coords0.clone().contiguous()
+    g9 = torch.cuda.CUDAGraph()
+    with torch.no_grad():
+        with torch.cuda.stream(s9):
+            for _ in range(3):
+                eng_v9.launch(c9, eflag=False)
+        dev_sync(dev)
+        with torch.cuda.graph(g9, stream=s9):
+            _, F_g9 = eng_v9.launch(c9, eflag=False)
+    dev_sync(dev)
+
+    # Gate 3 Fresh-Tensor on Native CUDA v9 CUDAGraph
+    torch.manual_seed(2027)
+    pert_v9 = torch.randn_like(coords0) * 0.03
+    c9.copy_(coords0 + pert_v9)
+    g9.replay()
+    dev_sync(dev)
+    with torch.no_grad():
+        vp9 = torch.index_select(coords0 + pert_v9, 0, src68) + sh68 - torch.index_select(coords0 + pert_v9, 0, dst68)
+        _, F_ref_p9 = forward_ef_analytic_edges(vp9, src68, dst68, pid68, mask68, atype, p, state, B=1, nat=nat, eflag=False)
+    v9_g3 = float((F_g9.reshape(nat, 3) - F_ref_p9.reshape(nat, 3)).abs().max().item())
+
+    cuda_v9_parity = {
+        "kernel_launches": 2,
+        "zero_atomic": True,
+        "spline_m_bins": 512,
+        "max_energy_abs_err_per_atom": v9_e_err,
+        "max_force_abs_err": v9_f_err,
+        "dw_e0e1": v9_dw,
+        "net_force_conservation": v9_net,
+        "gate3_fresh_tensor_max_err": v9_g3,
+        "passed_6gates": bool(v9_e_err < 5e-5 and v9_f_err < 1e-4 and v9_g3 < 1e-4 and v9_dw == 0.0),
+    }
+    print(f"[NVIDIA CUDA-v9-2Kernel {name} PARITY]", json.dumps(cuda_v9_parity))
+    assert cuda_v9_parity["passed_6gates"], f"CUDA v9 parity failed: {cuda_v9_parity}"
+
+    def run_cuda_v9():
+        c9.copy_(coords0)
+        g9.replay()
+
+    res_cuda_v9 = abba(run_v0, run_cuda_v9, dev, warmup=20, iters=300)
+    if HAS_TRITON:
+        cuda_v9_parity["v8_triton_spline_vs_v9_cuda"] = abba(run_triton_spline, run_cuda_v9, dev, warmup=20, iters=300)
+
     nve_res = None
     if run_nve:
+        eng_md = CUDAv9Engine(nat=nat, atype_act=atype, params=p, state=state, device=dev, m_bins=512)
         sim = DeviceDPA4CMDSimulator(
             symbols=syms, box_a=box_np, params=p, state=state,
-            atype_act=atype, device=dev, r_skin=6.8, force_fn=forward_ef_analytic_v5_fused_scatter, use_graph=True,
+            atype_act=atype, device=dev, r_skin=6.8, native_engine=eng_md, use_graph=True,
         )
         r_nve = sim.run(init_coords_a=coords_np, n_steps=1000, dt_fs=1.0, temperature_k=300.0, ensemble="nve", dump_interval=25, seed=42)
         nve_res = {
+            "engine": "nvidia_v9_cuda_2kernel_zero_atomic",
             "n_steps": 1000,
             "ms_per_step_e2e_md": round(r_nve.ms_per_step, 4),
             "nve_drift_ev_per_atom_per_ps": round(r_nve.nve_drift_ev_per_atom_per_ps, 8),
@@ -327,6 +389,8 @@ def bench_system_cuda(
         "triton_kda2_gates": triton_parity,
         "v0_vs_v8_triton_spline_cudagraph": res_triton_spline,
         "triton_spline_kda2_gates": triton_spline_parity,
+        "v0_vs_v9_cuda_2kernel_cudagraph": res_cuda_v9,
+        "cuda_v9_kda2_gates": cuda_v9_parity,
         "nve_audit": nve_res,
     }
     print(f"[NVIDIA {name} SUMMARY]", json.dumps(out))
@@ -363,8 +427,24 @@ def main() -> None:
     if li_npz.exists():
         z = np.load(li_npz, allow_pickle=False)
         syms_li = [str(x) for x in z["symbols"]]
-        out["li6ps5cl_416"] = bench_system_cuda("Li6PS5Cl_416", syms_li, z["coords"], z["box"], pretrained, tmap, dev, run_nve=True)
-        out["odd_n13_gate4"] = bench_system_cuda("OddN_13", syms_li[:13], z["coords"][:13], z["box"], pretrained, tmap, dev, run_nve=False)
+        coords_li = np.asarray(z["coords"], dtype=np.float64)
+        box_li = np.asarray(z["box"], dtype=np.float64).reshape(3, 3)
+        out["li6ps5cl_416"] = bench_system_cuda("Li6PS5Cl_416", syms_li, coords_li, box_li, pretrained, tmap, dev, run_nve=True)
+        out["odd_n13_gate4"] = bench_system_cuda("OddN_13", syms_li[:13], coords_li[:13], box_li, pretrained, tmap, dev, run_nve=False)
+
+        # Scale-out supercell (2x2x1 = 1,664 atoms, ~98k edges) proving zero-atomic CUDA v9 scaling!
+        syms_1664 = syms_li * 4
+        shifts = [
+            np.zeros(3),
+            box_li[0],
+            box_li[1],
+            box_li[0] + box_li[1],
+        ]
+        coords_1664 = np.concatenate([coords_li + s[None, :] for s in shifts], axis=0)
+        box_1664 = box_li.copy()
+        box_1664[0] *= 2.0
+        box_1664[1] *= 2.0
+        out["li6ps5cl_1664"] = bench_system_cuda("Li6PS5Cl_1664", syms_1664, coords_1664, box_1664, pretrained, tmap, dev, run_nve=False)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2), encoding="utf-8")

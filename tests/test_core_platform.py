@@ -271,19 +271,26 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
     measured = load_live_measured_speedups(REPO_ROOT)
     assert "ascend_infer_a08s_256" in measured and measured["ascend_infer_a08s_256"] > 20.0
     assert "s5000_train_gm3" in measured and measured["s5000_train_gm3"] > 500.0
+    assert "nvidia_infer_a08s_256" in measured and measured["nvidia_infer_a08s_256"] > 100.0
+    assert "nvidia_train_a08_b16" in measured and measured["nvidia_train_a08_b16"] > 20.0
+    reg = DecoupledEngineRegistry.default_verified_releases()
+    nv_inf = reg.resolve(chip="nvidia_cuda", domain="infer", natoms=416, t_act=4)
+    nv_trn = reg.resolve(chip="nvidia_cuda", domain="train", natoms=52, t_act=4)
+    assert nv_inf is not None and nv_inf.engine_id == "nvidia_v9_cuda_2kernel_zero_atomic"
+    assert nv_trn is not None and nv_trn.engine_id == "nvidia_v7_train_inductor_cuda_adam17"
     with tempfile.TemporaryDirectory() as td:
         out_p = Path(td) / "hmz_dry_trace.json"
         rep = run_live_dual_swarm_campaign(
             repo_root=REPO_ROOT,
             data_root=REPO_ROOT,
-            chip="ascend_910",
+            chip="nvidia_cuda",
             device_id="cpu_mock:0",
             out_trace_path=out_p,
         )
         assert out_p.is_file()
         assert rep["humanize2_foundation"]["kda_tightened_fence_verified"] is True
         assert rep["humanize2_foundation"]["rsibench_stage0_grm_passed"] is True
-        assert rep["humanize2_foundation"]["rsibench_oci_layer"]["clean_room_verified_files"] >= 2
+        assert rep["humanize2_foundation"]["rsibench_oci_layer"]["clean_room_verified_files"] >= 4
         assert len(rep["humanize2_foundation"]["flows_discovered"]) == 9
     return {"name": "live_hmz_runtime_and_dynamic_sol", "passed": True, "measured_tasks_loaded": len(measured)}
 

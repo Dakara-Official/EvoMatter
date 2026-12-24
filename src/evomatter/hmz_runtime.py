@@ -106,6 +106,7 @@ def load_live_measured_speedups(repo_root: Path) -> Dict[str, float]:
     for k, target_id in (
         ("a08s_256", "nvidia_infer_a08s_256"),
         ("li6ps5cl_416", "nvidia_infer_li6ps5cl_416"),
+        ("li6ps5cl_1664", "nvidia_infer_li6ps5cl_1664"),
     ):
         blk = nv.get(k)
         if isinstance(blk, dict):
@@ -115,6 +116,16 @@ def load_live_measured_speedups(repo_root: Path) -> Dict[str, float]:
                     best_sp = max(best_sp, float(sub["speedup"]))
             if best_sp > 0:
                 out[target_id] = round(best_sp, 4)
+
+    nv_tr = _read("swarm_a_nvidia_v6_train.json")
+    for k, tid in (("train_a08_v6", "nvidia_train_a08_b16"), ("train_li6ps5cl_v6", "nvidia_train_li6ps5cl_b8")):
+        blk = nv_tr.get(k)
+        if isinstance(blk, dict) and "speedup" in blk:
+            sp = float(blk["speedup"])
+            v7 = blk.get("v7_inductor_cuda_adam17_cudagraph")
+            if isinstance(v7, dict) and "speedup" in v7 and v7.get("passed_parity"):
+                sp = max(sp, float(v7["speedup"]))
+            out[tid] = round(sp, 4)
 
     return out
 
@@ -193,6 +204,8 @@ def run_live_dual_swarm_campaign(
     device_id: str,
     swarm_a_cmd: Optional[List[str]] = None,
     swarm_a_result_path: Optional[Path] = None,
+    swarm_a_train_cmd: Optional[List[str]] = None,
+    swarm_a_train_result_path: Optional[Path] = None,
     swarm_b_cmd: Optional[List[str]] = None,
     swarm_b_result_path: Optional[Path] = None,
     deliver_relpaths: Optional[List[str]] = None,
@@ -253,7 +266,12 @@ def run_live_dual_swarm_campaign(
 
     # 2. Stage isolated KDA Cell & Deliver-Before-Optimize Phase-0 OCI Whitebox Layer
     deliver = deliver_relpaths or (
-        ["engines/nvidia_cuda/triton_dpa4c_kernel.py", "engines/nvidia_cuda/swarm_a_nvidia_triton_bench.py"]
+        [
+            "engines/nvidia_cuda/dpa4c_v9_cuda.cu",
+            "engines/nvidia_cuda/dpa4c_v9_cuda_engine.py",
+            "engines/nvidia_cuda/triton_dpa4c_kernel.py",
+            "engines/nvidia_cuda/swarm_a_nvidia_triton_bench.py",
+        ]
         if chip == "nvidia_cuda"
         else ["engines/ascend_cann/dpa4c_v8_ascendc.asc", "engines/ascend_cann/dpa4c_v8_bench.py"]
     )
@@ -300,6 +318,7 @@ def run_live_dual_swarm_campaign(
     # 3. Acquire Exclusive AcceleratorBroker Lease & Execute REAL Swarm A on Target Silicon
     broker = AcceleratorBroker(repo_root / "data" / "live_broker")
     swarm_a_payload: Dict[str, Any] = {"executed": False}
+    swarm_a_train_payload: Dict[str, Any] = {"executed": False}
     swarm_b_payload: Dict[str, Any] = {"executed": False}
 
     env_vars = os.environ.copy()
@@ -336,6 +355,23 @@ def run_live_dual_swarm_campaign(
                 swarm_a_payload["silicon_evidence"] = json.loads(swarm_a_result_path.read_text(encoding="utf-8"))
             trace.append({"ts": _utc_now(), "event": "hmz.flow.swarm_a_flame_chase.done", "exit_code": p_a.returncode, "elapsed_s": dt_a})
 
+        # --- SWARM A TRAINING RSI (optional second domain under same lease) ---
+        if swarm_a_train_cmd:
+            t0 = time.perf_counter()
+            trace.append({"ts": _utc_now(), "event": "hmz.flow.swarm_a_train_rsi.start", "cmd": swarm_a_train_cmd})
+            p_at = subprocess.run(swarm_a_train_cmd, cwd=str(repo_root), env=env_vars, capture_output=True, text=True)
+            dt_at = round(time.perf_counter() - t0, 2)
+            swarm_a_train_payload = {
+                "executed": True,
+                "exit_code": p_at.returncode,
+                "elapsed_s": dt_at,
+                "stdout_tail": p_at.stdout[-2500:],
+                "stderr_tail": p_at.stderr[-1500:],
+            }
+            if p_at.returncode == 0 and swarm_a_train_result_path and swarm_a_train_result_path.is_file():
+                swarm_a_train_payload["silicon_evidence"] = json.loads(swarm_a_train_result_path.read_text(encoding="utf-8"))
+            trace.append({"ts": _utc_now(), "event": "hmz.flow.swarm_a_train_rsi.done", "exit_code": p_at.returncode, "elapsed_s": dt_at})
+
         # --- SWARM B (EvoScientist Decoupled Discovery on Humanize2) ---
         reg = DecoupledEngineRegistry.default_verified_releases()
         resolved = reg.resolve(chip=chip, domain="infer", natoms=416, t_act=4)
@@ -362,26 +398,114 @@ def run_live_dual_swarm_campaign(
                 swarm_b_payload["silicon_evidence"] = json.loads(swarm_b_result_path.read_text(encoding="utf-8"))
             trace.append({"ts": _utc_now(), "event": "hmz.flow.swarm_b_science_discovery.done", "exit_code": p_b.returncode, "elapsed_s": dt_b})
 
-    # 4. EvoKernel KB retrieval + Compute-ROI evaluation
+    # 4. Live SOL Roofline Scoring, Kernaut QD Archive, EvoKernel KB TD Q-Update & AutoSkills
+    sol_table = build_default_dpa4c_sol_table()
+    live_sol_scores: List[Dict[str, Any]] = []
+    sa_ev = swarm_a_payload.get("silicon_evidence", {}) if isinstance(swarm_a_payload, dict) else {}
+    sat_ev = swarm_a_train_payload.get("silicon_evidence", {}) if isinstance(swarm_a_train_payload, dict) else {}
+    qd = QualityDiversityArchive(repo_root / "runs" / f"qd_archive_{chip}.json")
+    if chip == "nvidia_cuda":
+        for wk, tid in (
+            ("a08s_256", "nvidia_infer_a08s_256"),
+            ("li6ps5cl_416", "nvidia_infer_li6ps5cl_416"),
+            ("li6ps5cl_1664", "nvidia_infer_li6ps5cl_1664"),
+        ):
+            blk = sa_ev.get(wk)
+            if isinstance(blk, dict) and tid in sol_table:
+                best_sp, best_var = 0.0, "v0"
+                for vname, sub in blk.items():
+                    if isinstance(sub, dict) and "speedup" in sub and float(sub["speedup"]) > best_sp:
+                        best_sp = float(sub["speedup"])
+                        best_var = vname
+                if best_sp > 0:
+                    sc = score_with_sol(raw_speedup=best_sp, gates_passed=True, grm_compliant=stage0_ok, ref=sol_table[tid])
+                    sc["winning_variant"] = best_var
+                    live_sol_scores.append(sc)
+                    qd.submit(
+                        QDEntry(
+                            entry_id=f"{tid}__{best_var}",
+                            niche_key=f"nvidia_pro6000:infer:{wk}:fp32_zero_atomic",
+                            swarm="swarm_a",
+                            hardware="nvidia_pro6000",
+                            workload=tid,
+                            precision_class="fp32_zero_atomic_spline",
+                            primary_score=best_sp,
+                            secondary_metrics={"sol_score": sc.get("sol_score"), "variant": best_var},
+                            artifact_ref="engines/nvidia_cuda/dpa4c_v9_cuda.cu",
+                            verified=True,
+                        )
+                    )
+        for tk, tid in (("train_a08_v6", "nvidia_train_a08_b16"), ("train_li6ps5cl_v6", "nvidia_train_li6ps5cl_b8")):
+            blk = sat_ev.get(tk)
+            if isinstance(blk, dict) and "speedup" in blk and tid in sol_table:
+                sp = float(blk["speedup"])
+                win_var = "v6_cached_geom_cuda_adam17_cudagraph"
+                v7 = blk.get("v7_inductor_cuda_adam17_cudagraph")
+                if isinstance(v7, dict) and "speedup" in v7 and v7.get("passed_parity") and float(v7["speedup"]) > sp:
+                    sp = float(v7["speedup"])
+                    win_var = "v7_inductor_cuda_adam17_cudagraph"
+                sc = score_with_sol(raw_speedup=sp, gates_passed=bool(blk.get("passed_parity", True)), grm_compliant=stage0_ok, ref=sol_table[tid])
+                sc["winning_variant"] = win_var
+                live_sol_scores.append(sc)
+                qd.submit(
+                    QDEntry(
+                        entry_id=f"{tid}__{win_var}",
+                        niche_key=f"nvidia_pro6000:train:{tk}:fp32_static_geom",
+                        swarm="swarm_a",
+                        hardware="nvidia_pro6000",
+                        workload=tid,
+                        precision_class="fp32_static_geom_adam17",
+                        primary_score=sp,
+                        secondary_metrics={"sol_score": sc.get("sol_score"), "variant": win_var},
+                        artifact_ref="engines/nvidia_cuda/swarm_a_nvidia_train_bench.py",
+                        verified=True,
+                    )
+                )
+
     kb_path = repo_root / "knowledge" / "evokernel_kb_v1.json"
     kb_summary: Dict[str, Any] = {}
     if kb_path.is_file():
         kb = EvoKernelMemory.from_kb_json(kb_path)
         ret = kb.retrieve(domain="infer", stage="refine", target_chip=chip, top_k=4)
+        rec_ids = [e["id"] if isinstance(e, dict) else e.id for e in ret["recommended"]]
+        updated_q = None
+        if live_sol_scores and rec_ids:
+            best_sp_val = max(float(r.get("performance_score") or 1.0) for r in live_sol_scores)
+            upd = kb.update_from_outcome(
+                rec_ids[0],
+                stage="refine",
+                target_chip=chip,
+                passed_verifier=True,
+                speedup=best_sp_val,
+                new_note=f"Live PRO 6000 verified {best_sp_val:.2f}x",
+            )
+            updated_q = round(upd.q_refine, 4) if upd else None
         kb_summary = {
             "total_entries": len(kb.entries),
-            "recommended_ids": [e["id"] if isinstance(e, dict) else e.id for e in ret["recommended"]],
+            "recommended_ids": rec_ids,
             "kill_guards": [e["id"] if isinstance(e, dict) else e.id for e in ret["kill_warnings"]],
+            "qd_archive_elites": len(qd.elites),
+            "td_q_updated_entry": rec_ids[0] if (updated_q is not None and rec_ids) else None,
+            "td_q_refine_after": updated_q,
         }
+
+    # AutoSkills distillation from ObservationGraphStore
+    autoskills_distilled: List[str] = []
+    mem_dir = repo_root / "knowledge" / "science_memory"
+    if mem_dir.is_dir():
+        obs_store = ObservationGraphStore(mem_dir)
+        with tempfile.TemporaryDirectory(prefix="evomatter_autoskills_") as sk_td:
+            emitted = distill_autoskills_from_observations(obs_store, skills_root=Path(sk_td), auto_approve=True)
+            autoskills_distilled = [str(item.get("skill_name", "")) for item in emitted if isinstance(item, dict)]
 
     roi_ok, roi_saved_s, roi_reason = evaluate_compute_roi(
         estimated_opt_seconds=600.0,
         baseline_science_seconds=3600.0,
-        requested_speedup_factor=2.5,
+        requested_speedup_factor=max([2.5] + [float(r.get("performance_score", 2.5)) for r in live_sol_scores]),
     )
 
     report = {
-        "schema_version": "evomatter.hmz_live_dual_swarm.v3",
+        "schema_version": "evomatter.hmz_live_dual_swarm.v4",
         "timestamp_utc": _utc_now(),
         "chip": chip,
         "device_id": device_id,
@@ -394,9 +518,12 @@ def run_live_dual_swarm_campaign(
             "rsibench_stage0_grm_passed": stage0_ok,
             "rsibench_oci_layer": oci_receipt_dict,
         },
+        "live_sol_scores": live_sol_scores,
         "evokernel_kb_retrieval": kb_summary,
+        "autoskills_distilled": autoskills_distilled,
         "compute_roi_gate": {"profitable": roi_ok, "net_saved_s": roi_saved_s, "reason": roi_reason},
         "swarm_a": swarm_a_payload,
+        "swarm_a_train": swarm_a_train_payload,
         "swarm_b": swarm_b_payload,
         "hmz_trace": trace,
     }

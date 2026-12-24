@@ -1,0 +1,62 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.1+cu130",
+  "train_a08_v6": {
+    "baseline_gm_ms": 16.8911,
+    "candidate_gm_ms": 2.4483,
+    "speedup": 6.8991,
+    "baseline_drift_pct": 0.2,
+    "candidate_drift_pct": 0.01,
+    "max_param_grad_rel_err": 0.00023846951080486176,
+    "adam_5step_max_param_err": 2.384185791015625e-07,
+    "nat": 16,
+    "batch_size": 16,
+    "edges_per_frame": 168,
+    "passed_parity": true,
+    "v7_inductor_cuda_adam17_cudagraph": {
+      "baseline_gm_ms": 17.826,
+      "candidate_gm_ms": 0.6408,
+      "speedup": 27.8171,
+      "baseline_drift_pct": 7.12,
+      "candidate_drift_pct": 0.02,
+      "v6_vs_v7_inductor": {
+        "baseline_gm_ms": 2.4482,
+        "candidate_gm_ms": 0.6409,
+        "speedup": 3.8201,
+        "baseline_drift_pct": 0.0,
+        "candidate_drift_pct": 0.0
+      },
+      "max_param_grad_rel_err": 0.0003577952156774699,
+      "passed_parity": true
+    }
+  },
+  "train_li6ps5cl_v6": {
+    "baseline_gm_ms": 17.0457,
+    "candidate_gm_ms": 2.6839,
+    "speedup": 6.3511,
+    "baseline_drift_pct": 0.19,
+    "candidate_drift_pct": 0.11,
+    "max_param_grad_rel_err": 5.172819155973527e-05,
+    "adam_5step_max_param_err": 1.1920928955078125e-07,
+    "nat": 52,
+    "batch_size": 8,
+    "edges_per_frame": 2468,
+    "passed_parity": true,
+    "v7_inductor_cuda_adam17_cudagraph": {
+      "baseline_gm_ms": 16.9098,
+      "candidate_gm_ms": 0.7603,
+      "speedup": 22.2404,
+      "baseline_drift_pct": 0.02,
+      "candidate_drift_pct": 0.01,
+      "v6_vs_v7_inductor": {
+        "baseline_gm_ms": 2.6826,
+        "candidate_gm_ms": 0.7602,
+        "speedup": 3.5286,
+        "baseline_drift_pct": 0.01,
+        "candidate_drift_pct": 0.05
+      },
+      "max_param_grad_rel_err": 2.916940446498897e-05,
+      "passed_parity": true
+    }
+  }
+}

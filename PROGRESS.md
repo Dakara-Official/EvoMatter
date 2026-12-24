@@ -18,8 +18,13 @@
 - **权重无关解耦实证与 981 ps 自主材料发现（Swarm B）**：
   - 在昇腾 910 上用**同一份 `libdpa4c_v8_ascendc.so`（`0` 次重编译）**跨 3 组后训练权重（118 元素基座、5k 步 PBEsol 固态电解质微调、AgPd 合金微调）实测取得 **Speedup Retention `R = 0.9960–1.0058`**，证明 Swarm A（算子进化）与 Swarm B（科学发现）可按工作负载包络干净解耦。
   - 基于 Zenodo 18902499 PBEsol DFT 数据完成 5,000 步深度微调（测试力 RMSE `156.6 → 69.1 meV/Å`），累计运行 **`981 ps`** 真实分子动力学：6 温度 `Li₆PS₅Cl`（`540 ps`，`300–700 K` 阿伦尼乌斯 `R²=0.9801, Eₐ=0.130 eV`）、三相卤素掺杂 `Li₇PS₆ → Li₆PS₅Cl → Li₅PS₄Cl₂`（`297 ps`，$D_{\mathrm{Li}}$ 单调提升 `+29%–34%`）、`2000 K` 熔融淬火液态 `AgPd` 合金（`144 ps`）。
+- **NVIDIA RTX PRO 6000 Blackwell (`sm_120`) 3 轮真实 RSI 闭环突破（第三芯片收官，3/3 芯片全部实机落盘）**：
+  - 在真实 `hmz-core`（187 符号、9/9 工作流）+ KDA `tightened()` 围栏 + RSIBench Stage-0 GRM & 原子白盒 OCI 层底座上端到端跑通 3 轮迭代自优化：
+    - **Iter 1（Triton + Q26 确定性样条）**：`A08-S (256)` 达 `0.625 ms`（`9.51×`）、`Li₆PS₅Cl (416)` 达 `0.654 ms`（`8.39×`），修复 FP32 原子加非确定性至 `dw_e0e1 == 0.0`；火焰图诊断出 88% 耗时卡在 Python Readout/Fitting ~65 次小核发射。
+    - **Iter 2（原生 CUDA C++ `v9` 2-Kernel 零原子 + `CUDAFusedAdam17`）**：手写 `engines/nvidia_cuda/dpa4c_v9_cuda.cu`（`sm_120`，仅 2 次核发射、96 线程并行 FittingNet、牛顿第三定律零原子力归约），单步延迟直降 **18–20×** 至 **`0.0348 ms`（`162.63×` vs v0, `SOL=0.9960`）** 与 **`0.0369 ms`（`153.05×`, `SOL=0.9956`）**，`N=1,664` 大超胞达 **`0.0859 ms`（`68.79×`, `SOL=0.9881`）**。
+    - **Iter 3（SOL 制导训练 `v7` + 融合 BAOAB/NVE `CUDAGraph` + GPU 常驻 Verlet）**：针对训练余量（`0.135`）叠加 TorchInductor + `CUDAFusedAdam17` 使 `A08 (B=16)` 提速至 **`27.82×`（`0.64 ms`, `SOL=0.9662`）**、`Li₆PS₅Cl (B=8)` 至 **`22.24×`（`0.76 ms`, `SOL=0.9580`）**；端到端 MD 由 `1.498 → 0.0606 ms/step`（**`1,200×` LAMMPS**），**`14.18 s`** 完成 `204 ps`（4 温度 × 3 种子）`Li₆PS₅Cl` 生产 MD（阿伦尼乌斯 `Eₐ=0.2391 eV, R²=0.9915`、零重编译 `R=1.0003–1.0031`、6/6 物理评审全绿）。
 - **EvoMatter v3.0 精炼重构与 3D Web 原型上线**：
-  - 强参考 `NVlabs/kda × RSIBench-Infra × EvoScientist × Humanize (hmz)` 完成 `src/evomatter/` + `launcher/` + 9-Flow `workflows/` 重构，采用 **MITNC-1.0** 协议，全部 `9/9` 工作流经真实 `hmz-core` 校验、`pytest` **16/16** 全通过，5 页 3D Web 平台（`web/`）**8/8** 实时完整性审计全绿。
+  - 强参考 `NVlabs/kda × RSIBench-Infra × EvoScientist × Humanize (hmz)` 完成 `src/evomatter/` + `launcher/` + 9-Flow `workflows/` 重构，采用 **MITNC-1.0** 协议，全部 `9/9` 工作流经真实 `hmz-core` 校验、`pytest` **17/17** 全通过，5 页 3D Web 平台（`web/`）**10/10** 实时完整性审计全绿。
 
 ### 2. 本周遇到的国产芯片卡点与排雷解法（供导师审阅）
 | 卡点编号 | 芯片 / 环境 | 真实卡点现象 | 定位与工程解法 |
@@ -28,7 +33,8 @@
 | **OPT-INF-005** | 华为昇腾 910 (`NPUGraph`) | 600 K 高温 MD 中每 ~20 步邻居数变化触发 `NPUGraph` 重捕获，端到端耗时退化至 `22.2 ms/step` | 设计固定容量静态缓冲 + 零重捕获图复播机制，512 次邻居表重建实现 **`0` 次重捕获** |
 | **UB-TILE** | 华为昇腾 910 (`192 KiB` UB) | 初版 `v8` UB 分配触发 `168 → 176` slot 溢出编译失败 | 通过施工契约预计算精确内存预算（`109.3 + 66.0 + 6.0 + 1.5 = 182.8 KiB < 192 KiB`）并采用 `TILE=96` 一次性过编 |
 | **KILL-003** | 昇腾 910 & MTT S5000 | 推理链路开启朴素 `BF16` autocast 导致 `force_rmse = 0.166 eV/Å` 物理崩溃 | 写入跨芯片 Kill Ledger 永久拦截；推理严格守 FP32 / 6-term Ozaki，仅训练反向/混合矩阵按门禁使用低精度 |
-| **SLOT-GUARD** | NVIDIA Colab (Chip #3) | 团队共用 Google AI Ultra 槽位存在并发占卡风险 | 编写 `scripts/run_colab_h100.mjs` 碰撞检测与 `evomatter-*` 隔离前缀，待槽位空闲即一键补齐 NVIDIA Triton 实测数据 |
+| **Q26-ATOMIC** | NVIDIA RTX PRO 6000 (`sm_120`) | Triton 3.8.0 FP32 `tl.atomic_add` 引发 `dw_e0e1 = 4.05e-6` 非确定性抖动；`dpa4c_v9_cuda.cu` 初版 `s_act` 共享内存存在 WAR 竞争 | Triton 核改为确定性 Q26 `int64` 定点原子加；原生 CUDA `v9` 采用 `s_act0`/`s_act1` 乒乓双缓冲 + 牛顿第三定律零原子归约，达成 **`dw_e0e1 == 0.0` (0 ULP)** |
+| **GPU-VERLET** | NVIDIA RTX PRO 6000 (`sm_120`) | 核函数压至 `35 µs` 后，CPU NumPy 邻居重建（`8.5 ms`/次）反占端到端 MD 耗时 89% | 新增 CUDA 融合 BAOAB/NVE `CUDAGraph` + GPU 常驻精确最小镜像 Verlet 重建，端到端 MD 降至 **`0.0606 ms/step`（`1,200×` LAMMPS）**，`14.18 s` 跑完 `204 ps` |
 
 ---
 
@@ -45,6 +51,5 @@
 ---
 
 ## 下周计划（Week 3 · 冲刺 CP2）
-1. **补齐第三芯片 NVIDIA CUDA 实测**：在槽位空闲窗口运行 `node scripts/run_colab_h100.mjs`，产出 `evidence/swarm_a_nvidia_v3_full.json`，形成 **MTT S5000 × 华为昇腾 910 × NVIDIA CUDA/Triton** 三芯片完整实测矩阵。
-2. **大超胞混合核探索**：基于 `N=3,328` 实测拐点推进 `v9_HybridCubeAIV`（Ascend C 边特征核 + AI Cube FittingNet），目标将 3,328 原子超胞压入 `4 ms/step` 内。
-3. **自主科学扩展与 CP2 样片录制**：在 `Br/Cl` 混掺大超胞（`N=3,328`, `100 ps`）上运行 Swarm B → Swarm A 异步 `ComputeDemandSignal` 实机闭环，并录制 1 分钟 CP2 演示视频。
+1. **昇腾大超胞混合核探索**：基于 `N=3,328` 实测拐点推进 `v9_HybridCubeAIV`（Ascend C 边特征核 + AI Cube FittingNet），目标将 3,328 原子超胞压入 `4 ms/step` 内。
+2. **自主科学扩展与 CP2 样片录制**：依托 PRO 6000 `0.069 ms/step` 与昇腾 `v8_AscendC` 双底座，在 `Br/Cl` 混掺大超胞（`N=3,328`, `100+ ps`）上扩展多化学体系自主探索，并录制 1 分钟 CP2 演示视频。

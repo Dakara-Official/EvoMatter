@@ -31,7 +31,70 @@ except Exception:
 from dpa4c_analytic_engine import _pair_film_active, _readout_fitting_fwd_bwd_analytic
 
 
+Q26_SCALE = 67108864.0
+Q26_INV_SCALE = 1.0 / 67108864.0
+
+
 if HAS_TRITON:
+    @triton.jit
+    def _to_q26(x):
+        return tl.floor(x.to(tl.float64) * 67108864.0 + 0.5).to(tl.int64)
+
+    @triton.jit
+    def _scatter_ang_slot(acc42_ptr, d_idx, offset, bm_val, c0, c1, c2, c3, active):
+        base = d_idx * 42 + offset
+        tl.atomic_add(acc42_ptr + base + 0, _to_q26(bm_val * c0), mask=active)
+        tl.atomic_add(acc42_ptr + base + 1, _to_q26(bm_val * c1), mask=active)
+        tl.atomic_add(acc42_ptr + base + 2, _to_q26(bm_val * c2), mask=active)
+        tl.atomic_add(acc42_ptr + base + 3, _to_q26(bm_val * c3), mask=active)
+
+    @triton.jit
+    def _scatter_ang8(acc42_ptr, d_idx, b0, b1, b2, b3, b4, b5, b6, b7, c0, c1, c2, c3, active):
+        _scatter_ang_slot(acc42_ptr, d_idx, 10, b0, c0, c1, c2, c3, active)
+        _scatter_ang_slot(acc42_ptr, d_idx, 14, b1, c0, c1, c2, c3, active)
+        _scatter_ang_slot(acc42_ptr, d_idx, 18, b2, c0, c1, c2, c3, active)
+        _scatter_ang_slot(acc42_ptr, d_idx, 22, b3, c0, c1, c2, c3, active)
+        _scatter_ang_slot(acc42_ptr, d_idx, 26, b4, c0, c1, c2, c3, active)
+        _scatter_ang_slot(acc42_ptr, d_idx, 30, b5, c0, c1, c2, c3, active)
+        _scatter_ang_slot(acc42_ptr, d_idx, 34, b6, c0, c1, c2, c3, active)
+        _scatter_ang_slot(acc42_ptr, d_idx, 38, b7, c0, c1, c2, c3, active)
+
+    @triton.jit
+    def _pullback_ang_slot(adj42_ptr, d_idx, offset, bm_val, p0, p1, p2, p3, env_m, valid):
+        base = d_idx * 42 + offset
+        gr0 = tl.load(adj42_ptr + base + 0, mask=valid, other=0.0)
+        gr1 = tl.load(adj42_ptr + base + 1, mask=valid, other=0.0)
+        gr2 = tl.load(adj42_ptr + base + 2, mask=valid, other=0.0)
+        gr3 = tl.load(adj42_ptr + base + 3, mask=valid, other=0.0)
+        gB = (gr0 * p0 + gr1 * p1 + gr2 * p2 + gr3 * p3) * env_m
+        return gr0 * bm_val, gr1 * bm_val, gr2 * bm_val, gr3 * bm_val, gB
+
+    @triton.jit
+    def _pullback_ang8(
+        adj42_ptr, d_idx, ux, uy, uz, b0, b1, b2, b3, b4, b5, b6, b7,
+        p0, p1, p2, p3, env_m, valid, SQRT3: tl.constexpr,
+    ):
+        a0, a1, a2, a3, gB0 = _pullback_ang_slot(adj42_ptr, d_idx, 10, b0, p0, p1, p2, p3, env_m, valid)
+        c0, c1, c2, c3, gB1 = _pullback_ang_slot(adj42_ptr, d_idx, 14, b1, p0, p1, p2, p3, env_m, valid)
+        a0 += c0; a1 += c1; a2 += c2; a3 += c3
+        c0, c1, c2, c3, gB2 = _pullback_ang_slot(adj42_ptr, d_idx, 18, b2, p0, p1, p2, p3, env_m, valid)
+        a0 += c0; a1 += c1; a2 += c2; a3 += c3
+        c0, c1, c2, c3, gB3 = _pullback_ang_slot(adj42_ptr, d_idx, 22, b3, p0, p1, p2, p3, env_m, valid)
+        a0 += c0; a1 += c1; a2 += c2; a3 += c3
+        c0, c1, c2, c3, gB4 = _pullback_ang_slot(adj42_ptr, d_idx, 26, b4, p0, p1, p2, p3, env_m, valid)
+        a0 += c0; a1 += c1; a2 += c2; a3 += c3
+        c0, c1, c2, c3, gB5 = _pullback_ang_slot(adj42_ptr, d_idx, 30, b5, p0, p1, p2, p3, env_m, valid)
+        a0 += c0; a1 += c1; a2 += c2; a3 += c3
+        c0, c1, c2, c3, gB6 = _pullback_ang_slot(adj42_ptr, d_idx, 34, b6, p0, p1, p2, p3, env_m, valid)
+        a0 += c0; a1 += c1; a2 += c2; a3 += c3
+        c0, c1, c2, c3, gB7 = _pullback_ang_slot(adj42_ptr, d_idx, 38, b7, p0, p1, p2, p3, env_m, valid)
+        a0 += c0; a1 += c1; a2 += c2; a3 += c3
+
+        g_ux = gB0 + SQRT3 * gB3 * uy - gB5 * ux + SQRT3 * gB6 * uz + SQRT3 * gB7 * ux
+        g_uy = gB1 + SQRT3 * gB3 * ux + SQRT3 * gB4 * uz - gB5 * uy - SQRT3 * gB7 * uy
+        g_uz = gB2 + SQRT3 * gB4 * uy + 2.0 * gB5 * uz + SQRT3 * gB6 * ux
+        return a0, a1, a2, a3, g_ux, g_uy, g_uz
+
     @triton.jit
     def _dpa4c_edge_fwd_kernel(
         coords_ptr, src_ptr, dst_ptr, sh_ptr, pid_ptr, mask_ptr,
@@ -78,8 +141,8 @@ if HAS_TRITON:
         e4 = e2 * e2
 
         active = valid & (env > 0.0)
-        tl.atomic_add(acc42_ptr + d_idx * 42 + 0, e2, mask=active)
-        tl.atomic_add(acc42_ptr + d_idx * 42 + 1, e4, mask=active)
+        tl.atomic_add(acc42_ptr + d_idx * 42 + 0, _to_q26(e2), mask=active)
+        tl.atomic_add(acc42_ptr + d_idx * 42 + 1, _to_q26(e4), mask=active)
 
         # 16-freq Bessel basis [BLOCK_E, 16]: algebraic cancellation rbf = sin(r*fk) * inv_r
         k16 = tl.arange(0, 16)
@@ -105,10 +168,10 @@ if HAS_TRITON:
         bet = tl.load(beta_ptr + p_idx[:, None] * 8 + k16_o[None, :], mask=valid[:, None] & m8[None, :], other=0.0)
         phi = (rad * gam + bet) * env[:, None]
 
-        # Scatter R0 [8] into acc42[:, 2:10]
+        # Scatter R0 [8] into acc42[:, 2:10] (deterministic Q26 int64 accumulation -> 0-ULP dw_e0e1)
         tl.atomic_add(
             acc42_ptr + d_idx[:, None] * 42 + (2 + k16_o[None, :]),
-            phi,
+            _to_q26(phi),
             mask=active[:, None] & m8[None, :],
         )
 
@@ -130,12 +193,7 @@ if HAS_TRITON:
         c2 = tl.sum(tl.where(k16_o[None, :] == 2, phi, 0.0), axis=1) * env
         c3 = tl.sum(tl.where(k16_o[None, :] == 3, phi, 0.0), axis=1) * env
 
-        for bm_idx, bm_val in ((0, b0), (1, b1), (2, b2), (3, b3), (4, b4), (5, b5), (6, b6), (7, b7)):
-            base = d_idx * 42 + (10 + bm_idx * 4)
-            tl.atomic_add(acc42_ptr + base + 0, bm_val * c0, mask=active)
-            tl.atomic_add(acc42_ptr + base + 1, bm_val * c1, mask=active)
-            tl.atomic_add(acc42_ptr + base + 2, bm_val * c2, mask=active)
-            tl.atomic_add(acc42_ptr + base + 3, bm_val * c3, mask=active)
+        _scatter_ang8(acc42_ptr, d_idx, b0, b1, b2, b3, b4, b5, b6, b7, c0, c1, c2, c3, active)
 
     @triton.jit
     def _dpa4c_edge_bwd_kernel(
@@ -238,49 +296,10 @@ if HAS_TRITON:
         g_divp_sc = tl.load(adj42_ptr + d_idx * 42 + 1, mask=valid, other=0.0)
         g_R0 = tl.load(adj42_ptr + d_idx[:, None] * 42 + (2 + k16_o[None, :]), mask=valid[:, None] & m8[None, :], other=0.0)
 
-        g_ux = tl.zeros([BLOCK_E], dtype=tl.float32)
-        g_uy = tl.zeros([BLOCK_E], dtype=tl.float32)
-        g_uz = tl.zeros([BLOCK_E], dtype=tl.float32)
-        gp4_0 = tl.zeros([BLOCK_E], dtype=tl.float32)
-        gp4_1 = tl.zeros([BLOCK_E], dtype=tl.float32)
-        gp4_2 = tl.zeros([BLOCK_E], dtype=tl.float32)
-        gp4_3 = tl.zeros([BLOCK_E], dtype=tl.float32)
-
-        for bm_idx, bm_val in ((0, b0), (1, b1), (2, b2), (3, b3), (4, b4), (5, b5), (6, b6), (7, b7)):
-            base = d_idx * 42 + (10 + bm_idx * 4)
-            gr0 = tl.load(adj42_ptr + base + 0, mask=valid, other=0.0)
-            gr1 = tl.load(adj42_ptr + base + 1, mask=valid, other=0.0)
-            gr2 = tl.load(adj42_ptr + base + 2, mask=valid, other=0.0)
-            gr3 = tl.load(adj42_ptr + base + 3, mask=valid, other=0.0)
-
-            gp4_0 += gr0 * bm_val
-            gp4_1 += gr1 * bm_val
-            gp4_2 += gr2 * bm_val
-            gp4_3 += gr3 * bm_val
-
-            gB = (gr0 * p0 + gr1 * p1 + gr2 * p2 + gr3 * p3) * env * m
-            if bm_idx == 0:
-                g_ux += gB
-            elif bm_idx == 1:
-                g_uy += gB
-            elif bm_idx == 2:
-                g_uz += gB
-            elif bm_idx == 3:
-                g_ux += SQRT3 * gB * uy
-                g_uy += SQRT3 * gB * ux
-            elif bm_idx == 4:
-                g_uy += SQRT3 * gB * uz
-                g_uz += SQRT3 * gB * uy
-            elif bm_idx == 5:
-                g_ux -= gB * ux
-                g_uy -= gB * uy
-                g_uz += 2.0 * gB * uz
-            elif bm_idx == 6:
-                g_ux += SQRT3 * gB * uz
-                g_uz += SQRT3 * gB * ux
-            elif bm_idx == 7:
-                g_ux += SQRT3 * gB * ux
-                g_uy -= SQRT3 * gB * uy
+        gp4_0, gp4_1, gp4_2, gp4_3, g_ux, g_uy, g_uz = _pullback_ang8(
+            adj42_ptr, d_idx, ux, uy, uz, b0, b1, b2, b3, b4, b5, b6, b7,
+            p0, p1, p2, p3, env * m, valid, SQRT3,
+        )
 
         # Assemble g_phi [BLOCK_E, 16] (cols 0..7)
         g_phi4_pad = (
@@ -313,12 +332,15 @@ if HAS_TRITON:
         g_vy = g_r * uy + (g_uy - gu_dot_u * uy) * inv_r
         g_vz = g_r * uz + (g_uz - gu_dot_u * uz) * inv_r
 
-        tl.atomic_add(F_ptr + d_idx * 3 + 0, g_vx, mask=active)
-        tl.atomic_add(F_ptr + d_idx * 3 + 1, g_vy, mask=active)
-        tl.atomic_add(F_ptr + d_idx * 3 + 2, g_vz, mask=active)
-        tl.atomic_add(F_ptr + s_idx * 3 + 0, -g_vx, mask=active)
-        tl.atomic_add(F_ptr + s_idx * 3 + 1, -g_vy, mask=active)
-        tl.atomic_add(F_ptr + s_idx * 3 + 2, -g_vz, mask=active)
+        qvx = _to_q26(g_vx)
+        qvy = _to_q26(g_vy)
+        qvz = _to_q26(g_vz)
+        tl.atomic_add(F_ptr + d_idx * 3 + 0, qvx, mask=active)
+        tl.atomic_add(F_ptr + d_idx * 3 + 1, qvy, mask=active)
+        tl.atomic_add(F_ptr + d_idx * 3 + 2, qvz, mask=active)
+        tl.atomic_add(F_ptr + s_idx * 3 + 0, -qvx, mask=active)
+        tl.atomic_add(F_ptr + s_idx * 3 + 1, -qvy, mask=active)
+        tl.atomic_add(F_ptr + s_idx * 3 + 2, -qvz, mask=active)
 
 
 def forward_ef_triton_fused(
@@ -347,13 +369,14 @@ def forward_ef_triton_fused(
     rad_w0 = params["rad_w0"].contiguous()
     rad_w1 = params["rad_w1"].contiguous()
 
-    acc42 = torch.zeros((N, 42), dtype=torch.float32, device=dev)
+    acc42_i64 = torch.zeros((N, 42), dtype=torch.int64, device=dev)
     grid = (triton.cdiv(E, block_e),)
     _dpa4c_edge_fwd_kernel[grid](
         coords, src, dst, sh, pid, mask_f,
         freqs, rad_w0, rad_w1, gamma.contiguous(), beta.contiguous(),
-        acc42, E, BLOCK_E=block_e,
+        acc42_i64, E, BLOCK_E=block_e,
     )
+    acc42 = (acc42_i64.to(torch.float64) * Q26_INV_SCALE).to(torch.float32)
 
     div0 = torch.sqrt(acc42[:, 0] + 0.25)
     divp = torch.sqrt(acc42[:, 1] + 0.25)
@@ -368,12 +391,13 @@ def forward_ef_triton_fused(
         [(g_div0 / div0)[:, None], (2.0 * g_divp / divp)[:, None], g_R0, g_Rang.reshape(N, 32)],
         dim=-1,
     ).contiguous()
-    F_out = torch.zeros((N, 3), dtype=torch.float32, device=dev)
+    F_i64 = torch.zeros((N, 3), dtype=torch.int64, device=dev)
     _dpa4c_edge_bwd_kernel[grid](
         coords, src, dst, sh, pid, mask_f,
         freqs, rad_w0, rad_w1, gamma.contiguous(), beta.contiguous(),
-        adj42, F_out, E, BLOCK_E=block_e,
+        adj42, F_i64, E, BLOCK_E=block_e,
     )
+    F_out = (F_i64.to(torch.float64) * Q26_INV_SCALE).to(torch.float32)
 
     if not eflag:
         return None, F_out.reshape(1, N, 3)
@@ -482,8 +506,8 @@ if HAS_TRITON:
         e4 = e2 * e2
         active = valid & (env > 0.0)
 
-        tl.atomic_add(acc42_ptr + d_idx * 42 + 0, e2, mask=active)
-        tl.atomic_add(acc42_ptr + d_idx * 42 + 1, e4, mask=active)
+        tl.atomic_add(acc42_ptr + d_idx * 42 + 0, _to_q26(e2), mask=active)
+        tl.atomic_add(acc42_ptr + d_idx * 42 + 1, _to_q26(e4), mask=active)
 
         # Cancellation-free 1D Cubic Hermite Spline lookup: ZERO sin/cos, ZERO tl.dot!
         H_STEP: tl.constexpr = 6.0 / M_BINS
@@ -504,7 +528,7 @@ if HAS_TRITON:
         bet = tl.load(beta_ptr + p_idx[:, None] * 8 + k8[None, :], mask=valid[:, None], other=0.0)
         phi = (rad * gam + bet) * env[:, None]
 
-        tl.atomic_add(acc42_ptr + d_idx[:, None] * 42 + (2 + k8[None, :]), phi, mask=active[:, None])
+        tl.atomic_add(acc42_ptr + d_idx[:, None] * 42 + (2 + k8[None, :]), _to_q26(phi), mask=active[:, None])
 
         SQRT3 = 1.7320508075688772
         HALF_SQRT3 = 0.8660254037844386
@@ -523,12 +547,7 @@ if HAS_TRITON:
         pe2 = tl.sum(tl.where(k8[None, :] == 2, phi, 0.0), axis=1) * env
         pe3 = tl.sum(tl.where(k8[None, :] == 3, phi, 0.0), axis=1) * env
 
-        for bm_idx, bm_val in ((0, b0), (1, b1), (2, b2), (3, b3), (4, b4), (5, b5), (6, b6), (7, b7)):
-            base = d_idx * 42 + (10 + bm_idx * 4)
-            tl.atomic_add(acc42_ptr + base + 0, bm_val * pe0, mask=active)
-            tl.atomic_add(acc42_ptr + base + 1, bm_val * pe1, mask=active)
-            tl.atomic_add(acc42_ptr + base + 2, bm_val * pe2, mask=active)
-            tl.atomic_add(acc42_ptr + base + 3, bm_val * pe3, mask=active)
+        _scatter_ang8(acc42_ptr, d_idx, b0, b1, b2, b3, b4, b5, b6, b7, pe0, pe1, pe2, pe3, active)
 
     @triton.jit
     def _dpa4c_edge_bwd_spline_kernel(
@@ -621,49 +640,10 @@ if HAS_TRITON:
         g_divp_sc = tl.load(adj42_ptr + d_idx * 42 + 1, mask=valid, other=0.0)
         g_R0 = tl.load(adj42_ptr + d_idx[:, None] * 42 + (2 + k8[None, :]), mask=valid[:, None], other=0.0)
 
-        g_ux = tl.zeros([BLOCK_E], dtype=tl.float32)
-        g_uy = tl.zeros([BLOCK_E], dtype=tl.float32)
-        g_uz = tl.zeros([BLOCK_E], dtype=tl.float32)
-        gp4_0 = tl.zeros([BLOCK_E], dtype=tl.float32)
-        gp4_1 = tl.zeros([BLOCK_E], dtype=tl.float32)
-        gp4_2 = tl.zeros([BLOCK_E], dtype=tl.float32)
-        gp4_3 = tl.zeros([BLOCK_E], dtype=tl.float32)
-
-        for bm_idx, bm_val in ((0, b0), (1, b1), (2, b2), (3, b3), (4, b4), (5, b5), (6, b6), (7, b7)):
-            base = d_idx * 42 + (10 + bm_idx * 4)
-            gr0 = tl.load(adj42_ptr + base + 0, mask=valid, other=0.0)
-            gr1 = tl.load(adj42_ptr + base + 1, mask=valid, other=0.0)
-            gr2 = tl.load(adj42_ptr + base + 2, mask=valid, other=0.0)
-            gr3 = tl.load(adj42_ptr + base + 3, mask=valid, other=0.0)
-
-            gp4_0 += gr0 * bm_val
-            gp4_1 += gr1 * bm_val
-            gp4_2 += gr2 * bm_val
-            gp4_3 += gr3 * bm_val
-
-            gB = (gr0 * p0 + gr1 * p1 + gr2 * p2 + gr3 * p3) * env * m
-            if bm_idx == 0:
-                g_ux += gB
-            elif bm_idx == 1:
-                g_uy += gB
-            elif bm_idx == 2:
-                g_uz += gB
-            elif bm_idx == 3:
-                g_ux += SQRT3 * gB * uy
-                g_uy += SQRT3 * gB * ux
-            elif bm_idx == 4:
-                g_uy += SQRT3 * gB * uz
-                g_uz += SQRT3 * gB * uy
-            elif bm_idx == 5:
-                g_ux -= gB * ux
-                g_uy -= gB * uy
-                g_uz += 2.0 * gB * uz
-            elif bm_idx == 6:
-                g_ux += SQRT3 * gB * uz
-                g_uz += SQRT3 * gB * ux
-            elif bm_idx == 7:
-                g_ux += SQRT3 * gB * ux
-                g_uy -= SQRT3 * gB * uy
+        gp4_0, gp4_1, gp4_2, gp4_3, g_ux, g_uy, g_uz = _pullback_ang8(
+            adj42_ptr, d_idx, ux, uy, uz, b0, b1, b2, b3, b4, b5, b6, b7,
+            p0, p1, p2, p3, env * m, valid, SQRT3,
+        )
 
         g_phi4 = (
             tl.where(k8[None, :] == 0, gp4_0[:, None], 0.0)
@@ -687,12 +667,15 @@ if HAS_TRITON:
         g_vy = g_r * uy + (g_uy - gu_dot_u * uy) * inv_r
         g_vz = g_r * uz + (g_uz - gu_dot_u * uz) * inv_r
 
-        tl.atomic_add(F_ptr + d_idx * 3 + 0, g_vx, mask=active)
-        tl.atomic_add(F_ptr + d_idx * 3 + 1, g_vy, mask=active)
-        tl.atomic_add(F_ptr + d_idx * 3 + 2, g_vz, mask=active)
-        tl.atomic_add(F_ptr + s_idx * 3 + 0, -g_vx, mask=active)
-        tl.atomic_add(F_ptr + s_idx * 3 + 1, -g_vy, mask=active)
-        tl.atomic_add(F_ptr + s_idx * 3 + 2, -g_vz, mask=active)
+        qvx = _to_q26(g_vx)
+        qvy = _to_q26(g_vy)
+        qvz = _to_q26(g_vz)
+        tl.atomic_add(F_ptr + d_idx * 3 + 0, qvx, mask=active)
+        tl.atomic_add(F_ptr + d_idx * 3 + 1, qvy, mask=active)
+        tl.atomic_add(F_ptr + d_idx * 3 + 2, qvz, mask=active)
+        tl.atomic_add(F_ptr + s_idx * 3 + 0, -qvx, mask=active)
+        tl.atomic_add(F_ptr + s_idx * 3 + 1, -qvy, mask=active)
+        tl.atomic_add(F_ptr + s_idx * 3 + 2, -qvz, mask=active)
 
 
 def forward_ef_triton_spline(
@@ -720,13 +703,14 @@ def forward_ef_triton_spline(
     type_emb_act = torch.index_select(params["type_emb"], 0, state.type_ids_gpu)
     gamma, beta = _pair_film_active(type_emb_act, params["pf_w0"], params["pf_w1"])
 
-    acc42 = torch.zeros((N, 42), dtype=torch.float32, device=dev)
+    acc42_i64 = torch.zeros((N, 42), dtype=torch.int64, device=dev)
     grid = (triton.cdiv(E, block_e),)
     _dpa4c_edge_fwd_spline_kernel[grid](
         coords, src, dst, sh, pid, mask_f,
         spline_table, gamma.contiguous(), beta.contiguous(),
-        acc42, E, M_BINS=m_bins, BLOCK_E=block_e,
+        acc42_i64, E, M_BINS=m_bins, BLOCK_E=block_e,
     )
+    acc42 = (acc42_i64.to(torch.float64) * Q26_INV_SCALE).to(torch.float32)
 
     div0 = torch.sqrt(acc42[:, 0] + 0.25)
     divp = torch.sqrt(acc42[:, 1] + 0.25)
@@ -741,12 +725,13 @@ def forward_ef_triton_spline(
         [(g_div0 / div0)[:, None], (2.0 * g_divp / divp)[:, None], g_R0, g_Rang.reshape(N, 32)],
         dim=-1,
     ).contiguous()
-    F_out = torch.zeros((N, 3), dtype=torch.float32, device=dev)
+    F_i64 = torch.zeros((N, 3), dtype=torch.int64, device=dev)
     _dpa4c_edge_bwd_spline_kernel[grid](
         coords, src, dst, sh, pid, mask_f,
         spline_table, gamma.contiguous(), beta.contiguous(),
-        adj42, F_out, E, M_BINS=m_bins, BLOCK_E=block_e,
+        adj42, F_i64, E, M_BINS=m_bins, BLOCK_E=block_e,
     )
+    F_out = (F_i64.to(torch.float64) * Q26_INV_SCALE).to(torch.float32)
 
     if not eflag:
         return None, F_out.reshape(1, N, 3)

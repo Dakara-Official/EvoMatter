@@ -450,8 +450,27 @@ def build_periodic_verlet_neighbors_device(
     r_skin2 = float(r_skin) * float(r_skin)
 
     # FAST EXACT PATH: When r_skin < 0.49 * min_perp_width (e.g. 2x2x2 supercells, A08-S, AgPd),
-    # minimum-image convention is 100% mathematically identical to the 27-image loop (27x faster: ~3 ms vs ~100 ms!).
+    # minimum-image convention is 100% mathematically identical to the 27-image loop.
     if float(r_skin) < 0.49 * min_perp_width:
+        if dev.type == "cuda":
+            with torch.no_grad():
+                b_gpu = box.to(device=dev, dtype=torch.float32)
+                b_inv_gpu = torch.from_numpy(b_inv.astype(np.float32, copy=False)).to(device=dev)
+                diff_raw = coords[None, :, :] - coords[:, None, :]  # [N, N, 3] = c[j] - c[i]
+                dfrac = diff_raw @ b_inv_gpu
+                img_shift = -torch.round(dfrac)
+                diff_mic = (dfrac + img_shift) @ b_gpu
+                dist2 = (diff_mic * diff_mic).sum(dim=-1)
+                mask = (dist2 > 1e-10) & (dist2 < r_skin2)
+                ij = torch.nonzero(mask, as_tuple=False)
+                if ij.shape[0] == 0:
+                    empty_i = torch.empty((0,), dtype=torch.long, device=dev)
+                    return empty_i, empty_i, torch.empty((0, 3), dtype=torch.float32, device=dev)
+                ii = ij[:, 0]
+                jj = ij[:, 1]
+                eff_shift = (img_shift[ii, jj] @ b_gpu).contiguous()
+                return jj.contiguous(), ii.contiguous(), eff_shift
+
         diff_raw = c_np[None, :, :] - c_np[:, None, :]  # [N, N, 3] = c[j] - c[i]
         dfrac = diff_raw @ b_inv
         img_shift = -np.round(dfrac)

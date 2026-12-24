@@ -83,11 +83,12 @@ function buildBundle() {
     halide_doping_v8: readJsonSafe(path.join(EVIDENCE_DIR, 'argyrodite_halide_doping_v8_long.json')),
     test_suite: readJsonSafe(path.join(EVIDENCE_DIR, 'test_suite_report.json')),
     nvidia_swarm_a: nvidiaData,
+    nvidia_v6_train: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v6_train.json')),
     nvidia_swarm_b: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_nvidia_pro6000.json')),
     hmz_live_nvidia: readJsonSafe(path.join(EVIDENCE_DIR, 'hmz_live_dual_swarm_nvidia_pro6000.json')),
     hmz_live_ascend: readJsonSafe(path.join(EVIDENCE_DIR, 'hmz_live_dual_swarm_ascend_910c.json')),
     nvidia_status: nvidiaData
-      ? 'verified'
+      ? 'verified (RTX PRO 6000 Blackwell sm_120 · Native CUDA v9 2-Kernel + v7 Train + 204 ps MD)'
       : 'pending_colab_slot (Triton + Spline + CUDAGraph suite armed)',
     ascend_swarm_b: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_science_results.json')),
     events: readJsonlSafe(path.join(EVIDENCE_DIR, 'events.jsonl')),
@@ -195,6 +196,10 @@ function runLiveIntegrityAudit() {
     'swarm_b_v2_evoscientist_campaign.json',
     'swarm_b_science_results.json',
     'argyrodite_halide_doping_v8_long.json',
+    'swarm_a_nvidia_v3_full.json',
+    'swarm_a_nvidia_v6_train.json',
+    'swarm_b_nvidia_pro6000.json',
+    'hmz_live_dual_swarm_nvidia_pro6000.json',
     'qd_archive.json',
     'l3_meta_ledger.json',
     'events.jsonl',
@@ -222,6 +227,24 @@ function runLiveIntegrityAudit() {
   const swV2 = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_v2_kda_rsibench_campaign.json'));
   const swBV2 = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_v2_evoscientist_campaign.json'));
   const tSuite = readJsonSafe(path.join(EVIDENCE_DIR, 'test_suite_report.json'));
+  const nvA = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v3_full.json'));
+  const nvTrn = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v6_train.json'));
+  const nvB = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_nvidia_pro6000.json'));
+  const nvHmz = readJsonSafe(path.join(EVIDENCE_DIR, 'hmz_live_dual_swarm_nvidia_pro6000.json'));
+  const nvV9Keys = ['a08s_256', 'li6ps5cl_416', 'odd_n13_gate4', 'li6ps5cl_1664'];
+  const nvV9Ok = Boolean(
+    nvA &&
+      nvV9Keys.every((k) => nvA[k]?.cuda_v9_kda2_gates?.passed_6gates && nvA[k]?.cuda_v9_kda2_gates?.dw_e0e1 === 0.0) &&
+      nvA.a08s_256?.nve_audit?.passed &&
+      nvA.li6ps5cl_416?.nve_audit?.passed
+  );
+  const nvHmzOk = Boolean(
+    nvHmz?.humanize2_foundation?.hmz_core?.installed &&
+      nvHmz?.humanize2_foundation?.kda_tightened_fence_verified &&
+      nvHmz?.humanize2_foundation?.rsibench_stage0_grm_passed &&
+      nvB?.weight_agnostic_decoupling_proof?.decoupling_proven &&
+      nvB?.physics_rubric_grade?.passed
+  );
   const v8Keys = ['a08s_256', 'li6ps5cl_416', 'li6ps5cl_52', 'odd_n13_gate4', 'li6ps5cl_1404', 'li6ps5cl_3328'];
   const v8AllOk = Boolean(
     ascV8 &&
@@ -287,6 +310,20 @@ function runLiveIntegrityAudit() {
       ),
       detail: swBV2
         ? `R=[${swBV2.weight_agnostic_decoupling_proof?.retention_r_min}, ${swBV2.weight_agnostic_decoupling_proof?.retention_r_max}] (0 recompile) · ${swBV2.observation_graph?.n_observations} obs · ${swBV2.autoskills_distilled?.length} AutoSkills`
+        : 'pending',
+    },
+    {
+      name: 'Native CUDA v9 2-Kernel Zero-Atomic & Train v7 RSI (NVIDIA RTX PRO 6000 sm_120)',
+      passed: nvV9Ok && Boolean(nvTrn?.train_a08_v6?.passed_parity && nvTrn?.train_li6ps5cl_v6?.passed_parity),
+      detail: nvA
+        ? `A08-S ${nvA.a08s_256?.v0_vs_v9_cuda_2kernel_cudagraph?.speedup}x (${nvA.a08s_256?.v0_vs_v9_cuda_2kernel_cudagraph?.candidate_gm_ms}ms) · Li6PS5Cl ${nvA.li6ps5cl_416?.v0_vs_v9_cuda_2kernel_cudagraph?.speedup}x · NVE ${nvA.li6ps5cl_416?.nve_audit?.ms_per_step_e2e_md}ms/step · Train ${nvTrn?.train_li6ps5cl_v6?.v7_inductor_cuda_adam17_cudagraph?.speedup ?? nvTrn?.train_li6ps5cl_v6?.speedup}x`
+        : 'pending',
+    },
+    {
+      name: 'Live Humanize2 (hmz) Dual-Swarm PRO 6000 204 ps MD & 6/6 Physics Rubric',
+      passed: nvHmzOk,
+      detail: nvB
+        ? `hmz ${nvHmz?.humanize2_foundation?.hmz_core?.symbol_count} syms · R=[${nvB.weight_agnostic_decoupling_proof?.retention_r_min}, ${nvB.weight_agnostic_decoupling_proof?.retention_r_max}] · ${nvB.live_multiseed_md?.total_md_ps_with_equil}ps in ${nvB.live_multiseed_md?.wall_clock_s}s · R^2=${nvB.live_multiseed_md?.arrhenius_fit?.r2?.toFixed(4)}`
         : 'pending',
     },
     {

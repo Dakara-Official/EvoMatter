@@ -141,6 +141,7 @@ def _cmd_run_swarms(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
     data_root = Path(args.data_root).resolve() if args.data_root else repo
     sa_cmd = args.swarm_a_cmd.split() if args.swarm_a_cmd else None
+    sat_cmd = args.swarm_a_train_cmd.split() if args.swarm_a_train_cmd else None
     sb_cmd = args.swarm_b_cmd.split() if args.swarm_b_cmd else None
     rep = run_live_dual_swarm_campaign(
         repo_root=repo,
@@ -149,14 +150,17 @@ def _cmd_run_swarms(args: argparse.Namespace) -> int:
         device_id=args.device,
         swarm_a_cmd=sa_cmd,
         swarm_a_result_path=args.swarm_a_out,
+        swarm_a_train_cmd=sat_cmd,
+        swarm_a_train_result_path=args.swarm_a_train_out,
         swarm_b_cmd=sb_cmd,
         swarm_b_result_path=args.swarm_b_out,
         out_trace_path=args.out,
     )
     print(json.dumps({k: v for k, v in rep.items() if k != "hmz_trace"}, indent=2))
     a_ok = (not rep["swarm_a"]["executed"]) or rep["swarm_a"].get("exit_code") == 0
+    at_ok = (not rep["swarm_a_train"]["executed"]) or rep["swarm_a_train"].get("exit_code") == 0
     b_ok = (not rep["swarm_b"]["executed"]) or rep["swarm_b"].get("exit_code") == 0
-    return 0 if (a_ok and b_ok) else 1
+    return 0 if (a_ok and at_ok and b_ok) else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -217,6 +221,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--device", required=True, help="e.g. cuda:0 or npu:0")
     p_run.add_argument("--swarm-a-cmd", default="")
     p_run.add_argument("--swarm-a-out", type=Path, default=None)
+    p_run.add_argument("--swarm-a-train-cmd", default="")
+    p_run.add_argument("--swarm-a-train-out", type=Path, default=None)
     p_run.add_argument("--swarm-b-cmd", default="")
     p_run.add_argument("--swarm-b-out", type=Path, default=None)
     p_run.add_argument("--out", type=Path, default=None)

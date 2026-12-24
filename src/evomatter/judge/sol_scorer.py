@@ -173,6 +173,11 @@ def build_default_dpa4c_sol_table() -> Dict[str, SOLReference]:
         ("ascend_train_li6ps5cl_b8", "ascend_910", "train", 52, 3054, 8, 49.8560, True),
         ("s5000_infer_gm9", "mtt_s5000", "infer", 416, 24432, 1, 16.0, True),
         ("s5000_train_gm3", "mtt_s5000", "train", 256, 17308, 4, 30.0, True),
+        ("nvidia_infer_a08s_256", "nvidia_pro6000", "infer", 256, 17308, 1, 5.9403, False),
+        ("nvidia_infer_li6ps5cl_416", "nvidia_pro6000", "infer", 416, 24432, 1, 6.0086, False),
+        ("nvidia_infer_li6ps5cl_1664", "nvidia_pro6000", "infer", 1664, 97728, 1, 5.7113, False),
+        ("nvidia_train_a08_b16", "nvidia_pro6000", "train", 16, 240, 16, 18.4152, True),
+        ("nvidia_train_li6ps5cl_b8", "nvidia_pro6000", "train", 52, 3054, 8, 17.1205, True),
     ]
     out: Dict[str, SOLReference] = {}
     for tid, chip, dom, nat, ned, bs, base_ms, mat_ok in specs:

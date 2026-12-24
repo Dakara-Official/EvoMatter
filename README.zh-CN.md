@@ -45,7 +45,7 @@
 
 3. **用了哪些技术**：  
    - **统一 v3.0 精炼编排底座**：融合 `NVlabs/kda` 隔离 Cell 与 5 阶段 Judge、`RSIBench-Infra` 原子白盒 OCI 层 / SOL / GRM 裁判、`EvoScientist` 因果观测图与 AutoSkills 蒸馏，并以 `humanfia/humanize`（`hmz`）编写 9 个标准 Flowverse 工作流（`workflows/`）+ `evomatter` / `accel-run` 统一 Python CLI（`pyproject.toml`、`src/evomatter/`）。全部裁判集中锁定于 SHA-256 不可变只读边界 `src/evomatter/judge/`。
-   - **三芯片原生算子底座**：华为昇腾 910（手写原生 **Ascend C** `dav-2201` 2-Kernel UB 常驻核 + 全 17 参融合 Adam + 零重捕获 `NPUGraph`）、摩尔线程 S5000（原生 MUSA C++ `.mu`/`.mubin` 知识种子 `141.49×`）、NVIDIA CUDA（自定义 **OpenAI Triton** 前反向核 + `CUDAGraph` 无头套件）。
+   - **三芯片原生算子底座（3/3 芯片全部实机验证）**：华为昇腾 910（手写原生 **Ascend C** `dav-2201` 2-Kernel UB 常驻核 + 全 17 参融合 Adam + 零重捕获 `NPUGraph`）、摩尔线程 S5000（原生 MUSA C++ `.mu`/`.mubin` 知识种子 `141.49×`）、**NVIDIA RTX PRO 6000 Blackwell (`sm_120`)**（OpenAI **Triton** Q26 确定性 Hermite 样条核 + 手写原生 **CUDA C++** `v9` 2-Kernel 零原子核 + 融合 BAOAB/NVE `CUDAGraph` + TorchInductor/CUDA-Adam17 `v7` 训练核）。
    - **零依赖 3D 交互演示平台**：纯 Node.js + Canvas 60-FPS 3D 原子轨迹渲染 + SVG 科学图表（`web/`，5 页 Apple 极简风 Web 应用 + 实时加密完整性审计）。
 
 4. **做到哪一步（截至 2026-12-24，100% 实机测得）**：  
@@ -57,7 +57,12 @@
    - **权重无关解耦实证与 `981 ps` 真实 MD 汇总**：
      - **零重编译解耦实证**（[swarm_b_v2_evoscientist_campaign.json](evidence/swarm_b_v2_evoscientist_campaign.json)）：同一份 `libdpa4c_v8_ascendc.so`（`0` 重编译）跨 3 组不同后训练权重（118 元素基座、5k 步 PBEsol 电解质微调、AgPd 合金微调）取得 **Speedup Retention `R = 0.9960–1.0058`**（均值 `0.9998`、`max|ΔF| <= 9.42e-6`、`dw_e0e1 == 0.0`）。
      - **`981 ps` 总真实生产 MD 口径**：`540 ps` 6 温度 `Li₆PS₅Cl` 阿伦尼乌斯发现（`300–700 K` `R²=0.9801, Eₐ=0.130 eV`，[swarm_b_science_results.json](evidence/swarm_b_science_results.json)）+ `297 ps` 三相卤素掺杂 `Li₇PS₆ → Li₆PS₅Cl → Li₅PS₄Cl₂`（$D_{\mathrm{Li}}$ 单调提升 `+29%–34%`，[argyrodite_halide_doping_v8_long.json](evidence/argyrodite_halide_doping_v8_long.json)）[= `837 ps` 固态电解质] + `144 ps` `2000 K` 熔融淬火液态 `AgPd` 合金，基于 Zenodo 18902499 PBEsol 5,000 步深度微调（测试力 RMSE `156.6 → 69.1 meV/Å`）。
-   - **三芯片与自动化验证状态**：昇腾 910 与摩尔线程 S5000（`1× → 141.4925×`, `Attempt #174184`）已 100% 实机落盘；NVIDIA CUDA/Triton 前反向核与无头脚本已就绪（待共用 Colab 槽位空闲后补齐实测 JSON）；`pytest` **16/16** 全通过 + **9/9** `hmz-core` 工作流实测通过 + 3D Web 平台 **8/8** 实时完整性审计全绿。
+   - **第三芯片 3 轮 RSI 实机突破（NVIDIA RTX PRO 6000 Blackwell `sm_120`，CUDA 13.0，PyTorch 2.14.1，Triton 3.8.0）**：
+     - 全程运行于**真实 `hmz-core`**（`187` 符号、`9/9` 工作流、KDA `tightened()` 围栏、RSIBench Stage-0 GRM & 原子白盒 OCI 层 `clean_room_verified_files=4`，[hmz_live_dual_swarm_nvidia_pro6000.json](evidence/hmz_live_dual_swarm_nvidia_pro6000.json)）：
+     - **Swarm A 推理进化（`v0 → v7_triton → v8_triton_spline → v9_cuda_2kernel_zero_atomic`）**：首轮火焰图诊断出 `v8_triton_spline`（`0.625 ms`, `9.51×`）存在 `88%` 小核发射开销，驱动二/三轮手写原生 CUDA C++ `dpa4c_v9_cuda.cu`（仅 2 次核发射、0 原子操作、96 宽并行 FittingNet），将 `A08-S (256)` 压至 **`0.0348 ms`（`162.63×` vs v0 / `2,087×` vs LAMMPS, `SOL=0.9960`）**、`Li₆PS₅Cl (416)` 压至 **`0.0369 ms`（`153.05×`, `SOL=0.9956`）**、`OddN_13` 压至 **`0.0287 ms`（`197.3×`）**、`Li₆PS₅Cl (1,664)` 压至 **`0.0859 ms`（`68.79×`, `SOL=0.9881`）**，4 尺度全过 KDA² 6 门禁且 `dw_e0e1 == 0.0`（[swarm_a_nvidia_v3_full.json](evidence/swarm_a_nvidia_v3_full.json)）。
+     - **Swarm A 训练进化（`v0 → v6_static_geom → v7_inductor_cuda_adam17`）**：依据 SOL 余量（`0.135`）定向优化，静态几何分离 + TorchInductor + 单发射原生 CUDA 全 17 参融合 Adam + `CUDAGraph` 使 `A08 (B=16)` 达 **`27.82×`（`0.64 ms`, `SOL=0.9662`）**、`Li₆PS₅Cl (B=8)` 达 **`22.24×`（`0.76 ms`, `SOL=0.9580`）**，5 步 Adam 轨迹误差仅 `2.38e-7`（[swarm_a_nvidia_v6_train.json](evidence/swarm_a_nvidia_v6_train.json)）。
+     - **Swarm B 融合 MD 自主科研（`14.18 秒` 完成 `204 ps`）**：原生 CUDA 融合 BAOAB/NVE `CUDAGraph` + GPU 常驻 Verlet 邻居重建将端到端 MD 从 `1.498 → 0.0606 ms/step`（**`1,200×` LAMMPS**，NVE 漂移 `9.42e-6 eV/atom/ps`）；`14.18 s` 完成 `204 ps`（4 温度 `550–850 K` × 3 种子）实测，3 点扩散阿伦尼乌斯 **`Eₐ = 0.2391 eV, R² = 0.9915`**、零重编译 **`R = 1.0003–1.0031`**、**6/6 物理防幻觉评审全过**（[swarm_b_nvidia_pro6000.json](evidence/swarm_b_nvidia_pro6000.json)）。
+   - **三芯片与自动化验证状态（3/3 芯片 100% 实机落盘）**：华为昇腾 910、摩尔线程 S5000（`1× → 141.4925×`, `Attempt #174184`）与 NVIDIA RTX PRO 6000 Blackwell（推理 `162.63×` / 训练 `27.82×` / `14.18 s` 跑完 `204 ps` MD）全部实机落盘（累计 **`1,185 ps`** 实机生产 MD）；`pytest` **17/17** 全通过 + **9/9** `hmz-core` 工作流实测通过 + 3D Web 平台 **10/10** 实时完整性审计全绿。
 
 ---
 
@@ -69,11 +74,11 @@
 | **技术架构白皮书与图稿** | [docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md), [docs/assets/EvoMatter-16x9.png](docs/assets/EvoMatter-16x9.png) | 分层双 RSI 形式化规范、三芯片实测矩阵、解耦定理与 4K 分层架构图 | **100% 完成** |
 | **核心包与不可变裁判** | [pyproject.toml](pyproject.toml), [src/evomatter/](src/evomatter/) | `evomatter` / `accel-run` CLI、SHA-256 锁定 `judge/`（6 门禁/5 阶段/SOL/GRM/物理评审）、OCI 层与记忆库 | **100% 完成 & 审计全绿** |
 | **隔离启动器与 9-Flow 编排** | [launcher/](launcher/), [workflows/](workflows/), [tasks/](tasks/), [skills/](skills/) | KDA `tightened()` 物理围栏、多芯片独占 Broker、9 个 `hmz` 工作流与 6 份技能卡 | **100% 完成 (`hmz-core` 实测)** |
-| **跨芯片原生算子引擎** | [engines/ascend_cann/](engines/ascend_cann/), [engines/common/](engines/common/), [engines/nvidia_cuda/](engines/nvidia_cuda/) | 昇腾 `v8_AscendC`（2-Kernel）+ `adam_fused17` + 半边核；CUDA 自定义 Triton 前反向核 | **昇腾/S5000 100% 实测；CUDA 就绪** |
-| **自主材料科研与记忆库** | [science/](science/), [knowledge/](knowledge/) | 981 ps 真实 MD 与扩散/阿伦尼乌斯/Van Hove 分析、22 条 EvoKernel KB、8 节点因果观测图 | **100% 完成** |
-| **实机证据与 3D 轨迹** | [evidence/](evidence/) | 全部带哈希时间戳的实机 JSON 跑分、消融记录与 9 组三维原子轨迹 | **100% 完成** |
-| **5 页 3D 交互 Web 原型** | [web/](web/) (`node web/server.mjs`) | 零依赖 Apple 极简风 5 页 3D 平台（首页 / 科研 / 蜂群 / 实验室 / 进化中心） | **100% 完成 (8/8 审计全绿)** |
-| **统一自动化测试套件** | [tests/test_core_platform.py](tests/test_core_platform.py), [tests/test_hmz_flows.py](tests/test_hmz_flows.py) | 覆盖反作弊门禁、OCI 层、物理防幻觉裁判、9 个工作流与 CLI 的 16 项自动化测试 | **16/16 全绿** |
+| **跨芯片原生算子引擎** | [engines/ascend_cann/](engines/ascend_cann/), [engines/common/](engines/common/), [engines/nvidia_cuda/](engines/nvidia_cuda/) | 昇腾 `v8_AscendC`（2-Kernel）+ `adam_fused17`；NVIDIA `v9_cuda`（2-Kernel + 融合 BAOAB + `adam17`）+ Triton 样条核 | **3/3 芯片 100% 实测** |
+| **自主材料科研与记忆库** | [science/](science/), [knowledge/](knowledge/) | 1,185 ps 真实 MD（昇腾 981 ps + PRO 6000 204 ps）、扩散/阿伦尼乌斯/Van Hove 分析、22 条 EvoKernel KB 与观测图 | **100% 完成** |
+| **实机证据与 3D 轨迹** | [evidence/](evidence/) | 全部带哈希时间戳的三芯片实机 JSON 跑分（S5000 / 昇腾 910 / PRO 6000）、消融记录与 9 组三维原子轨迹 | **100% 完成** |
+| **5 页 3D 交互 Web 原型** | [web/](web/) (`node web/server.mjs`) | 零依赖 Apple 极简风 5 页 3D 平台（首页 / 科研 / 蜂群 / 实验室 / 进化中心） | **100% 完成 (10/10 审计全绿)** |
+| **统一自动化测试套件** | [tests/test_core_platform.py](tests/test_core_platform.py), [tests/test_hmz_flows.py](tests/test_hmz_flows.py) | 覆盖反作弊门禁、OCI 层、物理防幻觉裁判、实时 `hmz` 桥接、9 个工作流与 CLI 的 17 项自动化测试 | **17/17 全绿** |
 
 ---
 
@@ -149,7 +154,7 @@ evomatter/
 |---|---|---|---|
 | **华为昇腾** | `Ascend910_9382`（双芯，CANN 9.2.0） | HiDevLab / OpenLiBing SSH | **主实测平台**：`v8_AscendC` `28.71×`（`98.75×` LAMMPS）、`913→2` 核、`v6_train` `5.29×`、`981 ps` 真实 MD、`R = 0.9960–1.0058` |
 | **摩尔线程** | MTT S5000（`MUSA`） | 官方云端评测 | **已验证知识种子**：`1× → 141.4925×`（训练 `612.12×`、推理 `32.71×`、应用分 `95.30`，`Attempt #174184`） |
-| **NVIDIA** | H100 / PRO 6000 / A100 | Google AI Ultra (`colab-cli`) | **套件就绪**：自定义 Triton 前反向核 + `CUDAGraph` + 一键无头脚本（`scripts/run_colab_h100.mjs`），待共用 Colab 槽位空闲补齐实测 JSON |
+| **NVIDIA** | RTX PRO 6000 Blackwell（`sm_120`, 96 GB, CUDA 13.0） | Google AI Ultra (`colab-cli`) | **3 轮 RSI 实机验证**：原生 CUDA `v9` `162.63×`（`0.035 ms`, `SOL=0.996`）、训练 `v7` `27.82×`（`SOL=0.966`）、融合 MD `0.061 ms/step`（`1,200×` LAMMPS）、`14.18 s` 跑完 `204 ps`、`R = 1.0003–1.0031`、6/6 物理评审全过 |
 
 ---
 

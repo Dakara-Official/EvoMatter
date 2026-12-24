@@ -1,0 +1,177 @@
+{
+  "device_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.1+cu130",
+  "has_triton": true,
+  "engine_used": "nvidia_v9_cuda_2kernel_zero_atomic",
+  "resolved_registry_engine": "nvidia_v9_cuda_2kernel_zero_atomic",
+  "weight_agnostic_decoupling_proof": {
+    "decoupling_proven": true,
+    "retention_r_min": 1.0003,
+    "retention_r_max": 1.0031,
+    "kernel_recompiles": 0,
+    "rows": [
+      {
+        "workload": "a08s_256",
+        "engine": "nvidia_v9_cuda_2kernel_zero_atomic",
+        "natoms": 256,
+        "t_act": 2,
+        "physical_df_rmse_mev_per_a": 38.13,
+        "weight_swap_refresh_ms": 2.15,
+        "kernel_recompiles": 0,
+        "base_max_df_err": 1.0728836059570312e-05,
+        "ft_max_df_err": 1.049041748046875e-05,
+        "base_dw_e0e1": 0.0,
+        "ft_dw_e0e1": 0.0,
+        "base_ms": 0.0328,
+        "ft_ms": 0.0328,
+        "retention_r": 1.0003,
+        "drift_pct": 0.01
+      },
+      {
+        "workload": "li6ps5cl_416",
+        "engine": "nvidia_v9_cuda_2kernel_zero_atomic",
+        "natoms": 416,
+        "t_act": 4,
+        "physical_df_rmse_mev_per_a": 118.81,
+        "weight_swap_refresh_ms": 2.13,
+        "kernel_recompiles": 0,
+        "base_max_df_err": 9.953975677490234e-06,
+        "ft_max_df_err": 8.970499038696289e-06,
+        "base_dw_e0e1": 0.0,
+        "ft_dw_e0e1": 0.0,
+        "base_ms": 0.035,
+        "ft_ms": 0.0349,
+        "retention_r": 1.0031,
+        "drift_pct": 0.03
+      }
+    ]
+  },
+  "nve_1000step_audit": {
+    "engine": "nvidia_v9_cuda_2kernel_zero_atomic",
+    "n_steps": 1000,
+    "ms_per_step_e2e_md": 0.0606,
+    "nve_drift_ev_per_atom_per_ps": 9.42e-06,
+    "n_graph_captures": 1,
+    "n_neighbor_rebuilds": 37,
+    "passed": true
+  },
+  "live_multiseed_md": {
+    "workload": "li6ps5cl_416",
+    "engine": "nvidia_v9_cuda_2kernel_zero_atomic",
+    "temperatures_k": [
+      550.0,
+      650.0,
+      750.0,
+      850.0
+    ],
+    "n_seeds": 3,
+    "equil_ps_per_seed": 2.0,
+    "production_ps_per_seed": 15.0,
+    "total_production_md_ps": 180.0,
+    "total_md_ps_with_equil": 204.0,
+    "wall_clock_s": 14.18,
+    "ms_per_step_e2e": 0.0695,
+    "temperature_ladder": [
+      {
+        "species": "Li",
+        "temperature_k": 550.0,
+        "d_cm2_per_s": 5.559389189855649e-06,
+        "ci95_low_cm2_per_s": 3.242931280398928e-06,
+        "ci95_high_cm2_per_s": 7.87584709931237e-06,
+        "rel_ci_pct": 83.33497909027912,
+        "log_log_slope_beta": 0.6657347634335332,
+        "max_msd_a2": 6.812218752574991,
+        "n_seeds": 3,
+        "total_ps_per_seed": 15.0
+      },
+      {
+        "species": "Li",
+        "temperature_k": 650.0,
+        "d_cm2_per_s": 1.0471241842120035e-05,
+        "ci95_low_cm2_per_s": 8.120552405734355e-06,
+        "ci95_high_cm2_per_s": 1.2821931278505715e-05,
+        "rel_ci_pct": 44.89800678521531,
+        "log_log_slope_beta": 0.7772525795055696,
+        "max_msd_a2": 10.903293525029325,
+        "n_seeds": 3,
+        "total_ps_per_seed": 15.0
+      },
+      {
+        "species": "Li",
+        "temperature_k": 750.0,
+        "d_cm2_per_s": 1.712898810985047e-05,
+        "ci95_low_cm2_per_s": 1.5999406749021116e-05,
+        "ci95_high_cm2_per_s": 1.8258569470679827e-05,
+        "rel_ci_pct": 13.189119562524077,
+        "log_log_slope_beta": 0.8435618206104346,
+        "max_msd_a2": 17.387560198603026,
+        "n_seeds": 3,
+        "total_ps_per_seed": 15.0
+      },
+      {
+        "species": "Li",
+        "temperature_k": 850.0,
+        "d_cm2_per_s": 2.879925138873599e-05,
+        "ci95_low_cm2_per_s": 2.0516606168748962e-05,
+        "ci95_high_cm2_per_s": 3.7081896608723017e-05,
+        "rel_ci_pct": 57.519864722779204,
+        "log_log_slope_beta": 0.9723467739666054,
+        "max_msd_a2": 25.582176560193975,
+        "n_seeds": 3,
+        "total_ps_per_seed": 15.0
+      }
+    ],
+    "arrhenius_fit": {
+      "ea_ev": 0.2391356583229287,
+      "d0_cm2_s": 0.0007311631444941545,
+      "r2": 0.9914709116497574,
+      "n_points_fitted": 3
+    },
+    "max_framework_msd_a2": 1.5483
+  },
+  "physics_rubric_grade": {
+    "study_id": "nvidia_pro6000_live_swarm_b_v9",
+    "grader_model": "independent-physics-rubric-grader",
+    "passed": true,
+    "failed_criteria": [],
+    "checks": [
+      {
+        "criterion_id": "P1_NVE_CONSERVATION",
+        "passed": true,
+        "detail": "nve_drift=9.42e-06 eV/atom/ps (limit < 1e-3)",
+        "required": true
+      },
+      {
+        "criterion_id": "P2_FRAMEWORK_INTEGRITY",
+        "passed": true,
+        "detail": "max_FW_MSD=1.55 A^2 (crystalline < 2.5 A^2)",
+        "required": true
+      },
+      {
+        "criterion_id": "P3_DIFFUSIVE_REGIME_HONESTY",
+        "passed": true,
+        "detail": "flagged_caged=['550K'], unflagged_violations=[]",
+        "required": true
+      },
+      {
+        "criterion_id": "P4_STATISTICAL_UNCERTAINTY",
+        "passed": true,
+        "detail": "min_seeds=3 (>=3), ci_present=True",
+        "required": true
+      },
+      {
+        "criterion_id": "P5_DECOUPLED_RETENTION_R",
+        "passed": true,
+        "detail": "retention_R=1.0003 (limit >= 0.85)",
+        "required": true
+      },
+      {
+        "criterion_id": "P6_PROVENANCE_AND_TREND",
+        "passed": true,
+        "detail": "Arrhenius R^2=0.9915 (>=0.90), ref=swarm_b_nvidia_pro6000.json",
+        "required": true
+      }
+    ],
+    "revision_instructions": []
+  }
+}
