@@ -95,6 +95,7 @@ evomatter/
 ├── README.md                            # Project overview, materials index & quickstart
 ├── PROGRESS.md                          # Weekly engineering progress & domestic-GPU blocker log
 ├── LICENSE                              # MIT + NO CLAUDE License (MITNC-1.0)
+├── THIRD_PARTY_NOTICES.md               # Upstream licenses (Apache-2.0 / MIT / CC-BY-4.0) & BibTeX citations
 ├── pyproject.toml                       # Installable package exposing `evomatter` & `accel-run` CLIs
 ├── src/evomatter/                       # Single-Source-of-Truth Core Package
 │   ├── cli.py / accel_run.py            # Unified agent/judge CLI + cross-chip exclusive device runner
@@ -131,6 +132,21 @@ evomatter/
 
 ---
 
+## Acknowledgments, Third-Party Notices & Citations
+
+EvoMatter builds upon and gratefully acknowledges the following open-source projects, benchmarks, and scientific datasets (all adapted patterns are clean-room re-implemented for DPA4C & multi-chip accelerators and retain their original upstream attributions and licenses):
+
+- **[Humanize (`hmz`)](https://github.com/humanfia/humanize)** (*Apache-2.0*, Copyright 2026 Zijian Zhang / Humanfia; Liu et al., `arXiv:2610.08900`) — Flowverse runtime API (`hmz>=0.4.5`) & `Outworlder` `Face` protocol.
+- **[NVlabs/kda](https://github.com/NVlabs/kda)** (*Apache-2.0*, Copyright 2026 NVIDIA CORPORATION & AFFILIATES) — isolated cell staging, `tightened()` fence isolation, 5-stage judge & graph rebind, and EDA/KDA workflow patterns.
+- **[GenSI-THUAIR/RSIBench-Infra](https://github.com/GenSI-THUAIR/RSIBench-Infra)** (*MIT*, Copyright 2026 RSIBench contributors; Wu et al., 2026) — Deliver-Before-Optimize OCI whitebox layer contract, analytical SOL Roofline scoring, and dual-track GRM compliance/blame rubric.
+- **[EvoScientist/EvoScientist](https://github.com/EvoScientist/EvoScientist)** (*Apache-2.0*, Copyright 2026 EvoScientist; Lyu, Zhang et al., `arXiv:2603.08127`) — persistent causal observation graph, AutoSkills distillation, and independent physics rubric grading patterns.
+- **[Zenodo 18902499](https://doi.org/10.5281/zenodo.18902499)** (*CC-BY-4.0*, A. Poletayev, 2026) — PBEsol DFT dataset for `Li₆PS₅Cl` / argyrodite electrolytes (downloaded & split on demand via `science/datasets/prepare_li6ps5cl.py`; raw data not redistributed).
+- **DeePMD-kit / DPA literature** (Wang et al., *Comput. Phys. Comm.* 2018) — cited for the DPA4C interatomic potential formulation (`deepmd-kit` LGPL-3.0 code is not vendored or linked).
+
+Full copyright statements, Apache-2.0 / MIT verbatim license texts, modification notices, and BibTeX citations are provided in **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**.
+
+---
+
 ## License
 
-This repository is licensed under the **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)** (`SPDX-License-Identifier: LicenseRef-MITNC-1.0`). See [LICENSE](LICENSE) for full terms.
+EvoMatter's original code, kernels, workflows, and documentation are licensed under the **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)** (`SPDX-License-Identifier: LicenseRef-MITNC-1.0`). Third-party dependencies, datasets, and upstream notices remain governed by their respective licenses as documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
