@@ -23,7 +23,7 @@ Team: **RSI AI for Scientific Discovery**
 > **Science, evolving itself — powered by a self-evolving cross-chip compute foundation.**  
 > **Swarm A (Foundational Compute RSI)** continuously evolves weight-agnostic, 10–100× accelerated machine-learning interatomic potential (MLIP) engines across heterogeneous accelerators. Standing cleanly on top of that decoupled compute foundation, **Swarm B (Autonomous Materials Discovery RSI)** rapidly iterates finetuning, long-horizon molecular dynamics (MD), and statistically rigorous discovery — turning hardware evolution directly into order-of-magnitude faster, more reliable science under the exact same hardware and time budget.
 
-![EvoMatter v3.0 Layered Dual-RSI Architecture](docs/assets/EvoMatter-16x9.png)
+![EvoMatter v3.0 Layered Dual-RSI Architecture](docs/assets/EvoMatter-en-16x9.png)
 
 ---
 
@@ -66,7 +66,7 @@ Team: **RSI AI for Scientific Discovery**
 | Category | Key Paths | Description | Status |
 |---|---|---|---|
 | **Weekly Progress & Blocker Log** | [PROGRESS.md](PROGRESS.md) | Weekly milestones, domestic-GPU pitfalls (`KILL-008`, `OPT-INF-005`, UB tiling) & roadmap | **Active (W1–W2)** |
-| **Architecture Whitepaper & 4K Diagram** | [docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md), [docs/assets/EvoMatter-16x9.png](docs/assets/EvoMatter-16x9.png) | Formal layered Dual-RSI specification, 3-chip matrix, decoupling theorem & 4K diagram | **100% Complete** |
+| **Architecture Whitepaper & 4K Diagrams** | [docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md), [docs/assets/EvoMatter-en-16x9.png](docs/assets/EvoMatter-en-16x9.png) | Formal layered Dual-RSI specification, 3-chip matrix, decoupling theorem & EN/ZH 4K diagrams | **100% Complete** |
 | **Core Package & Immutable Judge** | [pyproject.toml](pyproject.toml), [src/evomatter/](src/evomatter/) | `evomatter` / `accel-run` CLIs, SHA-256 locked `judge/` (6-Gate, 5-Stage, SOL, GRM, Physics Rubric), OCI layers & memory | **100% Complete & Audited** |
 | **Isolated Launcher & 9-Flow Flowverse** | [launcher/](launcher/), [workflows/](workflows/), [tasks/](tasks/), [skills/](skills/) | KDA `tightened()` fence, exclusive chip broker, 9 `hmz` flows & 6 modular skills | **100% Complete (`hmz-core` Verified)** |
 | **Cross-Chip Native Kernels** | [engines/ascend_cann/](engines/ascend_cann/), [engines/common/](engines/common/), [engines/nvidia_cuda/](engines/nvidia_cuda/) | Ascend `v8_AscendC` (2-kernel) + `adam_fused17` + half-edge; CUDA custom Triton Fwd/Bwd | **Ascend/S5000 Verified; CUDA Ready** |
