@@ -64,19 +64,15 @@ function listTrajectories() {
 
 function buildBundle() {
   const kbV1 = readJsonSafe(path.join(KB_DIR, 'evokernel_kb_v1.json'));
-  const kbV0 = readJsonSafe(path.join(KB_DIR, 's5000_kb_v0.json'));
   const nvidiaData = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v3_full.json'));
   return {
     generated_at: new Date().toISOString(),
     s5000_replay: readJsonSafe(path.join(EVIDENCE_DIR, 'replay_s5000.json')),
     ascend_swarm_a: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v3_full.json')),
-    ascend_swarm_a_v4: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v4_multistep.json')),
     ascend_swarm_a_v5: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v5_fused_scatter.json')),
-    ascend_v6_half: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v6_half_edge.json')),
     ascend_v6_train: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v6_train.json')),
     ascend_v7: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v7_ascendc.json')),
     ascend_v8: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v8_ascendc.json')),
-    ascend_v9: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_ascend_v9_hybrid.json')),
     ascend_scale: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_scale_crossover_ascend.json')),
     ascend_flame: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_v8_flame_and_md_demo.json')),
     rsi_3arm_ablation: readJsonSafe(path.join(EVIDENCE_DIR, 'rsi_3arm_ablation_ascend.json')),
@@ -84,7 +80,6 @@ function buildBundle() {
     swarm_a_v2: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_v2_kda_rsibench_campaign.json')),
     swarm_b_v2: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_v2_evoscientist_campaign.json')),
     compute_demand_queue: readJsonlSafe(path.join(EVIDENCE_DIR, 'compute_demand_queue.jsonl')),
-    cl_doping_study: readJsonSafe(path.join(EVIDENCE_DIR, 'argyrodite_cl_doping_600K.json')),
     halide_doping_v8: readJsonSafe(path.join(EVIDENCE_DIR, 'argyrodite_halide_doping_v8_long.json')),
     test_suite: readJsonSafe(path.join(EVIDENCE_DIR, 'test_suite_report.json')),
     nvidia_swarm_a: nvidiaData,
@@ -95,8 +90,7 @@ function buildBundle() {
     events: readJsonlSafe(path.join(EVIDENCE_DIR, 'events.jsonl')),
     qd_archive: readJsonSafe(path.join(EVIDENCE_DIR, 'qd_archive.json')),
     l3_meta_ledger: readJsonSafe(path.join(EVIDENCE_DIR, 'l3_meta_ledger.json')) || [],
-    swarm_topologies: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_topologies.json')) || {},
-    knowledge_base: kbV1 || kbV0,
+    knowledge_base: kbV1,
     trajectories: listTrajectories(),
   };
 }
@@ -130,7 +124,7 @@ function readBody(req) {
 function buildResearchPlan(body) {
   const prompt = String(body.prompt || '').toLowerCase();
   const isAgPd = body.material === 'agpd' || prompt.includes('agpd') || prompt.includes('alloy') || prompt.includes('合金');
-  const kb = readJsonSafe(path.join(KB_DIR, 'evokernel_kb_v1.json')) || readJsonSafe(path.join(KB_DIR, 's5000_kb_v0.json')) || { entries: [] };
+  const kb = readJsonSafe(path.join(KB_DIR, 'evokernel_kb_v1.json')) || { entries: [] };
   const positives = (kb.entries || []).filter((e) => e.transfer_tier !== 'NEGATIVE_KILL').slice(0, 4);
   const kills = (kb.entries || []).filter((e) => e.transfer_tier === 'NEGATIVE_KILL');
 

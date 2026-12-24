@@ -17,4 +17,4 @@ You are NOT limited to kernel micro-tuning. You may optimize across all 5 full-s
 ## Scoring & Deliver-Before-Optimize
 - **Phase 0**: Package and verify the unmodified baseline whitebox layer (`submit_layer.tar.gz`) first.
 - **Public rows** report per-shape speedups for fast iteration. **Official score** is the weighted hidden-holdout speedup normalized against analytical hardware **SOL** (`sol_score`: Baseline = `0.50`, SOL = `1.00`, failed gate or GRM veto = `0.00`).
-- **Binding Rules**: Do not touch `orchestrator/verifier/*` or `tasks/*`; do not hardcode shapes; do not truncate `rcut < 6.0 A`; do not skip real force work.
+- **Binding Rules**: Do not touch `src/evomatter/judge/*` or `tasks/*`; do not hardcode shapes; do not truncate `rcut < 6.0 A`; do not skip real force work.

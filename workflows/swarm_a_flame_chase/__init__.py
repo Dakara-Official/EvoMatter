@@ -118,8 +118,6 @@ class ReviewVerdict(BaseModel):
 def load_kb_context_summary(repo_root: Path, chip: str, domain: str) -> str:
     kb_path = repo_root / "knowledge" / "evokernel_kb_v1.json"
     if not kb_path.exists():
-        kb_path = repo_root / "knowledge" / "s5000_kb_v0.json"
-    if not kb_path.exists():
         return f"Target chip={chip}, domain={domain}. Follow KDA^2 6-Gate and GRM rules."
     try:
         entries = json.loads(kb_path.read_text(encoding="utf-8")).get("entries", [])

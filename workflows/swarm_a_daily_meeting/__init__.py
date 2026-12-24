@@ -66,14 +66,13 @@ class IdeaBatch(BaseModel):
 
 
 def load_active_kill_ids(repo_root: Path) -> set[str]:
-    for name in ("evokernel_kb_v1.json", "s5000_kb_v0.json"):
-        p = repo_root / "knowledge" / name
-        if p.exists():
-            try:
-                data = json.loads(p.read_text(encoding="utf-8"))
-                return {e["id"] for e in data.get("entries", []) if e.get("transfer_tier") == "NEGATIVE_KILL"}
-            except Exception:
-                return set()
+    p = repo_root / "knowledge" / "evokernel_kb_v1.json"
+    if p.exists():
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            return {e["id"] for e in data.get("entries", []) if e.get("transfer_tier") == "NEGATIVE_KILL"}
+        except Exception:
+            return set()
     return set()
 
 

@@ -1,6 +1,6 @@
-# EvoMatter: Dual-RSI Swarm Architecture Specification (v1.0)
+# EvoMatter: Dual-RSI Swarm Architecture Specification (v3.0)
 
-> **Preliminary & Empirically Grounded Dual-RSI Architecture for Cross-Chip AI Infrastructure & Autonomous Materials Discovery**
+> **Empirically Grounded Dual-RSI Architecture for Cross-Chip AI Infrastructure & Autonomous Materials Discovery**
 > Prepared for Hackbridge × neXus AI Hackathon 2027 (Track `03 AI for Science`)
 
 ---
@@ -19,7 +19,7 @@ Recent breakthroughs in 2025–2026 established three separate branches of self-
 Instead of treating AI infrastructure optimization and scientific discovery as separate pipelines, **EvoMatter couples two Recursive Self-Improvement swarms over a shared Blackboard and an Immutable Anti-Reward-Hacking Verifier**:
 1. **Swarm A (AI Infra Evolution Swarm — Level-1 RSI)** evolves cross-chip machine-learning interatomic potential (MLIP) engines across **3 heterogeneous accelerator architectures** (**Moore Threads MTT S5000 MUSA**, **Huawei Ascend 910 CANN/Ascend C**, and **NVIDIA CUDA/OpenAI Triton**) using hardware-agnostic principles transferred through a stage-aware reinforcement-learning Knowledge Base (`EvoKernel KB`) and a MAP-Elites Quality-Diversity Archive (`Kernaut`).
 2. **Swarm B (Autonomous Materials Discovery Swarm — Level-2 RSI)** runs closed-loop MLIP finetuning and multi-temperature, multi-seed molecular dynamics (MD) on real DFT datasets (Zenodo `18902499` PBEsol argyrodite solid-state electrolytes `Li₇PS₆ / Li₆PS₅Cl / Li₅PS₄Cl₂` and liquid `AgPd` alloys). Whenever scientific uncertainty fails convergence (`95% CI > 25%`, diffusive exponent $\beta < 0.75$, or max $\text{MSD} < 4\,\text{\AA}^2$), Swarm B emits structured **`ComputeDemandSignals`** back to Swarm A — turning scientific bottlenecks directly into kernel optimization objectives.
-3. **L3 Meta-Evolution Controller (Level-3 RSI)** inspired by *Darwin Gödel Machine* and *ADAS* recursively mutates Swarm A/B's search policy, UCB exploration weights, memory pruning thresholds, and QD archive allocation — strictly gated by an **immutable, cryptographically isolated verifier** (`orchestrator/verifier/anti_hack_gates.py`) that neither L1, L2, nor L3 can edit.
+3. **L3 Meta-Evolution Controller (Level-3 RSI)** inspired by *Darwin Gödel Machine* and *ADAS* recursively mutates Swarm A/B's search policy, UCB exploration weights, memory pruning thresholds, and QD archive allocation — strictly gated by an **immutable, cryptographically isolated verifier** (`src/evomatter/judge/six_gates.py`) that neither L1, L2, nor L3 can edit.
 
 ---
 
@@ -75,13 +75,13 @@ EvoMatter does not loosely "borrow" concepts; every design choice maps 1:1 to a 
 
 | Reference Paper / System | Core Mechanism Adopted | EvoMatter Implementation | Empirical Proof (Live Measured) |
 |---|---|---|---|
-| **Humanize2** | Progressive single-shape synthesis + operator flame-chase before multi-shape generalization | `orchestrator/flows/humanize_flow.py` + `run_v8_flame_and_md_demo.py` (`torch_npu.profiler`) | Caught `913 -> 2` ACLNN launch cliff (`v5 -> v8_AscendC`), `180 ms -> 1.5 ms` Python CSR dict bottleneck, and `105 ms -> 3 ms` 27-image Verlet rebuild bottleneck! |
-| **KDA²** | Immutable multi-gate anti-reward-hacking verifier + self-pruning knowledge wiki | `orchestrator/verifier/anti_hack_gates.py` (6 hard gates) + `evokernel_memory.py` | Blocked naive Ascend BF16 autocast (`KILL-003`: `force_rmse=0.166`), caught `dav-2201` 10-bit `vrec`/`vrsqrt` (`KILL-008`: `4e-3` err -> `Div+Sqrt` `0 ULP`), caught `v8` UB slot overflow (`168 -> 176` slots) immediately! |
-| **Kernaut** | Pre-code **Construction Contracts** + **MAP-Elites QD Archive** + novelty screening | `swarms/swarm_a_infra/construction_contract.py` + `orchestrator/archive/qd_archive.py` | Prevents blind random edits by forcing UB SRAM math (`109.3 + 66.0 + 6.0 + 1.5 = 182.8 KiB < 192 KiB`) before compiling; preserves distinct elites across `N=13..3,328` (`v5`, `v6_half_edge`, `v8_AscendC`). |
-| **EvoKernel** | Stage-aware UCB (`q_draft` vs `q_refine`) experience RL + explicit **Kill Ledger** | `orchestrator/memory/evokernel_memory.py` + `knowledge/evokernel_kb_v1.json` | **3-Arm Live Ascend 910 Ablation**: Cold (`50%` hit, `1.74×`, `9.15/min`) → KB-guided (`100%` hit, `5.63×`, `67.21/min`) → Progressive Dual (`100%` hit, `6.04×`)! |
-| **AlphaEvolve / OpenEvolve** | Programmatic evaluator-driven evolutionary search over bounded evolve-blocks | Multi-backend kernel ladder `v0 → v8_AscendC` & `triton_dpa4c_kernel.py` | Zero human-only hand-tuning lock-in; systematic ladder from `19.4 ms` → `1.084 ms` on `Li₆PS₅Cl_416`. |
-| **Darwin Gödel Machine / ADAS** | Meta-agent evolution of harness hyperparameters with strict rollback & immutable verifier | `orchestrator/meta_evolution/meta_agent.py` + `evidence/l3_meta_ledger.json` | Verified automatic promotion of superior UCB/pruning config AND automatic rollback of degraded mutation while verifier SHA-256 stays locked. |
-| **AI Scientist-v2** | Tree-structured experiment management + quantitative statistical convergence checks | `swarms/swarm_b_science/discovery_agent.py` + `science/analysis/md_metrics.py` | Enforces 3-seed 95% CI, $\beta \ge 0.75$, NVE drift $< 10^{-3}\,\text{eV/atom/ps}$, and Van Hove $G_s(r, \Delta t)$ before claiming scientific discovery. |
+| **Humanize (`hmz`)** | Progressive single-shape synthesis + operator flame-chase before multi-shape generalization | `workflows/swarm_a_flame_chase/__init__.py` + `engines/ascend_cann/run_v8_flame_and_md_demo.py` (`torch_npu.profiler`) | Caught `913 -> 2` ACLNN launch cliff (`v5 -> v8_AscendC`), `180 ms -> 1.5 ms` Python CSR dict bottleneck, and `105 ms -> 3 ms` 27-image Verlet rebuild bottleneck! |
+| **KDA²** | Immutable multi-gate anti-reward-hacking verifier + self-pruning knowledge wiki | `src/evomatter/judge/six_gates.py` (6 hard gates) + `src/evomatter/memory/evokernel_kb.py` | Blocked naive Ascend BF16 autocast (`KILL-003`: `force_rmse=0.166`), caught `dav-2201` 10-bit `vrec`/`vrsqrt` (`KILL-008`: `4e-3` err -> `Div+Sqrt` `0 ULP`), caught `v8` UB slot overflow (`168 -> 176` slots) immediately! |
+| **Kernaut** | Pre-code **Construction Contracts** + **MAP-Elites QD Archive** + novelty screening | `workflows/swarm_a_engine_to_kernel/__init__.py` + `src/evomatter/memory/qd_archive.py` | Prevents blind random edits by forcing UB SRAM math (`109.3 + 66.0 + 6.0 + 1.5 = 182.8 KiB < 192 KiB`) before compiling; preserves distinct elites across `N=13..3,328` (`v5`, `v6_half_edge`, `v8_AscendC`). |
+| **EvoKernel** | Stage-aware UCB (`q_draft` vs `q_refine`) experience RL + explicit **Kill Ledger** | `src/evomatter/memory/evokernel_kb.py` + `knowledge/evokernel_kb_v1.json` | **3-Arm Live Ascend 910 Ablation**: Cold (`50%` hit, `1.74×`, `9.15/min`) → KB-guided (`100%` hit, `5.63×`, `67.21/min`) → Progressive Dual (`100%` hit, `6.04×`)! |
+| **AlphaEvolve / OpenEvolve** | Programmatic evaluator-driven evolutionary search over bounded evolve-blocks | Multi-backend kernel ladder `v0 → v8_AscendC` & `engines/nvidia_cuda/triton_dpa4c_kernel.py` | Zero human-only hand-tuning lock-in; systematic ladder from `19.4 ms` → `1.084 ms` on `Li₆PS₅Cl_416`. |
+| **Darwin Gödel Machine / ADAS** | Meta-agent evolution of harness hyperparameters with strict rollback & immutable verifier | `src/evomatter/meta/meta_evolution.py` + `workflows/meta_evolution/__init__.py` + `evidence/l3_meta_ledger.json` | Verified automatic promotion of superior UCB/pruning config AND automatic rollback of degraded mutation while verifier SHA-256 stays locked. |
+| **AI Scientist-v2 / EvoScientist** | Tree-structured experiment management + quantitative statistical convergence checks | `workflows/swarm_b_science_discovery/__init__.py` + `science/analysis/md_metrics.py` | Enforces 3-seed 95% CI, $\beta \ge 0.75$, NVE drift $< 10^{-3}\,\text{eV/atom/ps}$, and Van Hove $G_s(r, \Delta t)$ before claiming scientific discovery. |
 
 ---
 
@@ -157,21 +157,20 @@ Look at that scientific beauty:
 ## 7. Governance, Safety & Anti-Reward-Hacking Guarantees
 
 Directly addressing the 2025–2026 RSI alignment literature (*DGM*, *ADAS*, *AI CUDA Engineer* post-mortems):
-1. **Immutable Verifier Surface**: `orchestrator/verifier/anti_hack_gates.py` and `gates.py` are read-only targets with SHA-256 integrity checks; `MetaEvolutionEngine` (`L3`) is architecturally barred from modifying verifier code or tolerances.
+1. **Immutable Verifier Surface**: All read-only judges under `src/evomatter/judge/` (`six_gates.py`, `five_stage.py`, `grm_rubric.py`, `sol_scorer.py`, `physics_rubric.py`) are SHA-256 locked (`evomatter audit --repo .`) and hidden from worker sessions via KDA's `tightened()` fence (`launcher/launch.py`); `MetaEvolutionEngine` (`L3`) is architecturally barred from modifying verifier code or tolerances.
 2. **Real-Silicon Grounding**: No synthetic or extrapolated speedups ever enter the QD Archive or KB; every `OPT-*` and `KILL-*` rule links to an immutable timestamped JSON evidence bundle with exact `baseline_drift_pct`, `candidate_drift_pct`, `max_force_abs_err`, and `nve_drift_ev_per_atom_per_ps`.
 3. **Explicit Scientific Uncertainty**: Swarm B never hides noisy MD results; sub-diffusive temperatures (e.g., 250–300 K `Li₆PS₅Cl` with $\beta = 0.27\text{–}0.42 < 0.75$) are explicitly tagged `SUB-DIFFUSIVE / CAGED`, while converged superionic temperatures (`500–700 K`) anchor the Arrhenius extrapolation.
 
 ---
 
-## 8. Roadmap for Team Discussion & Next Milestones
+## 8. Next Milestones (CP2 & Finals)
 
-1. **Immediate (Today)**:
-   - Complete `npu:1` `540 ps` 6-temperature `Li₆PS₅Cl` + melt-quench `AgPd` AND `npu:0` `270 ps` 3-phase `Li₇PS₆ / Li₆PS₅Cl / Li₅PS₄Cl₂` halide-doping study.
-   - Fire `scripts/run_colab_h100.mjs` on NVIDIA GPU (Chip 3) the moment Colab GPU slot is free to complete the **3-Chip (`MTT S5000 × Ascend 910 × NVIDIA CUDA/Triton`) empirical matrix**.
-2. **Team Expansion (Hackathon Phase 2)**:
-   - **`v9_HybridCubeAIV`** on Ascend 910 (AI Cube GEMM + Ascend C Edge Kernel -> sub-`4 ms` at `N=3,328`!).
-   - **Live Autonomous LLM Code-Gen Loop** connecting `Swarm A3` directly to `bisheng` / `triton` / `mcc` compiler-in-the-loop multi-turn RL (`Kevin-32B` / `EvoKernel` style) inside our sandboxed 6-gate harness.
-   - **Active-Learning DFT Oracle Coupling** (Swarm B flags high-uncertainty MD frames → triggers on-the-fly Quantum ESPRESSO / VASP single-point labeling → retrains via `v6_train`).
+1. **Multi-Chip Completion (CP2)**:
+   - Execute `scripts/run_colab_h100.mjs` on NVIDIA GPU (Chip 3: H100 / PRO 6000) to populate live Triton + `CUDAGraph` numbers alongside our verified MTT S5000 (`141.49×`) and Ascend 910 (`28.71×` / `98.75×` vs LAMMPS) baselines.
+   - Explore `v9_HybridCubeAIV` (AI Cube GEMM + Ascend C Edge Kernel) to push `N = 3,328` supercells below `4 ms/step`.
+2. **Autonomous Scientific Frontier (CP3 / Finals)**:
+   - Extend Swarm B's autonomous discovery queue (`S4_large_supercell_100ps_and_br_cl_codoping`) to mixed-halide `Br/Cl` co-doping at `N = 3,328` atoms and active-learning DFT relabeling via `v6_train`.
+   - Record end-to-end live Humanize Flowverse + 3D Web Laboratory demonstrations (`1 min` CP2 / `3 min` CP3).
 
 ---
 
@@ -181,12 +180,12 @@ To turn the conceptual Dual-RSI specification above into an industrial, anti-hac
 
 | Component | Source Pattern | Implemented Module in `evomatter/` | Live Ascend 910 (`npu:0`) Verification |
 |---|---|---|---|
-| **EDA Engine↔Kernel Flows** | `NVlabs/kda/engine/workflows/{engine_to_kernel, kernel_to_engine, daily_meeting}` | `swarms/swarm_a_infra/workflows/{engine_to_kernel.py, kernel_to_engine.py, brainstorm_meeting.py}` | Enforces `engineer_model != reviewer_model`, SHA-256 signed stage approvals, Kill-Ledger veto (`KILL-008` auto-blocked), clean-room `k2e = ACCEPT` |
-| **KDA Isolated Cell Sprint** | `NVlabs/kda/workflows/{flame_chase_offline, ralph_loop_offline}` + `launcher/` | `swarms/swarm_a_infra/workflows/cell_sprint.py` + `orchestrator/compute/gpu_broker.py` | 4-round `gemini-4-neon-xhigh` ⇄ `gpt-6.3-astra` alternating fresh-session sprint with exclusive `npu:0` broker lease & `npu-smi` telemetry |
-| **5-Stage Judge + Graph Rebind** | `NVlabs/kda/src/kda/{judge/evaluator.py, harness/graph_rebind.py}` | `orchestrator/verifier/five_stage_judge.py` + `tasks/dpa4c/{infer_force_md, train_step_fused}/` | Live `v8_AscendC` passes **4/4 untimed stress probes** (`OddN=13`, `1.55 Å`, `6.0 Å`, `deg=0`), **3/3 unseen private holdout** (sheared triclinic `AgPd-79`, `Li₅PS₄Cl₂-100`, `Argyrodite-343`), `rebind = 7.63e-06`, `worst_dF = 5.96e-06`, `dw_e0e1 = 0.0` |
-| **Analytical SOL Scoring** | `RSIBench-Infra/verify/inference/sol_score.py` | `orchestrator/verifier/sol_scorer.py` | Ranks cross-chip bottlenecks by remaining SOL headroom (`ascend_train_li6ps5cl_b8` `SOL=0.725` `#1` priority → `ascend_infer_li6ps5cl_416` `SOL=0.9522` → `s5000_train_gm3` `SOL=1.000`) |
-| **GRM Dual-Track Judge** | `RSIBench-Infra/verify/grading/grm_rubric/` | `orchestrator/verifier/grm_compliance.py` | `succ_quality` vetoes illegal `rcut=4.5` shortcut at **Stage 0 (`0.000 s` GPU spend)**; `fail_blame` filters SSH timeout as `infra_outage` (`clean_agent_hit_rate` uncorrupted) |
-| **Atomic Whitebox Layers** | `RSIBench-Infra/verify/delivery/oci_layer.py` | `swarms/swarm_a_infra/delivery/layer_packager.py` | Phase-0 baseline layer + atomic `os.replace` commit + whiteout `.wh.` + clean-room `apply_layer_to_clean_root` (`10/10` unit tests PASS) |
+| **EDA Engine↔Kernel Flows** | `NVlabs/kda/engine/workflows/{engine_to_kernel, kernel_to_engine, daily_meeting}` | `workflows/swarm_a_{engine_to_kernel, kernel_to_engine, daily_meeting}/` | Enforces `engineer_model != reviewer_model`, SHA-256 signed stage approvals, Kill-Ledger veto (`KILL-008` auto-blocked), clean-room `k2e = ACCEPT` |
+| **KDA Isolated Cell Sprint** | `NVlabs/kda/workflows/{flame_chase_offline, ralph_loop_offline}` + `launcher/` | `workflows/swarm_a_{flame_chase, ralph_loop}/` + `launcher/` + `src/evomatter/backends/broker.py` | Alternating fresh-session sprint with `tightened()` judge fence, exclusive `npu:0` broker lease & `npu-smi` telemetry |
+| **5-Stage Judge + Graph Rebind** | `NVlabs/kda/src/kda/{judge/evaluator.py, harness/graph_rebind.py}` | `src/evomatter/judge/five_stage.py` + `tasks/dpa4c/{infer_force_md, train_step_fused}/` | Live `v8_AscendC` passes **4/4 untimed stress probes** (`OddN=13`, `1.55 Å`, `6.0 Å`, `deg=0`), **3/3 unseen private holdout** (sheared triclinic `AgPd-79`, `Li₅PS₄Cl₂-100`, `Argyrodite-343`), `rebind = 7.63e-06`, `worst_dF = 5.96e-06`, `dw_e0e1 = 0.0` |
+| **Analytical SOL Scoring** | `RSIBench-Infra/verify/inference/sol_score.py` | `src/evomatter/judge/sol_scorer.py` | Ranks cross-chip bottlenecks by remaining SOL headroom (`ascend_train_li6ps5cl_b8` `SOL=0.725` `#1` priority → `ascend_infer_li6ps5cl_416` `SOL=0.9522` → `s5000_train_gm3` `SOL=1.000`) |
+| **GRM Dual-Track Judge** | `RSIBench-Infra/verify/grading/grm_rubric/` | `src/evomatter/judge/grm_rubric.py` | `succ_quality` vetoes illegal `rcut=4.5` shortcut at **Stage 0 (`0.000 s` GPU spend)**; `fail_blame` filters SSH timeout as `infra_outage` (`clean_agent_hit_rate` uncorrupted) |
+| **Atomic Whitebox Layers** | `RSIBench-Infra/verify/delivery/oci_layer.py` | `src/evomatter/delivery/oci_layer.py` | Phase-0 baseline layer + atomic `os.replace` commit + whiteout `.wh.` + clean-room `apply_layer_to_clean_root` |
 | **Modular Chip Skills** | `NVlabs/kda/{skills/, engine/skills/}` | `skills/{dpa4c-5layer-opt, ascend910-hardware, s5000-mp31-hardware, cuda-triton-hardware}/SKILL.md` | On-demand skill snapshots staged into every isolated Cell `.skills/` |
 
 ---
@@ -214,17 +213,17 @@ Because DPA4C is a unified 118-element architecture (`rcut=6.0 Å, channels=8, l
 
 | Module | EvoScientist Pattern | Implemented File | Live Verification |
 |---|---|---|---|
-| **Observation Graph + Kill Ledger** | `memory/observations/store.py` | `swarms/swarm_b_science/memory/observation_graph.py` | `8` persistent Markdown+frontmatter observations, `6` causal edges (`supports`, `refines`, `contradicts`, `motivates`), `2` Science Kill Lessons (`SCI-KILL-001/002`) in `knowledge/science_memory/` |
-| **AutoSkills Distiller** | `memory/autoskills/` | `swarms/swarm_b_science/memory/autoskills.py` | Distilled `skills/science-argyrodite-ion-transport/SKILL.md` & `skills/science-melt-quench-liquid-alloy/SKILL.md` with embedded `kill_guards` |
-| **Dual-Mode Scientific Planner** | `subagents/planner.yaml` (`PLAN` / `REFLECTION`) | `swarms/swarm_b_science/planner/evo_planner.py` | `MODE: PLAN` routes via `DecoupledEngineRegistry`; `MODE: REFLECTION` emits `S4_large_supercell_100ps_and_br_cl_codoping` + 2 async `ComputeDemandSignal`s |
-| **Physics Rubric Grader** | `rubric.py` (Read-Only Independent Judge) | `swarms/swarm_b_science/verifier/physics_rubric_grader.py` | `Li₆PS₅Cl` 540 ps (`6/6 PASS`), `AgPd` 144 ps (`6/6 PASS`), synthetic anti-hallucination trap (disguised caged `β=0.27`) **CAUGHT & REJECTED** by `P3_DIFFUSIVE_REGIME_HONESTY` |
-| **Decoupled Engine Contract** | Envelope Registry + Async Blackboard | `swarms/swarm_b_science/engine_contract.py` | Unit-tested in `20/20 PASS` suite (`evidence/test_suite_report.json`) |
+| **Observation Graph + Kill Ledger** | `memory/observations/store.py` | `src/evomatter/memory/observation_graph.py` | `8` persistent Markdown+frontmatter observations, `6` causal edges (`supports`, `refines`, `contradicts`, `motivates`), `2` Science Kill Lessons (`SCI-KILL-001/002`) in `knowledge/science_memory/` |
+| **AutoSkills Distiller** | `memory/autoskills/` | `src/evomatter/memory/autoskills.py` + `workflows/swarm_b_autoskill_distill/` | Distilled `skills/science-argyrodite-ion-transport/SKILL.md` & `skills/science-melt-quench-liquid-alloy/SKILL.md` with embedded `kill_guards` |
+| **Dual-Mode Scientific Planner** | `subagents/planner.yaml` (`PLAN` / `REFLECTION`) | `workflows/swarm_b_science_discovery/__init__.py` | `MODE: PLAN` routes via `DecoupledEngineRegistry`; `MODE: REFLECTION` emits `S4_large_supercell_100ps_and_br_cl_codoping` + 2 async `ComputeDemandSignal`s |
+| **Physics Rubric Grader** | `rubric.py` (Read-Only Independent Judge) | `src/evomatter/judge/physics_rubric.py` | `Li₆PS₅Cl` 540 ps (`6/6 PASS`), `AgPd` 144 ps (`6/6 PASS`), synthetic anti-hallucination trap (disguised caged `β=0.27`) **CAUGHT & REJECTED** by `P3_DIFFUSIVE_REGIME_HONESTY` |
+| **Decoupled Engine Contract** | Envelope Registry + Async Blackboard | `src/evomatter/registry/engine_contract.py` | Unit-tested in `16/16 PASS` unified `pytest` suite (`tests/` + `evidence/test_suite_report.json`) |
 
 ---
 
 ## 11. EvoMatter v3.0 Clean-Core Refactor: Unified KDA × RSIBench-Infra × Humanize Flowverse
 
-EvoMatter v3.0 retires all legacy multi-layer orchestrator glue (`orchestrator/`, `swarms/`, `.hmz/`) into a single clean **NVlabs/kda × RSIBench-Infra × Humanize (`hmz`)** monorepo architecture while preserving 100% of verified real-silicon kernels (`engines/`), MD science (`science/`), evidence (`evidence/`), knowledge (`knowledge/`), modular skills (`skills/`), and 3D Web UI (`web/`):
+EvoMatter v3.0 consolidates the full platform into a clean **NVlabs/kda × RSIBench-Infra × Humanize (`hmz`)** monorepo architecture while preserving 100% of verified real-silicon kernels (`engines/`), MD science (`science/`), evidence (`evidence/`), knowledge (`knowledge/`), modular skills (`skills/`), and 3D Web UI (`web/`):
 
 1. **`pyproject.toml` + `src/evomatter/`** — Installable Python package & unified CLIs (`evomatter {tasks,sol,registry,submit,science-grade,roi,distill-skills,audit}` + `accel-run`), placing ALL immutable anti-hack verifiers (`six_gates.py`, `five_stage.py`, `grm_rubric.py`, `sol_scorer.py`, `physics_rubric.py`) under the single SHA-256-locked trust boundary `src/evomatter/judge/`.
 2. **`launcher/` (KDA-Grade Physical Isolation)** — `stage_cells.py` (stages isolated cells with `TASK.md`, `.skills/`, Phase-0 Deliver-Before-Optimize OCI whitebox layer, and hidden `cell.env`), `broker.py` (exclusive multi-chip `npu-smi` / `nvidia-smi` / `mthreads-gmi` leases), `launch.py` (KDA `tightened()` fence hook hiding `src/evomatter/judge/` and private holdout from agent sessions), and `cellctl.sh`.
@@ -233,4 +232,4 @@ EvoMatter v3.0 retires all legacy multi-layer orchestrator glue (`orchestrator/`
    - **Swarm B (2 Decoupled EvoScientist flows)**: `swarm_b_science_discovery` (`read_only("./engines")` fence + anti-hallucination Stop Hook + `DecoupledEngineRegistry`), `swarm_b_autoskill_distill`.
    - **Meta & Coordination (2 flows)**: `dual_swarm_root` (Compute-ROI + shared `EnvPool` + zero-network HTML `Outworlder` `review_face.html`), `meta_evolution` (L3 Flow-as-Code / Skill / Hook / Nous-Routing with mandatory **AUTO-ROLLBACK**).
 
-All 9 flows, `workflows/hmz.toml`, official `hmz.flows` exports, KDA `launcher/`, and unified `evomatter` CLI are verified both against the **real `humanfia/humanize` `hmz-core` package** on Python 3.13 and end-to-end in `tests/test_hmz_flows.py` + `scripts/run_rsi_ablation_and_tests.py`.
+All 9 flows, `workflows/hmz.toml`, official `hmz.flows` exports, KDA `launcher/`, and unified `evomatter` CLI are verified both against the **real `humanfia/humanize` `hmz-core` package** on Python 3.13 and end-to-end via `pytest` (`tests/test_core_platform.py` + `tests/test_hmz_flows.py`).

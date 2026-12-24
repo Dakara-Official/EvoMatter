@@ -451,7 +451,7 @@ def _load_flow_module(flow_id: str):
     return mod
 
 
-def test_hmz_flowverse_manifests_symbols_and_face() -> dict:
+def _check_hmz_flowverse_manifests_symbols_and_face() -> dict:
     fv = tomllib.loads((FLOWS_DIR / "hmz.toml").read_text(encoding="utf-8"))
     assert fv["format"] == "0" and fv["type"] == "flowverse" and fv["flows"] == "."
 
@@ -478,7 +478,7 @@ def test_hmz_flowverse_manifests_symbols_and_face() -> dict:
     return {"name": "hmz_flowverse_manifests_and_face", "passed": True, "flows": len(ALL_FLOW_IDS), "symbols_checked": checked_symbols}
 
 
-def test_hmz_swarm_a_all_5_flows() -> dict:
+def _check_hmz_swarm_a_all_5_flows() -> dict:
     # 1. engine_to_kernel
     m_e2k = _load_flow_module("swarm_a_engine_to_kernel")
     ws_e2k = _FakeWorkspace()
@@ -580,7 +580,7 @@ def test_hmz_swarm_a_all_5_flows() -> dict:
     return {"name": "hmz_swarm_a_all_5_flows", "passed": True, "stop_blocks": first.stop_blocks}
 
 
-def test_hmz_swarm_b_both_flows() -> dict:
+def _check_hmz_swarm_b_both_flows() -> dict:
     m_sb = _load_flow_module("swarm_b_science_discovery")
     ro = {r.path for r in m_sb.SCIENCE_DECOUPLED_FENCE.granular if r.kind == "read_only"}
     assert "./engines" in ro and "./src/evomatter/judge" in ro
@@ -625,7 +625,7 @@ def test_hmz_swarm_b_both_flows() -> dict:
     return {"name": "hmz_swarm_b_both_flows", "passed": True, "stop_blocks": sci.stop_blocks}
 
 
-def test_hmz_root_and_meta_flows() -> dict:
+def _check_hmz_root_and_meta_flows() -> dict:
     m_fc = _load_flow_module("swarm_a_flame_chase")
     m_sb = _load_flow_module("swarm_b_science_discovery")
     m_root = _load_flow_module("dual_swarm_root")
@@ -713,7 +713,7 @@ def test_hmz_root_and_meta_flows() -> dict:
     return {"name": "hmz_root_and_meta_flows", "passed": True, "face_sha256_prefix": m_root.EXPERT_FACE.hash[:16]}
 
 
-def test_kda_launcher_and_unified_cli() -> dict:
+def _check_kda_launcher_and_unified_cli() -> dict:
     from evomatter.cli import main as cli_main
     from evomatter.tasks.spec import discover_tasks
     from launcher.launch import build_hmz_command, tightened
@@ -772,13 +772,33 @@ def test_kda_launcher_and_unified_cli() -> dict:
     return {"name": "kda_launcher_and_unified_cli", "passed": True, "tasks_discovered": len(found)}
 
 
+def test_hmz_flowverse_manifests_symbols_and_face() -> None:
+    assert _check_hmz_flowverse_manifests_symbols_and_face()["passed"]
+
+
+def test_hmz_swarm_a_all_5_flows() -> None:
+    assert _check_hmz_swarm_a_all_5_flows()["passed"]
+
+
+def test_hmz_swarm_b_both_flows() -> None:
+    assert _check_hmz_swarm_b_both_flows()["passed"]
+
+
+def test_hmz_root_and_meta_flows() -> None:
+    assert _check_hmz_root_and_meta_flows()["passed"]
+
+
+def test_kda_launcher_and_unified_cli() -> None:
+    assert _check_kda_launcher_and_unified_cli()["passed"]
+
+
 def run_all_hmz_tests() -> List[dict]:
     return [
-        test_hmz_flowverse_manifests_symbols_and_face(),
-        test_hmz_swarm_a_all_5_flows(),
-        test_hmz_swarm_b_both_flows(),
-        test_hmz_root_and_meta_flows(),
-        test_kda_launcher_and_unified_cli(),
+        _check_hmz_flowverse_manifests_symbols_and_face(),
+        _check_hmz_swarm_a_all_5_flows(),
+        _check_hmz_swarm_b_both_flows(),
+        _check_hmz_root_and_meta_flows(),
+        _check_kda_launcher_and_unified_cli(),
     ]
 
 

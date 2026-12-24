@@ -24,7 +24,99 @@ from dpa4c_analytic_engine import (
     build_periodic_verlet_neighbors_device,
     forward_ef_analytic_edges,
 )
-from dpa4c_v7_ascendc import build_padded8_csr_from_edges
+
+
+def build_padded8_csr_from_edges(
+    N: int,
+    src_t: torch.Tensor,
+    dst_t: torch.Tensor,
+    sh_t: torch.Tensor,
+    atype_act_t: torch.Tensor,
+    t_act: int,
+    dev: torch.device,
+) -> Dict[str, torch.Tensor]:
+    """Convert periodic Verlet edge list (src, dst, sh) into 8-aligned Padded CSR + exact Reverse-Edge Map.
+
+    Every atom's row_ptr[i] is a multiple of 8 floats (32 bytes), enabling 100% aligned DMA writes
+    of g_vec without any atomic operations or false sharing across the 48 AI Vector Cores.
+    """
+    src = src_t.detach().cpu().numpy().astype(np.int64, copy=False)
+    dst = dst_t.detach().cpu().numpy().astype(np.int64, copy=False)
+    sh = sh_t.detach().cpu().numpy().astype(np.float32, copy=False)
+    at = atype_act_t.detach().cpu().numpy().astype(np.int64, copy=False)
+    E = int(src.shape[0])
+
+    order = np.argsort(dst, kind="stable")
+    src_s = src[order]
+    dst_s = dst[order]
+    sh_s = sh[order]
+
+    counts = np.bincount(dst_s, minlength=N).astype(np.int32)
+    padded_counts = ((counts + 7) // 8) * 8
+    row_ptr = np.zeros((N,), dtype=np.int32)
+    if N > 1:
+        row_ptr[1:] = np.cumsum(padded_counts[:-1], dtype=np.int32)
+    E_pad = int(np.sum(padded_counts))
+    E_pad = max(8, ((E_pad + 7) // 8) * 8)
+
+    raw_starts = np.zeros((N,), dtype=np.int64)
+    if N > 1:
+        raw_starts[1:] = np.cumsum(counts[:-1], dtype=np.int64)
+    local_idx = np.arange(E, dtype=np.int64) - raw_starts[dst_s]
+    csr_pos = row_ptr[dst_s].astype(np.int64) + local_idx
+
+    nbr_src = np.zeros((E_pad,), dtype=np.int32)
+    nbr_pid = np.zeros((E_pad,), dtype=np.int32)
+    shx = np.zeros((E_pad,), dtype=np.float32)
+    shy = np.zeros((E_pad,), dtype=np.float32)
+    shz = np.zeros((E_pad,), dtype=np.float32)
+
+    nbr_src[csr_pos] = src_s.astype(np.int32)
+    nbr_pid[csr_pos] = (at[dst_s] * t_act + at[src_s]).astype(np.int32)
+    shx[csr_pos] = sh_s[:, 0]
+    shy[csr_pos] = sh_s[:, 1]
+    shz[csr_pos] = sh_s[:, 2]
+
+    # Build exact reverse edge map in 100% vectorized NumPy (~1.5 ms vs 180 ms Python dict loop).
+    qsh = np.rint(sh_s * 10.0).astype(np.int64)
+    rev_edge = np.zeros((E_pad,), dtype=np.int32)
+    if E > 0:
+        d64 = dst_s.astype(np.int64)
+        s64 = src_s.astype(np.int64)
+        bias = np.int64(2048)
+        fwd_key = (
+            (d64 << 50)
+            | (s64 << 36)
+            | ((qsh[:, 0] + bias) << 24)
+            | ((qsh[:, 1] + bias) << 12)
+            | (qsh[:, 2] + bias)
+        )
+        rev_key = (
+            (s64 << 50)
+            | (d64 << 36)
+            | ((-qsh[:, 0] + bias) << 24)
+            | ((-qsh[:, 1] + bias) << 12)
+            | (-qsh[:, 2] + bias)
+        )
+        ord_k = np.argsort(fwd_key)
+        sorted_k = fwd_key[ord_k]
+        idx = np.searchsorted(sorted_k, rev_key)
+        rev_edge[csr_pos] = csr_pos[ord_k[idx]].astype(np.int32)
+
+    return {
+        "row_ptr": torch.from_numpy(row_ptr).to(device=dev, dtype=torch.int32),
+        "row_len": torch.from_numpy(counts).to(device=dev, dtype=torch.int32),
+        "nbr_src": torch.from_numpy(nbr_src).to(device=dev, dtype=torch.int32),
+        "nbr_pid": torch.from_numpy(nbr_pid).to(device=dev, dtype=torch.int32),
+        "shx": torch.from_numpy(shx).to(device=dev, dtype=torch.float32),
+        "shy": torch.from_numpy(shy).to(device=dev, dtype=torch.float32),
+        "shz": torch.from_numpy(shz).to(device=dev, dtype=torch.float32),
+        "rev_edge": torch.from_numpy(rev_edge).to(device=dev, dtype=torch.int32),
+        "E_pad": E_pad,
+        "E_real": E,
+        "max_deg": int(counts.max()) if N > 0 else 0,
+        "pct_single_tile": round(float(np.mean(counts <= 64) * 100.0), 1) if N > 0 else 100.0,
+    }
 
 W_UB_TOTAL = 27992
 FIT_W_REGION = 25344

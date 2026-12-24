@@ -1,67 +1,92 @@
 # EvoMatter — Dual-Swarm Self-Evolving AI for Scientific Discovery & AI Infra
 
 **Hackbridge × neXus AI Hackathon 2027 · Track 03: AI for Science**  
-Team: **RSI AI for Scientific Discovery**
+Team: **RSI AI for Scientific Discovery** ｜ License: **[MITNC-1.0](LICENSE)** (`LicenseRef-MITNC-1.0`)
 
 > **Science, evolving itself.**  
-> One RSI Agent Swarm continuously evolves heterogeneous scientific-computing engines (Swarm A · AI Infra), while a second RSI Agent Swarm autonomously designs, finetunes, simulates, and statistically validates materials-science experiments (Swarm B · Scientific Discovery). Same hardware and time budget — order-of-magnitude more rigorous, reproducible science.
+> One RSI Agent Swarm continuously evolves heterogeneous scientific-computing engines (**Swarm A · AI Infra**), while a second decoupled RSI Agent Swarm autonomously designs, finetunes, simulates, and statistically validates materials-science experiments (**Swarm B · Scientific Discovery**). Same hardware and time budget — order-of-magnitude more rigorous, reproducible science.
 
 ![EvoMatter Dual-Swarm Architecture](docs/assets/EvoMatter-16x9.png)
 
 ---
 
-## Verified Results & Assets (as of 2026-12-23, 100% Real Silicon Measured)
+## 项目说明（Project Overview）
 
-1. **Historical Swarm-A Evolution Seed — Moore Threads MTT S5000 (Official Cloud Benchmark)**:
-   - Official cloud trajectory on DPA4C Nano (`1× → 59.75× → 104.10× → 107.63× → 123.00× → 130.75× → 141.4925×`):
-     - Final `:v19` (`Attempt #174184`): **`141.4925×`** overall (**Training `612.12×`** [`A01=487.56×`, `A08=781.97×`, `G06=601.57×`], **Inference `32.71×`**, **Application Score `95.3023`**, eligible).
-   - Distilled into `knowledge/s5000_kb_v0.json` and `evidence/replay_s5000.json`, then live-evolved on Ascend 910 into **`knowledge/evokernel_kb_v1.json`** (**22 entries**: `OPT-INF-001..008`, `OPT-TRN-001..005`, `L2-STRAT-*`, `KILL-001..010`).
-2. **Swarm-A Native Huawei Ascend 910 Breakthroughs (`openlibing-neXus002`, Dual-Die `Ascend910_9382`, CANN 9.2.0)**:
-   - **`v8_AscendC` Native 2-Kernel UB-Resident Engine** (`engines/ascend_cann/dpa4c_v8_ascendc.asc`):
-     - Real CANN `torch_npu.profiler` proves **`913` ACLNN launches/step (`3,994 µs`) → `2` Native Ascend C kernels/step (`1,083 µs`, `456.5×` launch cut)**: `dpa4c_mega_atom_v8_kernel` (`970.5 µs`) + `dpa4c_force_finalize_v8_kernel` (`112.2 µs`).
-     - **6/6 Systems PASS ALL 6 KDA² Anti-Reward-Hacking Gates** (`max|ΔE| <= 3.5e-7`, `max|ΔF| < 1e-5`, bit-exact `dw_e0e1 == 0.0`, `Gate-3 < 1.2e-5`):
-       - `OddN_13 (Gate-4)`: **`0.1257 ms`** (**`157.3×`** vs `v0`, `14.6×` vs `v5`, **`578.2×`** vs LAMMPS)
-       - `Li₆PS₅Cl_52 (1×1×1)`: **`0.2902 ms`** (**`66.4×`** vs `v0`, `8.50×` vs `v5`, **`250.5×`** vs LAMMPS)
-       - `A08-S (256)`: **`0.7362 ms`** (**`28.71×`** vs `v0`, `4.43×` vs `v5`, **`98.75×`** vs LAMMPS `72.7 ms`)
-       - `Li₆PS₅Cl_416 (2×2×2)`: **`1.0849 ms`** (**`18.97×`** vs `v0`, `3.44×` vs `v5`, **`67.01×`** vs LAMMPS)
-       - `Li₆PS₅Cl_1404 (3×3×3)`: **`3.39 ms`** (**`8.26×`** vs `v0`, `1.69×` vs `v5`)
-       - `Li₆PS₅Cl_3328 (4×4×4)`: **`7.88 ms`** (**`5.13×`** vs `v0`), where **`v6_half_edge` (`7.44 ms`, Cube-FLOP 50% edge reduction)** beats AIV-only `v8` — proving MAP-Elites multi-scale QD routing!
-     - **End-to-End `v8_AscendC` 1,000-Step NVE Audit**: **`1.528 ms/step` (`47.58×` vs LAMMPS)**, drift **`1.314e-05 eV/atom/ps`** (`PASS`), `1` graph capture across `25` rebuilds.
-     - **Fixed 20s Wall-Clock Demo (`600 K`, `Li₆PS₅Cl_416`)**: **`10.2 ps`** (`3 seeds × 3.4 ps`) in `18.671 s` (`1.83 ms/step`), `512` neighbor rebuilds with **`0` recaptures** (`9.2×–17×` vs `v0`).
-   - **`v6_train` Native Ascend C All-17 Fused Adam** (`adam_fused17_ascendc.asc`): **`5.29×`** on `A08 (B=16)` (`50.40 → 9.53 ms`), **`2.63×`** on `Li₆PS₅Cl (B=8)`, 5-step trajectory parity **`2.38e-7`** vs `torch.optim.Adam`.
-   - **Live 4-Arm Coupled Dual-RSI Architecture Ablation** (`evidence/dual_rsi_4arm_arch_ablation_ascend.json`): `Arch-4 Full EvoMatter` achieves **`6.06×`** E2E MD throughput vs `Arch-1 Cold` (`100%` vs `50%` hit rate), **`2.60×`** vs `Arch-2 Greedy`, and full multi-scale Pareto optimality (`41` verified QD Elites, `72` EventBus records).
-   - **Swarm-A v2.0 (`NVlabs/kda` × `RSIBench-Infra`) Live Verification** (`evidence/swarm_a_v2_kda_rsibench_campaign.json`): `v8_AscendC` passes **4/4 unseen stress probes** (`OddN=13`, `1.55 Å`, `6.0 Å`, isolated `deg=0`) + **3/3 unseen private holdout** (sheared triclinic `AgPd-79`, `Li₅PS₄Cl₂-100`, `Argyrodite-343`) + live `NPUGraph` `rebind = 7.63e-06`, **`SOL = 0.9522`**, **`k2e = ACCEPT`**; illegal `rcut=4.5` shortcut vetoed at Stage 0 (`0.000 s` GPU spend) by `GRM succ_quality`.
-3. **Swarm-B v2.0 (`EvoScientist`-Inspired) Autonomous Material Science & Weight-Agnostic Decoupling Proof (`981 ps` Total Real MD on Ascend 910, 118-Element DPA4C)**:
-   - **Live 3-Checkpoint Weight-Agnostic Decoupling Proof** (`evidence/swarm_b_v2_evoscientist_campaign.json`): The **exact same compiled `libdpa4c_v8_ascendc.so` (`0` recompilations)** achieves **Speedup Retention `R = 0.9960–1.0058`** (mean `0.9998`), `max|ΔF| <= 9.42e-06`, and `dw_e0e1 == 0.0` across 3 distinct post-training weight states (118-elem Base, 5k-step PBEsol Electrolyte FT, Live AgPd Alloy FT; physical force divergence up to `355.7 meV/Å`), proving Swarm A and Swarm B decouple cleanly along workload envelopes via `DecoupledEngineRegistry` + async `ComputeDemandSignal`.
-   - **EvoScientist Memory, AutoSkills & Anti-Hallucination Grader**: Persistent file-backed `ObservationGraphStore` (`knowledge/science_memory/`: `8` observations, `6` causal edges, `2` Science Kill Lessons), distilled `skills/science-{argyrodite-ion-transport, melt-quench-liquid-alloy}/SKILL.md`, and independent read-only `PhysicsRubricGrader` (`Li₆PS₅Cl` & `AgPd` `6/6 PASS`, synthetic caged `β=0.27` hallucination trap caught & rejected).
-   - **5,000-Step PBEsol Deep Finetune** (`198.1 s`, Zenodo 18902499): Test E-RMSE **`3.210 meV/atom`** (`1.777 meV/atom` shifted), Test F-RMSE **`69.12 meV/Å`** (`↓2.27×` from `156.59 meV/Å`), **Speedup Retention `R = 1.029`**.
-   - **6-Temperature `Li₆PS₅Cl` Long-Horizon Arrhenius (`540 ps` = `6T × 30 ps × 3 seeds`, `250–700 K`)**: Diffusive `300–700 K` **`R² = 0.9801`**, **`Eₐ = 0.130 eV`**, `Li_MSD = 25.13 Å²` vs crystalline `FW_MSD = 1.69 Å²` at `700 K`, Van Hove hops `> 2.5 Å` rising **`2.8% (250 K) → 48.7% (700 K)`**.
-   - **3-Phase Halide-Doping Mechanism via `v8_AscendC` (`297 ps` in `532 s`, `1` graph capture)**: `Li₇PS₆ → Li₆PS₅Cl → Li₅PS₄Cl₂` monotonically boosts $D_{\mathrm{Li}}$ **`+29%` at `600 K`** and **`+34%` at `500 K`** (`+50%–124%` inter-cage hops `> 2.5 Å`) while framework stays crystalline (`0.86–1.04 Å²`).
-   - **Melt-Quench Liquid `AgPd` (`2000 K`, `144 ps` = `3 comp × 16 ps × 3 seeds`)**: True liquid diffusivity `D = 1.5–2.5 × 10⁻⁵ cm²/s` (`MSD = 17–22 Å²`) + partial RDF `g(r)` across `25% / 50% / 75% Ag`.
-4. **Unified KDA × RSIBench-Infra × Humanize (`hmz`) Architecture (`src/evomatter/` + `launcher/` + `workflows/`)**:
-   - Installable Python package (`pyproject.toml`) with unified CLIs (`evomatter {tasks,sol,registry,submit,science-grade,roi,distill-skills,audit}` and `accel-run`), KDA-grade physical cell isolation (`launcher/{stage_cells.py, broker.py, launch.py, cellctl.sh}`), and an official **9-Flow Humanize Flowverse** (`workflows/hmz.toml`: 5 Swarm A KDA/RSIBench flows + 2 decoupled Swarm B EvoScientist flows + `dual_swarm_root` with Compute-ROI & zero-network HTML `Outworlder` `Face` + `meta_evolution` with auto-rollback). Verified directly against real `hmz-core` on Python 3.13 + full `16/16` verification suites PASS ([evidence/test_suite_report.json](evidence/test_suite_report.json)).
-5. **NVIDIA CUDA + Custom OpenAI Triton Suite (Chip #3 — Collision-Guarded & Armed)**:
-   - Full Fwd + Bwd custom Triton kernels (`engines/nvidia_cuda/triton_dpa4c_kernel.py`), 6-gate ABBA harness (`swarm_a_nvidia_triton_bench.py`), and 1-command headless runner (`scripts/run_colab_h100.mjs`) ready for immediate execution once sibling Colab slot `infini-g4` frees up.
+1. **解决什么问题（Problem）**：  
+   大原子模型（DPA / Deep Potential）正在重塑材料科研，但一线研究存在两道结构性瓶颈：① 在国产异构芯片（华为昇腾 910B/910C、摩尔线程 S5000）及主流 GPU（NVIDIA CUDA）上，原始 PyTorch 框架运行模型微调与分子动力学（MD）面临高频小算子发射、频繁邻居表重捕获与二阶自动微分开销，有限算力下模拟时长与独立种子数不足，低温扩散（如 250–300 K 固态电池）统计误差极大；② 现有 AI Scientist 只能调用静态软件栈，既无法自主进化底层计算引擎，也缺少防幻觉与统计收敛门禁。
+
+2. **怎么做的（Solution — Decoupled Dual-RSI Swarms）**：  
+   EvoMatter 构建了基于共享黑板与不可变裁判边界的 **双递归自我改进（Dual-RSI）蜂群平台**：
+   - **Swarm A（跨芯片计算引擎进化蜂群 · AI Infra RSI）**：面向异构芯片自主执行火焰图剖析（Flame-Chase）、Roofline / SOL 理论上限建模、原生算子编写与融合、6 门禁反作弊 + 5 阶段验收与同卡 4-Leg ABBA 标定，并将可迁移优化原理与避坑账本（Kill Ledger）沉淀进 EvoKernel 记忆库与 MAP-Elites 质量多样性（QD）档案。
+   - **Swarm B（自主材料科学发现蜂群 · Science RSI）**：基于统一 118 元素 DPA4C 底座，按工作负载包络解耦调用 Swarm A 已验证引擎，自主执行 DFT 数据微调、多温度/多成分长程 MD、Arrhenius / Van Hove / RDF 统计分析与 6 维物理防幻觉评审；仅当遇到低 SOL 包络瓶颈时向 Swarm A 异步发送 `ComputeDemandSignal` 触发按需算力进化。
+
+3. **用了哪些技术（Tech Stack）**：  
+   - **统一编排底座（v3.0 Clean-Core）**：融合 `NVlabs/kda` 隔离 Cell 与 5 阶段 Judge、`RSIBench-Infra` 原子白盒 OCI 层 / SOL / GRM 裁判、`EvoScientist` 因果观测图与 AutoSkills 蒸馏，并以 `humanfia/humanize`（`hmz`）编写 9 个标准 Flowverse 工作流（`workflows/`）+ `evomatter` / `accel-run` 统一 Python CLI（`pyproject.toml` + `src/evomatter/`）。
+   - **三芯片原生算子栈**：华为昇腾 910（手写原生 **Ascend C** `dav-2201` 2-Kernel UB 常驻核 + 全 17 参融合 Adam + 零重捕获 `NPUGraph`）、摩尔线程 S5000（原生 MUSA C++ `.mu`/`.mubin` 知识种子 `141.49×`）、NVIDIA CUDA（自定义 **OpenAI Triton** 前反向核 + `CUDAGraph` 无头套件）。
+   - **零依赖 3D 交互演示平台**：纯 Node.js + Canvas 60-FPS 3D 原子轨迹渲染 + SVG 科学图表（`web/`，5 页 Apple 极简风 Web 应用 + 实时加密完整性审计）。
+
+4. **做到哪一步（Current Status · 2026-12-24，100% 实机测得）**：  
+   - 详细周报与国产芯片排雷卡点记录见 **[PROGRESS.md](PROGRESS.md)**；完整学术规范见 **[docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md)**。
+   - **昇腾 910 实测**：原生 `v8_AscendC` 经真实 CANN Profiler 实证将每步 **`913 → 2`** 个核发射（`456.5×` 削减），`A08-S (256)` 达 **`0.736 ms`（`28.71×` vs v0 / `98.75×` vs LAMMPS）**，`Li₆PS₅Cl (416)` 达 **`1.085 ms`（`18.97×` vs v0 / `67.01×` vs LAMMPS）**，6/6 尺度（`N=13..3,328`）通过 KDA² 6 门禁（`dw_e0e1 == 0.0`、1,000 步 NVE 漂移 `1.31e-5 eV/atom/ps`）；`v6_train` 原生融合 Adam 达 **`5.29×`**；4 臂双 RSI 架构消融验证完整系统较冷启动提速 **`6.06×`**（有效命中率 `50% → 100%`）。
+   - **权重无关解耦实证与 981 ps 自主科研**：同一份 `libdpa4c_v8_ascendc.so`（`0` 重编译）跨 3 组不同后训练权重取得 **Speedup Retention `R = 0.9960–1.0058`**；完成 Zenodo 18902499 PBEsol 5,000 步深度微调（测试力 RMSE `156.6 → 69.1 meV/Å`）、`Li₆PS₅Cl` 6 温度 `540 ps` 阿伦尼乌斯发现（`R²=0.9801, Eₐ=0.130 eV`）、三相卤素掺杂 `297 ps` 机理验证（$D_{\mathrm{Li}}$ 单调提升 `+29%–34%`）及 `2000 K` 熔融淬火液态 `AgPd` 合金 `144 ps` 模拟。
+   - **自动化验证全绿**：`pytest` **16/16** 全通过 + 全部 **9/9** Humanize 工作流经真实 `hmz-core` 校验 + 3D Web 平台 **8/8** 实时完整性审计全绿。
 
 ---
 
-## Prototype Quickstart (Zero-Install Web App)
+## 仓库材料与完成度索引（Materials & Completion Index）
 
-Start the Apple-minimalist 5-page 3D EvoMatter Web App locally (requires only Node.js):
+| 类别 | 关键文件 / 目录 | 说明 | 完成度 |
+|---|---|---|---|
+| **进度周报与卡点记录** | [PROGRESS.md](PROGRESS.md) | 按周记录研发进展、国产芯片踩坑/解法与下阶段计划 | **持续更新 (W1–W2)** |
+| **技术架构白皮书与图稿** | [docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md), [docs/assets/EvoMatter-16x9.png](docs/assets/EvoMatter-16x9.png) | 双 RSI 形式化规范、三芯片实测矩阵、解耦定理与 4K 架构图 | **100% 完成** |
+| **核心包与不可变裁判** | [pyproject.toml](pyproject.toml), [src/evomatter/](src/evomatter/) | `evomatter` / `accel-run` CLI、SHA-256 锁定 `judge/`（6-Gate/5-Stage/SOL/GRM/Physics Rubric）、OCI 层与记忆库 | **100% 完成 & 审计全绿** |
+| **隔离启动器与 9-Flow 编排** | [launcher/](launcher/), [workflows/](workflows/), [tasks/](tasks/), [skills/](skills/) | KDA `tightened()` 物理围栏、多芯片独占 Broker、9 个 `hmz` Flowverse 工作流与 6 份技能卡 | **100% 完成 (`hmz-core` 实测)** |
+| **跨芯片原生算子引擎** | [engines/ascend_cann/](engines/ascend_cann/), [engines/common/](engines/common/), [engines/nvidia_cuda/](engines/nvidia_cuda/) | 昇腾 `v8_AscendC`（2-Kernel）+ `adam_fused17` + 半边核；CUDA 自定义 Triton 前反向核 | **昇腾/S5000 100% 实测；CUDA 就绪** |
+| **自主材料科学实测** | [science/](science/), [knowledge/](knowledge/) | 981 ps 真实 MD 与扩散/阿伦尼乌斯/Van Hove 分析、22 条 EvoKernel KB、8 节点因果观测图 | **100% 完成** |
+| **实机证据与 3D 轨迹** | [evidence/](evidence/) | 全部带哈希时间戳的实机 JSON 跑分、消融记录与 9 组三维原子轨迹 | **100% 完成** |
+| **5 页 3D 交互 Web 原型** | [web/](web/) (`node web/server.mjs`) | 零依赖 Apple 极简风 5 页 3D 平台（Home / Research / Swarm / Laboratory / Evolution） | **100% 完成 (8/8 审计全绿)** |
+| **统一自动化测试套件** | [tests/test_core_platform.py](tests/test_core_platform.py), [tests/test_hmz_flows.py](tests/test_hmz_flows.py) | 覆盖反作弊门禁、OCI 层、物理防幻觉裁判、9 个 Flowverse 与 CLI 的 16 项自动化测试 | **16/16 PASS** |
+
+---
+
+## Quickstart & Verification
+
+### 1. Launch the Zero-Install 5-Page 3D Web App (Node.js only)
 
 ```powershell
 node web/server.mjs
 ```
 
-Open **`http://127.0.0.1:8787`** (`Home` / `Research` / `Swarm` / `Laboratory` / `Evolution` · `Live` / `Replay` / `Compare`).  
-See [docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md) for the formal literature-grounded Coupled Dual-RSI Architecture specification, and [docs/PROTOTYPE_WALKTHROUGH.md](docs/PROTOTYPE_WALKTHROUGH.md) for the live prototype walkthrough & headless NVIDIA Colab CLI instructions.
+Open **`http://127.0.0.1:8787`**:
+- **01 · Home**: Rotating 3D `Li₆PS₅Cl` crystal, natural-language prompt bar, and real-silicon KPI cards (`141.49×` S5000, `28.71×` Ascend `v8_AscendC`, `R²=0.980` Arrhenius).
+- **02 · Research**: Material/hardware configurator, live EvoKernel KB retrieval, Swarm B v2.0 weight-agnostic decoupling table (`R = 0.9960–1.0058`), and 3-round (`2 ps → 6 ps → 30 ps`) 6-T escalation results.
+- **03 · Swarm**: Interactive Dual-Swarm SVG architecture, live 4-Arm Dual-RSI Ablation (`6.06×`), L3 Meta-Evolution auto-rollback ledger, and live EventBus stream.
+- **04 · Laboratory**: Synchronized dual 3D atomic trajectory player (`Li₆PS₅Cl` 250 K vs 300–700 K & `2000 K` Melt-Quench `AgPd`), synced MSD / Arrhenius / RDF / Van Hove `G_s(r, 10 ps)`, 20s Same-Budget comparison (`10.2 ps` via `v8_AscendC`), and 297 ps 3-Phase Halide-Doping mechanism.
+- **05 · Evolution**: 3-chip fleet cards, MTT S5000 Time Machine (`1× → 141.49×`), real CANN Profiler Flame-Chart (`913 → 2` kernels), Multi-Scale Crossover (`v8_AscendC` vs `v6_half_edge`), KDA² 6-Gate scorecard, and one-click **Live Compare Integrity Audit** (`8/8 GREEN`).
+
+### 2. Run the Unified 16/16 Verification Suite & CLI Audit
+
+```powershell
+uv run --python 3.13 --group dev pytest -v
+uv run --python 3.13 --with-editable . evomatter audit --repo .
+```
+
+### 3. Headless NVIDIA CUDA / Triton Verification (Chip #3)
+
+```powershell
+node scripts/run_colab_h100.mjs
+```
+Uses collision-guarded ephemeral `google-colab-cli` sessions (`evomatter-*` prefix) to run the exact same KDA² 6-Gate + 4-Leg ABBA harness on NVIDIA CUDA (`engines/nvidia_cuda/triton_dpa4c_kernel.py` + `swarm_a_nvidia_triton_bench.py`).
 
 ---
 
-## Clean-Core Architecture (`evomatter/` v3.0 — KDA × RSIBench-Infra × Humanize)
+## Clean-Core Repository Structure (v3.0)
 
 ```text
 evomatter/
+├── README.md                            # Project overview, materials index & quickstart
+├── PROGRESS.md                          # Weekly engineering progress & domestic-GPU blocker log
+├── LICENSE                              # MIT + NO CLAUDE License (MITNC-1.0)
 ├── pyproject.toml                       # Installable package exposing `evomatter` & `accel-run` CLIs
 ├── src/evomatter/                       # Single-Source-of-Truth Core Package
 │   ├── cli.py / accel_run.py            # Unified agent/judge CLI + cross-chip exclusive device runner
@@ -72,38 +97,29 @@ evomatter/
 │   ├── tasks/spec.py                    # Unified `task.toml` discovery across Infra & Science tasks
 │   ├── backends/broker.py               # Multi-chip AcceleratorBroker (`npu-smi`, `nvidia-smi`, `mthreads-gmi`)
 │   └── meta/meta_evolution.py           # L3 Meta-Evolution regression gate with mandatory AUTO-ROLLBACK
-├── launcher/                            # KDA-Grade Physical Isolation & Cell Staging
-│   ├── stage_cells.py                   # Stages isolated cells (`repo/`, `TASK.md`, `.skills/`, Phase-0 OCI layer)
-│   ├── broker.py                        # Exclusive cross-chip accelerator broker entrypoint
-│   ├── launch.py                        # Humanize launcher + KDA `tightened()` fence hiding judge & holdout
-│   └── cellctl.sh                       # One-command Linux/WSL2 cell lifecycle script
-├── workflows/                           # Official Humanize (`hmz`) Flowverse (`type = "flowverse"`)
-│   ├── hmz.toml                         # Flowverse manifest (`flows = "."`)
-│   ├── swarm_a_{engine_to_kernel, daily_meeting, flame_chase, ralph_loop, kernel_to_engine}/
-│   ├── swarm_b_{science_discovery, autoskill_distill}/
-│   ├── dual_swarm_root/                 # Compute-ROI Coordinator + zero-network HTML `review_face.html`
-│   └── meta_evolution/                  # L3 Flow-as-Code / Skill / Hook / Nous-Routing RSI + Auto-Rollback
+├── launcher/                            # KDA-Grade Physical Isolation (`stage_cells`, `broker`, `launch`, `cellctl`)
+├── workflows/                           # Official 9-Flow Humanize (`hmz`) Flowverse (`workflows/hmz.toml`)
 ├── tasks/                               # Frozen Task Contracts (`dpa4c/*` Infra + `science/*` Material Science)
-├── engines/                             # Real Silicon Kernels (Ascend C v8, Adam17, Half-Edge, CUDA Triton)
-├── science/                             # Real 981 ps Ascend 910 MD & Diffusion/Arrhenius/Van Hove Analysis
+├── engines/                             # Real Silicon Kernels (`ascend_cann/`, `common/`, `nvidia_cuda/`)
+├── science/                             # Core MD Metrics, Dataset Prep & Live Experiments (`experiments/`)
 ├── skills/                              # Modular Chip Skills (4) + Distilled Science AutoSkills (2)
 ├── knowledge/                           # EvoKernel KB v1 (22 entries) + Persistent Observation Graph (8 obs)
-├── evidence/                            # Verified Silicon Benchmarks, Trajectories, Campaigns & Test Receipts
-├── web/                                 # Apple-Minimalist 5-Page 3D Web App (`http://127.0.0.1:8787`)
-├── scripts/                             # Live Silicon Campaign & Test Runners
-└── tests/                               # Unified Flowverse, Launcher, CLI & Judge Verification Suite
+├── evidence/                            # Verified Real-Silicon Receipts, Campaigns & 3D Trajectories
+├── web/                                 # Zero-Install 5-Page 3D Web App (`http://127.0.0.1:8787`)
+├── docs/                                # Formal Dual-RSI Architecture Spec (v3.0) & 4K Diagram
+├── scripts/                             # Live Silicon Campaign & Report Runners
+└── tests/                               # Unified 16/16 Pytest Verification Suite (`test_core_platform`, `test_hmz_flows`)
 ```
 
 ---
 
-## Target Compute Matrix
+## Verified Real-Silicon Compute Matrix
 
-| Vendor | Hardware | Access | Role | Priority |
-|---|---|---|---|---|
-| **NVIDIA** | A100 / L4 / H100 | Google AI Ultra (2,000 Colab CUs/mo + GCP credits) | Mainstream CUDA/Triton engine, live Compare demo, RSI ablation | **P0** |
-| **Huawei Ascend** | 910B / 910C / A3 | HiDevLab / OpenLiBing SSH | Domestic NPU engine (CANN / Triton-Ascend), cross-vendor transfer | **P0** |
-| **Moore Threads** | S5000 | Historical Verified Run (`1× → 141.4925×`) | Knowledge Base `v0` seed & Time Machine historical evolution data | **Done (Seed)** |
-| **MetaX** | C500 / C550 | Optional P1 extension | Third vendor CUDA-like transfer validation | **P1** |
+| Vendor | Hardware | Access | Verified Status |
+|---|---|---|---|
+| **Huawei Ascend** | `Ascend910_9382` (Dual-Die, CANN 9.2.0) | HiDevLab / OpenLiBing SSH | **Live Primary Silicon**: `v8_AscendC` `28.71×` (`98.75×` vs LAMMPS), `913→2` kernels, `v6_train` `5.29×`, `981 ps` real MD, `R = 0.9960–1.0058` |
+| **Moore Threads** | MTT S5000 (`MUSA`) | Official Cloud Benchmark | **Verified Knowledge Seed**: `1× → 141.4925×` (`T=612.12×`, `I=32.71×`, `app=95.30`, `Attempt #174184`) |
+| **NVIDIA** | H100 / PRO 6000 / A100 | Google AI Ultra (`colab-cli`) | **Suite Armed**: Custom Triton Fwd/Bwd + `CUDAGraph` + headless 1-command runner ready (`scripts/run_colab_h100.mjs`) |
 
 ---
 
