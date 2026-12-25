@@ -40,16 +40,29 @@ Built on [Humanize (`hmz`)](https://github.com/humanfia/humanize) with an immuta
 - **Protagonist Layer — Swarm B (Autonomous Materials Discovery)**  
   Never touches kernel code. It hot-swaps fine-tuned weights into Swarm A's verified engines with **zero recompilation**, runs closed-loop MD experiments, diagnoses physical failures, selectively pulls missing DFT frames, and iterates until every physics check passes.
 
-```text
-  Scientific Goal
-        │
-        ▼
-  Swarm B (Materials Scientist)  ──▶  Fine-tune in <1 s  ──▶  Run Real MD  ──▶  Physics Checks
-        │                                    ▲                                       │
-        │ needs faster chip support          │ hot-swap weights                      │ any check fails?
-        ▼                                    │ (0 recompiles)                        ▼
-  Swarm A (Cross-Chip Infra)     ──▶  Verified Native Engines                 Diagnose & Fetch DFT
-                                     (NVIDIA · Ascend · MUSA)                 Frames, Loop to Pass
+```mermaid
+flowchart TB
+    Goal(["Scientific Goal"]) --> B1["Swarm B · Materials Scientist"]
+
+    subgraph SB["Protagonist Layer · Swarm B (Zero Kernel Edits)"]
+        direction LR
+        B1 --> B2["Sub-Second Fine-Tuning"]
+        B2 --> B3["Run Real MD"]
+        B3 --> B4{"All 4 Physics Gates Pass?"}
+        B4 -- "No · Diagnose & Fetch Real DFT" --> B2
+        B4 -- "Yes · Auto-Early-Stop" --> B5(["Verified Discovery & Skill"])
+    end
+
+    B3 -. "Need Faster Chip Support" .-> A1
+
+    subgraph SA["Foundation Layer · Swarm A (Cross-Chip Compute)"]
+        direction LR
+        A1["Whole-Engine Diagnosis"] --> A2["Native Kernel Synthesis"]
+        A2 --> A3["Immutable SHA-256 Verifier"]
+        A3 --> A4["Decoupled Engine Registry"]
+    end
+
+    A4 == "Hot-Swap Weights (0 Recompiles)" ==> B2
 ```
 
 ---
