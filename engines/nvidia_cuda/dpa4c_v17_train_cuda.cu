@@ -1518,4 +1518,47 @@ void launch_pair_film_bwd_v17(
         d_pf_w0_out, d_pf_w1_out, d_type_emb_out, T_act, n_types);
 }
 
+void launch_edge_fwd_v17_nozero(
+    void* stream_ptr,
+    const float* r, const float* inv_r, const float* env, const float* env_B_ang,
+    const int32_t* dst, const int32_t* pid,
+    const float* freqs, const float* rad_w0, const float* rad_w1,
+    const float* gamma, const float* beta,
+    float* rad_out, float* acc_40_out, int E, int P
+) {
+    cudaStream_t s = reinterpret_cast<cudaStream_t>(stream_ptr);
+    k_edge_fwd_v17<<<(E + 127) / 128, 128, 0, s>>>(
+        r, inv_r, env, env_B_ang, dst, pid, freqs, rad_w0, rad_w1, gamma, beta, rad_out, acc_40_out, E, P);
+}
+
+void launch_edge_force_fwd_v17_nozero(
+    void* stream_ptr,
+    const float* r, const float* inv_r, const float* inv_r2, const float* u,
+    const float* env, const float* e3, const float* denv_dr,
+    const float* B_ang, const float* dB_dvec,
+    const int32_t* src, const int32_t* dst, const int32_t* pid,
+    const float* freqs, const float* rad_w0, const float* rad_w1,
+    const float* gamma, const float* beta, const float* rad, const float* adj_42,
+    float* g_rad_out, float* F_flat_out, int E, int P
+) {
+    cudaStream_t s = reinterpret_cast<cudaStream_t>(stream_ptr);
+    k_edge_force_fwd_v17<<<(E + 127) / 128, 128, 0, s>>>(
+        r, inv_r, inv_r2, u, env, e3, denv_dr, B_ang, dB_dvec, src, dst, pid,
+        freqs, rad_w0, rad_w1, gamma, beta, rad, adj_42, g_rad_out, F_flat_out, E, P);
+}
+
+void launch_force_bwd_rad_v17_nozero(
+    void* stream_ptr,
+    const float* r, const float* inv_r, const float* inv_r2, const float* u,
+    const int32_t* src, const int32_t* dst, const float* bar_F, const float* g_rad,
+    const float* freqs, const float* rad_w0, const float* rad_w1,
+    float* bar_g_rad_out, float* dw_rad_pack_out, float* d_freqs_out, int E
+) {
+    cudaStream_t s = reinterpret_cast<cudaStream_t>(stream_ptr);
+    const int blocks = min(752, (E + 63) / 64);
+    k_force_bwd_rad_v17<<<blocks, 64, 0, s>>>(
+        r, inv_r, inv_r2, u, src, dst, bar_F, g_rad, freqs, rad_w0, rad_w1,
+        bar_g_rad_out, dw_rad_pack_out, d_freqs_out, E);
+}
+
 }  // extern "C"

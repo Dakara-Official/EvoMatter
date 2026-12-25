@@ -73,10 +73,14 @@ def load_cuda_v17_train_lib(force_rebuild: bool = False) -> ctypes.CDLL:
     lib.launch_force_bwd_adj_v17.argtypes = [p] * 20 + [i, i, i]
     lib.launch_edge_bwd_v17.argtypes = [p] * 18 + [i, i]
     lib.launch_pair_film_bwd_v17.argtypes = [p] * 11 + [i, i]
+    lib.launch_edge_fwd_v17_nozero.argtypes = [p] * 14 + [i, i]
+    lib.launch_edge_force_fwd_v17_nozero.argtypes = [p] * 22 + [i, i]
+    lib.launch_force_bwd_rad_v17_nozero.argtypes = [p] * 15 + [i]
     for fn in (
         lib.launch_pair_film_fwd_v17, lib.launch_edge_fwd_v17, lib.launch_edge_force_fwd_v17,
         lib.launch_loss_and_grad_v17, lib.launch_force_bwd_rad_v17, lib.launch_force_bwd_adj_v17,
         lib.launch_edge_bwd_v17, lib.launch_pair_film_bwd_v17,
+        lib.launch_edge_fwd_v17_nozero, lib.launch_edge_force_fwd_v17_nozero, lib.launch_force_bwd_rad_v17_nozero,
     ):
         fn.restype = None
     _LIB17_CACHE = lib

@@ -288,15 +288,17 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
     assert nv_batch is not None and nv_batch.engine_id == "nvidia_v14_batch_md_zero_com_ensemble"
     asc_b4 = reg.resolve(chip="ascend_910b4", domain="infer", natoms=416, t_act=4)
     assert asc_b4 is not None and asc_b4.engine_id == "ascend_910b4_v8_pure_acl_cann9"
-    assert measured.get("nvidia_train_a08_b16", 0.0) > 105.0
-    assert measured.get("nvidia_train_li6ps5cl_b8", 0.0) > 130.0
+    assert measured.get("nvidia_train_a08_b16", 0.0) > 130.0
+    assert measured.get("nvidia_train_li6ps5cl_b8", 0.0) > 135.0
     assert measured.get("nvidia_train_li6ps5cl_b32", 0.0) > 80.0
     assert measured.get("nvidia_infer_agpd_16385", 0.0) > 200.0
-    # Verify AutoSkill #3 (LGPS) & AutoSkill #4 (Cubic Oxide Garnet LLZO)
+    # Verify AutoSkill #3 (LGPS), #4 (Cubic Oxide Garnet LLZO), and #5 (Beyond-Lithium NASICON Na+)
     lgps_skill = REPO_ROOT / "skills" / "science-lgps-anisotropic-channels" / "SKILL.md"
     assert lgps_skill.is_file() and "D_z" in lgps_skill.read_text(encoding="utf-8")
     llzo_skill = REPO_ROOT / "skills" / "science-garnet-oxide-electrolyte" / "SKILL.md"
     assert llzo_skill.is_file() and "Ia-3d" in llzo_skill.read_text(encoding="utf-8")
+    nasicon_skill = REPO_ROOT / "skills" / "science-nasicon-sodium-electrolyte" / "SKILL.md"
+    assert nasicon_skill.is_file() and "R-3c" in nasicon_skill.read_text(encoding="utf-8")
     # Verify Zero-COM MSD removal eliminates crystal center-of-mass drift identically
     import numpy as np
     from science.analysis.md_metrics import compute_msd_single_seed
@@ -371,6 +373,21 @@ def test_decoupled_registry_roi_and_physics_rubric() -> None:
 
 def test_live_hmz_runtime_and_dynamic_sol() -> None:
     assert _check_live_hmz_runtime_and_dynamic_sol()["passed"]
+
+
+def test_evomatter_demo_cli_json() -> None:
+    import io, json
+    from contextlib import redirect_stdout
+    from evomatter.cli import main as cli_main
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        rc = cli_main(["demo", "--repo", str(REPO_ROOT), "--json"])
+    assert rc == 0
+    payload = json.loads(buf.getvalue())
+    assert payload["act1_swarm_b_protagonist"]["cumulative_verified_real_md_ns"] > 45.0
+    assert payload["act1_swarm_b_protagonist"]["material_classes_verified"] >= 5
+    assert payload["act2_live_e2e_dual_swarm"]["all_3_stages_exit_zero"] is True
+    assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_nve_pass"] is True
 
 
 def run_core_platform_tests() -> List[dict]:

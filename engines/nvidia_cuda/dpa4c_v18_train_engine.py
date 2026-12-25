@@ -92,13 +92,19 @@ def load_cuda_v18_train_lib(force_rebuild: bool = False) -> ctypes.CDLL:
 
 
 class CUDAv18NativeTrainStep(CUDAv17NativeTrainStep):
-    """13-Kernel Zero-Memset L2-RBF-Cached Fused-RO+FitNet Pure-FP32 Training Engine!"""
+    """14-Kernel Zero-Memset Adaptive-L2-RBF Fused-RO+FitNet Early-Fork-DAG Pure-FP32 Training Engine!"""
 
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
         self.lib18 = load_cuda_v18_train_lib()
-        # L2-resident [E, 32] = 16 rbf + 16 cos(r*f) cache (384 KB A08 / 1.1 MB B8 / 4.4 MB B32!)
-        self.rbf_cos_cache = torch.empty((self.E, 32), dtype=torch.float32, device=self.dev)
+        # Adaptive L2-RBF cache: wins on E <= 32768 (hot in L2, 4x fewer sincosf!);
+        # for large E > 32768 (e.g. B=32, 72k edges), direct single-sincosf avoids 37 MB L2 cache pressure!
+        self.use_rbf_cache = (self.E <= 32768)
+        self.rbf_cos_cache = (
+            torch.empty((self.E, 32), dtype=torch.float32, device=self.dev)
+            if self.use_rbf_cache
+            else None
+        )
 
     def forward_and_backward(
         self,
@@ -110,13 +116,13 @@ class CUDAv18NativeTrainStep(CUDAv17NativeTrainStep):
         E_lbl: torch.Tensor,
         F_lbl: torch.Tensor,
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Launch ONLY 12 native CUDA kernels (+1 Direct Adam17 = 13 total, ZERO cudaMemsetAsync!)."""
+        """Launch ONLY 13 native CUDA kernels (+1 Direct Adam17 = 14 total, ZERO cudaMemsetAsync!)."""
         sp = _stream_ptr(self.dev)
         p = self.params
         st = self.state
         N, E, P, T_act = self.N, self.E, self.P, self.T_act
 
-        # 1. Fused PairFiLM Fwd + FitNet w0T/w1T/w2T Transpose + ALL-10 Buffer Zeroing!
+        # 1. Fused PairFiLM Fwd + 16-CTA FitNet Transpose + 111-CTA ALL-10 Buffer Zeroing (~2.5 us!)
         self.lib18.launch_pair_film_fwd_and_zero_v18(
             sp, p["type_emb"].data_ptr(), st.type_ids_gpu.data_ptr(),
             p["pf_w0"].data_ptr(), p["pf_w1"].data_ptr(),
@@ -135,14 +141,23 @@ class CUDAv18NativeTrainStep(CUDAv17NativeTrainStep):
             self.dw_fit_pack.data_ptr(), self.dw_fit_pack.numel(),
             T_act,
         )
-        # 2. Edge Forward + Single-Pass L2 rbf_cos_cache STG.128!
-        self.lib18.launch_edge_fwd_v18(
-            sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
-            dst_i32.data_ptr(), pid_i32.data_ptr(),
-            p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
-            self.gamma.data_ptr(), self.beta.data_ptr(),
-            self.rbf_cos_cache.data_ptr(), self.rad.data_ptr(), self.acc_40.data_ptr(), E, P,
-        )
+        # 2. Edge Forward (Adaptive L2-RBF cache vs zero-cache direct sincosf)
+        if self.use_rbf_cache:
+            self.lib18.launch_edge_fwd_v18(
+                sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
+                dst_i32.data_ptr(), pid_i32.data_ptr(),
+                p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
+                self.gamma.data_ptr(), self.beta.data_ptr(),
+                self.rbf_cos_cache.data_ptr(), self.rad.data_ptr(), self.acc_40.data_ptr(), E, P,
+            )
+        else:
+            self.lib17.launch_edge_fwd_v17_nozero(
+                sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
+                dst_i32.data_ptr(), pid_i32.data_ptr(),
+                p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
+                self.gamma.data_ptr(), self.beta.data_ptr(),
+                self.rad.data_ptr(), self.acc_40.data_ptr(), E, P,
+            )
         # 3. FUSED Readout Fwd + FitNet Fwd/Bwd + In-SMEM Readout Bwd (1 kernel instead of 3!)
         self.lib18.launch_ro_fit_fwd_v18(
             sp, self.acc_40.data_ptr(), geom["div0"].data_ptr(), geom["divp"].data_ptr(),
@@ -157,17 +172,28 @@ class CUDAv18NativeTrainStep(CUDAv17NativeTrainStep):
             self.w0T.data_ptr(), self.w1T.data_ptr(), self.w2T.data_ptr(),
             self.x0.data_ptr(), self.y.data_ptr(), self.gx0.data_ptr(), self.cache_pm.data_ptr(), self.adj_42.data_ptr(), N,
         )
-        # 4. L2-Cached Edge Force Forward (ZERO sincosf!)
-        self.lib18.launch_edge_force_fwd_v18(
-            sp, geom["inv_r"].data_ptr(), geom["u"].data_ptr(),
-            geom["env"].data_ptr(), geom["e3"].data_ptr(), geom["denv_dr"].data_ptr(),
-            geom["B_ang"].data_ptr(), geom["dB_dvec"].data_ptr(),
-            src_i32.data_ptr(), dst_i32.data_ptr(), pid_i32.data_ptr(),
-            p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
-            self.gamma.data_ptr(), self.beta.data_ptr(),
-            self.rbf_cos_cache.data_ptr(), self.rad.data_ptr(), self.adj_42.data_ptr(),
-            self.g_rad.data_ptr(), self.F_flat.data_ptr(), E, P,
-        )
+        # 4. Edge Force Forward
+        if self.use_rbf_cache:
+            self.lib18.launch_edge_force_fwd_v18(
+                sp, geom["inv_r"].data_ptr(), geom["u"].data_ptr(),
+                geom["env"].data_ptr(), geom["e3"].data_ptr(), geom["denv_dr"].data_ptr(),
+                geom["B_ang"].data_ptr(), geom["dB_dvec"].data_ptr(),
+                src_i32.data_ptr(), dst_i32.data_ptr(), pid_i32.data_ptr(),
+                p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
+                self.gamma.data_ptr(), self.beta.data_ptr(),
+                self.rbf_cos_cache.data_ptr(), self.rad.data_ptr(), self.adj_42.data_ptr(),
+                self.g_rad.data_ptr(), self.F_flat.data_ptr(), E, P,
+            )
+        else:
+            self.lib17.launch_edge_force_fwd_v17_nozero(
+                sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["inv_r2"].data_ptr(), geom["u"].data_ptr(),
+                geom["env"].data_ptr(), geom["e3"].data_ptr(), geom["denv_dr"].data_ptr(),
+                geom["B_ang"].data_ptr(), geom["dB_dvec"].data_ptr(),
+                src_i32.data_ptr(), dst_i32.data_ptr(), pid_i32.data_ptr(),
+                p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
+                self.gamma.data_ptr(), self.beta.data_ptr(), self.rad.data_ptr(), self.adj_42.data_ptr(),
+                self.g_rad.data_ptr(), self.F_flat.data_ptr(), E, P,
+            )
         # 5. Zero-Memset Loss + Grads
         self.lib18.launch_loss_and_grad_v18(
             sp, self.y.data_ptr(), self.F_flat.data_ptr(), atype_i64.data_ptr(), self.bias_dev.data_ptr(),
@@ -175,13 +201,21 @@ class CUDAv18NativeTrainStep(CUDAv17NativeTrainStep):
             self.E_pred.data_ptr(), self.loss_dev.data_ptr(), self.bar_y.data_ptr(), self.bar_F.data_ptr(),
             self.B, self.nat,
         )
-        # 6. L2-Cached 2nd-Order RadMLP Force-Backward (ZERO sincosf!)
-        self.lib18.launch_force_bwd_rad_v18(
-            sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["u"].data_ptr(),
-            src_i32.data_ptr(), dst_i32.data_ptr(), self.bar_F.data_ptr(), self.g_rad.data_ptr(),
-            self.rbf_cos_cache.data_ptr(), p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
-            self.bar_g_rad.data_ptr(), self.dw_rad_pack.data_ptr(), self.d_freqs.data_ptr(), E,
-        )
+        # 6. 2nd-Order RadMLP Force-Backward
+        if self.use_rbf_cache:
+            self.lib18.launch_force_bwd_rad_v18(
+                sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["u"].data_ptr(),
+                src_i32.data_ptr(), dst_i32.data_ptr(), self.bar_F.data_ptr(), self.g_rad.data_ptr(),
+                self.rbf_cos_cache.data_ptr(), p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
+                self.bar_g_rad.data_ptr(), self.dw_rad_pack.data_ptr(), self.d_freqs.data_ptr(), E,
+            )
+        else:
+            self.lib17.launch_force_bwd_rad_v17_nozero(
+                sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["inv_r2"].data_ptr(), geom["u"].data_ptr(),
+                src_i32.data_ptr(), dst_i32.data_ptr(), self.bar_F.data_ptr(), self.g_rad.data_ptr(),
+                p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
+                self.bar_g_rad.data_ptr(), self.dw_rad_pack.data_ptr(), self.d_freqs.data_ptr(), E,
+            )
         # 7. Zero-Memset Force-Backward Adjoint
         self.lib18.launch_force_bwd_adj_v18(
             sp, geom["u"].data_ptr(), geom["env"].data_ptr(), geom["e3"].data_ptr(), geom["denv_dr"].data_ptr(),
@@ -192,18 +226,19 @@ class CUDAv18NativeTrainStep(CUDAv17NativeTrainStep):
             self.bar_adj_42.data_ptr(), self.bar_rad_force.data_ptr(), self.d_gamma.data_ptr(), self.d_beta.data_ptr(),
             E, P,
         )
-        # 8-10. Zero-Memset Readout + FitNet Double-Backward, then FORK High-Split FitNet WGrad onto aux_stream!
+        # 8-9. Readout Bwd-Adj + FitNet Double-Bwd, then EARLY FORK FitNet WGrad onto aux_stream
+        #      so FitNet WGrad overlaps concurrently with Readout Fwd-Adj + Edge Bwd + PairFiLM Bwd!
         main_stream = torch.cuda.current_stream(self.dev)
-        self.lib15.launch_ro_fit_bwd_v15_nowgrad_nozero(
+        self.lib15.launch_ro_bwd_fit_dbwd_v15_nozero(
             sp, self.bar_y.data_ptr(), self.bar_adj_42.data_ptr(),
             self.acc_40.data_ptr(), self.gx0.data_ptr(), self.cache_pm.data_ptr(),
             p["wa1"].data_ptr(), p["wa2"].data_ptr(), p["wp2"].data_ptr(),
             p["fit_w0"].data_ptr(), p["fit_w1"].data_ptr(), p["fit_w2"].data_ptr(), p["fit_w3"].data_ptr(),
             self.w0T.data_ptr(), self.w1T.data_ptr(), self.w2T.data_ptr(),
             geom["inv_div0"].data_ptr(), geom["inv_divp"].data_ptr(), geom["two_inv_divp"].data_ptr(),
-            atype_i64.data_ptr(), st.inv_std.data_ptr(),
+            st.inv_std.data_ptr(),
             self.bar_gx0_tmp.data_ptr(), self.bar_x0_tmp.data_ptr(), self.wbuf_pm_tmp.data_ptr(),
-            self.bar_acc_40.data_ptr(), self.small_grads.data_ptr(), N, T_act,
+            self.bar_acc_40.data_ptr(), self.small_grads.data_ptr(), N,
         )
         self._ev_fork.record(main_stream)
         self.aux_stream.wait_event(self._ev_fork)
@@ -215,16 +250,33 @@ class CUDAv18NativeTrainStep(CUDAv17NativeTrainStep):
         )
         self._ev_join.record(self.aux_stream)
 
-        # 11. L2-Cached Edge Backward (ZERO sincosf!, concurrent with FitNet WGrad!)
-        self.lib18.launch_edge_bwd_v18(
-            sp, geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
-            dst_i32.data_ptr(), pid_i32.data_ptr(),
-            self.bar_acc_40.data_ptr(), self.bar_rad_force.data_ptr(),
-            self.rbf_cos_cache.data_ptr(), self.rad.data_ptr(),
-            p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(), self.gamma.data_ptr(),
-            self.dw_rad_pack.data_ptr(), self.d_freqs.data_ptr(), self.d_gamma.data_ptr(), self.d_beta.data_ptr(),
-            E, P,
+        # 10. Readout Fwd-Adj (runs concurrently with FitNet WGrad on aux_stream!)
+        self.lib15.launch_ro_fwd_adj_v15_nozero(
+            sp, self.acc_40.data_ptr(), self.bar_x0_tmp.data_ptr(),
+            geom["inv_div0"].data_ptr(), geom["inv_divp"].data_ptr(), atype_i64.data_ptr(),
+            p["wa1"].data_ptr(), p["wa2"].data_ptr(), p["wp2"].data_ptr(), st.inv_std.data_ptr(),
+            self.bar_acc_40.data_ptr(), self.small_grads.data_ptr(), N, T_act,
         )
+        # 11. Edge Backward (concurrent with FitNet WGrad!)
+        if self.use_rbf_cache:
+            self.lib18.launch_edge_bwd_v18(
+                sp, geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
+                dst_i32.data_ptr(), pid_i32.data_ptr(),
+                self.bar_acc_40.data_ptr(), self.bar_rad_force.data_ptr(),
+                self.rbf_cos_cache.data_ptr(), self.rad.data_ptr(),
+                p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(), self.gamma.data_ptr(),
+                self.dw_rad_pack.data_ptr(), self.d_freqs.data_ptr(), self.d_gamma.data_ptr(), self.d_beta.data_ptr(),
+                E, P,
+            )
+        else:
+            self.lib17.launch_edge_bwd_v17(
+                sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
+                dst_i32.data_ptr(), pid_i32.data_ptr(),
+                self.bar_acc_40.data_ptr(), self.bar_rad_force.data_ptr(), self.rad.data_ptr(),
+                p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(), self.gamma.data_ptr(),
+                self.dw_rad_pack.data_ptr(), self.d_freqs.data_ptr(), self.d_gamma.data_ptr(), self.d_beta.data_ptr(),
+                E, P,
+            )
         # 12. Pair-FiLM Backward
         self.lib17.launch_pair_film_bwd_v17(
             sp, self.d_gamma.data_ptr(), self.d_beta.data_ptr(), self.type_emb_act.data_ptr(), st.type_ids_gpu.data_ptr(),

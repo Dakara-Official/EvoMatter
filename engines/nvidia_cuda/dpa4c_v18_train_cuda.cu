@@ -173,8 +173,11 @@ __global__ void k_pair_film_fwd_and_zero_v18(
         return;
     }
 
-    if (bid == 1) {
-        for (int idx = tid; idx < FIT_H * FIT_H; idx += 256) {
+    if (bid >= 1 && bid <= 16) {
+        // 16 CTAs x 256 = 4,096 threads cooperatively transpose w0/w1/w2 in parallel (~1.5 us vs 17.5 us!)
+        const int t_tid    = (bid - 1) * 256 + tid;
+        const int t_stride = 16 * 256;
+        for (int idx = t_tid; idx < FIT_H * FIT_H; idx += t_stride) {
             const int r = idx / FIT_H, c = idx - r * FIT_H;
             w1T_out[c * FIT_H + r] = __ldg(&fit_w1[idx]);
             w2T_out[c * FIT_H + r] = __ldg(&fit_w2[idx]);
@@ -183,9 +186,9 @@ __global__ void k_pair_film_fwd_and_zero_v18(
         return;
     }
 
-    // CTAs 2..15 (14 CTAs x 256 = 3,584 threads) cooperatively zero all 10 buffers!
-    const int z_tid    = (bid - 2) * 256 + tid;
-    const int z_stride = (gridDim.x - 2) * 256;
+    // CTAs 17..127 (111 CTAs x 256 = 28,416 threads) cooperatively zero all 10 buffers with float4!
+    const int z_tid    = (bid - 17) * 256 + tid;
+    const int z_stride = (gridDim.x - 17) * 256;
     #pragma unroll
     for (int b = 0; b < 10; ++b) {
         float* ptr = zspec.ptrs[b];
@@ -1629,7 +1632,7 @@ void launch_pair_film_fwd_and_zero_v18(
     zs.ptrs[3]=z3; zs.lens[3]=n3; zs.ptrs[4]=z4; zs.lens[4]=n4; zs.ptrs[5]=z5; zs.lens[5]=n5;
     zs.ptrs[6]=z6; zs.lens[6]=n6; zs.ptrs[7]=z7; zs.lens[7]=n7; zs.ptrs[8]=z8; zs.lens[8]=n8;
     zs.ptrs[9]=z9; zs.lens[9]=n9;
-    k_pair_film_fwd_and_zero_v18<<<16, 256, 0, s>>>(
+    k_pair_film_fwd_and_zero_v18<<<128, 256, 0, s>>>(
         type_emb, type_ids, pf_w0, pf_w1, fit_w0, fit_w1, fit_w2,
         type_emb_act_out, gamma_out, beta_out, w0T_out, w1T_out, w2T_out, zs, T_act);
 }
@@ -1665,7 +1668,7 @@ void launch_ro_fit_fwd_v18(
             acc_40, div0, divp, inv_div0, inv_divp, two_inv_divp, atype, type_emb,
             wa1, wa2, wp2, mean, inv_std, w0, b0, w1, b1, w2, b2, w3, b3, w0T, w1T, w2T,
             x0_out, y_out, gx0_out, cache_pm, adj_42_out, N);
-    } else if (N >= 256) {
+    } else if (N >= 512) {
         k_ro_fit_fwd_v18<2><<<(N + 1) / 2, 96, 0, s>>>(
             acc_40, div0, divp, inv_div0, inv_divp, two_inv_divp, atype, type_emb,
             wa1, wa2, wp2, mean, inv_std, w0, b0, w1, b1, w2, b2, w3, b3, w0T, w1T, w2T,

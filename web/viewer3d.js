@@ -258,7 +258,7 @@ export class MolecularViewer3D {
         hiCol = '#ddd6fe';
       }
 
-      ctx.globalAlpha = (!isHi && this.dimFramework && hiSp === 'Li') ? 0.42 : 0.94;
+      ctx.globalAlpha = (!isHi && this.dimFramework && (hiSp === 'Li' || hiSp === 'Na')) ? 0.42 : 0.94;
       const grad = ctx.createRadialGradient(
         at.x - rad * 0.32, at.y - rad * 0.32, rad * 0.1,
         at.x, at.y, rad

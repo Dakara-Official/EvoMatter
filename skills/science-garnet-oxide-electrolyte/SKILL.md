@@ -2,7 +2,7 @@
 name: science-garnet-oxide-electrolyte
 description: Verified zero-shot 118-element 3D-isotropic oxide garnet (cubic Ia-3d LLZO Li7La3Zr2O12) batched multi-replica MD protocol with autonomous PhysicsRubric R1->R2 horizon self-correction.
 domain: cubic_oxide_garnet_electrolyte
-distilled_from: [OBS-PRO6000-LLZO-GARNET-R2, OBS-LLZO-RUBRIC-ESCALATION-PROTOCOL]
+distilled_from: [OBS-PRO6000-LLZO-GARNET-R2, OBS-LLZO-RUBRIC-ESCALATION-PROTOCOL, OBS-PRO6000-LLZTO-TA-VOLCANO]
 kill_guards: [SCI-KILL-005, SCI-KILL-001, SCI-KILL-004]
 ---
 
@@ -24,6 +24,6 @@ Verified zero-shot 118-element 3D-isotropic oxide garnet (cubic Ia-3d LLZO Li7La
 - Autonomous R1->R2 horizon escalation enforces Arrhenius R^2 >= 0.95 (verified E_a=0.249 eV, R^2=0.9955)
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T04:51:52Z`.
-- Supporting observations: `OBS-PRO6000-LLZO-GARNET-R2, OBS-LLZO-RUBRIC-ESCALATION-PROTOCOL`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T05:40:04Z`.
+- Supporting observations: `OBS-PRO6000-LLZO-GARNET-R2, OBS-LLZO-RUBRIC-ESCALATION-PROTOCOL, OBS-PRO6000-LLZTO-TA-VOLCANO`.
 - Embedded negative-lesson guards: `SCI-KILL-005, SCI-KILL-001, SCI-KILL-004`.

@@ -63,10 +63,12 @@ def distill_autoskills_from_observations(
     for obs in store.observations.values():
         low = obs.material_system.lower()
         key = (
-            "llzo" if any(k in low for k in ("llzo", "la3zr2", "garnet", "ia-3d")) else (
-                "lgps" if any(k in low for k in ("lgps", "li10ge", "p4_2")) else (
-                    "electrolyte" if any(k in low for k in ("li6", "li5", "li7", "argyrodite", "electrolyte")) else (
-                        "alloy" if any(k in low for k in ("agpd", "alloy")) else "general"
+            "nasicon" if any(k in low for k in ("nasicon", "na3zr2", "r-3c", "sodium")) else (
+                "llzo" if any(k in low for k in ("llzo", "llzto", "la3zr2", "garnet", "ia-3d")) else (
+                    "lgps" if any(k in low for k in ("lgps", "li10ge", "p4_2")) else (
+                        "electrolyte" if any(k in low for k in ("li6", "li5", "li7", "argyrodite", "electrolyte")) else (
+                            "alloy" if any(k in low for k in ("agpd", "alloy")) else "general"
+                        )
                     )
                 )
             )
@@ -176,6 +178,36 @@ def distill_autoskills_from_observations(
                     "ZrO6/LaO8 oxide framework remains ultra-rigid (FW_MSD < 0.25 A^2 up to 1,000 K, >10x stiffer than sulfide argyrodite)",
                     "3D isotropic diffusion confirmed (mean D_z/D_xy ~ 0.98x vs LGPS 1D ~2.80x)",
                     "Autonomous R1->R2 horizon escalation enforces Arrhenius R^2 >= 0.95 (verified E_a=0.249 eV, R^2=0.9955)",
+                ],
+                status="approved" if auto_approve else "proposed",
+                created_at_utc=now,
+            )
+        elif dom == "nasicon":
+            na_negs = list(negs) + [
+                n for n in neg_by_domain.get("electrolyte", [])
+                if n.obs_id in ("SCI-KILL-004",) and n not in negs
+            ] + [
+                n for n in neg_by_domain.get("llzo", [])
+                if n.obs_id in ("SCI-KILL-005",) and n not in negs
+            ]
+            prop = AutoSkillProposal(
+                skill_name="science-nasicon-sodium-electrolyte",
+                description="Verified beyond-Lithium zero-shot 118-element Na+ superionic transport protocol for rhombohedral R-3c NASICON (Na3Zr2Si2PO12) in exact orthorhombic C-centered supercells.",
+                material_domain="sodium_ion_nasicon_electrolyte",
+                source_obs_ids=[o.obs_id for o in obs_list],
+                negative_lesson_ids=[n.obs_id for n in na_negs],
+                workflow_steps=[
+                    "Generate exact R-3c (No. 167, Boilot 1988) NASICON Na3Zr2Si2PO12 hexagonal unit cell (ZrO6 CN=6 2.09-2.12 A, (Si/P)O4 CN=4 1.57-1.58 A, O-O >= 2.52 A) and transform to exact orthorhombic C-centered 2x1x1 supercell (480 atoms, half-box >= 7.84 A > r_skin).",
+                    "Zero-shot deploy universal 118-element DPA4C-Nano on Swarm-A CUDA v14_batch_md (0 recompilations across unseen Na Z=11 & Si Z=14) with on-GPU Zero-COM Langevin projection.",
+                    "Pass 4x10 ps NVE energy conservation audit (< 1e-3 eV/atom/ps) at 700 K before batched multi-temperature NVT sweeps.",
+                    "Run batched R=16 multi-temperature Na+ production sweep (>= 200 ps x 4 seeds across 600-900 K = 3.40 ns) to avoid short-horizon oxide/silicate rare-hop bias (SCI-KILL-005).",
+                    "Measure framework-COM-referenced Na+ diffusivity D_Na(T), sigma_Na(T), 3D/directional D_z/D_xy, Zr-Si-P-O framework crystallinity (FW_MSD < 0.5 A^2), and certify 6/6 PhysicsRubric.",
+                ],
+                acceptance_rubric=[
+                    "NVE energy conservation drift < 1e-3 eV/atom/ps @ 700 K",
+                    "ZrO6 + (Si/P)O4 covalent oxide-silicate framework remains crystalline (FW_MSD < 0.5 A^2 up to 900 K)",
+                    "Charge neutrality strictly verified (Na3Zr2Si2PO12 net formal charge == 0) with 0 atomic clashes",
+                    "All temperatures reported with 4 independent seeds, 95% CI, diffusive slope beta, and Arrhenius R^2",
                 ],
                 status="approved" if auto_approve else "proposed",
                 created_at_utc=now,

@@ -1,7 +1,7 @@
 {
   "schema_version": "evomatter.evokernel_memory.v1",
   "total_retrievals": 17,
-  "active_entries": 22,
+  "active_entries": 37,
   "pruned_entries": 0,
   "entries": [
     {
@@ -895,13 +895,13 @@
     },
     {
       "id": "OPT-CUDA-009",
-      "title": "14-Kernel Zero-Memset + Clairaut L2-RBF Cache + Fused Readout+FitNet Pure-FP32 Training (CUDA v18_train: 133.06x, 1.201s 5k FT)",
+      "title": "14-Kernel Zero-Memset + 128-CTA Parallel Transpose/Zero + Early-Fork DAG + Clairaut L2-RBF Pure-FP32 Training (CUDA v18.1_train: 136.65x B8 / 133.81x A08 / 1.143s 5k FT)",
       "domain": "train",
       "transfer_tier": "HIGH_MATHEMATICAL",
       "bottleneck": "v17.2 still paid 10 cudaMemsetAsync launches, 3 separate Readout/FitNet forward launches with HBM x0/gx0 round-trips, and 64 sincosf SFU calls per edge.",
-      "principle": "Fuse PairFiLM+transpose+all-10 buffer zeroing into 1 kernel (0 memsets), cache rbf=sin(rf)/r & cos(rf) once in L2 via Clairaut's identity d/df[d/dr(sin(rf)/r)] = -r*f*rbf (4x fewer sincosf), and fuse Readout-Fwd + FitNet-Fwd/Bwd + Readout-Bwd into k_ro_fit_fwd_v18 reusing SMEM ROState.",
-      "mathematical_invariant": "100% pure IEEE FP32 (allow_tf32=False): max_grad_rel = 1.73e-4 (A08) / 2.44e-4 (B8), 200-step convergence ratio = 1.000000 / 0.999999.",
-      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: slashes launches 26 -> 14 (0 memsets/Triton/cuBLAS/Autograd/JIT); Li6PS5Cl B=8 133.06x vs v0 (0.1782ms); A08 B=16 105.61x (0.1542ms); Real 5,000-step PBEsol FT in 1.201s TOTAL (setup 0.0038s, 57.2x vs v12!). Note: at large B=32 (72k edges), L2 RBF-cache BW exceeds sincosf recompute, so QD archive routes B<=16->v18 and B>=32->v17.2.",
+      "principle": "Fuse PairFiLM + 16-CTA coalesced transpose + 111-CTA float4 zeroing into one 128-CTA kernel (<3 us, 0 memsets), cache rbf=sin(rf)/r & cos(rf) in L2 via Clairaut's identity (adaptive for E<=32768), fuse Readout+FitNet into APB=1 k_ro_fit_fwd_v18, and fork aux_stream immediately after k_fit_double_bwd_v15 to overlap FitNet WGrad + PairFiLM Bwd with Readout/Edge Bwd.",
+      "mathematical_invariant": "100% pure IEEE FP32 (allow_tf32=False): max_grad_rel = 1.77e-4 (A08) / 7.97e-4 (B8), 200-step convergence ratio = 1.000000 / 0.999995.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live (v18.1): 14 launches (0 memsets/Triton/cuBLAS/Autograd/JIT); Li6PS5Cl B=8 136.65x vs v0 (0.1673ms, 1.117x vs v17.2); A08 B=16 133.81x (0.1361ms, 1.181x vs v17.2, conv=1.000000); Real 5,000-step Zenodo 18902499 PBEsol FT in 1.143s TOTAL (setup 0.0038s, 60.11x vs v12, 84.2x vs v0!). QD archive routes B<=16 -> v18.1 and B>=32 -> v17.2.",
       "accuracy_contract": "Strict 17-param gradient parity < 5e-4 + 200-step Adam ratio = 1.000000.",
       "adaptation_hints": {
         "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v18_train_cuda.cu + dpa4c_v18_train_engine.py."
@@ -943,6 +943,32 @@
         "ascend_910b4"
       ],
       "last_reward": 0.985
+    },
+    {
+      "id": "OPT-ASC-010",
+      "title": "Live Huawei Ascend 910B4 CANN 9.0.0 Pure-ACL 1,000-Step Velocity-Verlet NVE MD (Zero torch_npu, Drift 1.49e-7 eV/atom/ps)",
+      "domain": "infer",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "Validating long-horizon thermodynamic NVE energy conservation directly on CANN 9.0.0 Ascend 910B4 hardware without torch_npu wheels.",
+      "principle": "Drive compiled bisheng dav-2201 2-kernel libdpa4c_v8_ascendc.so inside a pure libascendcl.so ctypes Velocity-Verlet loop with Verlet skin neighbor list rebuilds and bit-exact eflag=0/1 force invariance.",
+      "mathematical_invariant": "dw_e0e1 == 0.0; A08-S_256 1,000-step NVE drift = 1.492e-7 eV/atom/ps (std 6.79e-8); Li6PS5Cl_416 1,000-step NVE drift = 3.116e-7 eV/atom/ps (std 1.05e-7).",
+      "observed_gain_s5000": "Live Ascend 910B4 (32 GB HBM, CANN 9.0.0): A08-S 2.436 ms/step E2E (1,000 steps in 2.436 s), Li6PS5Cl_416 5.329 ms/step E2E (1,000 steps in 5.328 s), all_passed=True.",
+      "accuracy_contract": "NVE drift < 1e-3 eV/atom/ps, dw_e0e1 == 0.0.",
+      "adaptation_hints": {
+        "ascend_910": "Implemented in scripts/run_ascend_910b4_v8_live_nve_md.py."
+      },
+      "q_draft": 0.97,
+      "q_refine": 0.992,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910",
+        "ascend_910b4"
+      ],
+      "last_reward": 0.992
     }
   ]
 }

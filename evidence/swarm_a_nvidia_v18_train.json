@@ -10,74 +10,69 @@
     "edges_per_frame": 384,
     "parity": {
       "dE_max": 1.52587890625e-05,
-      "dF_max": 3.4943222999572754e-06,
-      "dLoss_rel": 7.940056901335048e-07,
-      "max_param_grad_rel_err": 0.00017325813026758838,
+      "dF_max": 4.291534423828125e-06,
+      "dLoss_rel": 4.908486585147067e-07,
+      "max_param_grad_rel_err": 0.00017729202320687022,
       "passed_parity": true,
-      "conv_200step_v0_loss": 6.48116,
-      "conv_200step_v18_loss": 6.481158,
+      "conv_200step_v0_loss": 5.723318,
+      "conv_200step_v18_loss": 5.723318,
       "conv_200step_ratio": 1.0
     },
     "v0_vs_v18_supergraph4": {
-      "baseline_gm_ms": 16.2883,
-      "candidate_gm_ms": 0.1542,
-      "speedup": 105.6139,
-      "baseline_drift_pct": 0.05,
-      "candidate_drift_pct": 0.05
+      "baseline_gm_ms": 18.2047,
+      "candidate_gm_ms": 0.1361,
+      "speedup": 133.8089,
+      "baseline_drift_pct": 0.11,
+      "candidate_drift_pct": 0.04
     },
     "v17_vs_v18_supergraph4": {
-      "baseline_gm_ms": 0.1608,
-      "candidate_gm_ms": 0.1542,
-      "speedup": 1.0426,
-      "baseline_drift_pct": 0.01,
+      "baseline_gm_ms": 0.1607,
+      "candidate_gm_ms": 0.1361,
+      "speedup": 1.1814,
+      "baseline_drift_pct": 0.02,
       "candidate_drift_pct": 0.0
     },
     "cuda_kernel_launches_per_step": 14,
-    "profiled_cuda_us": 168.7,
+    "profiled_cuda_us": 150.0,
     "top_kernels": [
       {
         "key": "(anonymous namespace)::k_edge_bwd_v18(float const*, float const*, int co",
-        "us": 23.4,
-        "count": 1
-      },
-      {
-        "key": "(anonymous namespace)::k_pair_film_fwd_and_zero_v18(float const*, long c",
-        "us": 17.5,
-        "count": 1
-      },
-      {
-        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
-        "us": 17.0,
+        "us": 16.7,
         "count": 1
       },
       {
         "key": "(anonymous namespace)::k_force_bwd_rad_v18(float const*, float const*, f",
-        "us": 16.5,
+        "us": 16.6,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
+        "us": 15.9,
         "count": 1
       },
       {
         "key": "(anonymous namespace)::k_edge_fwd_v18(float const*, float const*, float ",
-        "us": 14.5,
+        "us": 14.6,
         "count": 1
       },
       {
-        "key": "void (anonymous namespace)::k_ro_fit_fwd_v18<2>(float const*, float cons",
-        "us": 14.1,
+        "key": "void (anonymous namespace)::k_ro_fit_fwd_v18<1>(float const*, float cons",
+        "us": 14.2,
         "count": 1
       },
       {
         "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
-        "us": 12.4,
+        "us": 14.2,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<1>(float const*, float ",
+        "us": 12.7,
         "count": 1
       },
       {
         "key": "(anonymous namespace)::k_force_bwd_adj_v18(float const*, float const*, f",
         "us": 11.9,
-        "count": 1
-      },
-      {
-        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<2>(float const*, float ",
-        "us": 11.6,
         "count": 1
       },
       {
@@ -92,7 +87,12 @@
       },
       {
         "key": "(anonymous namespace)::k_pair_film_bwd_v17(float const*, float const*, f",
-        "us": 6.4,
+        "us": 6.6,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_pair_film_fwd_and_zero_v18(float const*, long c",
+        "us": 2.9,
         "count": 1
       },
       {
@@ -113,35 +113,40 @@
     "batch_size": 8,
     "edges_per_frame": 2248,
     "parity": {
-      "dE_max": 4.57763671875e-05,
-      "dF_max": 9.55536961555481e-06,
-      "dLoss_rel": 2.2664363665126776e-07,
-      "max_param_grad_rel_err": 0.0002443128107346,
+      "dE_max": 3.0517578125e-05,
+      "dF_max": 1.1205673217773438e-05,
+      "dLoss_rel": 1.1532347620015604e-06,
+      "max_param_grad_rel_err": 0.0007968143350939686,
       "passed_parity": true,
-      "conv_200step_v0_loss": 5.920337,
-      "conv_200step_v18_loss": 5.920334,
-      "conv_200step_ratio": 0.999999
+      "conv_200step_v0_loss": 5.796173,
+      "conv_200step_v18_loss": 5.796142,
+      "conv_200step_ratio": 0.999995
     },
     "v0_vs_v18_supergraph4": {
-      "baseline_gm_ms": 23.7141,
-      "candidate_gm_ms": 0.1782,
-      "speedup": 133.0571,
-      "baseline_drift_pct": 0.79,
+      "baseline_gm_ms": 22.8962,
+      "candidate_gm_ms": 0.1676,
+      "speedup": 136.6529,
+      "baseline_drift_pct": 6.31,
       "candidate_drift_pct": 0.04
     },
     "v17_vs_v18_supergraph4": {
       "baseline_gm_ms": 0.187,
-      "candidate_gm_ms": 0.1782,
-      "speedup": 1.0494,
-      "baseline_drift_pct": 0.01,
-      "candidate_drift_pct": 0.01
+      "candidate_gm_ms": 0.1673,
+      "speedup": 1.1171,
+      "baseline_drift_pct": 0.0,
+      "candidate_drift_pct": 0.04
     },
     "cuda_kernel_launches_per_step": 14,
-    "profiled_cuda_us": 190.3,
+    "profiled_cuda_us": 175.1,
     "top_kernels": [
       {
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 22.9,
+        "count": 1
+      },
+      {
         "key": "(anonymous namespace)::k_edge_bwd_v18(float const*, float const*, int co",
-        "us": 23.6,
+        "us": 20.6,
         "count": 1
       },
       {
@@ -155,38 +160,23 @@
         "count": 1
       },
       {
-        "key": "(anonymous namespace)::k_pair_film_fwd_and_zero_v18(float const*, long c",
-        "us": 18.3,
-        "count": 1
-      },
-      {
-        "key": "void (anonymous namespace)::k_ro_fit_fwd_v18<2>(float const*, float cons",
-        "us": 15.4,
-        "count": 1
-      },
-      {
-        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
-        "us": 15.0,
-        "count": 1
-      },
-      {
-        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
-        "us": 14.8,
+        "key": "void (anonymous namespace)::k_ro_fit_fwd_v18<1>(float const*, float cons",
+        "us": 14.9,
         "count": 1
       },
       {
         "key": "(anonymous namespace)::k_edge_fwd_v18(float const*, float const*, float ",
-        "us": 14.7,
+        "us": 14.8,
         "count": 1
       },
       {
-        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<2>(float const*, float ",
-        "us": 12.9,
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<1>(float const*, float ",
+        "us": 12.6,
         "count": 1
       },
       {
         "key": "(anonymous namespace)::k_pair_film_bwd_v17(float const*, float const*, f",
-        "us": 12.3,
+        "us": 12.2,
         "count": 1
       },
       {
@@ -195,8 +185,18 @@
         "count": 1
       },
       {
+        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
+        "us": 10.5,
+        "count": 1
+      },
+      {
         "key": "(anonymous namespace)::k_edge_force_fwd_v18(float const*, float const*, ",
-        "us": 9.8,
+        "us": 9.7,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_pair_film_fwd_and_zero_v18(float const*, long c",
+        "us": 3.2,
         "count": 1
       },
       {
@@ -218,54 +218,54 @@
     "edges_per_frame": 2254,
     "parity": {
       "dE_max": 4.57763671875e-05,
-      "dF_max": 1.1324882507324219e-05,
-      "dLoss_rel": 7.354728483649888e-08,
-      "max_param_grad_rel_err": 0.00048816167573716997,
+      "dF_max": 1.4036893844604492e-05,
+      "dLoss_rel": 1.5813799588404449e-06,
+      "max_param_grad_rel_err": 0.001426671473972498,
       "passed_parity": true,
-      "conv_200step_v0_loss": 6.369876,
-      "conv_200step_v18_loss": 6.36987,
-      "conv_200step_ratio": 0.999999
+      "conv_200step_v0_loss": 6.208058,
+      "conv_200step_v18_loss": 6.208067,
+      "conv_200step_ratio": 1.000001
     },
     "v0_vs_v18_supergraph4": {
-      "baseline_gm_ms": 26.5032,
-      "candidate_gm_ms": 0.3328,
-      "speedup": 79.643,
-      "baseline_drift_pct": 0.38,
-      "candidate_drift_pct": 0.13
+      "baseline_gm_ms": 25.3539,
+      "candidate_gm_ms": 0.3285,
+      "speedup": 77.1926,
+      "baseline_drift_pct": 0.22,
+      "candidate_drift_pct": 0.05
     },
     "v17_vs_v18_supergraph4": {
-      "baseline_gm_ms": 0.301,
-      "candidate_gm_ms": 0.3328,
-      "speedup": 0.9046,
-      "baseline_drift_pct": 0.04,
-      "candidate_drift_pct": 0.03
+      "baseline_gm_ms": 0.3013,
+      "candidate_gm_ms": 0.3284,
+      "speedup": 0.9175,
+      "baseline_drift_pct": 0.01,
+      "candidate_drift_pct": 0.07
     },
     "cuda_kernel_launches_per_step": 14,
-    "profiled_cuda_us": 391.9,
+    "profiled_cuda_us": 339.2,
     "top_kernels": [
       {
-        "key": "(anonymous namespace)::k_edge_bwd_v18(float const*, float const*, int co",
-        "us": 74.1,
-        "count": 1
-      },
-      {
-        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
-        "us": 69.3,
+        "key": "(anonymous namespace)::k_edge_bwd_v17(float const*, float const*, float ",
+        "us": 66.8,
         "count": 1
       },
       {
         "key": "(anonymous namespace)::k_force_bwd_adj_v18(float const*, float const*, f",
-        "us": 62.8,
+        "us": 62.6,
         "count": 1
       },
       {
-        "key": "(anonymous namespace)::k_force_bwd_rad_v18(float const*, float const*, f",
-        "us": 39.4,
+        "key": "(anonymous namespace)::k_force_bwd_rad_v17(float const*, float const*, f",
+        "us": 46.3,
         "count": 1
       },
       {
-        "key": "(anonymous namespace)::k_edge_fwd_v18(float const*, float const*, float ",
-        "us": 25.9,
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 26.0,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
+        "us": 25.6,
         "count": 1
       },
       {
@@ -274,23 +274,18 @@
         "count": 1
       },
       {
+        "key": "(anonymous namespace)::k_edge_fwd_v17(float const*, float const*, float ",
+        "us": 21.9,
+        "count": 1
+      },
+      {
         "key": "void (anonymous namespace)::k_fit_double_bwd_v15<4>(float const*, float ",
         "us": 19.3,
         "count": 1
       },
       {
-        "key": "(anonymous namespace)::k_edge_force_fwd_v18(float const*, float const*, ",
-        "us": 18.2,
-        "count": 1
-      },
-      {
-        "key": "(anonymous namespace)::k_pair_film_fwd_and_zero_v18(float const*, long c",
-        "us": 17.9,
-        "count": 1
-      },
-      {
-        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
-        "us": 15.0,
+        "key": "(anonymous namespace)::k_edge_force_fwd_v17(float const*, float const*, ",
+        "us": 17.4,
         "count": 1
       },
       {
@@ -304,13 +299,18 @@
         "count": 1
       },
       {
+        "key": "(anonymous namespace)::k_pair_film_fwd_and_zero_v18(float const*, long c",
+        "us": 3.3,
+        "count": 1
+      },
+      {
         "key": "(anonymous namespace)::k_adam_fused17_direct_v15((anonymous namespace)::",
         "us": 2.2,
         "count": 1
       },
       {
         "key": "(anonymous namespace)::k_loss_and_grad_v18(float const*, float const*, l",
-        "us": 1.9,
+        "us": 1.8,
         "count": 1
       }
     ]
@@ -318,10 +318,10 @@
   "pbesol_5k_e2e_ft": {
     "steps": 5000,
     "setup_s": 0.0038,
-    "steady_5000_s": 1.197,
-    "total_wall_incl_setup_s": 1.201,
-    "steady_ms_per_step": 0.2394,
-    "speedup_total_vs_v12_68p7s": 57.21,
+    "steady_5000_s": 1.139,
+    "total_wall_incl_setup_s": 1.143,
+    "steady_ms_per_step": 0.2278,
+    "speedup_total_vs_v12_68p7s": 60.11,
     "zero_shot_test": {
       "e_rmse_mev_per_atom": 20.76,
       "e_rmse_shifted_mev_per_atom": 6.206,

@@ -22,17 +22,20 @@
       <button class="nav-btn" data-nav="evolution">Evolution</button>
     </nav>
 
-    <div class="mode-seg" role="group" aria-label="Operating Mode">
-      <button class="mode-btn active" data-mode="live">Live</button>
-      <button class="mode-btn" data-mode="replay">Replay</button>
-      <button class="mode-btn" data-mode="compare">Compare</button>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
+      <button class="btn-primary" id="guidedDemoBtn" style="padding:6px 12px;font-size:12px;border-radius:999px;background:var(--emerald);white-space:nowrap;flex-shrink:0;">&#9654; Guided Demo</button>
+      <div class="mode-seg" role="group" aria-label="Operating Mode" style="flex-shrink:0;">
+        <button class="mode-btn active" data-mode="live">Live</button>
+        <button class="mode-btn" data-mode="replay">Replay</button>
+        <button class="mode-btn" data-mode="compare">Compare</button>
+      </div>
     </div>
   </header>
 
   <main class="container">
     <!-- Dynamic Mode Status Strip -->
     <div class="mode-banner" id="modeBanner">
-      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Dual-Swarm Mode</strong> &middot; <span id="modeDesc"><strong>Swarm B Protagonist</strong> (33.48 ns Verified Real MD &middot; 4 Material Classes &middot; 12 Elements &middot; 4 AutoSkills &middot; 0 Recompiles) powered by <strong>Swarm A</strong> (RTX PRO 6000 11,095 ns/day &middot; 133.1&times; Train &middot; Ascend 910C/910B4 CANN 9.0.0 &middot; MTT S5000 141.49&times;).</span></div>
+      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Dual-Swarm Mode</strong> &middot; <span id="modeDesc"><strong>Swarm B Protagonist</strong> (47.17 ns Verified Real MD &middot; 5 Material Classes incl. Beyond-Li Na&#8314; NASICON &middot; 15 Elements &middot; 5 AutoSkills &middot; 0 Recompiles) powered by <strong>Swarm A</strong> (RTX PRO 6000 11,095 ns/day &middot; 136.7&times; Train &middot; 1.143 s 5k FT &middot; Ascend 910C/910B4 CANN 9.0.0 NVE &middot; MTT S5000 141.49&times;).</span></div>
       <div class="mono" id="modeTelemetry">Loading evidence bundle...</div>
     </div>
 
@@ -45,7 +48,7 @@
           <div class="eyebrow">Hackbridge &times; neXus 2027 &middot; Track 03 AI for Science</div>
           <h1 class="hero-title">Autonomous<br />material discovery.</h1>
           <p class="subtitle">
-            <strong>Swarm B (Material Science Protagonist)</strong> autonomously formulates hypotheses, discovers superionic electrolytes &amp; alloys across <strong>4 crystal/liquid classes (33.48 ns real MD)</strong>, self-corrects via an immutable <strong>6-Criterion Physics Rubric</strong>, and distills reusable <strong>AutoSkills</strong> &mdash; powered underneath by <strong>Swarm A's</strong> cross-chip AI Infra foundation (<code>11,095 ns/day</code> Blackwell &middot; <code>133.1&times;</code> Train &middot; <code>Ascend 910C/910B4</code> &middot; <code>S5000 141.49&times;</code>).
+            <strong>Swarm B (Material Science Protagonist)</strong> autonomously formulates hypotheses, discovers superionic Li&#8314;/Na&#8314; electrolytes &amp; alloys across <strong>5 crystal/liquid classes (47.17 ns real MD, 15 elements)</strong>, self-corrects via an immutable <strong>6-Criterion Physics Rubric</strong>, and distills reusable <strong>AutoSkills</strong> &mdash; powered underneath by <strong>Swarm A's</strong> cross-chip AI Infra foundation (<code>11,095 ns/day</code> Blackwell &middot; <code>136.7&times;</code> Train &middot; <code>1.143 s</code> 5k FT &middot; <code>Ascend 910C/910B4</code> &middot; <code>S5000 141.49&times;</code>).
           </p>
 
           <form class="prompt-bar" id="homePromptForm">
@@ -90,15 +93,16 @@
         <div class="card" style="border-color:rgba(13,148,136,0.35);">
           <div class="row-between">
             <span class="badge badge-emerald">Swarm B &middot; Material Science Protagonist</span>
-            <span class="mono muted">33.48 ns Real MD &middot; 4 Material Classes &middot; 4 AutoSkills</span>
+            <span class="mono muted">47.17 ns Real MD &middot; 5 Material Classes &middot; 5 AutoSkills</span>
           </div>
-          <h3 class="card-title" style="margin-top:12px;">Autonomous Self-Correcting Atomic Discovery</h3>
+          <h3 class="card-title" style="margin-top:12px;">Autonomous Self-Correcting Atomic Discovery (Li&#8314; &amp; Beyond-Lithium Na&#8314;)</h3>
           <p class="muted" style="line-height:1.55;">
-            Discovers across <strong>4 distinct material classes &amp; 12 elements</strong> (<code>Li,P,S,Cl,Br,I,Ge,La,Zr,O,Ag,Pd</code>) with <strong>0 kernel recompilations</strong>:
-            (1) <strong>Argyrodite Sulfides</strong> (<code>16.32 ns</code> 300 K diffusive vs 250 K winter lock-in, 7-phase Cl/Br/I volcano, <code>Li&#8325;.&#8325;PS&#8324;.&#8325;Cl&#8321;.&#8325;</code> <code>1,106 mS/cm</code>),
+            Discovers across <strong>5 distinct material classes &amp; 15 elements</strong> (<code>Li,Na,P,Si,S,O,Cl,Br,I,Ge,La,Zr,Ta,Ag,Pd</code>) with <strong>0 kernel recompilations</strong>:
+            (1) <strong>Argyrodite Sulfides</strong> (<code>16.32 ns</code> 300 K diffusive vs 250 K winter lock-in, 7-phase volcano, <code>Li&#8325;.&#8325;PS&#8324;.&#8325;Cl&#8321;.&#8325;</code> <code>1,106 mS/cm</code>),
             (2) <strong>Tetragonal LGPS</strong> (1D <em>c</em>-axis <code>D_z/D_xy = 2.49&ndash;3.24&times;</code>),
-            (3) <strong>Cubic Oxide Garnet LLZO</strong> (PhysicsRubric rejected R1 <code>R&sup2;=0.685</code> &rarr; autonomous R2 <code>5.40 ns</code> <code>E_a=0.249 eV, R&sup2;=0.9955, FW_MSD=0.18 &Aring;&sup2; @ 1000 K</code>), and
-            (4) <strong>Liquid AgPd Alloys</strong> (3,500 K melt-quench).
+            (3) <strong>Cubic Oxide Garnet LLZO &rarr; Autonomous Ta-LLZTO</strong> (Rubric R1&rarr;R2 <code>R&sup2;=0.9955</code>; autonomous <code>Ta&#8309;&#8314;</code> volcano winner <code>Li&#8326;.&#8322;&#8325;La&#8323;Zr&#8321;.&#8322;&#8325;Ta&#8320;.&#8327;&#8325;O&#8321;&#8322;</code> <strong><code>+43.8% &sigma;</code></strong>, <code>E_a=0.234 eV</code>, <code>450 mS/cm @ 1000 K</code>),
+            (4) <strong>Beyond-Lithium Sodium-Ion NASICON <code>Na&#8323;Zr&#8322;Si&#8322;PO&#8321;&#8322;</code></strong> (<code>E_a(Na&#8314;)=0.181 eV, R&sup2;=0.9818, FW=0.24 &Aring;&sup2;</code>, 6/6 PASS), and
+            (5) <strong>Liquid AgPd Alloys</strong> (3,500 K melt-quench).
           </p>
           <div class="pill-row" style="margin-top:14px;">
             <button class="btn-primary" data-nav="research">Open Swarm B Live Walkthrough &rarr;</button>
@@ -113,9 +117,9 @@
           </div>
           <h3 class="card-title" style="margin-top:12px;">Weight-Agnostic Compute Multiplier Across 4 Live Chips</h3>
           <p class="muted" style="line-height:1.55;">
-            Unlocks nanosecond Swarm B campaigns via <strong>36 EvoKernel KB principles</strong> &amp; <strong>68 MAP-Elites</strong> across <strong>4 live accelerator SKUs</strong>:
-            <strong>NVIDIA RTX PRO 6000</strong> (<code>CUDA v14_batch_md</code> <strong><code>11,095 ns/day</code> = <code>9,336&times;</code> LAMMPS</strong>; <code>CUDA v18_train</code> <strong><code>133.1&times;</code></strong> 14-kernel 0-memset, <strong><code>1.20 s</code></strong> real 5k PBEsol FT),
-            <strong>Huawei Ascend 910C &amp; 910B4 CANN 9.0.0</strong> (<code>v8_AscendC</code> 913&rarr;2 kernels, pure-ACL zero-<code>torch_npu</code>), and
+            Unlocks nanosecond Swarm B campaigns via <strong>37 EvoKernel KB principles</strong> &amp; <strong>72 MAP-Elites</strong> across <strong>4 live accelerator SKUs</strong>:
+            <strong>NVIDIA RTX PRO 6000</strong> (<code>CUDA v14_batch_md</code> <strong><code>11,095 ns/day</code> = <code>9,336&times;</code> LAMMPS</strong>; <code>CUDA v18.1_train</code> <strong><code>136.7&times;</code></strong> B8 / <strong><code>133.8&times;</code></strong> A08 14-kernel 0-memset, <strong><code>1.143 s</code></strong> real 5k PBEsol FT),
+            <strong>Huawei Ascend 910C &amp; 910B4 CANN 9.0.0</strong> (<code>v8_AscendC</code> 913&rarr;2 kernels, pure-ACL zero-<code>torch_npu</code> 4-scale + 1,000-step NVE <code>1.49e-7</code>), and
             <strong>MTT S5000</strong> (<code>141.49&times;</code> cloud) &mdash; all weight-agnostic (<code>R &asymp; 1.0002</code>).
           </p>
           <div style="margin-top:14px;">
@@ -140,10 +144,11 @@
       <div class="grid-2">
         <div class="card stack">
           <div>
-            <h3 class="card-title">1. Choose Material System (4 Verified Classes &middot; 12 Elements &middot; 0 Recompiles)</h3>
+            <h3 class="card-title">1. Choose Material System (5 Verified Classes &middot; 15 Elements &middot; Beyond Lithium &middot; 0 Recompiles)</h3>
             <div class="pill-row" id="cfgMaterial">
               <button class="btn-secondary active" data-val="li6ps5cl">Li&#8326;PS&#8325;Cl Sulfide Argyrodite (Class #1)</button>
-              <button class="btn-secondary" data-val="llzo">Cubic Oxide Garnet LLZO Li&#8327;La&#8323;Zr&#8322;O&#8321;&#8322; (Class #4)</button>
+              <button class="btn-secondary" data-val="llzo">Cubic Oxide Garnet LLZO / Ta-LLZTO (Class #4)</button>
+              <button class="btn-secondary" data-val="nasicon">Sodium-Ion NASICON Na&#8323;Zr&#8322;Si&#8322;PO&#8321;&#8322; (Class #5 &middot; Na&#8314;)</button>
               <button class="btn-secondary" data-val="lgps">Tetragonal LGPS Li&#8321;&#8320;GeP&#8322;S&#8321;&#8322; (Class #3)</button>
               <button class="btn-secondary" data-val="agpd">Liquid AgPd Alloy A08 (Class #2)</button>
             </div>
@@ -152,7 +157,7 @@
           <div>
             <h3 class="card-title">2. Target Accelerator Fleet</h3>
             <div class="pill-row" id="cfgHardware">
-              <button class="btn-secondary active" data-val="nvidia_cuda">NVIDIA RTX PRO 6000 (11,095 ns/day &middot; 133.1&times; Trn)</button>
+              <button class="btn-secondary active" data-val="nvidia_cuda">NVIDIA RTX PRO 6000 (11,095 ns/day &middot; 136.7&times; Trn)</button>
               <button class="btn-secondary" data-val="ascend_910">Huawei Ascend 910C/910B4 (28.7&times; &middot; CANN 9.0.0)</button>
               <button class="btn-secondary" data-val="mtt_s5000">Moore Threads MTT S5000 (141.49&times; Cloud)</button>
             </div>
@@ -188,14 +193,14 @@
         <div id="e2eWalkthroughBox"></div>
       </div>
 
-      <!-- 4-CLASS CROSS-MATERIAL DESIGN MATRIX (SWARM B DISCOVERY ATLAS) -->
+      <!-- 5-CLASS CROSS-MATERIAL DESIGN MATRIX (SWARM B DISCOVERY ATLAS) -->
       <div class="card" style="margin-top:20px;">
         <div class="row-between" style="margin-bottom:14px;">
           <div>
-            <div class="eyebrow">Swarm B Cross-Material Discovery Atlas &middot; 33.48 ns Real MD &middot; 0 Kernel Recompilations</div>
-            <h3 class="card-title">4-Class Electrolyte &amp; Metallic Alloy Structure&ndash;Property Matrix (Argyrodite vs LGPS 1D vs LLZO Oxide 3D vs AgPd)</h3>
+            <div class="eyebrow">Swarm B Cross-Material Discovery Atlas &middot; 47.17 ns Real MD &middot; 0 Kernel Recompilations</div>
+            <h3 class="card-title">5-Class Electrolyte &amp; Metallic Alloy Structure&ndash;Property Matrix (Argyrodite &middot; LGPS 1D &middot; LLZO/Ta-LLZTO &middot; NASICON Na&#8314; &middot; AgPd)</h3>
           </div>
-          <span class="badge badge-indigo mono">12 Elements &middot; 4 AutoSkills</span>
+          <span class="badge badge-indigo mono">15 Elements &middot; 5 AutoSkills</span>
         </div>
         <div style="overflow-x:auto;">
           <table class="data-table" id="fourClassMatrixTable"></table>
@@ -414,11 +419,12 @@
           <h2 class="section-title" id="labHeading">Why Do Solid-State Batteries Lose Range in Winter?</h2>
         </div>
         <div class="pill-row" style="margin-top:0;">
-          <button class="btn-secondary active" id="labBtnLi">Li&#8326;PS&#8325;Cl Battery (6-T)</button>
-          <button class="btn-secondary" id="labBtnPro6000">16.32 ns: 250 K vs 300 K (1 ns)</button>
+          <button class="btn-secondary active" id="labBtnLi">Li&#8326;PS&#8325;Cl (6-T)</button>
+          <button class="btn-secondary" id="labBtnPro6000">16.32 ns: 250 K vs 300 K</button>
+          <button class="btn-secondary" id="labBtnNasicon">Class #5 NASICON Na&#8314; &amp; Ta-LLZTO</button>
           <button class="btn-secondary" id="labBtnLLZO">Class #4 LLZO Oxide 3D</button>
-          <button class="btn-secondary" id="labBtnLGPS">Class #3 LGPS 1D &amp; Vacancy</button>
-          <button class="btn-secondary" id="labBtnAgPd">Class #2 Liquid AgPd</button>
+          <button class="btn-secondary" id="labBtnLGPS">Class #3 LGPS 1D</button>
+          <button class="btn-secondary" id="labBtnAgPd">Class #2 AgPd</button>
         </div>
       </div>
 
@@ -565,6 +571,18 @@
           <span class="badge badge-emerald mono" id="pro6000LlzoBadge">23.17 ns &middot; 6/6 Rubric PASS</span>
         </div>
         <div id="pro6000LlzoBox"></div>
+      </div>
+
+      <!-- Wave 5 Beyond-Lithium NASICON Na+ & Autonomous Ta-LLZTO Dopant Optimization Card -->
+      <div class="card" style="margin-top:20px;border-color:rgba(88,86,214,0.32);" id="pro6000Wave5Card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div class="eyebrow">Wave 5 Swarm B Frontier &middot; Beyond Lithium (Na&#8314;) &amp; Autonomous Aliovalent Ta&#8309;&#8314; Dopant Discovery</div>
+            <h3 class="card-title">Autonomous Ta-LLZTO Dopant Volcano (Li<sub>7&minus;x</sub>La<sub>3</sub>Zr<sub>2&minus;x</sub>Ta<sub>x</sub>O<sub>12</sub>) &amp; Class #5 Sodium-Ion NASICON (Na<sub>3</sub>Zr<sub>2</sub>Si<sub>2</sub>PO<sub>12</sub>)</h3>
+          </div>
+          <span class="badge badge-indigo mono" id="pro6000Wave5Badge">14.10 ns &middot; 15 Elems &middot; 0 Recompile</span>
+        </div>
+        <div id="pro6000Wave5Box"></div>
       </div>
     </section>
 
@@ -715,6 +733,24 @@
       </div>
     </section>
   </main>
+
+  <!-- Floating 5-Act Guided Stage Demo Storyboard Dock -->
+  <aside class="demo-dock" id="guidedDemoDock" aria-label="Guided Stage Demo Storyboard">
+    <div class="row-between">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="badge badge-emerald mono" id="demoActBadge" style="background:rgba(13,148,136,0.25);color:#5eead4;">ACT 1 / 5</span>
+        <strong id="demoActTitle" style="font-size:13.5px;">Swarm B Protagonist Overview</strong>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="demo-dock-btn" id="demoPrevBtn">&larr; Prev</button>
+        <button class="demo-dock-btn primary" id="demoAutoBtn">Auto-Play (10s)</button>
+        <button class="demo-dock-btn" id="demoNextBtn">Next &rarr;</button>
+        <button class="demo-dock-btn" id="demoCloseBtn" aria-label="Close Guided Demo">&times;</button>
+      </div>
+    </div>
+    <div id="demoActCaption" style="font-size:12.5px;line-height:1.45;color:rgba(245,245,247,0.86);"></div>
+    <div class="demo-progress-bar"><div class="demo-progress-fill" id="demoProgressFill" style="width:20%;"></div></div>
+  </aside>
 
   <script type="module" src="/app.js"></script>
 </body>

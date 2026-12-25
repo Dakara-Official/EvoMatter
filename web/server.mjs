@@ -99,10 +99,12 @@ function buildBundle() {
     nvidia_roomtemp_volcano: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_roomtemp_3ns_volcano.json')),
     nvidia_material_class3_lgps: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_material_class3_lgps_he.json')),
     nvidia_llzo_16ns: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_llzo_and_16ns_batched.json')),
+    nvidia_wave5_llzto_nasicon: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_wave5_llzto_nasicon.json')),
     e2e_dual_swarm_demo: readJsonSafe(path.join(EVIDENCE_DIR, 'e2e_dual_swarm_demo_trace_pro6000.json')),
     nvidia_closed_loop: readJsonSafe(path.join(EVIDENCE_DIR, 'closed_loop_demand_rsi_pro6000.json')),
     ascend_910b4_cann9: readJsonSafe(path.join(EVIDENCE_DIR, 'ascend_910b4_cann9_live_verify.json')),
     ascend_910b4_v8: readJsonSafe(path.join(EVIDENCE_DIR, 'ascend_910b4_v8_live_bench.json')),
+    ascend_910b4_nve: readJsonSafe(path.join(EVIDENCE_DIR, 'ascend_910b4_v8_live_nve_md.json')),
     hmz_live_nvidia: readJsonSafe(path.join(EVIDENCE_DIR, 'hmz_live_dual_swarm_nvidia_pro6000.json')),
     hmz_live_ascend: readJsonSafe(path.join(EVIDENCE_DIR, 'hmz_live_dual_swarm_ascend_910c.json')),
     nvidia_status: nvidiaData
@@ -145,31 +147,55 @@ function readBody(req) {
 
 function buildResearchPlan(body) {
   const prompt = String(body.prompt || '').toLowerCase();
-  const isLlzo = body.material === 'llzo' || prompt.includes('llzo') || prompt.includes('garnet') || prompt.includes('oxide') || prompt.includes('la3zr2');
-  const isLgps = !isLlzo && (body.material === 'lgps' || prompt.includes('lgps') || prompt.includes('li10ge') || prompt.includes('anisotrop'));
-  const isAgPd = !isLlzo && !isLgps && (body.material === 'agpd' || prompt.includes('agpd') || prompt.includes('alloy') || prompt.includes('合金'));
+  const isNasicon = body.material === 'nasicon' || prompt.includes('nasicon') || prompt.includes('sodium') || prompt.includes('na3zr2') || prompt.includes('na+');
+  const isLlzo = !isNasicon && (body.material === 'llzo' || prompt.includes('llzo') || prompt.includes('llzto') || prompt.includes('garnet') || prompt.includes('oxide') || prompt.includes('la3zr2'));
+  const isLgps = !isNasicon && !isLlzo && (body.material === 'lgps' || prompt.includes('lgps') || prompt.includes('li10ge') || prompt.includes('anisotrop'));
+  const isAgPd = !isNasicon && !isLlzo && !isLgps && (body.material === 'agpd' || prompt.includes('agpd') || prompt.includes('alloy') || prompt.includes('合金'));
   const kb = readJsonSafe(path.join(KB_DIR, 'evokernel_kb_v1.json')) || { entries: [] };
   const obsGraph = readJsonSafe(path.join(KB_DIR, 'science_memory', 'observation_graph.json')) || { observations: [], edges: [] };
   const sciRes = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_science_results.json')) || {};
   const sbV2 = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_v2_evoscientist_campaign.json')) || {};
   const lgpsRes = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_material_class3_lgps_he.json')) || {};
   const llzoRes = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_llzo_and_16ns_batched.json')) || {};
+  const w5Res = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_wave5_llzto_nasicon.json')) || {};
   const demandQ = readJsonlSafe(path.join(EVIDENCE_DIR, 'compute_demand_queue.jsonl'));
   const positives = (kb.entries || []).filter((e) => e.transfer_tier !== 'NEGATIVE_KILL').slice(0, 5);
   const kills = (kb.entries || []).filter((e) => e.transfer_tier === 'NEGATIVE_KILL');
-  const domainKey = isLlzo ? 'LLZO' : (isLgps ? 'LGPS' : (isAgPd ? 'AgPd' : 'Li6PS5Cl'));
+  const domainKey = isNasicon ? 'nasicon' : (isLlzo ? 'llzo' : (isLgps ? 'lgps' : (isAgPd ? 'agpd' : 'li6ps5cl')));
   const relevantObs = (obsGraph.observations || [])
-    .filter((o) => JSON.stringify(o).toLowerCase().includes(domainKey.toLowerCase()))
+    .filter((o) => `${o.obs_id || ''} ${o.material_system || ''} ${o.title || ''} ${(o.tags || []).join(' ')}`.toLowerCase().includes(domainKey))
     .map((o) => ({ id: o.obs_id || o.id, title: o.title, kind: o.memory_type || o.kind, summary: o.summary }));
   const retention = sbV2.weight_agnostic_decoupling_proof || {};
 
   const hw = body.hardware || 'nvidia_cuda';
   const engineLabel =
     hw === 'nvidia_cuda'
-      ? 'CUDA v14_batch_md (11,095 ns/day · 9,336× LAMMPS) + CUDA v18_train (133.1× · 14k · 1.20s 5k FT)'
+      ? 'CUDA v14_batch_md (11,095 ns/day · 9,336× LAMMPS) + CUDA v18.1_train (136.7× · 14k · 1.14s 5k FT)'
       : hw === 'mtt_s5000'
       ? 'MTT S5000 v19 Native MUSA (141.49× Cloud · Train 612.1× · Infer 32.71×)'
-      : 'Huawei Ascend 910C/910B4 v8_AscendC (28.71× · 913→2k · CANN 9.0.0 Pure-ACL 4-Scale Verified)';
+      : 'Huawei Ascend 910C/910B4 v8_AscendC (28.71× · 913→2k · CANN 9.0.0 Pure-ACL 4-Scale + NVE Verified)';
+
+  if (isNasicon) {
+    const m = w5Res.study_m_material_class5_nasicon_sodium || {};
+    return {
+      source: 'live_evomatter_memory_and_evidence',
+      scenario: 'nasicon_sodium_electrolyte',
+      title: 'Material Class #5 (Beyond Lithium!): Sodium-Ion NASICON Na₃Zr₂Si₂PO₁₂ (R-3c · Zero-Shot Na/Si)',
+      hypothesis: relevantObs[0]?.summary || 'Universal 118-element DPA4C generalizes beyond Lithium to Sodium-ion (Na+) solid-state electrolytes on exact R-3c NASICON (480 atoms, 0 recompilations), resolving 3D Na+ percolation across rigid ZrO6/(Si,P)O4 covalent frameworks.',
+      protocol: {
+        engine: `${engineLabel} · DecoupledEngineRegistry(chip=${hw}, N=480, T_act=5, 0 recompiles on Na/Si/Zr/P/O)`,
+        convergence_gate: `6/6 PhysicsRubric · 4×10 ps NVE ${(m.nve_audit_4x10ps_700K_ev_per_atom_per_ps ?? 2e-6).toExponential(2)} eV/at/ps · R=20 Batched 5.40 ns (600–1,000 K) · E_a(Na+)=${m.arrhenius_3d?.ea_ev ?? '--'} eV (R²=${m.arrhenius_3d?.r2 ?? '--'})`,
+        engine_registry_contract: `DecoupledEngineRegistry(chip=${hw}, domain=infer_batch, natoms=480, t_act=5)`,
+        space_group: m.crystal_metadata?.space_group || 'R-3c (No. 167 -> Exact Orthorhombic C-cell)',
+        retention_r_proven: '0 kernel recompilations across unseen Na (Z=11) & Si (Z=14)',
+      },
+      observation_graph_retrieved: relevantObs,
+      evokernel_kb_retrieved: positives.map((e) => ({ id: e.id, title: e.title, q_refine: e.q_refine ?? 0.85, tier: e.transfer_tier })),
+      kill_guards_active: kills.map((k) => ({ id: k.id, title: k.title })),
+      pending_compute_demand_signals: demandQ.length,
+      hardware_target: hw,
+    };
+  }
 
   if (isLlzo) {
     const g = llzoRes.study_i_material_class4_llzo_garnet || {};
@@ -297,10 +323,12 @@ function runLiveIntegrityAudit() {
     'swarm_b_pro6000_roomtemp_3ns_volcano.json',
     'swarm_b_pro6000_material_class3_lgps_he.json',
     'swarm_b_pro6000_llzo_and_16ns_batched.json',
+    'swarm_b_pro6000_wave5_llzto_nasicon.json',
     'e2e_dual_swarm_demo_trace_pro6000.json',
     'closed_loop_demand_rsi_pro6000.json',
     'ascend_910b4_cann9_live_verify.json',
     'ascend_910b4_v8_live_bench.json',
+    'ascend_910b4_v8_live_nve_md.json',
     'hmz_live_dual_swarm_nvidia_pro6000.json',
     'qd_archive.json',
     'l3_meta_ledger.json',
@@ -346,10 +374,12 @@ function runLiveIntegrityAudit() {
   const nvVolc = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_roomtemp_3ns_volcano.json'));
   const nvLgps = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_material_class3_lgps_he.json'));
   const nvLlzo = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_llzo_and_16ns_batched.json'));
+  const nvW5 = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_wave5_llzto_nasicon.json'));
   const e2eDemo = readJsonSafe(path.join(EVIDENCE_DIR, 'e2e_dual_swarm_demo_trace_pro6000.json'));
   const nvLoop = readJsonSafe(path.join(EVIDENCE_DIR, 'closed_loop_demand_rsi_pro6000.json'));
   const asc910b4 = readJsonSafe(path.join(EVIDENCE_DIR, 'ascend_910b4_cann9_live_verify.json'));
   const asc910b4v8 = readJsonSafe(path.join(EVIDENCE_DIR, 'ascend_910b4_v8_live_bench.json'));
+  const asc910b4nve = readJsonSafe(path.join(EVIDENCE_DIR, 'ascend_910b4_v8_live_nve_md.json'));
   const nvHmz = readJsonSafe(path.join(EVIDENCE_DIR, 'hmz_live_dual_swarm_nvidia_pro6000.json'));
   const nvV9Keys = ['a08s_256', 'li6ps5cl_416', 'odd_n13_gate4', 'li6ps5cl_1664'];
   const nvV9Ok = Boolean(
@@ -511,7 +541,7 @@ function runLiveIntegrityAudit() {
         : 'pending',
     },
     {
-      name: 'CUDA v18_train 14-Kernel Zero-Memset Native Training (133.1× · 1.201 s 5k FT)',
+      name: 'CUDA v18.1_train 14-Kernel Zero-Memset Native Training (136.7× · 1.143 s 5k FT)',
       passed: Boolean(nv18Trn?.train_a08_b16?.parity?.passed_parity && nv18Trn?.train_li6ps5cl_b8?.parity?.passed_parity),
       detail: nv18Trn
         ? `Li6PS5Cl B=8 ${nv18Trn.train_li6ps5cl_b8?.v0_vs_v18_supergraph4?.speedup?.toFixed(2)}x (${nv18Trn.train_li6ps5cl_b8?.v17_vs_v18_supergraph4?.candidate_gm_ms}ms, 14k) · A08 ${nv18Trn.train_a08_b16?.v0_vs_v18_supergraph4?.speedup?.toFixed(2)}x · 5k PBEsol FT=${nv18Trn.pbesol_5k_e2e_ft?.total_wall_incl_setup_s}s`
@@ -536,6 +566,21 @@ function runLiveIntegrityAudit() {
         ? `3/3 live stages in ${nvHmz.total_elapsed_s}s · Swarm B R=${e2eDemo.weight_agnostic_retention_r} (0 recompile) · 990ps 3-class live discovery · Anti-Hallucination trap CAUGHT`
         : 'pending',
     },
+    {
+      name: 'Live Huawei Ascend 910B4 CANN 9.0.0 Pure-ACL 1,000-Step NVE MD (Zero torch_npu)',
+      passed: Boolean(asc910b4nve?.all_passed),
+      detail: asc910b4nve
+        ? `2/2 NVE PASS · A08-S drift=${asc910b4nve.nve_runs?.[0]?.nve_drift_ev_per_atom_per_ps?.toExponential(2)} · Li416 drift=${asc910b4nve.nve_runs?.[1]?.nve_drift_ev_per_atom_per_ps?.toExponential(2)} eV/at/ps (dw=0)`
+        : 'pending',
+    },
+    ...(nvW5 ? [{
+      name: 'Wave 5 Beyond-Lithium Discovery: Autonomous LLZTO Ta-Doping & Class #5 NASICON Na+',
+      passed: Boolean(
+        nvW5.study_l_autonomous_llzto_ta_doping?.round2_winner_arrhenius?.physics_rubric?.passed &&
+          nvW5.study_m_material_class5_nasicon_sodium?.physics_rubric?.passed
+      ),
+      detail: `${nvW5.total_real_md_ns}ns Wave-5 MD · LLZTO ${nvW5.study_l_autonomous_llzto_ta_doping?.autonomous_winner_selection?.selected_formula} (${nvW5.study_l_autonomous_llzto_ta_doping?.autonomous_winner_selection?.sigma_gain_pct_at_800K > 0 ? '+' : ''}${nvW5.study_l_autonomous_llzto_ta_doping?.autonomous_winner_selection?.sigma_gain_pct_at_800K}% σ) · NASICON Na+ Ea=${nvW5.study_m_material_class5_nasicon_sodium?.arrhenius_3d?.ea_ev}eV (R²=${nvW5.study_m_material_class5_nasicon_sodium?.arrhenius_3d?.r2})`,
+    }] : []),
     {
       name: 'Immutable Judge SHA-256 Lock (src/evomatter/judge/six_gates.py)',
       passed: fs.existsSync(path.join(REPO_ROOT, 'src', 'evomatter', 'judge', 'six_gates.py')),

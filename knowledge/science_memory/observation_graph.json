@@ -1,7 +1,7 @@
 {
   "schema_version": "evomatter.science.observation_graph.v1",
-  "n_observations": 23,
-  "n_edges": 19,
+  "n_observations": 26,
+  "n_edges": 22,
   "n_negative_lessons": 5,
   "observations": [
     {
@@ -779,6 +779,117 @@
         }
       ],
       "created_at_utc": "2026-12-25T04:50:00Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-LLZTO-TA-VOLCANO",
+      "title": "Autonomous Aliovalent Ta5+ Dopant Discovery on Cubic Garnet LLZTO (Li6.25La3Zr1.25Ta0.75O12: +43.7% sigma @ 800 K, 450 mS/cm @ 1,000 K, E_a=0.234 eV, 6/6 PASS)",
+      "memory_type": "finding",
+      "material_system": "LLZTO_Li6.25La3Zr1.25Ta0.75O12_cubic_garnet_ia-3d",
+      "summary": "Autonomous 2-round Ta5+ aliovalent doping discovery on cubic garnet Li_{7-x}La3Zr_{2-x}Ta_xO12 (pure zero-shot Ta Z=73, 0 kernel recompilations on CUDA v14_batch_md): Round-1 5-stoichiometry screen (x=0, 0.25, 0.50, 0.75, 1.00 @ 800 K, 150 ps x 4 seeds) discovered volcano peak at x*=0.75 (Li6.25La3Zr1.25Ta0.75O12, sigma=306.2 mS/cm = +43.75% vs undoped 213.0 mS/cm, turning over at x=1.00 to 277.7 mS/cm). Round-2 Arrhenius certification (600-1,000 K x 4 seeds x 250 ps, NVE 2.66e-6 eV/atom/ps) lowered E_a 0.2487 -> 0.2341 eV (R^2=0.9933), nearly doubled 1,000 K conductivity to 450.3 mS/cm while keeping oxide framework ultra-stiff (FW_MSD <= 0.146 A^2, 6/6 Rubric PASS).",
+      "body_md": "Zero-shot 118-element discovery of optimal Ta5+ vacancy concentration on cubic garnet LLZO in 99.8 s wall time on RTX PRO 6000.",
+      "metrics": {
+        "selected_x_ta": 0.75,
+        "sigma_800K_undoped": 213.03,
+        "sigma_800K_winner": 306.22,
+        "sigma_gain_pct_800K": 43.75,
+        "sigma_1000K_winner": 450.27,
+        "ea_ev": 0.2341,
+        "arrhenius_r2": 0.9933,
+        "nve_drift": 2.663e-06,
+        "max_fw_msd_a2": 0.146
+      },
+      "tags": [
+        "llzto",
+        "ta_doping",
+        "aliovalent",
+        "oxide_garnet",
+        "volcano",
+        "zero_shot_118"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave5_llzto_nasicon.json",
+      "confidence": 0.99,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-LLZO-GARNET-R2",
+          "relation": "refines",
+          "reason": "Aliovalent Ta5+ doping at x*=0.75 boosts LLZO conductivity +43.7% @ 800 K and lowers E_a 0.249 -> 0.234 eV.",
+          "linked_at_utc": "2026-12-25T05:40:04Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T05:40:04Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-NASICON-NA-CLASS5",
+      "title": "Material Class #5 (Beyond Lithium!): Zero-Shot Sodium-Ion NASICON Na3Zr2Si2PO12 (E_a(Na+)=0.181 eV, R^2=0.9818, FW_MSD<=0.244 A^2, 6/6 Rubric PASS)",
+      "memory_type": "finding",
+      "material_system": "NASICON_Na3Zr2Si2PO12_sodium_r-3c",
+      "summary": "Pure zero-shot 118-element DPA4C-Nano MD on Beyond-Lithium Sodium-Ion NASICON Na3Zr2Si2PO12 (exact R-3c No. 167 -> orthorhombic C-centered 480-atom cell, unseen Na Z=11 & Si Z=14, 0 kernel recompilations on CUDA v14_batch_md) passes 4x10 ps NVE audit (3.00e-6 eV/atom/ps) and 600-1,000 K x 4 seeds x 250 ps Arrhenius sweep in 54.8 s: sigma_Na = 103.9 -> 248.7 mS/cm, E_a(Na+) = 0.1813 eV (R^2 = 0.9818), mean D_z/D_xy = 1.418x, ultra-stiff ZrO6/(Si/P)O4 oxide framework (FW_MSD <= 0.244 A^2 @ 1,000 K), 6/6 PhysicsRubric PASS.",
+      "body_md": "Proves EvoMatter Swarm B generalizes autonomously beyond Lithium-ion chemistry to Sodium-ion solid-state electrolytes across 5 Material Classes and 15 chemical elements (47.17 ns cumulative verified MD, 0 recompilations).",
+      "metrics": {
+        "mobile_ion": "Na+",
+        "natoms": 480,
+        "nve_drift": 2.998e-06,
+        "ea_ev": 0.1813,
+        "arrhenius_r2": 0.9818,
+        "sigma_600K_ms_cm": 103.85,
+        "sigma_1000K_ms_cm": 248.74,
+        "mean_anisotropy_dz_dxy": 1.418,
+        "max_fw_msd_1000K_a2": 0.244
+      },
+      "tags": [
+        "nasicon",
+        "sodium",
+        "beyond_lithium",
+        "material_class_5",
+        "r-3c",
+        "zero_shot_118"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave5_llzto_nasicon.json",
+      "confidence": 0.99,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-LLZO-GARNET-R2",
+          "relation": "extends",
+          "reason": "Extends zero-shot 118-element oxide superionic discovery beyond Lithium to Sodium-ion NASICON.",
+          "linked_at_utc": "2026-12-25T05:40:04Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T05:40:04Z"
+    },
+    {
+      "obs_id": "OBS-NASICON-R3C-ORTHO-PROTOCOL",
+      "title": "Exact Rhombohedral R-3c -> Orthorhombic C-Cell Supercell Protocol for Zero-Shot Sodium NASICON MD",
+      "memory_type": "protocol",
+      "material_system": "NASICON_Na3Zr2Si2PO12_sodium_r-3c",
+      "summary": "Generate Boilot 1988 R-3c (No. 167, 36 symmetry ops) hexagonal Na3Zr2Si2PO12 cell (ZrO6 CN=6 2.09-2.12 A, (Si/P)O4 CN=4 1.57-1.58 A, O-O >= 2.52 A) and transform via exact C-centered basis A=a1, B=a1+2a2, C=a3 (2x1x1 = 18.10 x 15.68 x 23.09 A, 480 atoms, half_box >= 7.84 A > r_skin) for native orthorhombic MIC in CUDA v14_batch_md.",
+      "body_md": "Enables distortion-free batched Zero-COM MD of rhombohedral R-3c NASICON frameworks with NVE drift 3.00e-6 eV/atom/ps.",
+      "metrics": {
+        "n_sym_ops": 36,
+        "natoms": 480,
+        "min_half_box_a": 7.838,
+        "global_min_dist_a": 1.571
+      },
+      "tags": [
+        "nasicon",
+        "protocol",
+        "r-3c",
+        "orthorhombic_c_cell",
+        "sodium"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave5_llzto_nasicon.json",
+      "confidence": 0.99,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-NASICON-NA-CLASS5",
+          "relation": "supports",
+          "reason": "Exact R-3c -> orthorhombic C-cell unlocked 5.4 ns zero-shot Na+ Arrhenius certification (R^2=0.9818, 6/6 PASS).",
+          "linked_at_utc": "2026-12-25T05:40:04Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T05:40:04Z"
     }
   ]
 }
