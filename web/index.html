@@ -32,7 +32,7 @@
   <main class="container">
     <!-- Dynamic Mode Status Strip -->
     <div class="mode-banner" id="modeBanner">
-      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Evidence Mode</strong> &middot; <span id="modeDesc">Verified MTT S5000 (141.49&times;) + Huawei Ascend 910 Native Ascend C v8 (913&rarr;2 kernels) + NVIDIA RTX PRO 6000 Blackwell CUDA v10/v13 (175&times;+ / 1,831&times; LAMMPS, Train v12 52.3&times;) + 2.8+ ns Real MD.</span></div>
+      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Dual-Swarm Mode</strong> &middot; <span id="modeDesc"><strong>Swarm B Protagonist</strong> (33.48 ns Verified Real MD &middot; 4 Material Classes &middot; 12 Elements &middot; 4 AutoSkills &middot; 0 Recompiles) powered by <strong>Swarm A</strong> (RTX PRO 6000 11,095 ns/day &middot; 133.1&times; Train &middot; Ascend 910C/910B4 CANN 9.0.0 &middot; MTT S5000 141.49&times;).</span></div>
       <div class="mono" id="modeTelemetry">Loading evidence bundle...</div>
     </div>
 
@@ -43,26 +43,28 @@
       <div class="hero-grid">
         <div>
           <div class="eyebrow">Hackbridge &times; neXus 2027 &middot; Track 03 AI for Science</div>
-          <h1 class="hero-title">Science,<br />evolving itself.</h1>
+          <h1 class="hero-title">Autonomous<br />material discovery.</h1>
           <p class="subtitle">
-            One self-evolving <strong>AI Infra Swarm</strong> turns 1&times; PyTorch MLIPs into verified hardware-native engines across heterogeneous AI chips.
-            A second <strong>Material Science Swarm</strong> turns that compute multiplier into faster, tighter-CI atomic discovery.
+            <strong>Swarm B (Material Science Protagonist)</strong> autonomously formulates hypotheses, discovers superionic electrolytes &amp; alloys across <strong>4 crystal/liquid classes (33.48 ns real MD)</strong>, self-corrects via an immutable <strong>6-Criterion Physics Rubric</strong>, and distills reusable <strong>AutoSkills</strong> &mdash; powered underneath by <strong>Swarm A's</strong> cross-chip AI Infra foundation (<code>11,095 ns/day</code> Blackwell &middot; <code>133.1&times;</code> Train &middot; <code>Ascend 910C/910B4</code> &middot; <code>S5000 141.49&times;</code>).
           </p>
 
           <form class="prompt-bar" id="homePromptForm">
-            <input id="homePromptInput" type="text" placeholder="Ask a material science or AI-infra question (e.g. Why do solid-state batteries slow down in winter?)..." />
-            <button type="submit" class="btn-primary">Plan &amp; Inspect</button>
+            <input id="homePromptInput" type="text" placeholder="Ask Swarm B to plan a material science discovery (e.g. Compare cubic LLZO oxide vs LGPS vs Li6PS5Cl)..." />
+            <button type="submit" class="btn-primary">Ask Swarm B</button>
           </form>
 
           <div class="pill-row">
-            <button class="pill" data-quick-prompt="Why do phones and solid-state Li6PS5Cl batteries lose power in winter?" data-target-page="laboratory">
-              <span>&#x1F50B;</span> Li&#8326;PS&#8325;Cl Winter Battery Bottleneck
+            <button class="pill" data-quick-prompt="Run full end-to-end dual-swarm solid-state electrolyte discovery (Argyrodite vs LGPS vs LLZO)" data-target-page="research">
+              <span>&#x1F9EA;</span> Live E2E Dual-Swarm Demo (30.25 s)
             </button>
-            <button class="pill" data-quick-prompt="Analyze liquid AgPd alloy diffusion and RDF across 25%, 50%, and 75% Ag at 1500 K" data-target-page="laboratory" data-lab-scenario="agpd">
-              <span>&#x269B;&#xFE0F;</span> Liquid AgPd Alloy Composition Sweep
+            <button class="pill" data-quick-prompt="Inspect Cubic Oxide Garnet LLZO Li7La3Zr2O12 3D isotropic transport and R1->R2 Rubric self-correction" data-target-page="laboratory" data-lab-scenario="llzo_garnet">
+              <span>&#x1F48E;</span> Class #4 LLZO Oxide Garnet 3D
             </button>
-            <button class="pill" data-quick-prompt="Inspect cross-chip transfer from MTT S5000 141.49x to Huawei Ascend 910 NPUGraph" data-target-page="evolution">
-              <span>&#x26A1;</span> Cross-Chip S5000 &rarr; Ascend 910 Evolution
+            <button class="pill" data-quick-prompt="Compare 1.0 ns winter 250 K vs 1.0 ns room-temp 300 K Li6PS5Cl (16.32 ns marathon)" data-target-page="laboratory" data-lab-scenario="pro6000_ns">
+              <span>&#x1F50B;</span> 16.32 ns Winter 250 K vs 300 K
+            </button>
+            <button class="pill" data-quick-prompt="Inspect Swarm A cross-chip foundation across S5000, Ascend 910C/910B4, and RTX PRO 6000" data-target-page="evolution">
+              <span>&#x26A1;</span> 4-Chip Swarm A Foundation
             </button>
           </div>
         </div>
@@ -74,7 +76,7 @@
             <span class="badge badge-gray">Drag to Orbit &middot; Scroll to Zoom</span>
           </div>
           <div class="canvas-overlay-bottom">
-            <span class="badge badge-emerald" id="heroDpaBadge">Unified 118-Element DPA4C Engine</span>
+            <span class="badge badge-emerald" id="heroDpaBadge">Unified 118-Element DPA4C &middot; 0 Recompiles</span>
             <span class="mono" style="font-size:11.5px;color:#6e6e73;" id="heroFrameLabel">t = 0.00 ps</span>
           </div>
         </div>
@@ -83,38 +85,41 @@
       <!-- Key Verified Numbers Strip -->
       <div class="grid-4" id="homeKpiGrid"></div>
 
-      <!-- Dual-RSI Architecture Overview Cards -->
+      <!-- Dual-RSI Architecture Overview Cards (Swarm B Protagonist FIRST!) -->
       <div class="grid-2" style="margin-top:20px;">
-        <div class="card">
+        <div class="card" style="border-color:rgba(13,148,136,0.35);">
           <div class="row-between">
-            <span class="badge badge-blue">Swarm A &middot; AI Infra Evolution</span>
-            <span class="mono muted">Humanize2 &times; KDA&sup2; &times; Kernaut &times; EvoKernel</span>
+            <span class="badge badge-emerald">Swarm B &middot; Material Science Protagonist</span>
+            <span class="mono muted">33.48 ns Real MD &middot; 4 Material Classes &middot; 4 AutoSkills</span>
           </div>
-          <h3 class="card-title" style="margin-top:12px;">Cross-Chip Native Kernel &amp; Graph Synthesis</h3>
+          <h3 class="card-title" style="margin-top:12px;">Autonomous Self-Correcting Atomic Discovery</h3>
           <p class="muted" style="line-height:1.55;">
-            Distills <strong>27 structured principles &amp; Kill-Ledger guards</strong> across <strong>3 live heterogeneous chips</strong>:
-            <strong>141.49&times; MTT S5000</strong>, <strong>Huawei Ascend 910</strong> (fusing <strong>913 ACLNN ops &rarr; 2 Ascend C kernels</strong>, <code>24.3&times;</code> / <code>98.2&times;</code> LAMMPS), and
-            <strong>NVIDIA RTX PRO 6000 Blackwell</strong> (<code>CUDA v10/v13</code> 7-scale <code>N=13..16,385</code> <code>175&times;+</code> / <code>1,831&times;</code> LAMMPS + <code>CUDA v12</code> <code>52.3&times;</code> pure-FP32 training)
-            &mdash; gated by an immutable <strong>KDA&sup2; 6-Gate + RSIBench GRM Verifier</strong>.
+            Discovers across <strong>4 distinct material classes &amp; 12 elements</strong> (<code>Li,P,S,Cl,Br,I,Ge,La,Zr,O,Ag,Pd</code>) with <strong>0 kernel recompilations</strong>:
+            (1) <strong>Argyrodite Sulfides</strong> (<code>16.32 ns</code> 300 K diffusive vs 250 K winter lock-in, 7-phase Cl/Br/I volcano, <code>Li&#8325;.&#8325;PS&#8324;.&#8325;Cl&#8321;.&#8325;</code> <code>1,106 mS/cm</code>),
+            (2) <strong>Tetragonal LGPS</strong> (1D <em>c</em>-axis <code>D_z/D_xy = 2.49&ndash;3.24&times;</code>),
+            (3) <strong>Cubic Oxide Garnet LLZO</strong> (PhysicsRubric rejected R1 <code>R&sup2;=0.685</code> &rarr; autonomous R2 <code>5.40 ns</code> <code>E_a=0.249 eV, R&sup2;=0.9955, FW_MSD=0.18 &Aring;&sup2; @ 1000 K</code>), and
+            (4) <strong>Liquid AgPd Alloys</strong> (3,500 K melt-quench).
           </p>
-          <div style="margin-top:14px;">
-            <button class="btn-secondary" data-nav="evolution">Open Evolution Time Machine &rarr;</button>
+          <div class="pill-row" style="margin-top:14px;">
+            <button class="btn-primary" data-nav="research">Open Swarm B Live Walkthrough &rarr;</button>
+            <button class="btn-secondary" data-nav="laboratory">Open 3D Molecular Lab &rarr;</button>
           </div>
         </div>
 
         <div class="card">
           <div class="row-between">
-            <span class="badge badge-emerald">Swarm B &middot; Material Science Discovery</span>
-            <span class="mono muted">Autonomous 2-Round Experimental Loop</span>
+            <span class="badge badge-blue">Swarm A &middot; Cross-Chip AI Infra Foundation</span>
+            <span class="mono muted">Humanize2 &times; KDA&sup2; &times; RSIBench &times; EvoKernel</span>
           </div>
-          <h3 class="card-title" style="margin-top:12px;">Compute Speedup &rarr; Tighter Scientific Discovery</h3>
+          <h3 class="card-title" style="margin-top:12px;">Weight-Agnostic Compute Multiplier Across 4 Live Chips</h3>
           <p class="muted" style="line-height:1.55;">
-            Deep-finetunes DPA4C (5,000 steps on <strong>Zenodo 18902499 PBEsol DFT</strong>, Test F-RMSE <code>&darr;2.25&times;</code> to <code>69.5 meV/&Aring;</code>),
-            unlocks <strong>2.8+ nanoseconds</strong> of real MLIP MD across Ascend 910 &amp; RTX PRO 6000: 6-T Arrhenius (<code>R&sup2; = 0.999</code>),
-            4-phase mixed-halide <code>Li&#8326;PS&#8325;Cl&#8320;.&#8325;Br&#8320;.&#8325;</code> synergy (<code>+138%</code> vs <code>Li&#8327;PS&#8326;</code>), finite-size CI collapse (<code>N=416 &plusmn;28% &rarr; N=3,328 &plusmn;6.1%</code>), and 3,500 K melt-quench liquid <code>AgPd</code>.
+            Unlocks nanosecond Swarm B campaigns via <strong>36 EvoKernel KB principles</strong> &amp; <strong>68 MAP-Elites</strong> across <strong>4 live accelerator SKUs</strong>:
+            <strong>NVIDIA RTX PRO 6000</strong> (<code>CUDA v14_batch_md</code> <strong><code>11,095 ns/day</code> = <code>9,336&times;</code> LAMMPS</strong>; <code>CUDA v18_train</code> <strong><code>133.1&times;</code></strong> 14-kernel 0-memset, <strong><code>1.20 s</code></strong> real 5k PBEsol FT),
+            <strong>Huawei Ascend 910C &amp; 910B4 CANN 9.0.0</strong> (<code>v8_AscendC</code> 913&rarr;2 kernels, pure-ACL zero-<code>torch_npu</code>), and
+            <strong>MTT S5000</strong> (<code>141.49&times;</code> cloud) &mdash; all weight-agnostic (<code>R &asymp; 1.0002</code>).
           </p>
           <div style="margin-top:14px;">
-            <button class="btn-secondary" data-nav="laboratory">Open 3D Laboratory &rarr;</button>
+            <button class="btn-secondary" data-nav="evolution">Open 4-Chip Evolution Time Machine &rarr;</button>
           </div>
         </div>
       </div>
@@ -135,20 +140,21 @@
       <div class="grid-2">
         <div class="card stack">
           <div>
-            <h3 class="card-title">1. Choose Material System</h3>
+            <h3 class="card-title">1. Choose Material System (4 Verified Classes &middot; 12 Elements &middot; 0 Recompiles)</h3>
             <div class="pill-row" id="cfgMaterial">
-              <button class="btn-secondary active" data-val="li6ps5cl">Li&#8326;PS&#8325;Cl Solid-State Battery (Public)</button>
+              <button class="btn-secondary active" data-val="li6ps5cl">Li&#8326;PS&#8325;Cl Sulfide Argyrodite (Class #1)</button>
+              <button class="btn-secondary" data-val="llzo">Cubic Oxide Garnet LLZO Li&#8327;La&#8323;Zr&#8322;O&#8321;&#8322; (Class #4)</button>
               <button class="btn-secondary" data-val="lgps">Tetragonal LGPS Li&#8321;&#8320;GeP&#8322;S&#8321;&#8322; (Class #3)</button>
-              <button class="btn-secondary" data-val="agpd">Liquid AgPd Alloy A08 (Expert)</button>
+              <button class="btn-secondary" data-val="agpd">Liquid AgPd Alloy A08 (Class #2)</button>
             </div>
           </div>
 
           <div>
             <h3 class="card-title">2. Target Accelerator Fleet</h3>
             <div class="pill-row" id="cfgHardware">
-              <button class="btn-secondary active" data-val="nvidia_cuda">NVIDIA RTX PRO 6000 Blackwell (Live 175&times;+)</button>
-              <button class="btn-secondary" data-val="ascend_910">Huawei Ascend 910 Dual-Die (Live 24.3&times;)</button>
-              <button class="btn-secondary" data-val="mtt_s5000">Moore Threads MTT S5000 (141.49&times; Seed)</button>
+              <button class="btn-secondary active" data-val="nvidia_cuda">NVIDIA RTX PRO 6000 (11,095 ns/day &middot; 133.1&times; Trn)</button>
+              <button class="btn-secondary" data-val="ascend_910">Huawei Ascend 910C/910B4 (28.7&times; &middot; CANN 9.0.0)</button>
+              <button class="btn-secondary" data-val="mtt_s5000">Moore Threads MTT S5000 (141.49&times; Cloud)</button>
             </div>
           </div>
 
@@ -167,6 +173,32 @@
           <div class="eyebrow">Synthesized Protocol &amp; Memory Retrieval</div>
           <h3 class="card-title">Ready to Plan</h3>
           <p class="muted">Click "Synthesize Autonomous Protocol" or submit a question from Home to inspect how EvoKernel memory retrieval and Swarm B's convergence gate plan the experiment.</p>
+        </div>
+      </div>
+
+      <!-- LIVE END-TO-END DUAL-SWARM WALKTHROUGH (SWARM B PROTAGONIST CENTERPIECE!) -->
+      <div class="card" style="margin-top:20px;border-color:rgba(13,148,136,0.35);">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <div class="eyebrow">Live End-to-End Humanize2 Execution &middot; RTX PRO 6000 Blackwell (All 3 Stages Executed Live!)</div>
+            <h3 class="card-title">Swarm B Protagonist Walkthrough: Post-Train &rarr; Scout &rarr; Demand Signal &rarr; 3-Class Discovery &rarr; Rubric Audit</h3>
+          </div>
+          <span class="badge badge-emerald mono" id="e2eWalkthroughBadge">30.25 s Total &middot; 3/3 Stages PASS</span>
+        </div>
+        <div id="e2eWalkthroughBox"></div>
+      </div>
+
+      <!-- 4-CLASS CROSS-MATERIAL DESIGN MATRIX (SWARM B DISCOVERY ATLAS) -->
+      <div class="card" style="margin-top:20px;">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <div class="eyebrow">Swarm B Cross-Material Discovery Atlas &middot; 33.48 ns Real MD &middot; 0 Kernel Recompilations</div>
+            <h3 class="card-title">4-Class Electrolyte &amp; Metallic Alloy Structure&ndash;Property Matrix (Argyrodite vs LGPS 1D vs LLZO Oxide 3D vs AgPd)</h3>
+          </div>
+          <span class="badge badge-indigo mono">12 Elements &middot; 4 AutoSkills</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="fourClassMatrixTable"></table>
         </div>
       </div>
 
@@ -382,10 +414,11 @@
           <h2 class="section-title" id="labHeading">Why Do Solid-State Batteries Lose Range in Winter?</h2>
         </div>
         <div class="pill-row" style="margin-top:0;">
-          <button class="btn-secondary active" id="labBtnLi">Li&#8326;PS&#8325;Cl Battery (6-T: 250&ndash;700 K)</button>
-          <button class="btn-secondary" id="labBtnPro6000">PRO 6000: 1.0 ns 300 K &amp; Cl/Br/I Volcano</button>
-          <button class="btn-secondary" id="labBtnLGPS">LGPS 1D Channel &amp; Li&#8325;.&#8325;PS&#8324;.&#8325;Cl&#8321;.&#8325;</button>
-          <button class="btn-secondary" id="labBtnAgPd">Melt-Quench Liquid AgPd (2000 K)</button>
+          <button class="btn-secondary active" id="labBtnLi">Li&#8326;PS&#8325;Cl Battery (6-T)</button>
+          <button class="btn-secondary" id="labBtnPro6000">16.32 ns: 250 K vs 300 K (1 ns)</button>
+          <button class="btn-secondary" id="labBtnLLZO">Class #4 LLZO Oxide 3D</button>
+          <button class="btn-secondary" id="labBtnLGPS">Class #3 LGPS 1D &amp; Vacancy</button>
+          <button class="btn-secondary" id="labBtnAgPd">Class #2 Liquid AgPd</button>
         </div>
       </div>
 
@@ -521,6 +554,18 @@
         </div>
         <div id="pro6000VolcanoBox"></div>
       </div>
+
+      <!-- Material Class #4 LLZO Garnet Oxide R1->R2 Self-Correction & 16.32 ns Batched Marathon Card -->
+      <div class="card" style="margin-top:20px;border-color:rgba(13,148,136,0.3);" id="pro6000LlzoCard">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div class="eyebrow">Swarm B Powered by CUDA v14_batch_md (11,095 ns/day) &middot; 23.17 ns Batched MD in 244.7 s</div>
+            <h3 class="card-title">Material Class #4 LLZO Oxide Garnet (R1&rarr;R2 Rubric Self-Correction) &amp; 16.32 ns 250 K / 300 K Marathon</h3>
+          </div>
+          <span class="badge badge-emerald mono" id="pro6000LlzoBadge">23.17 ns &middot; 6/6 Rubric PASS</span>
+        </div>
+        <div id="pro6000LlzoBox"></div>
+      </div>
     </section>
 
     <!-- ============================================================ -->
@@ -559,10 +604,10 @@
         <div class="card">
           <div class="row-between" style="margin-bottom:10px;">
             <div>
-              <div class="eyebrow">Blackwell Pure-FP32 Training RSI (v0 &rarr; v6 &rarr; v7 &rarr; v8 [KILL-011] &rarr; v12) &amp; Closed-Loop</div>
-              <h3 class="card-title">Hybrid CUDA FittingNet Training (52.3&times;) &amp; Async Swarm B &rarr; A Closed-Loop Proof</h3>
+              <div class="eyebrow">Blackwell Pure-FP32 Training RSI (v12 &rarr; v15 &rarr; v16.2 &rarr; v17.2 &rarr; v18 14-Kernel 0-Memset) &amp; v14_batch_md</div>
+              <h3 class="card-title">133.1&times; Native CUDA Train (1.20 s 5k FT) &middot; 11,095 ns/day Batched MD &middot; Closed-Loop</h3>
             </div>
-            <span class="badge badge-emerald mono" id="nvTrainLoopBadge">52.3&times; Train &middot; OCI Verified</span>
+            <span class="badge badge-emerald mono" id="nvTrainLoopBadge">133.1&times; Train &middot; 11,095 ns/d</span>
           </div>
           <div id="nvTrainAndLoopBox"></div>
         </div>

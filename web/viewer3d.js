@@ -8,12 +8,19 @@
 
 const ATOM_STYLE = {
   Li: { r: 0.72, color: '#7c3aed', hi: '#c4b5fd', trail: '#7c3aed' },
+  Na: { r: 0.86, color: '#9333ea', hi: '#e9d5ff', trail: '#9333ea' },
   P:  { r: 0.92, color: '#ea580c', hi: '#fed7aa', trail: '#ea580c' },
+  Si: { r: 0.94, color: '#d97706', hi: '#fde68a', trail: '#d97706' },
   S:  { r: 0.88, color: '#ca8a04', hi: '#fef08a', trail: '#ca8a04' },
+  O:  { r: 0.68, color: '#dc2626', hi: '#fecaca', trail: '#dc2626' },
   Cl: { r: 0.90, color: '#0d9488', hi: '#99f6e4', trail: '#0d9488' },
   Br: { r: 0.96, color: '#b45309', hi: '#fde68a', trail: '#b45309' },
   I:  { r: 1.04, color: '#6d28d9', hi: '#ddd6fe', trail: '#6d28d9' },
   Ge: { r: 1.00, color: '#0284c7', hi: '#bae6fd', trail: '#0284c7' },
+  Zr: { r: 1.06, color: '#0891b2', hi: '#a5f3fc', trail: '#0891b2' },
+  La: { r: 1.16, color: '#059669', hi: '#a7f3d0', trail: '#059669' },
+  Ta: { r: 1.08, color: '#4f46e5', hi: '#c7d2fe', trail: '#4f46e5' },
+  Al: { r: 0.88, color: '#64748b', hi: '#cbd5e1', trail: '#64748b' },
   Ag: { r: 1.08, color: '#64748b', hi: '#e2e8f0', trail: '#0071e3' },
   Pd: { r: 1.04, color: '#2563eb', hi: '#bfdbfe', trail: '#2563eb' },
 };

@@ -734,6 +734,18 @@ void launch_fit_wgrad_split_v16(
         x0, dgx0, dy, cache_pm, wbuf_pm, dw_pack_out, bias_grads_io, N, split_n);
 }
 
+void launch_fit_wgrad_split_v18_nozero(
+    void* stream_ptr,
+    const float* x0, const float* dgx0, const float* dy,
+    const float* cache_pm, const float* wbuf_pm,
+    float* dw_pack_out, float* bias_grads_io, int N
+) {
+    cudaStream_t s = reinterpret_cast<cudaStream_t>(stream_ptr);
+    const int split_n = (N >= 1024) ? 16 : ((N >= 384) ? 4 : 1);
+    k_fit_wgrad_split_v16<<<51 * split_n + FIT_BIAS_SPLITS, 128, 0, s>>>(
+        x0, dgx0, dy, cache_pm, wbuf_pm, dw_pack_out, bias_grads_io, N, split_n);
+}
+
 void launch_rad_mlp_fwd_v16(
     void* stream_ptr, const float* rbf, const float* rad_w0, const float* rad_w1, float* rad_out, int E
 ) {

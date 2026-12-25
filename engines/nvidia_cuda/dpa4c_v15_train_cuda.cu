@@ -1882,6 +1882,38 @@ void launch_ro_fit_bwd_v15_nowgrad(
         wa1, wa2, wp2, inv_std, bar_acc_40_out, small_grads_out, N, T_act);
 }
 
+void launch_ro_fit_bwd_v15_nowgrad_nozero(
+    void* stream_ptr,
+    const float* bar_y, const float* bar_adj_42,
+    const float* acc_40, const float* gx0, const float* cache_pm,
+    const float* wa1, const float* wa2, const float* wp2,
+    const float* w0, const float* w1, const float* w2, const float* w3,
+    const float* w0T, const float* w1T, const float* w2T,
+    const float* inv_div0, const float* inv_divp, const float* two_inv_divp,
+    const int64_t* atype, const float* inv_std,
+    float* bar_gx0_tmp, float* bar_x0_tmp, float* wbuf_pm_tmp,
+    float* bar_acc_40_out, float* small_grads_out,
+    int N, int T_act
+) {
+    cudaStream_t s = reinterpret_cast<cudaStream_t>(stream_ptr);
+    const int ro_blocks = (N + RO_BLOCK - 1) / RO_BLOCK;
+    k_ro_bwd_adj_v15<<<ro_blocks, RO_BLOCK, 0, s>>>(
+        acc_40, gx0, bar_adj_42, inv_div0, inv_divp, two_inv_divp,
+        wa1, wa2, wp2, inv_std, bar_gx0_tmp, bar_acc_40_out, small_grads_out, N);
+    if (N >= 512) {
+        constexpr int APB = 4;
+        k_fit_double_bwd_v15<APB><<<(N + APB - 1) / APB, 96, 0, s>>>(
+            bar_y, bar_gx0_tmp, cache_pm, w0, w1, w2, w3, w0T, w1T, w2T, bar_x0_tmp, wbuf_pm_tmp, N);
+    } else {
+        constexpr int APB = 2;
+        k_fit_double_bwd_v15<APB><<<(N + APB - 1) / APB, 96, 0, s>>>(
+            bar_y, bar_gx0_tmp, cache_pm, w0, w1, w2, w3, w0T, w1T, w2T, bar_x0_tmp, wbuf_pm_tmp, N);
+    }
+    k_ro_fwd_adj_v15<<<ro_blocks, RO_BLOCK, 0, s>>>(
+        acc_40, bar_x0_tmp, inv_div0, inv_divp, atype,
+        wa1, wa2, wp2, inv_std, bar_acc_40_out, small_grads_out, N, T_act);
+}
+
 void launch_adam_fused17_direct_v15(
     void* stream_ptr,
     const uint64_t* p_ptrs_host,

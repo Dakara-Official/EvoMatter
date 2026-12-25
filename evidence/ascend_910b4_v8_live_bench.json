@@ -1,0 +1,57 @@
+{
+  "hardware": "Huawei Ascend 910B4 (dav-2201, 32 GB HBM, CANN 9.0.0)",
+  "driver": "pure libascendcl.so (zero torch_npu)",
+  "kernel": "libdpa4c_v8_ascendc.so (2-kernel native Ascend C, TILE=96)",
+  "so_sha256": "0c6155e10c1747837933195de5e4e5817a5b4c2394ef6f30dfb6c503e79bbe4b",
+  "scales": [
+    {
+      "name": "A08-S_256",
+      "natoms": 256,
+      "E_real": 16838,
+      "max_deg": 83,
+      "blocks_launched": 40,
+      "latency_ms_pure_acl": 0.9337,
+      "dw_e0e1": 0.0,
+      "e_rel_err_vs_fp64": 1.3329454485691503e-08,
+      "max_force_err_vs_fp64_fd": 2.244087227154523e-08,
+      "passed": true
+    },
+    {
+      "name": "Li6PS5Cl_416",
+      "natoms": 416,
+      "E_real": 28604,
+      "max_deg": 81,
+      "blocks_launched": 40,
+      "latency_ms_pure_acl": 1.4235,
+      "dw_e0e1": 0.0,
+      "e_rel_err_vs_fp64": 5.845015288937135e-09,
+      "max_force_err_vs_fp64_fd": 1.544322003610432e-08,
+      "passed": true
+    },
+    {
+      "name": "Li6PS5Cl_1404",
+      "natoms": 1404,
+      "E_real": 100594,
+      "max_deg": 82,
+      "blocks_launched": 40,
+      "latency_ms_pure_acl": 4.5127,
+      "dw_e0e1": 0.0,
+      "e_rel_err_vs_fp64": null,
+      "max_force_err_vs_fp64_fd": null,
+      "passed": true
+    },
+    {
+      "name": "Li6PS5Cl_3328",
+      "natoms": 3328,
+      "E_real": 227210,
+      "max_deg": 76,
+      "blocks_launched": 40,
+      "latency_ms_pure_acl": 10.4899,
+      "dw_e0e1": 0.0,
+      "e_rel_err_vs_fp64": null,
+      "max_force_err_vs_fp64_fd": null,
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

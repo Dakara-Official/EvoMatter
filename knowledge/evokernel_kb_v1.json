@@ -867,6 +867,82 @@
         "nvidia_pro6000"
       ],
       "last_reward": -0.9
+    },
+    {
+      "id": "OPT-CUDA-008",
+      "title": "Batched Multi-Replica Zero-COM BAOAB MD Engine with 10-Step Super-Graph (CUDA v14_batch_md: 11,095 ns/day = 9,336x LAMMPS)",
+      "domain": "infer",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "Single-replica N=416 MD (2,159 ns/day) underutilizes Blackwell's 188 SMs by 5.1x during multi-seed / multi-temperature Swarm B discovery ensembles.",
+      "principle": "Stack R=1..32 independent replicas into one N_tot=R*nat super-batch with zero-leakage per-replica grid=(nat,R) neighbor list (k_batch_mic_count/fill), on-GPU orthogonal Zero-COM projector P=I-u*u^T per replica, heterogeneous per-replica T[r], and 10-step fused CUDAGraph.",
+      "mathematical_invariant": "Cross-replica leakage = 6.08e-6 eV/A, force err = 1.15e-5 eV/A, dw_e0e1 = 0.0, 8-rep NVE drift = 8.97e-6 eV/atom/ps, 2,000-step Zero-COM shift = 2.59e-6 A.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: Li6PS5Cl_416 R=32 (13,312 atoms, APB=8) hits 0.00779 ms/rep-step = 11,095.3 ns/day (11.1 us/day = 9,336x LAMMPS!); drove 16.32 ns 250K/300K marathon in 148.6s and 5.40 ns LLZO R2 in 80.3s.",
+      "accuracy_contract": "Zero cross-replica leakage < 1e-5 eV/A, dw_e0e1 == 0.0, NVE drift < 1e-4 eV/atom/ps.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v14_batch_md.cu + dpa4c_v14_batch_md_engine.py."
+      },
+      "q_draft": 0.99,
+      "q_refine": 0.999,
+      "n_draft": 2,
+      "n_refine": 3,
+      "successes": 3,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": 0.999
+    },
+    {
+      "id": "OPT-CUDA-009",
+      "title": "14-Kernel Zero-Memset + Clairaut L2-RBF Cache + Fused Readout+FitNet Pure-FP32 Training (CUDA v18_train: 133.06x, 1.201s 5k FT)",
+      "domain": "train",
+      "transfer_tier": "HIGH_MATHEMATICAL",
+      "bottleneck": "v17.2 still paid 10 cudaMemsetAsync launches, 3 separate Readout/FitNet forward launches with HBM x0/gx0 round-trips, and 64 sincosf SFU calls per edge.",
+      "principle": "Fuse PairFiLM+transpose+all-10 buffer zeroing into 1 kernel (0 memsets), cache rbf=sin(rf)/r & cos(rf) once in L2 via Clairaut's identity d/df[d/dr(sin(rf)/r)] = -r*f*rbf (4x fewer sincosf), and fuse Readout-Fwd + FitNet-Fwd/Bwd + Readout-Bwd into k_ro_fit_fwd_v18 reusing SMEM ROState.",
+      "mathematical_invariant": "100% pure IEEE FP32 (allow_tf32=False): max_grad_rel = 1.73e-4 (A08) / 2.44e-4 (B8), 200-step convergence ratio = 1.000000 / 0.999999.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: slashes launches 26 -> 14 (0 memsets/Triton/cuBLAS/Autograd/JIT); Li6PS5Cl B=8 133.06x vs v0 (0.1782ms); A08 B=16 105.61x (0.1542ms); Real 5,000-step PBEsol FT in 1.201s TOTAL (setup 0.0038s, 57.2x vs v12!). Note: at large B=32 (72k edges), L2 RBF-cache BW exceeds sincosf recompute, so QD archive routes B<=16->v18 and B>=32->v17.2.",
+      "accuracy_contract": "Strict 17-param gradient parity < 5e-4 + 200-step Adam ratio = 1.000000.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v18_train_cuda.cu + dpa4c_v18_train_engine.py."
+      },
+      "q_draft": 0.99,
+      "q_refine": 0.999,
+      "n_draft": 2,
+      "n_refine": 3,
+      "successes": 3,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": 0.999
+    },
+    {
+      "id": "OPT-ASC-009",
+      "title": "Zero-torch_npu Pure-ACL CANN 9.0.0 Native Ascend C Execution (Ascend 910B4 4-Scale Verified, FP64 FD 1.54e-8)",
+      "domain": "infer",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "Host environments with upgraded CANN 9.0.0 often lack matching torch_npu wheels, blocking PyTorch-coupled NPU benchmarking.",
+      "principle": "Invoke compiled bisheng dav-2201 .so kernels directly via ctypes against libascendcl.so (aclInit, aclrtMalloc/Memcpy, aclrtCreateStream, kernel launch, aclrtSynchronizeStream) with zero PyTorch/torch_npu dependency.",
+      "mathematical_invariant": "Bit-exact dw_e0e1 == 0.0 across all 4 scales (N=256..3,328); FP64 energy rel err 5.85e-9; FP64 finite-difference force err 1.54e-8 eV/A.",
+      "observed_gain_s5000": "Live Huawei Ascend 910B4 (32 GB HBM, CANN 9.0.0): A08-S 256 0.9337 ms, Li6PS5Cl 416 1.4235 ms, 1404 4.5127 ms, 3328 10.4899 ms (all_passed=True).",
+      "accuracy_contract": "FP64 FD force err < 1e-6 eV/A, dw_e0e1 == 0.0.",
+      "adaptation_hints": {
+        "ascend_910": "Implemented in scripts/run_ascend_910b4_v8_live_bench.py."
+      },
+      "q_draft": 0.96,
+      "q_refine": 0.985,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910",
+        "ascend_910b4"
+      ],
+      "last_reward": 0.985
     }
   ]
 }

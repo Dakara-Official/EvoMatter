@@ -193,6 +193,7 @@ def load_live_measured_speedups(repo_root: Path) -> Dict[str, float]:
         ("swarm_a_nvidia_v15_train.json", "v0_vs_v15_supergraph4"),
         ("swarm_a_nvidia_v16_train.json", "v0_vs_v16_supergraph4"),
         ("swarm_a_nvidia_v17_train.json", "v0_vs_v17_supergraph4"),
+        ("swarm_a_nvidia_v18_train.json", "v0_vs_v18_supergraph4"),
     ):
         nv_t = _read(fname)
         for k, tid in (
@@ -348,6 +349,10 @@ def run_live_dual_swarm_campaign(
         [
             "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
             "engines/nvidia_cuda/dpa4c_v13_cuda_engine.py",
+            "engines/nvidia_cuda/dpa4c_v14_batch_md.cu",
+            "engines/nvidia_cuda/dpa4c_v14_batch_md_engine.py",
+            "engines/nvidia_cuda/dpa4c_v18_train_cuda.cu",
+            "engines/nvidia_cuda/dpa4c_v18_train_engine.py",
             "engines/nvidia_cuda/dpa4c_v17_train_cuda.cu",
             "engines/nvidia_cuda/dpa4c_v17_train_engine.py",
             "engines/nvidia_cuda/dpa4c_v16_train_cuda.cu",
@@ -559,9 +564,13 @@ def run_live_dual_swarm_campaign(
         if sp is not None and sp > 0:
             sc = score_with_sol(raw_speedup=sp, gates_passed=True, grm_compliant=stage0_ok, ref=ref)
             sc["winning_variant"] = (
-                "v17.2_native_cuda_dag_zero_jit"
-                if ref.domain == "train" and chip == "nvidia_cuda"
-                else ("v13_cuda_float4_parity_k2" if chip == "nvidia_cuda" else "verified_evidence")
+                "v18_train_14kernel_zero_memset"
+                if ref.domain == "train" and chip == "nvidia_cuda" and tid != "nvidia_train_li6ps5cl_b32"
+                else (
+                    "v17.2_native_cuda_dag_zero_jit"
+                    if ref.domain == "train" and chip == "nvidia_cuda"
+                    else ("v13_cuda_float4_parity_k2" if chip == "nvidia_cuda" else "verified_evidence")
+                )
             )
             live_sol_scores.append(sc)
             seen_tids.add(tid)
