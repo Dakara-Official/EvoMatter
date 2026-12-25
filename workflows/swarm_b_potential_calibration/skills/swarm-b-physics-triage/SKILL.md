@@ -13,6 +13,10 @@ Your job is to inspect **on-disk numerical artifacts** (never trust prose claims
 
 ## 1. Always Run the Deterministic Verifier First
 
+- Single-branch round: call `sb_check_physics` (or `python -m evomatter sb check-physics`).
+- Multi-branch parallel round: first call `sb_compare_branches(run_dir, round_tag)` to grade every `branch_*/metrics.json`, rank competing hypotheses deterministically into `branch_tournament.json`, and identify falsified branches.
+- Whenever `decision == "REVISE_EXPERIMENT_OR_HYPOTHESIS"`, call `sb_apply_protocol_revision(run_dir, verdict_path)` so updated `md_duration_ps`, `dt_fs`, `temperature_k` (with 250 K physical floor), and `n_seeds` are persisted deterministically in `protocol_state.json` — never rely on memory or prose!
+
 ```bash
 python -m evomatter sb check-physics \
   --run-dir .runs/sb_campaign \
@@ -33,11 +37,15 @@ This verifies `campaign_spec.json` SHA-256 integrity, evaluates every quantitati
 
 | Observed Failure | Root Cause | Correct Action |
 |---|---|---|
+| Non-finite metric, `MSD > 1e4 A^2`, `sigma_F > 5000`, or `NVE > 1.0` | Exploded MD from small-pool overfitting (`MD_TRAJECTORY_EXPLOSION_OVERFIT`) | `CALIBRATE_POTENTIAL` (reject ALL gates, halve `lr_scale=0.5`, cap steps `<= 35 * n_frames`) |
 | High `f_rmse_mev_a` or high `sigma_f_md_mev_a` | Unseen composition / high-T OOD extrapolation | `CALIBRATE_POTENTIAL` -> QBC weighted by `per_system_sigma_f_mev_a` |
 | Broken O–H bonds (`intact_h2o_pct < 99.9`) or collapsed `g_OO(r)` | Repulsive wall / covalent stiffness under-trained | `CALIBRATE_POTENTIAL` -> QBC + `pref_f_scale = 2.0` + more steps |
 | Accurate model, but `diffusive_beta < 0.75` at 300 K | Sampling window too short (caged regime) | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `EXTEND_MD_HORIZON` (e.g. `1.875x`) |
 | Accurate model, but `max_framework_msd_a2 >= limit` at high T (`> 350 K`) | Real physical melting (`T >= T_m`, e.g. `Li3OCl` @ 900 K) | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS` (floor `>= 250 K`) |
+| Accurate model for liquid alloy, but `min_liquid_msd_a2 < 1.5 A^2` | Metastable superheated solid lattice (not yet melted!) | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `RAISE_MELT_TEMPERATURE` (`+400 K`, `1.5x` horizon, ZERO retraining) |
 | `max_framework_msd_a2 >= limit` EVEN at `<= 350 K`, keeps melting after cooling, OR `synthetic_or_untrained_weights=true` | Untrained/uncalibrated weights, NOT high-T melting | `CALIBRATE_POTENTIAL` (or emit `ComputeDemandSignal(domain="train")` if target chip lacks a native training engine!) |
 | Accurate model, but `nve_drift >= limit` | Timestep `dt_fs` too large for lightest element | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `REDUCE_TIMESTEP` (`dt *= 0.5`) |
-| Accurate model & good NVE, but hypothesized trend fails | Original scientific hypothesis is falsified | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> record negative result & propose next candidate |
+| Accurate model & good NVE, but transport gate fails with `< 8` seeds or `rel_ci_pct > 20%` | Insufficient statistical sampling, NOT falsified hypothesis | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `INCREASE_ENSEMBLE_SEEDS` (`2x` horizon, `>= 8` seeds) |
+| High-statistics transport gate still borderline while `F-RMSE > 58 meV/A` | Barrier energy nuance under-resolved (e.g. halide doping ratio) | `CALIBRATE_POTENTIAL` (one targeted QBC barrier refinement) before declaring falsified |
+| High-precision model (`F-RMSE <= 58 meV/A`) & tight-CI MD still fail trend | Original scientific hypothesis is genuinely falsified | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> record negative result & propose next candidate |
 | `speedup_retention_r < 0.85` | Engine dispatch regression or shape mismatch | `AUDIT_ENGINE_DISPATCH` & emit `ComputeDemandSignal` if chip bottlenecked |

@@ -1,0 +1,1069 @@
+{
+  "experiment": "local_hmz_cross_chip_910b4_l4_water",
+  "timestamp_utc": "2026-12-25T16:05:37Z",
+  "control_plane": "local_windows_hmz_0.4.5",
+  "compute_plane": [
+    "huawei_ascend_910b4_ssh",
+    "nvidia_l4_colab"
+  ],
+  "elapsed_s": 483.36,
+  "skills_attached_by_hmz": [
+    "swarm-b-scientific-planning",
+    "swarm-b-md-execution",
+    "swarm-b-active-calibration"
+  ],
+  "tools_offered_scientist": [
+    "sb_inspect_accelerator",
+    "sb_remote_exec",
+    "sb_init_campaign",
+    "sb_resolve_engines",
+    "sb_run_silicon_md",
+    "sb_check_physics",
+    "sb_compare_branches",
+    "sb_apply_protocol_revision",
+    "sb_verify_artifacts",
+    "sb_export_report",
+    "sb_plan_qbc",
+    "sb_run_silicon_calibrate"
+  ],
+  "accelerator_telemetry": {
+    "ascend_910b4": {
+      "ok": true,
+      "chip": "ascend_910b4",
+      "transport": "ssh",
+      "host": "ascend-910b4-ssh-node",
+      "elapsed_s": 2.74,
+      "telemetry": "aa5ec15239a8\n+------------------------------------------------------------------------------------------------------------------+\n| npu-smi 26.0.rc1                            Version: 26.0.rc1                                                    |\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)   |\n| Chip                      | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)           |\n+===========================+===============+======================================================================+\n| 0     910B4               | Alarm         | 85.7                 32                      0    / 0                |\n| 0                         | 0000:C1:00.0  | 0                    0    / 0                2913 / 32768            |\n+===========================+===============+======================================================================+\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU     Chip              | Process id    | Process name       | Process memory(MB)    | Process id in container |\n+===========================+===============+======================================================================+\n| No running processes found in NPU 0                                                                              |\n+===========================+===============+======================================================================+",
+      "stderr": ""
+    },
+    "nvidia_cuda": {
+      "ok": true,
+      "chip": "nvidia_cuda",
+      "transport": "colab",
+      "session": "evomatter-gpu",
+      "elapsed_s": 8.01,
+      "telemetry": {
+        "gpu_name": "NVIDIA L4",
+        "capability": [
+          8,
+          9
+        ],
+        "smi": "name, memory.total [MiB], memory.free [MiB], utilization.gpu [%], temperature.gpu\nNVIDIA L4, 23034 MiB, 22561 MiB, 0 %, 60"
+      }
+    }
+  },
+  "dispatch_log": [
+    {
+      "action": "inspect_accelerator",
+      "chip": "ascend_910b4",
+      "ok": true,
+      "elapsed_s": 2.74
+    },
+    {
+      "action": "inspect_accelerator",
+      "chip": "nvidia_cuda",
+      "ok": true,
+      "elapsed_s": 8.01
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_001",
+      "chip": "ascend_910b4",
+      "system": "H2O_512_2x2x2",
+      "wall_s": 58.97
+    },
+    {
+      "action": "run_calibration_step",
+      "job_id": "cal_nvidia_cuda_iter01_002",
+      "chip": "nvidia_cuda",
+      "cal_iter": 1,
+      "wall_s": 96.97
+    },
+    {
+      "action": "run_calibration_step",
+      "job_id": "cal_nvidia_cuda_iter02_003",
+      "chip": "nvidia_cuda",
+      "cal_iter": 2,
+      "wall_s": 128.27
+    },
+    {
+      "action": "run_calibration_step",
+      "job_id": "cal_nvidia_cuda_iter03_004",
+      "chip": "nvidia_cuda",
+      "cal_iter": 3,
+      "wall_s": 101.33
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_005",
+      "chip": "ascend_910b4",
+      "system": "H2O_512_2x2x2",
+      "wall_s": 61.39
+    }
+  ],
+  "hmz_flow_result": {
+    "flow": "swarm_b_science_discovery",
+    "target_chip": "ascend_910b4",
+    "material_class": "molecular_liquid",
+    "resolved_engine": "ascend_910b4_v8_pure_acl_cann9",
+    "resolved_train_engine": "UNCOVERED_TRAIN(ascend_910b4/T=2)",
+    "skills_loaded": [
+      "swarm-b-scientific-planning",
+      "swarm-b-md-execution",
+      "swarm-b-physics-triage"
+    ],
+    "outer_rounds_executed": 2,
+    "calibration_runs_triggered": 1,
+    "final_checkpoint": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter03.portable.npz",
+    "branches_evaluated": 2,
+    "pool_used": false,
+    "physics_grade": {
+      "passed": true,
+      "triage_decision": "CONVERGED_VERIFIED",
+      "failed_criteria": [],
+      "revision_action": "",
+      "needs_faster_engine": false,
+      "requested_speedup_factor": 1.0,
+      "summary": "ALL 8/8 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+    },
+    "rounds_trace": [
+      {
+        "round": 1,
+        "round_tag": "round_01",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\pretrained-dev.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": false,
+          "triage_decision": "CALIBRATE_POTENTIAL",
+          "failed_criteria": [
+            "W1_F_RMSE",
+            "W1_E_RMSE",
+            "W2_INTACT_H2O",
+            "W3_GOO_R1",
+            "W4_SIGMA_F_MD"
+          ],
+          "revision_action": "",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "Dispatch Inner Potential Calibration: failed ['W1_F_RMSE', 'W1_E_RMSE', 'W2_INTACT_H2O', 'W3_GOO_R1', 'W4_SIGMA_F_MD']; run unsupervised QBC (+28 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x2.0)."
+        },
+        "triggered_calibration": true,
+        "calibration_chip": "nvidia_cuda",
+        "calibration_summary": {
+          "calibration_chip": "nvidia_cuda",
+          "converged": true,
+          "iters_executed": 3,
+          "calibrated_checkpoint_id": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter03.portable.npz",
+          "final_decision": "CONVERGED_VERIFIED"
+        }
+      },
+      {
+        "round": 2,
+        "round_tag": "round_02",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter03.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": true,
+          "triage_decision": "CONVERGED_VERIFIED",
+          "failed_criteria": [],
+          "revision_action": "",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "ALL 8/8 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+        },
+        "triggered_calibration": false
+      }
+    ],
+    "emitted_demand_signals": [],
+    "usage": {
+      "cost_usd": 0.0,
+      "output_tokens": 12
+    }
+  },
+  "trace": [
+    {
+      "phase": "plan_r1",
+      "init": {
+        "ok": true,
+        "campaign_id": "liquid_water_hbond_300k",
+        "frozen_sha256": "d779132a5dd376a3735afdaa885cc327c85df13535b77434a950d207bf1572c7",
+        "setup_check": {
+          "ok": true,
+          "violations": [],
+          "warnings": []
+        },
+        "spec_path": ".runs\\local_hmz_cross_chip_water_clean\\campaign_spec.json"
+      },
+      "engines_910b4": {
+        "target_chip": "ascend_910b4",
+        "envelope": {
+          "natoms": 1536,
+          "t_act": 2,
+          "n_replicas": 1
+        },
+        "md_engine": {
+          "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+          "chip": "ascend_910b4",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 3328,
+          "max_active_species": 8,
+          "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+          "verified_speedup": 22.64,
+          "verified_sol_score": 0.958,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "single_replica_engine": {
+          "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+          "chip": "ascend_910b4",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 3328,
+          "max_active_species": 8,
+          "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+          "verified_speedup": 22.64,
+          "verified_sol_score": 0.958,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "train_engine": {
+          "engine_id": "UNCOVERED_TRAIN(ascend_910b4/T=2)",
+          "verified_sol_score": 0.0,
+          "weight_agnostic": true
+        },
+        "both_resolved": false,
+        "zero_recompile_ready": true
+      },
+      "engines_l4": {
+        "target_chip": "nvidia_cuda",
+        "envelope": {
+          "natoms": 1536,
+          "t_act": 2,
+          "n_replicas": 4
+        },
+        "md_engine": {
+          "engine_id": "nvidia_v14_batch_md_zero_com_ensemble",
+          "chip": "nvidia_cuda",
+          "domain": "infer_batch",
+          "min_atoms": 1,
+          "max_atoms": 16385,
+          "max_active_species": 118,
+          "precision_class": "fp32_zero_atomic_batched_r32_zero_com_supergraph10",
+          "verified_speedup": 10278.0,
+          "verified_sol_score": 0.9988,
+          "retention_r_verified": 1.0002,
+          "artifact_ref": "engines/nvidia_cuda/dpa4c_v14_batch_md.cu",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "single_replica_engine": {
+          "engine_id": "nvidia_v13_cuda_vec128_parity_cell_list",
+          "chip": "nvidia_cuda",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 16385,
+          "max_active_species": 118,
+          "precision_class": "fp32_zero_atomic_vec128_parity_apb8",
+          "verified_speedup": 197.65,
+          "verified_sol_score": 0.9968,
+          "retention_r_verified": 1.0028,
+          "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "train_engine": {
+          "engine_id": "nvidia_v22_train_4lane_robwd_lowsmem_edge",
+          "chip": "nvidia_cuda",
+          "domain": "train",
+          "min_atoms": 1,
+          "max_atoms": 2048,
+          "max_active_species": 118,
+          "precision_class": "fp32_4lane_reg_robwd_lowsmem_edge_0b_spill_140p6x_a08_149p3x_b8_99p5x_b32_0p809s_5k_ft",
+          "verified_speedup": 149.28,
+          "verified_sol_score": 0.9978,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_engine.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "both_resolved": true,
+        "zero_recompile_ready": true
+      }
+    },
+    {
+      "phase": "ascend_md_round_01",
+      "chip": "ascend_910b4",
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "H2O_512_2x2x2",
+        "species_order": [
+          "O",
+          "H"
+        ],
+        "natoms": 1536,
+        "t_act": 2,
+        "temperature_k": 300.0,
+        "dt_fs": 0.5,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "pretrained-dev.portable.npz",
+        "committee_b_loaded": false,
+        "weight_meta": {
+          "source": "pretrained-dev.pt",
+          "kind": "pretrained_universal_118elem",
+          "species_order": [
+            "O",
+            "H"
+          ],
+          "t_act": 2,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 999.0,
+        "f_rmse_mev_a": 465.774,
+        "e_rmse_mev_atom": 151108.99,
+        "e_rmse_shifted_mev_atom": 2.173,
+        "test_frames_eval": 24,
+        "nve_drift_ev_per_atom_per_ps": 2.697593913508083e-05,
+        "max_framework_msd_a2": 0.5972,
+        "rebuilds": 53,
+        "ms_per_step_e2e": 61.302,
+        "md_wall_seconds": 42.911,
+        "intact_h2o_pct": 96.615,
+        "goo_r1_a": 2.575,
+        "goo_g1": 2.1552,
+        "total_worker_wall_s": 48.26,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 58.97
+      },
+      "verdict": {
+        "campaign_id": "liquid_water_hbond_300k",
+        "decision": "CALIBRATE_POTENTIAL",
+        "all_passed": false,
+        "gates_passed": 3,
+        "gates_total": 8,
+        "failed_gates": [
+          "W1_F_RMSE",
+          "W1_E_RMSE",
+          "W2_INTACT_H2O",
+          "W3_GOO_R1",
+          "W4_SIGMA_F_MD"
+        ],
+        "root_causes": [
+          "POTENTIAL_ACCURACY_INSUFFICIENT",
+          "ON_TRAJECTORY_UNCERTAINTY_HIGH",
+          "COVALENT_BOND_OR_STRUCTURE_COLLAPSE"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "W1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 465.774,
+            "passed": false,
+            "detail": "FAIL: f_rmse_mev_a=465.774 (target < 48.0; Held-out F-RMSE < 48 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 2.173,
+            "passed": false,
+            "detail": "FAIL: e_rmse_shifted_mev_atom=2.173 (target < 2.0; Shifted E-RMSE < 2.0 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "W2_INTACT_H2O",
+            "category": "structure",
+            "metric_key": "intact_h2o_pct",
+            "observed": 96.615,
+            "passed": false,
+            "detail": "FAIL: intact_h2o_pct=96.615 (target >= 99.9; Intact H2O >= 99.9% (0 broken O-H bonds))",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_R1",
+            "category": "structure",
+            "metric_key": "goo_r1_a",
+            "observed": 2.575,
+            "passed": false,
+            "detail": "FAIL: goo_r1_a=2.575 (target in [2.62, 2.92]; g_OO(r) first peak r1 in [2.62, 2.92] A)",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_G1",
+            "category": "structure",
+            "metric_key": "goo_g1",
+            "observed": 2.1552,
+            "passed": true,
+            "detail": "PASS: goo_g1=2.1552 (target in [2.1, 3.9]; g_OO(r) peak height g1 in [2.1, 3.9])",
+            "required": true
+          },
+          {
+            "gate_id": "W4_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 2.697593913508083e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=2.69759e-05 (target < 0.0001; NVE drift < 1e-4 eV/at/ps at dt=0.5 fs)",
+            "required": true
+          },
+          {
+            "gate_id": "W4_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 999.0,
+            "passed": false,
+            "detail": "FAIL: sigma_f_md_mev_a=999 (target < 32.0; On-trajectory sigma_F < 32 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": {
+          "qbc_frames_to_add": 28,
+          "train_steps": 4000,
+          "pref_f_scale": 2.0,
+          "pref_e_scale": 1.5,
+          "bootstrap_bag_fraction": 0.75,
+          "head_prior_std": 0.04,
+          "calibrate_out_bias": true,
+          "focus_systems": [],
+          "reason": "Dispatch Inner Potential Calibration: failed ['W1_F_RMSE', 'W1_E_RMSE', 'W2_INTACT_H2O', 'W3_GOO_R1', 'W4_SIGMA_F_MD']; run unsupervised QBC (+28 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x2.0)."
+        },
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "aff09bba36e7a662",
+        "summary": "Dispatch Inner Potential Calibration: failed ['W1_F_RMSE', 'W1_E_RMSE', 'W2_INTACT_H2O', 'W3_GOO_R1', 'W4_SIGMA_F_MD']; run unsupervised QBC (+28 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x2.0).",
+        "checked_at_utc": "2026-12-25T15:58:44Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_water_clean\\round_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "l4_cal_iter_1",
+      "chip": "nvidia_cuda",
+      "qbc_plan": {
+        "iter": 1,
+        "selection_method": "unsupervised_bootstrap_committee_qbc",
+        "zero_test_leakage": true,
+        "frames_to_add": 28,
+        "new_total_frames": 28,
+        "pool_coverage_pct": 11.67,
+        "committee_members": 2,
+        "bootstrap_bag_fraction": 0.75,
+        "head_prior_std": 0.04,
+        "calibrate_out_bias": true,
+        "allow_tf32": false,
+        "train_steps": 4000,
+        "pref_f_scale": 2.0,
+        "pref_e_scale": 1.5,
+        "focus_systems": []
+      },
+      "portable_npz": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter01.portable.npz",
+      "metrics": {
+        "hardware": "nvidia_NVIDIA L4",
+        "engine_md": "nvidia_v14_batch_md",
+        "engine_train": "nvidia_v22_train",
+        "zero_recompiles": true,
+        "f_rmse_mev_a": 70.65,
+        "e_rmse_shifted_mev_atom": 0.632,
+        "intact_h2o_pct": 99.6826,
+        "oh_broken_pct": 0.0,
+        "oh_mean_a": 0.9794,
+        "goo_r1_a": 2.725,
+        "goo_g1": 2.68,
+        "nve_drift_ev_per_atom_per_ps": 1.119e-05,
+        "sigma_f_md_mev_a": 24.5,
+        "speedup_retention_r": 1.006,
+        "ms_per_rep_step": 0.16784,
+        "agg_ns_per_day": 257.4,
+        "md_wall_seconds": 22.49,
+        "calibration_iter": 1,
+        "total_training_frames": 165,
+        "qbc_selected_mean_mev_a": null,
+        "ft_committee_wall_s": 5.963,
+        "ft_model_a_total_s": 2.984,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 96.97,
+        "local_portable_npz": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter01.portable.npz"
+      },
+      "verdict": {
+        "campaign_id": "liquid_water_hbond_300k",
+        "decision": "CALIBRATE_POTENTIAL",
+        "all_passed": false,
+        "gates_passed": 6,
+        "gates_total": 8,
+        "failed_gates": [
+          "W1_F_RMSE",
+          "W2_INTACT_H2O"
+        ],
+        "root_causes": [
+          "POTENTIAL_ACCURACY_INSUFFICIENT",
+          "COVALENT_BOND_OR_STRUCTURE_COLLAPSE"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "W1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 70.65,
+            "passed": false,
+            "detail": "FAIL: f_rmse_mev_a=70.65 (target < 48.0; Held-out F-RMSE < 48 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 0.632,
+            "passed": true,
+            "detail": "PASS: e_rmse_shifted_mev_atom=0.632 (target < 2.0; Shifted E-RMSE < 2.0 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "W2_INTACT_H2O",
+            "category": "structure",
+            "metric_key": "intact_h2o_pct",
+            "observed": 99.6826,
+            "passed": false,
+            "detail": "FAIL: intact_h2o_pct=99.6826 (target >= 99.9; Intact H2O >= 99.9% (0 broken O-H bonds))",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_R1",
+            "category": "structure",
+            "metric_key": "goo_r1_a",
+            "observed": 2.725,
+            "passed": true,
+            "detail": "PASS: goo_r1_a=2.725 (target in [2.62, 2.92]; g_OO(r) first peak r1 in [2.62, 2.92] A)",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_G1",
+            "category": "structure",
+            "metric_key": "goo_g1",
+            "observed": 2.68,
+            "passed": true,
+            "detail": "PASS: goo_g1=2.68 (target in [2.1, 3.9]; g_OO(r) peak height g1 in [2.1, 3.9])",
+            "required": true
+          },
+          {
+            "gate_id": "W4_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.119e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.119e-05 (target < 0.0001; NVE drift < 1e-4 eV/at/ps at dt=0.5 fs)",
+            "required": true
+          },
+          {
+            "gate_id": "W4_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 24.5,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=24.5 (target < 32.0; On-trajectory sigma_F < 32 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.006,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1.006 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": {
+          "qbc_frames_to_add": 48,
+          "train_steps": 8500,
+          "pref_f_scale": 2.0,
+          "pref_e_scale": 1.0,
+          "bootstrap_bag_fraction": 0.75,
+          "head_prior_std": 0.04,
+          "calibrate_out_bias": true,
+          "focus_systems": [],
+          "reason": "Dispatch Inner Potential Calibration: failed ['W1_F_RMSE', 'W2_INTACT_H2O']; run unsupervised QBC (+48 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (8500 steps, pref_f x2.0)."
+        },
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "d766484c1331445d",
+        "summary": "Dispatch Inner Potential Calibration: failed ['W1_F_RMSE', 'W2_INTACT_H2O']; run unsupervised QBC (+48 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (8500 steps, pref_f x2.0).",
+        "checked_at_utc": "2026-12-25T16:00:31Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_water_clean\\round_01\\cal_iter_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "l4_cal_iter_2",
+      "chip": "nvidia_cuda",
+      "qbc_plan": {
+        "iter": 2,
+        "selection_method": "unsupervised_bootstrap_committee_qbc",
+        "zero_test_leakage": true,
+        "frames_to_add": 48,
+        "new_total_frames": 213,
+        "pool_coverage_pct": 88.75,
+        "committee_members": 2,
+        "bootstrap_bag_fraction": 0.75,
+        "head_prior_std": 0.04,
+        "calibrate_out_bias": true,
+        "allow_tf32": false,
+        "train_steps": 8500,
+        "pref_f_scale": 2.0,
+        "pref_e_scale": 1.0,
+        "focus_systems": []
+      },
+      "portable_npz": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter02.portable.npz",
+      "metrics": {
+        "hardware": "nvidia_NVIDIA L4",
+        "engine_md": "nvidia_v14_batch_md",
+        "engine_train": "nvidia_v22_train",
+        "zero_recompiles": true,
+        "f_rmse_mev_a": 51.31,
+        "e_rmse_shifted_mev_atom": 0.442,
+        "intact_h2o_pct": 100.0,
+        "oh_broken_pct": 0.0,
+        "oh_mean_a": 0.9796,
+        "goo_r1_a": 2.775,
+        "goo_g1": 2.834,
+        "nve_drift_ev_per_atom_per_ps": 1.055e-05,
+        "sigma_f_md_mev_a": 30.49,
+        "speedup_retention_r": 0.9918,
+        "ms_per_rep_step": 0.17025,
+        "agg_ns_per_day": 253.7,
+        "md_wall_seconds": 22.71,
+        "calibration_iter": 2,
+        "total_training_frames": 213,
+        "qbc_selected_mean_mev_a": 23.11,
+        "ft_committee_wall_s": 12.862,
+        "ft_model_a_total_s": 6.399,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 128.27,
+        "local_portable_npz": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter02.portable.npz"
+      },
+      "verdict": {
+        "campaign_id": "liquid_water_hbond_300k",
+        "decision": "CALIBRATE_POTENTIAL",
+        "all_passed": false,
+        "gates_passed": 7,
+        "gates_total": 8,
+        "failed_gates": [
+          "W1_F_RMSE"
+        ],
+        "root_causes": [
+          "POTENTIAL_ACCURACY_INSUFFICIENT"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "W1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 51.31,
+            "passed": false,
+            "detail": "FAIL: f_rmse_mev_a=51.31 (target < 48.0; Held-out F-RMSE < 48 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 0.442,
+            "passed": true,
+            "detail": "PASS: e_rmse_shifted_mev_atom=0.442 (target < 2.0; Shifted E-RMSE < 2.0 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "W2_INTACT_H2O",
+            "category": "structure",
+            "metric_key": "intact_h2o_pct",
+            "observed": 100.0,
+            "passed": true,
+            "detail": "PASS: intact_h2o_pct=100 (target >= 99.9; Intact H2O >= 99.9% (0 broken O-H bonds))",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_R1",
+            "category": "structure",
+            "metric_key": "goo_r1_a",
+            "observed": 2.775,
+            "passed": true,
+            "detail": "PASS: goo_r1_a=2.775 (target in [2.62, 2.92]; g_OO(r) first peak r1 in [2.62, 2.92] A)",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_G1",
+            "category": "structure",
+            "metric_key": "goo_g1",
+            "observed": 2.834,
+            "passed": true,
+            "detail": "PASS: goo_g1=2.834 (target in [2.1, 3.9]; g_OO(r) peak height g1 in [2.1, 3.9])",
+            "required": true
+          },
+          {
+            "gate_id": "W4_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.055e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.055e-05 (target < 0.0001; NVE drift < 1e-4 eV/at/ps at dt=0.5 fs)",
+            "required": true
+          },
+          {
+            "gate_id": "W4_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 30.49,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=30.49 (target < 32.0; On-trajectory sigma_F < 32 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 0.9918,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=0.9918 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": {
+          "qbc_frames_to_add": 48,
+          "train_steps": 11000,
+          "pref_f_scale": 1.5,
+          "pref_e_scale": 1.0,
+          "bootstrap_bag_fraction": 0.75,
+          "head_prior_std": 0.04,
+          "calibrate_out_bias": true,
+          "focus_systems": [],
+          "reason": "Dispatch Inner Potential Calibration: failed ['W1_F_RMSE']; run unsupervised QBC (+48 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (11000 steps, pref_f x1.5)."
+        },
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "899cbe12251e0c08",
+        "summary": "Dispatch Inner Potential Calibration: failed ['W1_F_RMSE']; run unsupervised QBC (+48 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (11000 steps, pref_f x1.5).",
+        "checked_at_utc": "2026-12-25T16:02:47Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_water_clean\\round_01\\cal_iter_02\\metrics.json"
+      }
+    },
+    {
+      "phase": "l4_cal_iter_3",
+      "chip": "nvidia_cuda",
+      "qbc_plan": {
+        "iter": 3,
+        "selection_method": "unsupervised_bootstrap_committee_qbc",
+        "zero_test_leakage": true,
+        "frames_to_add": 27,
+        "new_total_frames": 240,
+        "pool_coverage_pct": 100.0,
+        "committee_members": 2,
+        "bootstrap_bag_fraction": 0.75,
+        "head_prior_std": 0.04,
+        "calibrate_out_bias": true,
+        "allow_tf32": false,
+        "train_steps": 11000,
+        "pref_f_scale": 1.5,
+        "pref_e_scale": 1.0,
+        "focus_systems": []
+      },
+      "portable_npz": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter03.portable.npz",
+      "metrics": {
+        "hardware": "nvidia_NVIDIA L4",
+        "engine_md": "nvidia_v14_batch_md",
+        "engine_train": "nvidia_v22_train",
+        "zero_recompiles": true,
+        "f_rmse_mev_a": 44.88,
+        "e_rmse_shifted_mev_atom": 0.394,
+        "intact_h2o_pct": 100.0,
+        "oh_broken_pct": 0.0,
+        "oh_mean_a": 0.9814,
+        "goo_r1_a": 2.725,
+        "goo_g1": 3.124,
+        "nve_drift_ev_per_atom_per_ps": 1.298e-05,
+        "sigma_f_md_mev_a": 18.42,
+        "speedup_retention_r": 0.9773,
+        "ms_per_rep_step": 0.17277,
+        "agg_ns_per_day": 250.0,
+        "md_wall_seconds": 22.97,
+        "calibration_iter": 3,
+        "total_training_frames": 240,
+        "qbc_selected_mean_mev_a": 31.1,
+        "ft_committee_wall_s": 16.814,
+        "ft_model_a_total_s": 8.363,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 101.33,
+        "local_portable_npz": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter03.portable.npz"
+      },
+      "verdict": {
+        "campaign_id": "liquid_water_hbond_300k",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 8,
+        "gates_total": 8,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "W1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 44.88,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=44.88 (target < 48.0; Held-out F-RMSE < 48 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 0.394,
+            "passed": true,
+            "detail": "PASS: e_rmse_shifted_mev_atom=0.394 (target < 2.0; Shifted E-RMSE < 2.0 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "W2_INTACT_H2O",
+            "category": "structure",
+            "metric_key": "intact_h2o_pct",
+            "observed": 100.0,
+            "passed": true,
+            "detail": "PASS: intact_h2o_pct=100 (target >= 99.9; Intact H2O >= 99.9% (0 broken O-H bonds))",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_R1",
+            "category": "structure",
+            "metric_key": "goo_r1_a",
+            "observed": 2.725,
+            "passed": true,
+            "detail": "PASS: goo_r1_a=2.725 (target in [2.62, 2.92]; g_OO(r) first peak r1 in [2.62, 2.92] A)",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_G1",
+            "category": "structure",
+            "metric_key": "goo_g1",
+            "observed": 3.124,
+            "passed": true,
+            "detail": "PASS: goo_g1=3.124 (target in [2.1, 3.9]; g_OO(r) peak height g1 in [2.1, 3.9])",
+            "required": true
+          },
+          {
+            "gate_id": "W4_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.298e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.298e-05 (target < 0.0001; NVE drift < 1e-4 eV/at/ps at dt=0.5 fs)",
+            "required": true
+          },
+          {
+            "gate_id": "W4_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 18.42,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=18.42 (target < 32.0; On-trajectory sigma_F < 32 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 0.9773,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=0.9773 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "0fd2f2dc2858ffe1",
+        "summary": "ALL 8/8 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T16:04:36Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_water_clean\\round_01\\cal_iter_03\\metrics.json"
+      }
+    },
+    {
+      "phase": "plan_r2",
+      "hot_swap_npz": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter03.portable.npz"
+    },
+    {
+      "phase": "ascend_md_round_02",
+      "chip": "ascend_910b4",
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "H2O_512_2x2x2",
+        "species_order": [
+          "O",
+          "H"
+        ],
+        "natoms": 1536,
+        "t_act": 2,
+        "temperature_k": 300.0,
+        "dt_fs": 0.5,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "water_l4_iter03.portable.npz",
+        "committee_b_loaded": true,
+        "weight_meta": {
+          "domain": "molecular_liquid",
+          "cal_iter": 3,
+          "checkpoint_id": "water_cuda_v22_iter3.pt",
+          "member": "A",
+          "trained_on_gpu": "NVIDIA L4",
+          "total_training_frames": 240,
+          "f_rmse_mev_a": 44.88,
+          "species_order": [
+            "O",
+            "H"
+          ],
+          "t_act": 2,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 18.337,
+        "f_rmse_mev_a": 44.349,
+        "e_rmse_mev_atom": 0.432,
+        "e_rmse_shifted_mev_atom": 0.431,
+        "test_frames_eval": 24,
+        "sigma_f_test_mev_a": 18.97,
+        "nve_drift_ev_per_atom_per_ps": 2.5799053510864517e-05,
+        "max_framework_msd_a2": 0.3567,
+        "rebuilds": 47,
+        "ms_per_step_e2e": 57.583,
+        "md_wall_seconds": 40.308,
+        "intact_h2o_pct": 100.0,
+        "goo_r1_a": 2.725,
+        "goo_g1": 2.8699,
+        "total_worker_wall_s": 48.52,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 61.39
+      },
+      "verdict": {
+        "campaign_id": "liquid_water_hbond_300k",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 8,
+        "gates_total": 8,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "W1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 44.349,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=44.349 (target < 48.0; Held-out F-RMSE < 48 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 0.431,
+            "passed": true,
+            "detail": "PASS: e_rmse_shifted_mev_atom=0.431 (target < 2.0; Shifted E-RMSE < 2.0 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "W2_INTACT_H2O",
+            "category": "structure",
+            "metric_key": "intact_h2o_pct",
+            "observed": 100.0,
+            "passed": true,
+            "detail": "PASS: intact_h2o_pct=100 (target >= 99.9; Intact H2O >= 99.9% (0 broken O-H bonds))",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_R1",
+            "category": "structure",
+            "metric_key": "goo_r1_a",
+            "observed": 2.725,
+            "passed": true,
+            "detail": "PASS: goo_r1_a=2.725 (target in [2.62, 2.92]; g_OO(r) first peak r1 in [2.62, 2.92] A)",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_G1",
+            "category": "structure",
+            "metric_key": "goo_g1",
+            "observed": 2.8699,
+            "passed": true,
+            "detail": "PASS: goo_g1=2.8699 (target in [2.1, 3.9]; g_OO(r) peak height g1 in [2.1, 3.9])",
+            "required": true
+          },
+          {
+            "gate_id": "W4_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 2.5799053510864517e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=2.57991e-05 (target < 0.0001; NVE drift < 1e-4 eV/at/ps at dt=0.5 fs)",
+            "required": true
+          },
+          {
+            "gate_id": "W4_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 18.337,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=18.337 (target < 32.0; On-trajectory sigma_F < 32 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "f8411b4ee98bfe91",
+        "summary": "ALL 8/8 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T16:05:37Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_water_clean\\round_02\\metrics.json"
+      }
+    }
+  ]
+}

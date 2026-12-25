@@ -29,11 +29,14 @@ from evomatter.registry.engine_contract import DecoupledEngineRegistry, evaluate
 from evomatter.swarm_b.spec import PRESETS, CampaignSpec
 from evomatter.swarm_b.tools import (
     ROLE_SKILL_MAP,
+    tool_apply_protocol_revision,
     tool_check_physics,
+    tool_compare_branches,
     tool_export_report,
     tool_init_campaign,
     tool_plan_qbc_action,
     tool_resolve_engines,
+    tool_sync_skills,
     tool_verify_artifacts,
 )
 from evomatter.tasks.spec import discover_tasks
@@ -509,7 +512,26 @@ def _cmd_sb(args: argparse.Namespace) -> int:
         return 0
 
     if action == "verify-artifacts":
-        res = tool_verify_artifacts(Path(args.run_dir))
+        res = tool_verify_artifacts(Path(args.run_dir), phase=args.phase)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("ok") else 1
+
+    if action == "compare-branches":
+        res = tool_compare_branches(run_dir=Path(args.run_dir), round_tag=args.round_tag)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("ok") else 1
+
+    if action == "apply-revision":
+        res = tool_apply_protocol_revision(
+            run_dir=Path(args.run_dir),
+            verdict_path=Path(args.verdict),
+            min_temp_k=args.min_temp_k,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("ok") else 1
+
+    if action == "sync-skills":
+        res = tool_sync_skills(Path(args.repo))
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res.get("ok") else 1
 
@@ -652,7 +674,23 @@ def build_parser() -> argparse.ArgumentParser:
 
     sb_ver = sb_sub.add_parser("verify-artifacts", help="Artifact-backed integrity verification for a Swarm B run_dir")
     sb_ver.add_argument("--run-dir", type=Path, required=True)
+    sb_ver.add_argument("--phase", choices=("plan", "execute", "final"), default="execute")
     sb_ver.set_defaults(func=_cmd_sb)
+
+    sb_cmp = sb_sub.add_parser("compare-branches", help="Deterministically rank parallel hypothesis branches")
+    sb_cmp.add_argument("--run-dir", type=Path, required=True)
+    sb_cmp.add_argument("--round-tag", default="round_01")
+    sb_cmp.set_defaults(func=_cmd_sb)
+
+    sb_rev = sb_sub.add_parser("apply-revision", help="Apply Outer Loop experiment_action to protocol_state.json")
+    sb_rev.add_argument("--run-dir", type=Path, required=True)
+    sb_rev.add_argument("--verdict", type=Path, required=True)
+    sb_rev.add_argument("--min-temp-k", type=float, default=250.0)
+    sb_rev.set_defaults(func=_cmd_sb)
+
+    sb_sync = sb_sub.add_parser("sync-skills", help="Sync canonical skills/swarm-b-* to flow-local directories")
+    sb_sync.add_argument("--repo", type=Path, default=Path("."))
+    sb_sync.set_defaults(func=_cmd_sb)
 
     sb_rep = sb_sub.add_parser("export-report", help="Export deterministic final_report.json and summary.md from disk")
     sb_rep.add_argument("--run-dir", type=Path, required=True)

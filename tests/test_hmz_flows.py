@@ -82,11 +82,13 @@ class _ShimFlowRegistry:
 
 
 def _install_hmz_protocol_shim() -> types.ModuleType:
-    if "hmz.flows" in sys.modules:
-        return sys.modules["hmz.flows"]
+    existing = sys.modules.get("hmz.flows")
+    if existing is not None and getattr(existing, "_is_evomatter_test_shim", False):
+        return existing
 
     hmz_pkg = types.ModuleType("hmz")
     flows_mod = types.ModuleType("hmz.flows")
+    flows_mod._is_evomatter_test_shim = True  # type: ignore[attr-defined]
 
     class FlowException(Exception):
         pass
@@ -316,14 +318,38 @@ def _install_hmz_protocol_shim() -> types.ModuleType:
             raise KeyError(f"Unregistered flow ref: {ref}")
         return _ShimFlowRegistry.loaders[ref]
 
+    @dataclasses.dataclass
+    class ReflectiveTool:
+        name: str
+        description: str
+        fn: Any
+        input_schema: Any = None
+
     for sym_name, sym_val in locals().items():
         if not sym_name.startswith("_") and sym_name not in ("hmz_pkg", "flows_mod"):
             setattr(flows_mod, sym_name, sym_val)
 
+    # Save any real installed `hmz*` modules so other tests can restore them cleanly if needed
+    saved_real = {k: v for k, v in sys.modules.items() if k == "hmz" or k.startswith("hmz.")}
+    if saved_real and not getattr(saved_real.get("hmz.flows"), "_is_evomatter_test_shim", False):
+        flows_mod._saved_real_hmz = saved_real  # type: ignore[attr-defined]
+    for k in list(sys.modules):
+        if k == "hmz" or k.startswith("hmz."):
+            del sys.modules[k]
     hmz_pkg.flows = flows_mod  # type: ignore[attr-defined]
     sys.modules["hmz"] = hmz_pkg
     sys.modules["hmz.flows"] = flows_mod
     return flows_mod
+
+
+def _restore_real_hmz() -> None:
+    cur = sys.modules.get("hmz.flows")
+    saved = getattr(cur, "_saved_real_hmz", None)
+    if saved:
+        for k in list(sys.modules):
+            if k == "hmz" or k.startswith("hmz.") or k.startswith("evomatter_wf_"):
+                del sys.modules[k]
+        sys.modules.update(saved)
 
 
 class _FakeSession:
@@ -948,15 +974,24 @@ def test_hmz_flowverse_manifests_symbols_and_face() -> None:
 
 
 def test_hmz_swarm_a_all_5_flows() -> None:
-    assert _check_hmz_swarm_a_all_5_flows()["passed"]
+    try:
+        assert _check_hmz_swarm_a_all_5_flows()["passed"]
+    finally:
+        _restore_real_hmz()
 
 
 def test_hmz_swarm_b_both_flows() -> None:
-    assert _check_hmz_swarm_b_both_flows()["passed"]
+    try:
+        assert _check_hmz_swarm_b_both_flows()["passed"]
+    finally:
+        _restore_real_hmz()
 
 
 def test_hmz_root_and_meta_flows() -> None:
-    assert _check_hmz_root_and_meta_flows()["passed"]
+    try:
+        assert _check_hmz_root_and_meta_flows()["passed"]
+    finally:
+        _restore_real_hmz()
 
 
 def test_kda_launcher_and_unified_cli() -> None:

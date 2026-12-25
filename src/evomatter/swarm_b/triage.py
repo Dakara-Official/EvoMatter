@@ -49,6 +49,7 @@ class CalibrationAction:
     train_steps: int
     pref_f_scale: float = 1.0
     pref_e_scale: float = 1.0
+    lr_scale: float = 1.0
     bootstrap_bag_fraction: float = 0.75
     head_prior_std: float = 0.05
     calibrate_out_bias: bool = True
@@ -66,6 +67,7 @@ class ExperimentRevisionAction:
     action_type: Literal[
         "EXTEND_MD_HORIZON",
         "LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+        "RAISE_MELT_TEMPERATURE",
         "REDUCE_TIMESTEP",
         "INCREASE_ENSEMBLE_SEEDS",
         "REVISE_HYPOTHESIS_NEXT_CANDIDATE",
@@ -189,6 +191,54 @@ def triage_round(
     passed_cnt = sum(1 for r in req_results if r.passed)
     total_cnt = len(req_results)
     m_hash = _metrics_hash(metrics)
+
+    # Hard physical sanity check (Iteration 7 empirical catch from live L4 AgPd run):
+    # An exploded MD trajectory (NaN/Inf, MSD > 1e4 A^2, sigma_F > 5000 meV/A, or NVE > 1.0)
+    # MUST NEVER falsely satisfy a `>=` threshold like `min_liquid_msd_a2 >= 10.0`!
+    import math
+    explosion_reasons: List[str] = []
+    for k, v in metrics.items():
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and not math.isfinite(float(v)):
+            explosion_reasons.append(f"{k}=nonfinite")
+    if float(metrics.get("min_liquid_msd_a2", 0.0) or 0.0) > 1e4 or float(metrics.get("mean_liquid_msd_a2", 0.0) or 0.0) > 1e4:
+        explosion_reasons.append("liquid_msd>1e4_A2")
+    if float(metrics.get("max_framework_msd_a2", 0.0) or 0.0) > 1e4:
+        explosion_reasons.append("fw_msd>1e4_A2")
+    if float(metrics.get("sigma_f_md_mev_a", 0.0) or 0.0) > 5000.0:
+        explosion_reasons.append("sigma_f>5000_meV_A")
+    if float(metrics.get("nve_drift_ev_per_atom_per_ps", 0.0) or 0.0) > 1.0:
+        explosion_reasons.append("nve_drift>1.0")
+
+    if explosion_reasons:
+        add_frames = max(24, min(120, int(max(pool_size - current_training_frames, 0) * 0.25) or 32))
+        safe_steps = max(1500, min(3500, int(max(1, current_training_frames + add_frames) * 35)))
+        cal_act = CalibrationAction(
+            qbc_frames_to_add=add_frames,
+            train_steps=safe_steps,
+            pref_f_scale=1.5,
+            pref_e_scale=1.0,
+            lr_scale=0.5,
+            bootstrap_bag_fraction=0.85,
+            head_prior_std=0.02,
+            calibrate_out_bias=True,
+            reason=(
+                f"MD_TRAJECTORY_EXPLOSION_OVERFIT ({explosion_reasons}): reject exploded MD, "
+                f"halve lr_scale=0.5, cap train_steps={safe_steps} proportional to pool, and add +{add_frames} QBC frames."
+            ),
+        )
+        return TriageVerdict(
+            campaign_id=spec.campaign_id,
+            decision="CALIBRATE_POTENTIAL",
+            all_passed=False,
+            gates_passed=0,
+            gates_total=total_cnt,
+            failed_gates=list(dict.fromkeys([r.gate_id for r in failed] + ["PHYSICAL_SANITY_EXPLOSION"])),
+            root_causes=["MD_TRAJECTORY_EXPLOSION_OVERFIT"],
+            gate_results=results,
+            calibration_action=cal_act,
+            metrics_sha256=m_hash,
+            summary=cal_act.reason,
+        )
 
     if not failed:
         return TriageVerdict(
@@ -339,20 +389,93 @@ def triage_round(
         )
         needs_faster = float(metrics.get("md_wall_seconds", 0.0) or 0.0) > 120.0
         req_speedup = 2.0 if needs_faster else 1.0
+    elif "min_liquid_msd_a2" in failed_keys:
+        obs_msd = float(metrics.get("min_liquid_msd_a2", 0.0) or 0.0)
+        if obs_msd < 1.5:
+            root_causes.append("SUPERHEATED_SOLID_METASTABLE_NOT_MELTED")
+            exp_act = ExperimentRevisionAction(
+                action_type="RAISE_MELT_TEMPERATURE",
+                temperature_delta_k=400.0,
+                md_duration_multiplier=1.5,
+                reason=(
+                    f"Potential is accurate and NVE-conserved, but min_liquid_msd_a2={obs_msd:.3f} A^2 (<1.5) "
+                    "indicates a metastable superheated solid lattice. Raise melt/production temperature by +400 K "
+                    "in Outer Loop (ZERO extra fine-tuning)."
+                ),
+            )
+        else:
+            root_causes.append("LIQUID_DIFFUSION_WINDOW_TOO_SHORT")
+            exp_act = ExperimentRevisionAction(
+                action_type="EXTEND_MD_HORIZON",
+                md_duration_multiplier=2.0,
+                reason=(
+                    f"System is already melted (min_liquid_msd_a2={obs_msd:.2f} A^2) but below target threshold. "
+                    "Double production MD window in Outer Loop without retraining."
+                ),
+            )
     elif transport_failed:
         root_causes.append("HYPOTHESIS_TREND_OR_CONVERGENCE_NOT_MET")
-        if int(metrics.get("n_seeds", 3) or 3) < 3 or float(metrics.get("rel_ci_pct", 0.0) or 0.0) > 35.0:
+        n_seeds_obs = int(metrics.get("n_seeds", 0) or 0)
+        rel_ci_obs = float(metrics.get("rel_ci_pct", 0.0) or 0.0)
+        prev_was_transport = bool(
+            prev_metrics is not None
+            and float(prev_metrics.get("n_seeds", 0) or 0) >= 8
+        )
+        # Statistical-power discipline (Iteration 6 empirical fix from live L4 Battery run):
+        # Never declare a scientific hypothesis falsified on short/low-seed transport sampling!
+        # First expand seeds & sampling horizon; only if high-statistics MD still misses a subtle
+        # barrier trend while F-RMSE > 58 meV/A, trigger one precision-refinement calibration!
+        if (n_seeds_obs < 8 or rel_ci_obs > 20.0) and not prev_was_transport:
             exp_act = ExperimentRevisionAction(
                 action_type="INCREASE_ENSEMBLE_SEEDS",
-                min_seeds=max(5, int(metrics.get("n_seeds", 3) or 3) + 2),
-                reason="Transport gate failed with noisy statistics; expand independent Boltzmann seeds & extend MD.",
+                md_duration_multiplier=2.0,
+                min_seeds=max(8, n_seeds_obs + 4),
+                reason=(
+                    f"Transport gate {failed_ids} missed on limited statistical sampling "
+                    f"(n_seeds={n_seeds_obs or 'unspecified'}, rel_ci_pct={rel_ci_obs:.1f}%). "
+                    "Double production sampling window and expand independent Boltzmann seeds before falsifying."
+                ),
+            )
+        elif (
+            float(metrics.get("f_rmse_mev_a", 0.0) or 0.0) > 58.0
+            and current_cal_iter < 3
+            and current_training_frames < int(pool_size * 0.5)
+        ):
+            root_causes.append("BORDERLINE_BARRIER_PRECISION_REFINEMENT")
+            add_frames = max(120, min(270, int(max(pool_size - current_training_frames, 0) * 0.20) or 120))
+            cal_act = CalibrationAction(
+                qbc_frames_to_add=add_frames,
+                train_steps=min(12000, 5000 + 1500 * current_cal_iter),
+                pref_f_scale=1.5,
+                pref_e_scale=1.5,
+                bootstrap_bag_fraction=0.75,
+                head_prior_std=0.04,
+                calibrate_out_bias=True,
+                reason=(
+                    f"High-statistics transport gate {failed_ids} still borderline while F-RMSE="
+                    f"{metrics.get('f_rmse_mev_a')} meV/A (>58). Trigger targeted QBC barrier refinement "
+                    f"(+{add_frames} frames) before declaring hypothesis falsified."
+                ),
+            )
+            return TriageVerdict(
+                campaign_id=spec.campaign_id,
+                decision="CALIBRATE_POTENTIAL",
+                all_passed=False,
+                gates_passed=passed_cnt,
+                gates_total=total_cnt,
+                failed_gates=failed_ids,
+                root_causes=root_causes,
+                gate_results=results,
+                calibration_action=cal_act,
+                metrics_sha256=m_hash,
+                summary=cal_act.reason,
             )
         else:
             exp_act = ExperimentRevisionAction(
                 action_type="REVISE_HYPOTHESIS_NEXT_CANDIDATE",
                 reason=(
-                    f"Potential is accurate and conserved, yet transport/property gate {failed_ids} failed. "
-                    "Treat current hypothesis as falsified or incomplete; propose next candidate or control condition."
+                    f"Potential is high-precision and high-statistics MD converged, yet transport gate {failed_ids} failed. "
+                    "Record falsified hypothesis honestly and propose next candidate or control condition."
                 ),
             )
     else:

@@ -16,7 +16,9 @@ from pydantic import BaseModel, Field
 
 from evomatter.swarm_b.spec import PRESETS, CampaignSpec
 from evomatter.swarm_b.tools import (
+    tool_apply_protocol_revision,
     tool_check_physics,
+    tool_compare_branches,
     tool_export_report,
     tool_init_campaign,
     tool_plan_qbc_action,
@@ -64,25 +66,54 @@ class PlanQbcInput(BaseModel):
 
 class RunDirInput(BaseModel):
     run_dir: str = Field(description="Run directory containing campaign_spec.json and round artifacts.")
+    phase: str = Field(default="execute", description="Verification phase (plan | execute | final).")
+
+
+class CompareBranchesInput(BaseModel):
+    run_dir: str = Field(description="Run directory containing frozen campaign_spec.json.")
+    round_tag: str = Field(default="round_01", description="Round directory containing branch_* subdirs.")
+
+
+class ApplyProtocolRevisionInput(BaseModel):
+    run_dir: str = Field(description="Run directory containing campaign_spec.json.")
+    verdict_path: str = Field(description="Path to verdict.json whose experiment_action will be applied.")
+    min_temp_k: float = Field(default=250.0, gt=0.0, description="Physical minimum temperature floor (K).")
+
+
+class InspectAcceleratorInput(BaseModel):
+    target_chip: str = Field(
+        description="Remote accelerator chip to inspect live (nvidia_cuda | ascend_910b4 | ascend_910)."
+    )
+
+
+class RemoteExecInput(BaseModel):
+    target_chip: str = Field(description="Remote accelerator chip on which to execute diagnostic command.")
+    command: str = Field(description="Bounded shell diagnostic/inspection command (destructive patterns blocked).")
+    timeout_s: float = Field(default=60.0, gt=0.0, le=300.0)
 
 
 class SiliconRunMdInput(BaseModel):
-    run_dir: str = Field(description="Run directory where round_XX/metrics.json should be saved.")
+    run_dir: str = Field(description="Run directory where round_XX/[branch_XX/]metrics.json should be saved.")
     round_tag: str = Field(default="round_01", description="Subdirectory name for this round.")
-    checkpoint_id: str = Field(default="pretrained-dev.pt", description="Active model checkpoint ID.")
+    branch_tag: str = Field(default="", description="Optional parallel branch tag (e.g. branch_01) to avoid collisions.")
+    target_chip: str = Field(default="", description="Optional target chip override (ascend_910b4 | nvidia_cuda).")
+    checkpoint_id: str = Field(default="pretrained-dev.pt", description="Active model checkpoint ID or portable .npz path.")
     system_name: str = Field(default="H2O_512_2x2x2", description="System or chemistry to simulate.")
     temperature_k: float = Field(default=300.0, gt=0.0, description="Simulation temperature in K.")
     dt_fs: float = Field(default=0.5, gt=0.0, description="MD integration timestep in fs.")
+    md_duration_ps: float = Field(default=400.0, gt=0.0, description="Target production MD horizon in ps.")
 
 
 class SiliconCalibrateInput(BaseModel):
     run_dir: str = Field(description="Run directory where cal_iter_XX/metrics.json should be saved.")
     round_tag: str = Field(default="round_01", description="Outer round directory.")
     cal_iter: int = Field(ge=1, description="1-indexed calibration iteration number.")
+    calibration_chip: str = Field(default="nvidia_cuda", description="Chip executing QBC + fine-tuning.")
     checkpoint_id: str = Field(default="pretrained-dev.pt", description="Previous checkpoint ID.")
     verdict_path: str = Field(description="Path to verdict.json triggering calibration.")
     pool_size: int = Field(default=240, ge=1)
     current_frames: int = Field(default=0, ge=0)
+    export_portable_npz: str = Field(default="", description="Optional local path to save portable .npz for cross-chip hot-swap.")
 
 
 # Process-local silicon executor registry so live hmz flows can bind real GPU/NPU sessions cleanly
@@ -140,7 +171,21 @@ async def _call_plan_qbc(inp: PlanQbcInput) -> str:
 
 
 async def _call_verify_artifacts(inp: RunDirInput) -> str:
-    res = tool_verify_artifacts(Path(inp.run_dir))
+    res = tool_verify_artifacts(Path(inp.run_dir), phase=inp.phase)
+    return json.dumps(res, ensure_ascii=False)
+
+
+async def _call_compare_branches(inp: CompareBranchesInput) -> str:
+    res = tool_compare_branches(run_dir=Path(inp.run_dir), round_tag=inp.round_tag)
+    return json.dumps(res, ensure_ascii=False)
+
+
+async def _call_apply_protocol_revision(inp: ApplyProtocolRevisionInput) -> str:
+    res = tool_apply_protocol_revision(
+        run_dir=Path(inp.run_dir),
+        verdict_path=Path(inp.verdict_path),
+        min_temp_k=inp.min_temp_k,
+    )
     return json.dumps(res, ensure_ascii=False)
 
 
@@ -149,53 +194,105 @@ async def _call_export_report(inp: RunDirInput) -> str:
     return json.dumps(res, ensure_ascii=False)
 
 
-async def _call_silicon_run_md(inp: SiliconRunMdInput) -> str:
+async def _call_inspect_accelerator(inp: InspectAcceleratorInput) -> str:
     sess = _ACTIVE_SILICON_SESSION
-    if sess is None:
-        raise RuntimeError("No live silicon session bound; call bind_silicon_session(...) before invoking run_md.")
-    if hasattr(sess, "run_md"):
-        metrics = sess.run_md(inp.checkpoint_id, dt_fs=inp.dt_fs)
-    elif hasattr(sess, "run_chemistry_md"):
-        metrics = sess.run_chemistry_md(
-            system_name=inp.system_name,
-            temperature_k=inp.temperature_k,
-            dt_fs=inp.dt_fs,
-        )
-    else:
-        raise RuntimeError(f"Unsupported silicon session type: {type(sess).__name__}")
-    out_dir = Path(inp.run_dir) / inp.round_tag
-    out_dir.mkdir(parents=True, exist_ok=True)
-    m_path = out_dir / "metrics.json"
-    m_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return json.dumps({"ok": True, "metrics_path": str(m_path), "metrics": metrics}, ensure_ascii=False)
+    if sess is None or not hasattr(sess, "inspect_accelerator"):
+        return json.dumps({"ok": False, "chip": inp.target_chip, "error": "No remote accelerator dispatcher bound."})
+    res = sess.inspect_accelerator(inp.target_chip)
+    return json.dumps(res, ensure_ascii=False)
+
+
+async def _call_remote_exec(inp: RemoteExecInput) -> str:
+    sess = _ACTIVE_SILICON_SESSION
+    if sess is None or not hasattr(sess, "remote_exec"):
+        return json.dumps({"ok": False, "chip": inp.target_chip, "error": "No remote accelerator dispatcher bound."})
+    res = sess.remote_exec(inp.target_chip, inp.command, timeout_s=inp.timeout_s)
+    return json.dumps(res, ensure_ascii=False)
+
+
+async def _call_silicon_run_md(inp: SiliconRunMdInput) -> str:
+    try:
+        sess = _ACTIVE_SILICON_SESSION
+        if sess is None:
+            return json.dumps({"ok": False, "error": "No live silicon session bound; call bind_silicon_session(...) first."})
+        if hasattr(sess, "run_md"):
+            import inspect
+            sig = inspect.signature(sess.run_md)
+            kw: Dict[str, Any] = {"dt_fs": inp.dt_fs}
+            if "md_duration_ps" in sig.parameters:
+                kw["md_duration_ps"] = inp.md_duration_ps
+            if "temperature_k" in sig.parameters:
+                kw["temperature_k"] = inp.temperature_k
+            if "system_name" in sig.parameters:
+                kw["system_name"] = inp.system_name
+            if "target_chip" in sig.parameters and inp.target_chip:
+                kw["target_chip"] = inp.target_chip
+            metrics = sess.run_md(inp.checkpoint_id, **kw)
+        elif hasattr(sess, "run_chemistry_md"):
+            import inspect
+            sig = inspect.signature(sess.run_chemistry_md)
+            kw2: Dict[str, Any] = {
+                "system_name": inp.system_name,
+                "temperature_k": inp.temperature_k,
+                "dt_fs": inp.dt_fs,
+            }
+            if "checkpoint_id" in sig.parameters:
+                kw2["checkpoint_id"] = inp.checkpoint_id
+            metrics = sess.run_chemistry_md(**kw2)
+        else:
+            return json.dumps({"ok": False, "error": f"Unsupported silicon session type: {type(sess).__name__}"})
+        out_dir = Path(inp.run_dir) / inp.round_tag
+        if inp.branch_tag:
+            out_dir = out_dir / inp.branch_tag
+        out_dir.mkdir(parents=True, exist_ok=True)
+        m_path = out_dir / "metrics.json"
+        m_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        return json.dumps({"ok": True, "metrics_path": str(m_path), "metrics": metrics}, ensure_ascii=False)
+    except Exception as exc:
+        return json.dumps({"ok": False, "error_type": type(exc).__name__, "error": str(exc)}, ensure_ascii=False)
 
 
 async def _call_silicon_calibrate(inp: SiliconCalibrateInput) -> str:
-    sess = _ACTIVE_SILICON_SESSION
-    if sess is None or not hasattr(sess, "run_calibration_step"):
-        raise RuntimeError("Bound silicon session does not support native CUDA calibration.")
-    verdict = json.loads(Path(inp.verdict_path).read_text(encoding="utf-8"))
-    qbc_plan = tool_plan_qbc_action(
-        verdict=verdict,
-        pool_size=inp.pool_size,
-        current_frames=inp.current_frames,
-        current_iter=inp.cal_iter - 1,
-    )
-    new_ckpt, metrics = sess.run_calibration_step(inp.cal_iter, inp.checkpoint_id, qbc_plan)
-    out_dir = Path(inp.run_dir) / inp.round_tag / f"cal_iter_{inp.cal_iter:02d}"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    m_path = out_dir / "metrics.json"
-    m_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return json.dumps(
-        {
-            "ok": True,
-            "checkpoint_id": new_ckpt,
-            "qbc_plan": qbc_plan,
-            "metrics_path": str(m_path),
-            "metrics": metrics,
-        },
-        ensure_ascii=False,
-    )
+    try:
+        sess = _ACTIVE_SILICON_SESSION
+        if sess is None or not hasattr(sess, "run_calibration_step"):
+            return json.dumps({"ok": False, "error": "Bound silicon session does not support native calibration."})
+        verdict = json.loads(Path(inp.verdict_path).read_text(encoding="utf-8"))
+        qbc_plan = tool_plan_qbc_action(
+            verdict=verdict,
+            pool_size=inp.pool_size,
+            current_frames=inp.current_frames,
+            current_iter=inp.cal_iter - 1,
+        )
+        import inspect
+        sig = inspect.signature(sess.run_calibration_step)
+        kw: Dict[str, Any] = {}
+        if "calibration_chip" in sig.parameters:
+            kw["calibration_chip"] = inp.calibration_chip
+        if "export_local_npz" in sig.parameters and inp.export_portable_npz:
+            kw["export_local_npz"] = Path(inp.export_portable_npz)
+        new_ckpt, metrics = sess.run_calibration_step(inp.cal_iter, inp.checkpoint_id, qbc_plan, **kw)
+        portable_exported = str(metrics.get("local_portable_npz", ""))
+        if not portable_exported and inp.export_portable_npz and hasattr(sess, "export_portable_checkpoint"):
+            portable_exported = str(sess.export_portable_checkpoint(new_ckpt, Path(inp.export_portable_npz)))
+            metrics["local_portable_npz"] = portable_exported
+        out_dir = Path(inp.run_dir) / inp.round_tag / f"cal_iter_{inp.cal_iter:02d}"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        m_path = out_dir / "metrics.json"
+        m_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        return json.dumps(
+            {
+                "ok": True,
+                "checkpoint_id": new_ckpt,
+                "portable_checkpoint_npz": portable_exported,
+                "qbc_plan": qbc_plan,
+                "metrics_path": str(m_path),
+                "metrics": metrics,
+            },
+            ensure_ascii=False,
+        )
+    except Exception as exc:
+        return json.dumps({"ok": False, "error_type": type(exc).__name__, "error": str(exc)}, ensure_ascii=False)
 
 
 def build_hmz_swarm_b_tools() -> Dict[str, tuple[Any, ...]]:
@@ -205,6 +302,18 @@ def build_hmz_swarm_b_tools() -> Dict[str, tuple[Any, ...]]:
     except ImportError:
         return {"scientist": (), "critic": (), "calibrator": ()}
 
+    t_insp = ReflectiveTool(
+        "sb_inspect_accelerator",
+        "Inspect live remote GPU/NPU health, VRAM, and utilization (nvidia-smi / npu-smi) over SSH or Colab-CLI.",
+        _call_inspect_accelerator,
+        InspectAcceleratorInput,
+    )
+    t_rexec = ReflectiveTool(
+        "sb_remote_exec",
+        "Execute a bounded diagnostic/operational shell command on a remote GPU/NPU node via SSH or Colab-CLI.",
+        _call_remote_exec,
+        RemoteExecInput,
+    )
     t_init = ReflectiveTool(
         "sb_init_campaign",
         "Validate hard physical setup (box >= 2*r_skin, lightest-element dt) and freeze campaign_spec.json.",
@@ -243,9 +352,21 @@ def build_hmz_swarm_b_tools() -> Dict[str, tuple[Any, ...]]:
     )
     t_ver = ReflectiveTool(
         "sb_verify_artifacts",
-        "Verify on-disk campaign_spec.json SHA-256, metrics.json, and verdict.json provenance.",
+        "Verify on-disk campaign_spec.json SHA-256, metrics.json, and verdict.json provenance (phase-aware).",
         _call_verify_artifacts,
         RunDirInput,
+    )
+    t_cmp = ReflectiveTool(
+        "sb_compare_branches",
+        "Deterministically rank parallel hypothesis branches (branch_01..k) and emit branch_tournament.json.",
+        _call_compare_branches,
+        CompareBranchesInput,
+    )
+    t_rev = ReflectiveTool(
+        "sb_apply_protocol_revision",
+        "Deterministically apply Outer Loop experiment_action (dt/horizon/T/seeds) to protocol_state.json.",
+        _call_apply_protocol_revision,
+        ApplyProtocolRevisionInput,
     )
     t_rep = ReflectiveTool(
         "sb_export_report",
@@ -255,7 +376,7 @@ def build_hmz_swarm_b_tools() -> Dict[str, tuple[Any, ...]]:
     )
 
     return {
-        "scientist": (t_init, t_res, t_md, t_chk, t_ver, t_rep),
-        "critic": (t_chk, t_ver, t_rep),
-        "calibrator": (t_res, t_qbc, t_cal, t_chk, t_ver),
+        "scientist": (t_insp, t_rexec, t_init, t_res, t_md, t_chk, t_cmp, t_rev, t_ver, t_rep),
+        "critic": (t_chk, t_cmp, t_ver, t_rep),
+        "calibrator": (t_insp, t_res, t_qbc, t_cal, t_chk, t_ver),
     }

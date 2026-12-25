@@ -11,7 +11,14 @@ role: planner
 
 Your job is to convert an open-ended scientific question into a **falsifiable, physically valid, SHA-256-frozen** `campaign_spec.json` before running any simulation or fine-tuning.
 
-## 1. Required Workflow (Run in Order)
+## 2. Control-Plane / Compute-Plane Separation & Accelerator Inspection
+
+- Humanize (`hmz`) runs strictly on the **local host control plane** — compute GPUs/NPUs NEVER need `hmz` installed.
+- Before dispatching any MD run, call `sb_inspect_accelerator` (`nvidia-smi` on CUDA nodes, `npu-smi` on Ascend nodes) to verify live VRAM/HBM availability and hardware readiness.
+- For parallel hypothesis exploration (`hypothesis_branches > 1`), pass a unique `branch_tag` (`branch_01`, `branch_02`, ...) to `sb_run_silicon_md` so concurrent forks never collide on `metrics.json`, then rank branches deterministically with `sb_compare_branches`.
+- For cross-chip campaigns (e.g. `target_chip=ascend_910b4` with `calibration_chip=nvidia_cuda`), pass portable `.npz` weights (`~220 KB`) back onto the inference NPU with **0 kernel recompilations**.
+
+## 3. Required Workflow (Run in Order)
 
 1. **Formulate Falsifiable Hypotheses**:
    - State what physical trend or threshold would *confirm* or *falsify* each hypothesis (e.g. dopant conductivity ordering, covalent bond stability, melting boundary, or diffusive onset).

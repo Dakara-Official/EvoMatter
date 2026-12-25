@@ -35,7 +35,8 @@ python -m evomatter sb plan-qbc \
 3. **Sub-Second Pure-FP32 Native Fine-Tuning (`CUDA v22`)**:
    - Keep `torch.backends.cuda.matmul.allow_tf32 = False` (pure IEEE FP32).
    - Run **least-squares `out_bias` calibration** before/after fitting so per-element energy offsets never inflate shifted `E-RMSE`.
-   - Scale training steps smoothly with pool coverage (`5,000` cold-start -> `8,000–12,000` for high-precision covalent systems like water).
-4. **Zero-Recompile Hot-Swap & Strict Early-Stop**:
-   - Hot-swap updated weights into the resolved MD engine (`v14_batch_md` / `v13` / `Ascend v8`) with **0 recompilations**, verify `speedup_retention_r >= 0.85`, re-run MD + `evomatter sb check-physics`.
-   - Exit the inner sub-loop as soon as `decision != "CALIBRATE_POTENTIAL"` (either `CONVERGED_VERIFIED` or handed back to the Outer Loop for experimental refinement).
+   - Scale training steps smoothly with pool coverage (`<= 35 * n_frames` on tiny `< 200`-frame alloy pools with `lr0 <= 8e-4` to prevent overfitting/MD explosions; `5,000–12,000` on rich covalent/battery pools). Always honor `lr_scale` from `qbc_plan` when recovering from `MD_TRAJECTORY_EXPLOSION_OVERFIT`.
+4. **Zero-Recompile Hot-Swap, Cross-Chip Portable Export & Strict Early-Stop**:
+   - Hot-swap updated weights into the resolved MD engine (`v14_batch_md` / `v13` / `Ascend v8`) with **0 recompilations**, verify `speedup_retention_r >= 0.85`, re-run MD + `sb_check_physics`.
+   - When calibrating for an inference-only target chip (`cross_chip_export=True`, e.g. training on NVIDIA L4 for Huawei Ascend 910B4), export the calibrated weights as a portable `.npz` (~220 KB) via `export_portable_npz` so the Outer Loop pushes and re-verifies them directly on the target NPU (`0` recompiles, `R ~ 1.00`).
+   - Exit the inner sub-loop as soon as `decision != "CALIBRATE_POTENTIAL"` (either `CONVERGED_VERIFIED` or handed back to the Outer Loop for experimental refinement / target-chip verification).

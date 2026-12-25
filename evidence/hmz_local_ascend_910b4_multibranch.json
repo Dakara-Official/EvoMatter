@@ -1,0 +1,527 @@
+{
+  "experiment": "local_hmz_ascend_910b4_multibranch_real_weights",
+  "timestamp_utc": "2026-12-25T15:45:45Z",
+  "control_plane": "local_windows_hmz_0.4.5",
+  "compute_plane": [
+    "huawei_ascend_910b4_ssh"
+  ],
+  "elapsed_s": 37.38,
+  "accelerator_telemetry": {
+    "ok": true,
+    "chip": "ascend_910b4",
+    "transport": "ssh",
+    "host": "ascend-910b4-ssh-node",
+    "elapsed_s": 2.63,
+    "telemetry": "aa5ec15239a8\n+------------------------------------------------------------------------------------------------------------------+\n| npu-smi 26.0.rc1                            Version: 26.0.rc1                                                    |\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)   |\n| Chip                      | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)           |\n+===========================+===============+======================================================================+\n| 0     910B4               | Alarm         | 85.6                 32                      0    / 0                |\n| 0                         | 0000:C1:00.0  | 0                    0    / 0                2914 / 32768            |\n+===========================+===============+======================================================================+\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU     Chip              | Process id    | Process name       | Process memory(MB)    | Process id in container |\n+===========================+===============+======================================================================+\n| No running processes found in NPU 0                                                                              |\n+===========================+===============+======================================================================+",
+    "stderr": ""
+  },
+  "branch_tournament": {
+    "round_tag": "round_01",
+    "evaluated_at_utc": "2026-12-25T15:45:45Z",
+    "branches_count": 3,
+    "winner_branch": "branch_02",
+    "winner_decision": "CONVERGED_VERIFIED",
+    "winner_all_passed": true,
+    "winner_verdict_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_02\\verdict.json",
+    "falsified_branches": [],
+    "ranking": [
+      {
+        "branch": "branch_02",
+        "system": "Li6PS5Cl",
+        "temperature_k": 600.0,
+        "dt_fs": 1.0,
+        "all_passed": true,
+        "decision": "CONVERGED_VERIFIED",
+        "gates_passed": 3,
+        "gates_total": 3,
+        "pass_ratio": 1.0,
+        "failed_gates": [],
+        "f_rmse_mev_a": 155.725,
+        "sigma_f_md_mev_a": 999.0,
+        "nve_drift_ev_per_atom_per_ps": 8.26862526174381e-06,
+        "metrics_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_02\\metrics.json",
+        "verdict_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_02\\verdict.json"
+      },
+      {
+        "branch": "branch_03",
+        "system": "ccp-Li3InCl6",
+        "temperature_k": 400.0,
+        "dt_fs": 1.0,
+        "all_passed": true,
+        "decision": "CONVERGED_VERIFIED",
+        "gates_passed": 3,
+        "gates_total": 3,
+        "pass_ratio": 1.0,
+        "failed_gates": [],
+        "f_rmse_mev_a": 1000000000.0,
+        "sigma_f_md_mev_a": 999.0,
+        "nve_drift_ev_per_atom_per_ps": 1.5380438103962737e-05,
+        "metrics_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_03\\metrics.json",
+        "verdict_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_03\\verdict.json"
+      },
+      {
+        "branch": "branch_01",
+        "system": "Li3OCl",
+        "temperature_k": 1200.0,
+        "dt_fs": 1.0,
+        "all_passed": true,
+        "decision": "CONVERGED_VERIFIED",
+        "gates_passed": 3,
+        "gates_total": 3,
+        "pass_ratio": 1.0,
+        "failed_gates": [],
+        "f_rmse_mev_a": 1000000000.0,
+        "sigma_f_md_mev_a": 999.0,
+        "nve_drift_ev_per_atom_per_ps": 2.261404577947611e-05,
+        "metrics_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_01\\metrics.json",
+        "verdict_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_01\\verdict.json"
+      }
+    ]
+  },
+  "dispatch_log": [
+    {
+      "action": "inspect_accelerator",
+      "chip": "ascend_910b4",
+      "ok": true,
+      "elapsed_s": 2.63
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_001",
+      "chip": "ascend_910b4",
+      "system": "Li3OCl",
+      "wall_s": 13.42
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_002",
+      "chip": "ascend_910b4",
+      "system": "Li6PS5Cl",
+      "wall_s": 10.94
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_003",
+      "chip": "ascend_910b4",
+      "system": "ccp-Li3InCl6",
+      "wall_s": 10.03
+    }
+  ],
+  "hmz_flow_result": {
+    "flow": "swarm_b_science_discovery",
+    "target_chip": "ascend_910b4",
+    "material_class": "solid_electrolyte",
+    "resolved_engine": "ascend_910b4_v8_pure_acl_cann9",
+    "resolved_train_engine": "UNCOVERED_TRAIN(ascend_910b4/T=4)",
+    "skills_loaded": [
+      "swarm-b-scientific-planning",
+      "swarm-b-md-execution",
+      "swarm-b-physics-triage"
+    ],
+    "outer_rounds_executed": 1,
+    "calibration_runs_triggered": 0,
+    "final_checkpoint": ".runs\\pretrained-dev.portable.npz",
+    "branches_evaluated": 3,
+    "pool_used": false,
+    "physics_grade": {
+      "passed": true,
+      "triage_decision": "CONVERGED_VERIFIED",
+      "failed_criteria": [],
+      "revision_action": "",
+      "needs_faster_engine": false,
+      "requested_speedup_factor": 1.0,
+      "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+    },
+    "rounds_trace": [
+      {
+        "round": 1,
+        "round_tag": "round_01",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\pretrained-dev.portable.npz",
+        "branches_evaluated": 3,
+        "verdict": {
+          "passed": true,
+          "triage_decision": "CONVERGED_VERIFIED",
+          "failed_criteria": [],
+          "revision_action": "",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+        },
+        "triggered_calibration": false
+      }
+    ],
+    "emitted_demand_signals": [],
+    "usage": {
+      "cost_usd": 0.0,
+      "output_tokens": 5
+    }
+  },
+  "trace": [
+    {
+      "phase": "plan_r1",
+      "init": {
+        "ok": true,
+        "campaign_id": "ascend_910b4_real_weights_multibranch_stability",
+        "frozen_sha256": "9242941730efcb5ad7e127ea920f3a512ff48338b16549cbadf7e0634abd7574",
+        "setup_check": {
+          "ok": true,
+          "violations": [],
+          "warnings": []
+        },
+        "spec_path": ".runs\\local_hmz_ascend_multibranch\\campaign_spec.json"
+      }
+    },
+    {
+      "phase": "round_01_branch_01",
+      "cfg": {
+        "system_name": "Li3OCl",
+        "temperature_k": 1200.0,
+        "dt_fs": 1.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "Li3OCl",
+        "species_order": [
+          "Li",
+          "O",
+          "Cl"
+        ],
+        "natoms": 320,
+        "t_act": 3,
+        "temperature_k": 1200.0,
+        "dt_fs": 1.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "pretrained-dev.portable.npz",
+        "committee_b_loaded": false,
+        "weight_meta": {
+          "source": "pretrained-dev.pt",
+          "kind": "pretrained_universal_118elem",
+          "species_order": [
+            "Li",
+            "O",
+            "Cl"
+          ],
+          "t_act": 3,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 999.0,
+        "nve_drift_ev_per_atom_per_ps": 2.261404577947611e-05,
+        "max_framework_msd_a2": 0.0591,
+        "rebuilds": 46,
+        "ms_per_step_e2e": 5.115,
+        "md_wall_seconds": 2.046,
+        "total_worker_wall_s": 2.09,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 13.42
+      },
+      "verdict": {
+        "campaign_id": "ascend_910b4_real_weights_multibranch_stability",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 3,
+        "gates_total": 3,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "A1_NVE",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 2.261404577947611e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=2.2614e-05 (target < 0.0001; Ascend real-weight NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "A2_FW",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.0591,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.0591 (target < 0.8; Host framework stays crystalline (FW MSD < 0.80 A^2))",
+            "required": true
+          },
+          {
+            "gate_id": "A3_RETENTION",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "babfcac2ab86b537",
+        "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T15:45:24Z",
+        "metrics_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "round_01_branch_02",
+      "cfg": {
+        "system_name": "Li6PS5Cl",
+        "temperature_k": 600.0,
+        "dt_fs": 1.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "Li6PS5Cl",
+        "species_order": [
+          "Cl",
+          "Li",
+          "P",
+          "S"
+        ],
+        "natoms": 416,
+        "t_act": 4,
+        "temperature_k": 600.0,
+        "dt_fs": 1.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "pretrained-dev.portable.npz",
+        "committee_b_loaded": false,
+        "weight_meta": {
+          "source": "pretrained-dev.pt",
+          "kind": "pretrained_universal_118elem",
+          "species_order": [
+            "Cl",
+            "Li",
+            "P",
+            "S"
+          ],
+          "t_act": 4,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 999.0,
+        "f_rmse_mev_a": 155.725,
+        "e_rmse_mev_atom": 232.594,
+        "e_rmse_shifted_mev_atom": 14.886,
+        "test_frames_eval": 24,
+        "nve_drift_ev_per_atom_per_ps": 8.26862526174381e-06,
+        "max_framework_msd_a2": 0.0696,
+        "rebuilds": 38,
+        "ms_per_step_e2e": 4.014,
+        "md_wall_seconds": 1.606,
+        "total_worker_wall_s": 2.16,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 10.94
+      },
+      "verdict": {
+        "campaign_id": "ascend_910b4_real_weights_multibranch_stability",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 3,
+        "gates_total": 3,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "A1_NVE",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 8.26862526174381e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=8.26863e-06 (target < 0.0001; Ascend real-weight NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "A2_FW",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.0696,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.0696 (target < 0.8; Host framework stays crystalline (FW MSD < 0.80 A^2))",
+            "required": true
+          },
+          {
+            "gate_id": "A3_RETENTION",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "5578cbda28c82200",
+        "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T15:45:35Z",
+        "metrics_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_02\\metrics.json"
+      }
+    },
+    {
+      "phase": "round_01_branch_03",
+      "cfg": {
+        "system_name": "ccp-Li3InCl6",
+        "temperature_k": 400.0,
+        "dt_fs": 1.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "ccp-Li3InCl6",
+        "species_order": [
+          "Li",
+          "In",
+          "Cl"
+        ],
+        "natoms": 320,
+        "t_act": 3,
+        "temperature_k": 400.0,
+        "dt_fs": 1.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "pretrained-dev.portable.npz",
+        "committee_b_loaded": false,
+        "weight_meta": {
+          "source": "pretrained-dev.pt",
+          "kind": "pretrained_universal_118elem",
+          "species_order": [
+            "Li",
+            "In",
+            "Cl"
+          ],
+          "t_act": 3,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 999.0,
+        "nve_drift_ev_per_atom_per_ps": 1.5380438103962737e-05,
+        "max_framework_msd_a2": 0.1886,
+        "rebuilds": 61,
+        "ms_per_step_e2e": 3.78,
+        "md_wall_seconds": 1.512,
+        "total_worker_wall_s": 1.55,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 10.03
+      },
+      "verdict": {
+        "campaign_id": "ascend_910b4_real_weights_multibranch_stability",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 3,
+        "gates_total": 3,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "A1_NVE",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.5380438103962737e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.53804e-05 (target < 0.0001; Ascend real-weight NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "A2_FW",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.1886,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.1886 (target < 0.8; Host framework stays crystalline (FW MSD < 0.80 A^2))",
+            "required": true
+          },
+          {
+            "gate_id": "A3_RETENTION",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "43627bab8e4573e4",
+        "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T15:45:45Z",
+        "metrics_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_03\\metrics.json"
+      }
+    },
+    {
+      "phase": "round_01_tournament",
+      "tournament": {
+        "round_tag": "round_01",
+        "evaluated_at_utc": "2026-12-25T15:45:45Z",
+        "branches_count": 3,
+        "winner_branch": "branch_02",
+        "winner_decision": "CONVERGED_VERIFIED",
+        "winner_all_passed": true,
+        "winner_verdict_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_02\\verdict.json",
+        "falsified_branches": [],
+        "ranking": [
+          {
+            "branch": "branch_02",
+            "system": "Li6PS5Cl",
+            "temperature_k": 600.0,
+            "dt_fs": 1.0,
+            "all_passed": true,
+            "decision": "CONVERGED_VERIFIED",
+            "gates_passed": 3,
+            "gates_total": 3,
+            "pass_ratio": 1.0,
+            "failed_gates": [],
+            "f_rmse_mev_a": 155.725,
+            "sigma_f_md_mev_a": 999.0,
+            "nve_drift_ev_per_atom_per_ps": 8.26862526174381e-06,
+            "metrics_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_02\\metrics.json",
+            "verdict_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_02\\verdict.json"
+          },
+          {
+            "branch": "branch_03",
+            "system": "ccp-Li3InCl6",
+            "temperature_k": 400.0,
+            "dt_fs": 1.0,
+            "all_passed": true,
+            "decision": "CONVERGED_VERIFIED",
+            "gates_passed": 3,
+            "gates_total": 3,
+            "pass_ratio": 1.0,
+            "failed_gates": [],
+            "f_rmse_mev_a": 1000000000.0,
+            "sigma_f_md_mev_a": 999.0,
+            "nve_drift_ev_per_atom_per_ps": 1.5380438103962737e-05,
+            "metrics_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_03\\metrics.json",
+            "verdict_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_03\\verdict.json"
+          },
+          {
+            "branch": "branch_01",
+            "system": "Li3OCl",
+            "temperature_k": 1200.0,
+            "dt_fs": 1.0,
+            "all_passed": true,
+            "decision": "CONVERGED_VERIFIED",
+            "gates_passed": 3,
+            "gates_total": 3,
+            "pass_ratio": 1.0,
+            "failed_gates": [],
+            "f_rmse_mev_a": 1000000000.0,
+            "sigma_f_md_mev_a": 999.0,
+            "nve_drift_ev_per_atom_per_ps": 2.261404577947611e-05,
+            "metrics_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_01\\metrics.json",
+            "verdict_path": ".runs\\local_hmz_ascend_multibranch\\round_01\\branch_01\\verdict.json"
+          }
+        ]
+      }
+    }
+  ]
+}

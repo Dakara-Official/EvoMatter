@@ -14,11 +14,12 @@ Your job is to execute physically sound simulations using **Swarm A's verified n
 ## 1. Engine Resolution & Decoupling Rule
 
 - **NEVER edit `engines/` or `src/evomatter/judge/`.**
-- Always resolve BOTH the MD/inference engine (pass `n_replicas >= 2` for multi-seed ensembles so `v14_batch_md` is selected automatically!) and the training engine first:
+- Always inspect target hardware first (`sb_inspect_accelerator`) and resolve BOTH MD/inference (pass `n_replicas >= 2` for batched ensembles so `v14_batch_md` is chosen!) and training engines (`sb_resolve_engines`):
   ```bash
   python -m evomatter sb resolve-engines --chip nvidia_cuda --natoms 416 --t-act 4 --n-replicas 4
   ```
-- When running on an inference-only accelerator (e.g. `ascend_910b4` pure-ACL without a registered native train engine), check `train_engine.engine_id`: if calibration is needed on that chip, emit a `ComputeDemandSignal(domain="train")` or hot-swap weights calibrated on a training-capable chip!
+- When running on an inference-only accelerator (e.g. `ascend_910b4` pure-ACL), inspect `train_engine.engine_id`: if calibration is required, either delegate inner calibration to a configured `calibration_chip` (`nvidia_cuda`) and hot-swap the resulting portable `.npz` back onto Ascend with **0 kernel recompilations**, OR emit a `ComputeDemandSignal(domain="train")` for Swarm A.
+- When running parallel branches (`hypothesis_branches > 1`), ALWAYS pass `branch_tag="branch_01"`, `"branch_02"`, etc. to `sb_run_silicon_md` so every branch writes to its own collision-free `<run_dir>/<round_tag>/<branch_tag>/metrics.json`.
 - Hot-swap fine-tuned checkpoints into the resolved MD engine (`CUDA v13`, `CUDA v14_batch_md`, or `Ascend v8_AscendC`) with **0 kernel recompilations** and measure `speedup_retention_r = t_base / t_finetuned` (must remain `>= 0.85`, typically `~1.00`).
 
 ## 2. Standard MD Execution Protocol

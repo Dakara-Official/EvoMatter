@@ -87,6 +87,7 @@ class CalibrationParams(FlowParams):
     run_dir: str = ".runs/swarm_b"
     round_tag: str = "round_01"
     initial_checkpoint: str = "pretrained-dev.pt"
+    cross_chip_export: bool = False
     turn_seconds: float = Field(default=600.0, gt=0.0)
 
 
@@ -100,6 +101,7 @@ class CalibrationVerdict(BaseModel):
     ] = "CALIBRATE_POTENTIAL"
     failed_gates: list[str] = Field(default_factory=list)
     checkpoint_id: str = "calibrated.pt"
+    portable_checkpoint_npz: str = ""
     retention_r: float = 1.0
     frames_used: int = 0
     summary: str = Field(min_length=1)
@@ -137,40 +139,40 @@ async def swarm_b_potential_calibration(
     md_id = engines["md_engine"]["engine_id"]
     tr_id = engines["train_engine"]["engine_id"]
 
-    repo_root = Path.cwd()
-    cal_skill = tool_load_role_skill(repo_root, "calibrator")
-    judge_skill = tool_load_role_skill(repo_root, "physics_judge")
     calibrator.on_session_start(
         _make_skill_hook(
-            f"[Swarm B Inner Calibration | chip={params.target_chip} | train={tr_id} | md={md_id}]",
-            cal_skill,
+            f"[Swarm B Inner Calibration | chip={params.target_chip} | train={tr_id} | md={md_id} | cross_chip_export={params.cross_chip_export}]",
+            "Follow attached `swarm-b-active-calibration` skill; call `sb_run_silicon_calibrate` & `sb_check_physics`.",
         )
     )
     judge.on_session_start(
         _make_skill_hook(
             f"[Swarm B Calibration Judge | run_dir={params.run_dir} | strict deterministic check]",
-            judge_skill,
+            "Follow attached `swarm-b-physics-triage` skill; verify artifacts via `sb_verify_artifacts`.",
         )
     )
 
     turn_budget = Budget(duration=datetime.timedelta(seconds=params.turn_seconds), graceful=False)
     cal_sess = await calibrator.spawn()
     checkpoint_id = params.initial_checkpoint
+    portable_npz = ""
     history: list[dict[str, Any]] = list(state["history"]) if "history" in state else []
     last_verdict: CalibrationVerdict | None = None
     last_feedback = task
 
     for iter_idx in range(len(history) + 1, params.max_iters + 1):
+        export_hint = (
+            f" Export portable cross-chip checkpoint (`export_portable_npz` under `{params.run_dir}/portable_ckpts/`)."
+            if params.cross_chip_export
+            else ""
+        )
         step_out = await calibrator.run(
             f"Calibration Iter {iter_idx}/{params.max_iters} for `{params.domain}` "
-            f"(round={params.round_tag}, active checkpoint=`{checkpoint_id}`, "
+            f"(round={params.round_tag}, calibration_chip=`{params.target_chip}`, active checkpoint=`{checkpoint_id}`, "
             f"train_engine=`{tr_id}`, md_engine=`{md_id}`, pool_size={params.pool_size}, "
             f"run_dir=`{params.run_dir}`).\n"
             f"Diagnosis to fix:\n{last_feedback}\n\n"
-            "Use your native tools (`sb_plan_qbc`, `sb_run_silicon_calibrate`, `sb_check_physics`) to:\n"
-            "1. Select unlabeled DFT frames strictly via unsupervised Bootstrap QBC (75% bags, randomized head prior, 0 test leakage).\n"
-            "2. Fine-tune pure-FP32 on the resolved Swarm A train engine with least-squares `out_bias` calibration.\n"
-            "3. Zero-recompile hot-swap into the resolved MD engine, verify retention R >= 0.85, write `metrics.json`, and run `sb_check_physics`.",
+            f"Use your native tools (`sb_plan_qbc`, `sb_run_silicon_calibrate`, `sb_check_physics`).{export_hint}",
             session=cal_sess,
             env=workspace,
             budget=turn_budget,
@@ -185,10 +187,13 @@ async def swarm_b_potential_calibration(
         )
         last_verdict = verdict
         checkpoint_id = verdict.checkpoint_id or checkpoint_id
+        if verdict.portable_checkpoint_npz:
+            portable_npz = verdict.portable_checkpoint_npz
         history.append(
             {
                 "iter": iter_idx,
                 "checkpoint_id": checkpoint_id,
+                "portable_checkpoint_npz": portable_npz,
                 "verdict": verdict.model_dump(),
             }
         )
@@ -207,6 +212,7 @@ async def swarm_b_potential_calibration(
         "triage_decision": "CALIBRATE_POTENTIAL",
         "failed_gates": ["NO_ITERATION_EXECUTED"],
         "checkpoint_id": checkpoint_id,
+        "portable_checkpoint_npz": portable_npz,
         "retention_r": 0.0,
         "frames_used": 0,
         "summary": "No calibration iteration executed.",
@@ -220,6 +226,7 @@ async def swarm_b_potential_calibration(
         "final_decision": final_v["triage_decision"],
         "iters_executed": len(history),
         "calibrated_checkpoint_id": checkpoint_id,
+        "portable_checkpoint_npz": portable_npz,
         "retention_r": final_v["retention_r"],
         "final_verdict": final_v,
         "history": history,
