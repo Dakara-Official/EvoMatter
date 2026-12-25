@@ -152,12 +152,16 @@ function renderHome() {
   const nvW5 = b.nvidia_wave5_llzto_nasicon;
   const nvW6 = b.nvidia_wave6_na3ps4_gpucb;
   const nvW7 = b.nvidia_wave7_halide_100ns;
+  const nvW8 = b.nvidia_wave8_al_halide_br;
+  const nvW9 = b.nvidia_wave9_polymorph_ap;
   const nv19 = b.nvidia_v19_train;
+  const nv20 = b.nvidia_v20_train;
   const e2eDemo = b.e2e_dual_swarm_demo;
   const hmzNv = b.hmz_live_nvidia;
   const ascB4v8 = b.ascend_910b4_v8;
   const ascB46c = b.ascend_910b4_6class;
   const ascB47c = b.ascend_910b4_7class_nve;
+  const ascB411c = b.ascend_910b4_11chem;
   const nvA08Ms = nv13?.scales?.find((s) => s.name === 'A08-S_256')?.v10_vs_v13?.cand_ms
     || nv10?.scales?.find((s) => s.name === 'A08-S_256')?.v9_vs_v10_best?.candidate_gm_ms
     || b.nvidia_swarm_a?.a08s_256?.v0_vs_v9_cuda_2kernel_cudagraph?.candidate_gm_ms;
@@ -169,6 +173,7 @@ function renderHome() {
     || 0;
   const bestFtS = Math.min(
     nv19?.pbesol_5k_e2e_ft?.total_wall_incl_setup_s ?? 99,
+    nv20?.pbesol_5k_e2e_ft?.total_wall_incl_setup_s ?? 99,
     nvW7?.study_q_32p64ns_r32_winter_crossover_marathon?.live_v19_5k_ft_wall_s ?? 99
   );
   const peakNsDay = Math.max(
@@ -176,35 +181,35 @@ function renderHome() {
     nvW7?.study_q_32p64ns_r32_winter_crossover_marathon?.aggregate_throughput_ns_per_day ?? 0
   );
   const peakVsLammps = Math.round(peakNsDay / (86.4 / 72.7));
-  const totalNs = ((nvMega?.total_real_md_ps || 0) + (nvVolc?.total_real_md_ps || 0) + (nvLgps?.total_real_md_ps || 0) + (nvLlzo?.total_real_md_ps || 0) + (nvW5?.total_real_md_ps || 0) + (nvW6?.total_real_md_ps || 0) + (nvW7?.total_real_md_ps || 0) + 1217 + 990) / 1000.0;
+  const totalNs = ((nvMega?.total_real_md_ps || 0) + (nvVolc?.total_real_md_ps || 0) + (nvLgps?.total_real_md_ps || 0) + (nvLlzo?.total_real_md_ps || 0) + (nvW5?.total_real_md_ps || 0) + (nvW6?.total_real_md_ps || 0) + (nvW7?.total_real_md_ps || 0) + (nvW8?.total_real_md_ps || 0) + (nvW9?.total_real_md_ps || 0) + 1217 + 990) / 1000.0;
 
   const kpis = [
     {
       label: 'Swarm B Verified Science (Protagonist)',
       val: `${totalNs.toFixed(2)} ns MD`,
-      sub: nvW7
-        ? `SHATTERED 100 ns! · 7 Material Classes (Tri-Anion Sulfide &lt; Halide &lt; Oxide + Na⁺ + AgPd) · 16 Elems · 7 AutoSkills · 0 Recompile`
-        : `6 Material Classes · 15 Elems · 6 AutoSkills · 0 Recompiles`,
+      sub: nvW9
+        ? `8 Material Classes (Sulfide &lt; Halide &lt; Oxide &lt; Antiperovskite + Na⁺ + AgPd) · 16 Elems · 9 AutoSkills · 0 Recompile`
+        : `7 Material Classes · 16 Elems · 7 AutoSkills · 0 Recompiles`,
       color: 'var(--emerald)',
     },
     {
-      label: 'Sub-Second Real DFT FT & Live E2E',
-      val: `${bestFtS}s · 5k FT`,
-      sub: hmzNv && e2eDemo
-        ? `v19 ${Math.round(68.7 / bestFtS)}× vs v12 (${Math.round(96.2 / bestFtS)}× vs v0) · E2E ${hmzNv.total_elapsed_s}s 3/3 · R=${e2eDemo.weight_agnostic_retention_r}`
+      label: 'Sub-Second QBC AL & Live E2E',
+      val: `${bestFtS}s · 2× DFT`,
+      sub: nvW8 && hmzNv
+        ? `QBC 50% DFT (79.93) beats 100% Rand (82.69 meV/Å) in 0.43s/gen · E2E ${hmzNv.total_elapsed_s}s 3/3 · R=${e2eDemo?.weight_agnostic_retention_r}`
         : 'Humanize2 Live',
       color: 'var(--indigo)',
     },
     {
       label: 'Swarm A Blackwell Foundation',
       val: peakNsDay ? `${Math.round(peakNsDay).toLocaleString()} ns/d` : `${nvA08Sp.toFixed(1)}× MD`,
-      sub: `v14_batch_md ${peakVsLammps.toLocaleString()}× LAMMPS · v18/v19 Train ${nvTrnSp.toFixed(1)}× (12k A08 · 0.855s live 5k FT)`,
+      sub: `v14_batch_md ${peakVsLammps.toLocaleString()}× LAMMPS · v20 Train ${nv20?.train_li6ps5cl_b32?.v0_vs_v20_supergraph4?.speedup?.toFixed(1) ?? '86.5'}× B=32 (0B spill) &amp; ${nvTrnSp.toFixed(1)}× B=8`,
       color: 'var(--blue)',
     },
     {
       label: 'Cross-Chip Fleet & Memory',
       val: s5 ? `4 Chips · ${s5.speedup_total.toFixed(1)}×` : '4 Chips',
-      sub: `S5000 ${s5?.speedup_total?.toFixed(2) ?? '141.49'}× · 910C ${bestAscMd.toFixed(1)}× & 910B4${ascB47c?.all_7_classes_passed ? ' 7/7 + 5×NVE' : ' 6/6'} · ${kbCount} KB · ${qd?.n_niches || 80} QD`,
+      sub: `S5000 ${s5?.speedup_total?.toFixed(2) ?? '141.49'}× · 910C ${bestAscMd.toFixed(1)}× &amp; 910B4${ascB411c?.all_11_passed ? ' 11/11 + 9×NVE' : ' 7/7 + 5×NVE'} · ${kbCount} KB · ${qd?.n_niches || 86} QD`,
       color: 'var(--ink)',
     },
   ];
@@ -222,7 +227,7 @@ function renderHome() {
     .join('');
 
   document.getElementById('modeTelemetry').textContent =
-    `Swarm B: ${totalNs.toFixed(2)} ns (${nvW7 ? '7' : '6'} Classes) | 5k FT: ${bestFtS}s | Blackwell: ${peakNsDay ? Math.round(peakNsDay) + ' ns/d' : '--'} | 910B4 7/7 + S5000`;
+    `Swarm B: ${totalNs.toFixed(2)} ns (${nvW9 ? '8' : '7'} Classes · 9 Skills) | QBC 2× DFT | Blackwell: ${Math.round(peakNsDay)} ns/d | 910B4 11/11 + S5000`;
 }
 
 function renderResearchPage() {
@@ -339,14 +344,26 @@ function renderE2EWalkthroughAndMatrix() {
           `).join('')}
         </div>
         ${llzo?.round1_caught_by_rubric ? `
-        <div style="padding:10px 13px;border-radius:12px;background:var(--emerald-soft);border:1px solid rgba(13,148,136,0.28);font-size:12px;">
-          <div class="row-between">
-            <strong>Autonomous Scientific Self-Correction Proof (Class #4 LLZO Oxide Garnet)</strong>
-            <span class="badge badge-emerald mono">R1 FAIL (R²=${llzo.round1_caught_by_rubric.arrhenius_r2}) &rarr; R2 6/6 PASS (R²=${llzo.arrhenius_3d?.r2})</span>
+        <div class="grid-2" style="gap:10px;">
+          <div style="padding:10px 13px;border-radius:12px;background:var(--emerald-soft);border:1px solid rgba(13,148,136,0.28);font-size:12px;">
+            <div class="row-between">
+              <strong>Self-Correction #1: Class #4 LLZO Horizon</strong>
+              <span class="badge badge-emerald mono">R1 FAIL (R²=${llzo.round1_caught_by_rubric.arrhenius_r2}) &rarr; R2 6/6 PASS (0.9955)</span>
+            </div>
+            <div class="muted" style="margin-top:4px;line-height:1.45;">
+              <code>PhysicsRubricGrader</code> rejected R1 (60 ps: <code>R²=0.685 &lt; 0.90</code>) &rarr; Swarm B escalated <strong>4.2×</strong> (<code>R=20</code>, 5.40 ns in ${llzo.batched_20rep_r2_wall_s}s) &rarr; textbook <strong>E_a = ${llzo.arrhenius_3d?.ea_ev} eV (R² = ${llzo.arrhenius_3d?.r2})</strong>!
+            </div>
           </div>
-          <div class="muted" style="margin-top:4px;line-height:1.45;">
-            Independent <code>PhysicsRubricGrader</code> <strong>REJECTED Round-1</strong> (60 ps × 4 seeds: Arrhenius <code>R²=${llzo.round1_caught_by_rubric.arrhenius_r2} &lt; 0.90</code>) &rarr; Swarm B autonomously escalated <strong>4.2×</strong> via <code>CUDA v14_batch_md</code> (<code>R=20</code>, <strong>5.40 ns in ${llzo.batched_20rep_r2_wall_s}s</strong>) &rarr; recovered textbook oxide garnet <strong>E_a = ${llzo.arrhenius_3d?.ea_ev} eV (R² = ${llzo.arrhenius_3d?.r2})</strong>, 3D isotropy <code>D_z/D_xy = ${llzo.mean_anisotropy_dz_over_dxy}×</code>, and ultra-rigid <code>FW_MSD = ${llzo.max_framework_msd_a2} Å² @ 1,000 K</code>!
-          </div>
+          ${b.nvidia_wave9_polymorph_ap?.study_u_material_class8_antiperovskite_li3ocl?.round3_submelting_self_correction ? `
+          <div style="padding:10px 13px;border-radius:12px;background:rgba(0,113,227,0.08);border:1px solid rgba(0,113,227,0.28);font-size:12px;">
+            <div class="row-between">
+              <strong>Self-Correction #2: Class #8 Li₃OCl Melting</strong>
+              <span class="badge badge-blue mono">R2 FAIL (FW=20.05 Å²) &rarr; R3 6/6 PASS (1.63 Å²)</span>
+            </div>
+            <div class="muted" style="margin-top:4px;line-height:1.45;">
+              <code>PhysicsRubricGrader</code> caught <strong>P2 melting</strong> at 900–1,000 K (<code>SCI-KILL-006</code>) &rarr; Swarm B tightened R3 strictly &le;805 K (7.45 ns) &rarr; solid <strong>E_a = 0.571 eV</strong>, <code>D_z/D_xy = 0.977×</code>!
+            </div>
+          </div>` : ''}
         </div>` : ''}
       `;
     }
@@ -362,17 +379,20 @@ function renderE2EWalkthroughAndMatrix() {
     const w6N = b.nvidia_wave6_na3ps4_gpucb?.study_n_material_class6_na3ps4_sulfide_sodium;
     const w6O = b.nvidia_wave6_na3ps4_gpucb?.study_o_closed_loop_gp_ucb_2d_codoping;
     const w7P = b.nvidia_wave7_halide_100ns?.study_p_material_class7_halide_li3ycl6;
+    const w9T = b.nvidia_wave9_polymorph_ap?.study_t_halide_polymorph_selection_2x2;
+    const w9U = b.nvidia_wave9_polymorph_ap?.study_u_material_class8_antiperovskite_li3ocl;
     if (lawBanner && w6N && w5M) {
       const lycEa = w7P?.round2_winner_arrhenius?.arrhenius_3d?.ea_ev ?? 0.2102;
+      const apEa = w9U?.round3_submelting_self_correction?.arrhenius_3d?.ea_ev?.toFixed(3) ?? '0.571';
       lawBanner.innerHTML = `
         <div style="padding:10px 13px;border-radius:12px;background:rgba(88,86,214,0.08);border:1px solid rgba(88,86,214,0.24);font-size:12px;">
           <div class="row-between">
-            <strong>Emergent Universal Tri-Anion (Sulfide &lt; Halide &lt; Oxide) &times; Beyond-Li (Na&#8314;) Law (Zero-Shot, 0 Recompiles!)</strong>
-            <span class="badge badge-indigo mono">Soft S&sup2;&minus; &lt; Halide Cl&minus; &lt; Stiff O&sup2;&minus;</span>
+            <strong>Emergent 4-Framework Barrier Ladder &amp; 2&times;2 Halide Polymorph Law (Zero-Shot, 0 Recompiles!)</strong>
+            <span class="badge badge-indigo mono">S&sup2;&minus; &lt; Halide &lt; Oxide &lt; Antiperovskite</span>
           </div>
           <div class="muted" style="margin-top:4px;line-height:1.45;">
-            <strong>Li&#8314; Tri-Anion Ladder</strong>: Soft Sulfide Argyrodite/LGPS (<strong>0.130&ndash;0.145 eV</strong>) &lt; Halide Catholyte Li<sub>3</sub>YCl<sub>6</sub> (<strong>${lycEa} eV</strong>, R&sup2;=0.9989, 1D&rarr;3D D_z/D_xy 6.04&times;&rarr;1.95&times;) &lt; Stiff Oxide LLZO/Ta-LLZTO (<strong>0.234&ndash;0.249 eV</strong>). &nbsp;|&nbsp;
-            <strong>Na&#8314;</strong>: Soft Sulfide Na<sub>2.5</sub>PS<sub>3.5</sub>Cl<sub>0.5</sub> (<strong>${w6N.round2_winner_arrhenius?.arrhenius_3d?.ea_ev ?? 0.145} eV</strong>, &gt;3,620&times;) &lt; Stiff Oxide NASICON (<strong>${w5M.arrhenius_3d?.ea_ev ?? 0.181} eV</strong>)!
+            <strong>Li&#8314; 4-Class Ladder</strong>: Soft Sulfide (<strong>0.130&ndash;0.145 eV</strong>) &lt; Halide <code>hcp/ccp</code> (<strong>${lycEa}&ndash;0.298 eV</strong>, 1D&rarr;3D!) &lt; Refractory Oxide LLZO (<strong>0.234&ndash;0.249 eV</strong>) &lt; Oxyhalide Antiperovskite Li<sub>3</sub>OCl (<strong>${apEa} eV</strong>, T<sub>m</sub>&lt;900 K). &nbsp;|&nbsp;
+            <strong>Na&#8314;</strong>: Sulfide Na<sub>2.5</sub>PS<sub>3.5</sub>Cl<sub>0.5</sub> (<strong>${w6N.round2_winner_arrhenius?.arrhenius_3d?.ea_ev ?? 0.145} eV</strong>, &gt;3,620&times;) &lt; Oxide NASICON (<strong>${w5M.arrhenius_3d?.ea_ev ?? 0.181} eV</strong>)!
           </div>
         </div>
       `;
@@ -440,14 +460,24 @@ function renderE2EWalkthroughAndMatrix() {
         skill: 'science-sulfide-sodium-electrolyte',
       }] : []),
       ...(w7P ? [{
-        cls: 'Class #7 · Halide Catholyte Li₃YCl₆ (Li⁺ · Halide)',
-        formula: 'Li₃YCl₆ (P-3m1 · Zero-Shot Y Z=39!)',
-        elems: 'Li, Y (Z=39, 16th elem!), Cl',
-        transport: `1D→3D Crossover (D_z/D_xy = 6.04×→1.95×)`,
-        ea: `${w7P.round2_winner_arrhenius?.arrhenius_3d?.ea_ev ?? 0.2102} eV (R²=${w7P.round2_winner_arrhenius?.arrhenius_3d?.r2 ?? 0.9989})`,
-        sigma: `205.5 mS/cm @ 600 K · 440.7 @ 800 K`,
-        fw: `${w7P.round2_winner_arrhenius?.max_framework_msd_crys_a2 ?? 0.36} Å² @ 800 K (hcp-Cl / YCl₆)`,
+        cls: 'Class #7 · Halide Li₃Y(Cl,Br)₆ (2×2 hcp/ccp)',
+        formula: w9T ? 'hcp P-3m1 & ccp C2/m Li₃YCl₆ / Li₃YBr₆' : 'Li₃YCl₆ (P-3m1 · Zero-Shot Y Z=39!)',
+        elems: 'Li, Y (Z=39), Cl, Br',
+        transport: w9T ? 'hcp 1D (3.25×/1.74×) → ccp 3D (1.04×/0.86×)' : '1D→3D Crossover (D_z/D_xy = 6.04×→1.95×)',
+        ea: w9T ? `hcp 0.210/0.240 → ccp 0.249/0.298 eV (R²≥0.995)` : `${w7P.round2_winner_arrhenius?.arrhenius_3d?.ea_ev ?? 0.2102} eV (R²=${w7P.round2_winner_arrhenius?.arrhenius_3d?.r2 ?? 0.9989})`,
+        sigma: `hcp 205.5 / ccp 138.0 (Cl) · 139 / 103 (Br) @ 600 K`,
+        fw: `0.36–0.78 Å² @ 800 K (Crystalline YX₆)`,
         skill: 'science-halide-catholyte-lyc',
+      }] : []),
+      ...(w9U ? [{
+        cls: 'Class #8 · Cubic Antiperovskite (Li⁺ · Oxyhalide)',
+        formula: `Li₃OCl → ${w9U.autonomous_winner_selection?.selected_formula} (Pm-3m · Zero-Shot)`,
+        elems: 'Li, O, Cl (Schottky V_LiCl)',
+        transport: `3D Cubic Isotropic (D_z/D_xy = ${w9U.round3_submelting_self_correction?.mean_anisotropy_dz_over_dxy ?? 0.977}×)`,
+        ea: `${w9U.round3_submelting_self_correction?.arrhenius_3d?.ea_ev?.toFixed(3) ?? '0.571'} eV (R2→R3 ≤805K Fix!)`,
+        sigma: `0.03 → ${w9U.autonomous_winner_selection?.winner_sigma_800K_ms_cm} mS/cm @ 800 K (${w9U.autonomous_winner_selection?.boost_factor_vs_stoichiometric}×!)`,
+        fw: `${w9U.round3_submelting_self_correction?.max_framework_msd_a2 ?? 1.628} Å² @ 805 K (Melts ≥900K!)`,
+        skill: 'science-antiperovskite-li3ocl',
       }] : []),
       {
         cls: 'Class #2 · Liquid Metallic Alloy',
@@ -852,6 +882,7 @@ async function loadLaboratoryScenario(scenario) {
   state.labScenario = scenario;
   state.frameIdx = 0;
   document.getElementById('labBtnLi').classList.toggle('active', scenario === 'li6ps5cl');
+  document.getElementById('labBtnWave89')?.classList.toggle('active', scenario === 'wave89_qbc_poly_ap');
   document.getElementById('labBtnWave7')?.classList.toggle('active', scenario === 'wave7_halide_100ns');
   document.getElementById('labBtnWave6')?.classList.toggle('active', scenario === 'wave6_na3ps4_gpucb');
   document.getElementById('labBtnPro6000')?.classList.toggle('active', scenario === 'pro6000_ns');
@@ -871,6 +902,12 @@ async function loadLaboratoryScenario(scenario) {
     document.getElementById('labRightTitle').textContent = `${tR} K · ${tR >= 500 ? 'Superionic Li⁺ Hopping' : 'Thermal Activation'} (416 Atoms · 30 ps)`;
     state.leftTraj = await fetchTraj('traj_li6ps5cl_250K.json');
     state.rightTraj = await fetchTraj(`traj_li6ps5cl_${tR}K.json`) || await fetchTraj('traj_li6ps5cl_600K.json');
+  } else if (scenario === 'wave89_qbc_poly_ap') {
+    document.getElementById('labHeading').textContent = 'Wave 8–9 (147.10 ns!): Sub-Second QBC Active Learning (2× DFT Savings), 2×2 Halide Polymorphs & Class #8 Antiperovskite Li₃OCl';
+    document.getElementById('labLeftTitle').textContent = '600 K · ccp Rocksalt Halide Li₃YBr₆ (C2/m · 360 Atoms · 3D Isotropic D_z/D_xy=0.86×!)';
+    document.getElementById('labRightTitle').textContent = '780 K · Class #8 Antiperovskite Li₂.₈₇₅OCl₀.₈₇₅ (Pm-3m · 971× Schottky + R2→R3 Melting Fix!)';
+    state.leftTraj = await fetchTraj('traj_pro6000_ccp_li3ybr6_600K.json') || await fetchTraj('traj_pro6000_li3ybr6_600K.json');
+    state.rightTraj = await fetchTraj('traj_pro6000_li3ocl_800K.json') || await fetchTraj('traj_pro6000_li3ycl6_600K.json');
   } else if (scenario === 'wave7_halide_100ns') {
     document.getElementById('labHeading').textContent = 'Wave 7 (>100 ns Milestone: 109.16 ns!): Class #7 Halide Li₃YCl₆ (1D→3D) & 32.64 ns Winter Crossover (275 K Onset!)';
     document.getElementById('labLeftTitle').textContent = '600 K · Class #7 Trigonal Halide Li₃YCl₆ (P-3m1 · 360 Atoms · Zero-Shot Y Z=39!)';
@@ -948,7 +985,7 @@ function updateLabFrame(idx) {
     const mR = state.rightTraj?.msd_by_species?.Li?.[idx];
     document.getElementById('labLeftBadge').textContent = mL !== undefined ? `Na⁺ MSD: ${mL.toFixed(2)} Å²` : 'Loading...';
     document.getElementById('labRightBadge').textContent = mR !== undefined ? `Li⁺ MSD: ${mR.toFixed(2)} Å²` : 'Loading...';
-  } else if (state.labScenario === 'li6ps5cl' || state.labScenario === 'pro6000_ns' || state.labScenario === 'llzo_garnet' || state.labScenario === 'lgps_he' || state.labScenario === 'wave7_halide_100ns') {
+  } else if (state.labScenario === 'li6ps5cl' || state.labScenario === 'pro6000_ns' || state.labScenario === 'llzo_garnet' || state.labScenario === 'lgps_he' || state.labScenario === 'wave7_halide_100ns' || state.labScenario === 'wave89_qbc_poly_ap') {
     const mL = state.leftTraj?.msd_by_species?.Li?.[idx];
     const mR = state.rightTraj?.msd_by_species?.Li?.[idx];
     document.getElementById('labLeftBadge').textContent = mL !== undefined ? `Li⁺ MSD: ${mL.toFixed(2)} Å²` : 'Loading...';
@@ -1051,6 +1088,39 @@ function renderLaboratoryCharts() {
             .join('')}
         </tbody>
       `;
+    }
+  } else if (state.labScenario === 'wave89_qbc_poly_ap') {
+    const w8 = state.bundle.nvidia_wave8_al_halide_br;
+    const w9 = state.bundle.nvidia_wave9_polymorph_ap;
+    const w7 = state.bundle.nvidia_wave7_halide_100ns;
+    document.getElementById('labChart1Title').textContent = 'Study R · Sub-Second Closed-Loop QBC Active Learning vs Equal-Budget Random (0.43 s/gen!)';
+    document.getElementById('labChart2Title').textContent = 'Study T · 2×2 Halide Polymorph Law: hcp (1D) vs ccp (3D Isotropic) Across Li₃YCl₆ & Li₃YBr₆';
+    const gens = (w8?.study_r_subsecond_qbc_active_learning?.generations || []).filter((g) => g.data_fraction > 0);
+    if (gens.length) {
+      renderLineChart(c1, {
+        series: [
+          { name: 'QBC Active Learning Test F-RMSE (meV/Å)', color: '#0d9488', area: true, showDots: true, points: gens.map((g) => ({ x: Math.round(g.data_fraction * 100), y: g.qbc_test?.f_rmse_mev_per_a, label: `${Math.round(g.data_fraction * 100)}%: QBC ${g.qbc_test?.f_rmse_mev_per_a} meV/Å (${g.qbc_v19_train_wall_s}s)` })) },
+          { name: 'Equal-Budget Random DFT Baseline (meV/Å)', color: '#e11d48', dashed: true, showDots: true, points: gens.map((g) => ({ x: Math.round(g.data_fraction * 100), y: g.random_test?.f_rmse_mev_per_a, label: `${Math.round(g.data_fraction * 100)}%: Rand ${g.random_test?.f_rmse_mev_per_a} meV/Å` })) },
+        ],
+        xLabel: 'Labeled DFT Pool Budget (%) · 50% QBC (79.93) Beats 100% Rand (82.69)!',
+        yLabel: 'Held-Out Test F-RMSE (meV/Å)',
+        yMin: 78,
+        yMax: 85,
+      });
+    }
+    const hcpCl = w7?.study_p_material_class7_halide_li3ycl6?.round2_winner_arrhenius?.temperatures || [];
+    const hcpBr = w8?.study_s_halide_cl_br_anion_engineering?.round2_certified_arrhenius?.temperatures || [];
+    const ccpCl = w9?.study_t_halide_polymorph_selection_2x2?.ccp_li3ycl6_arrhenius?.temperatures || [];
+    const ccpBr = w9?.study_t_halide_polymorph_selection_2x2?.ccp_li3ybr6_arrhenius?.temperatures || [];
+    const s2 = [];
+    if (hcpCl.length) s2.push({ name: 'hcp-Li₃YCl₆ (1D 3.25× · Eₐ=0.210 eV)', color: '#e11d48', showDots: true, points: hcpCl.map((t) => ({ x: 1000 / t.temperature_k, y: Math.log(t.d_li_cm2_s) })).sort((a, b) => a.x - b.x) });
+    if (ccpCl.length) s2.push({ name: 'ccp-Li₃YCl₆ (3D 1.04× · Eₐ=0.249 eV)', color: '#0d9488', showDots: true, points: ccpCl.map((t) => ({ x: 1000 / t.temperature_k, y: Math.log(t.d_li_cm2_s) })).sort((a, b) => a.x - b.x) });
+    if (hcpBr.length) s2.push({ name: 'hcp-Li₃YBr₆ (1.74× · Eₐ=0.240 eV)', color: '#d97706', dashed: true, showDots: true, points: hcpBr.map((t) => ({ x: 1000 / t.temperature_k, y: Math.log(t.d_li_cm2_s) })).sort((a, b) => a.x - b.x) });
+    if (ccpBr.length) s2.push({ name: 'ccp-Li₃YBr₆ (3D 0.86× · Eₐ=0.298 eV)', color: '#5856d6', dashed: true, showDots: true, points: ccpBr.map((t) => ({ x: 1000 / t.temperature_k, y: Math.log(t.d_li_cm2_s) })).sort((a, b) => a.x - b.x) });
+    if (s2.length) {
+      const allY = s2.flatMap((s) => s.points.map((p) => p.y));
+      document.getElementById('labChart2Badge').textContent = 'hcp 1D → ccp 3D Isotropic!';
+      renderLineChart(c2, { series: s2, xLabel: '1000 / T (K⁻¹)', yLabel: 'ln(D_Li [cm²/s])', yMin: Math.min(...allY) - 0.5, yMax: Math.max(...allY) + 0.5 });
     }
   } else if (state.labScenario === 'wave7_halide_100ns') {
     const w7 = state.bundle.nvidia_wave7_halide_100ns;
@@ -1779,6 +1849,133 @@ function renderFinetuneAndSameBudget() {
       `;
     }
   }
+
+  // Wave 8: Sub-Second Closed-Loop QBC Active Learning & hcp Li3Y(Cl,Br)6 Anion Sweep Card
+  const w8 = state.bundle.nvidia_wave8_al_halide_br;
+  const w8Box = document.getElementById('pro6000Wave8Box');
+  const w8Badge = document.getElementById('pro6000Wave8Badge');
+  if (w8Box) {
+    if (!w8) {
+      w8Box.innerHTML = '<div class="muted">Loading Wave 8 QBC Active Learning telemetry...</div>';
+    } else {
+      const sr = w8.study_r_subsecond_qbc_active_learning || {};
+      const ss = w8.study_s_halide_cl_br_anion_engineering || {};
+      const gens = (sr.generations || []).filter((g) => g.data_fraction > 0);
+      const scr = ss.round1_cl_br_screen_600K || [];
+      const brR2 = ss.round2_certified_arrhenius || {};
+      if (w8Badge) {
+        w8Badge.textContent = `QBC 50% (${gens[2]?.qbc_test?.f_rmse_mev_per_a} meV/Å) < 100% Rand (${gens.at(-1)?.random_test?.f_rmse_mev_per_a}) · ${w8.total_real_md_ns} ns`;
+      }
+      w8Box.innerHTML = `
+        <div class="grid-2" style="gap:14px;">
+          <div style="padding:13px;border-radius:12px;background:var(--surface-subtle);border:1px solid var(--border);overflow-x:auto;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Study R · Zero-Leakage QBC Active Learning (0.43–0.44 s/model via CUDA v19!)</div>
+            <table class="data-table" style="font-size:11px;">
+              <thead><tr><th>Gen (Budget)</th><th>FT Wall</th><th>QBC F-RMSE</th><th>Rand F-RMSE</th><th>Gain</th><th>Ret R</th></tr></thead>
+              <tbody>
+                ${gens.map((g) => {
+                  const pct = Math.round(g.data_fraction * 100);
+                  const hi = pct === 50;
+                  const qf = g.qbc_test?.f_rmse_mev_per_a;
+                  const rf = g.random_test?.f_rmse_mev_per_a;
+                  const diff = (qf - rf).toFixed(2);
+                  return `<tr style="${hi ? 'background:var(--emerald-soft);font-weight:700;' : ''}">
+                    <td class="mono">G${g.generation} (${pct}% · ${g.n_train_frames}f)</td>
+                    <td class="mono">${g.qbc_v19_train_wall_s}s</td>
+                    <td class="mono" style="color:var(--emerald);">${qf}</td>
+                    <td class="mono muted">${rf}</td>
+                    <td class="mono" style="color:${Number(diff) < 0 ? 'var(--emerald)' : 'inherit'};">${diff}</td>
+                    <td class="mono">${g.retention_r}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+            <div class="muted" style="font-size:11px;margin-top:6px;">
+              From zero-shot <code>156.28 meV/Å</code>: <strong>50% QBC (79.93 meV/Å)</strong> beats equal-budget Random (<code>81.92</code>) AND <strong>even 100% Random (82.69 meV/Å, -2.76 meV/Å!)</strong> = <strong>2&times; DFT cost reduction</strong> with <code>0</code> recompiles!
+            </div>
+          </div>
+          <div style="padding:13px;border-radius:12px;background:var(--surface-subtle);border:1px solid var(--border);overflow-x:auto;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Study S · Zero-Shot hcp P-3m1 Li₃Y(Cl₁₋ₓBrₓ)₆ Anion Sweep (Motivated Wave 9!)</div>
+            <table class="data-table" style="font-size:11px;">
+              <thead><tr><th>Formula (x_Br)</th><th>σ @ 600 K</th><th>β</th><th>D_z/D_xy</th><th>FW MSD</th></tr></thead>
+              <tbody>
+                ${scr.map((r) => `
+                  <tr>
+                    <td class="mono"><strong>${r.formula}</strong></td>
+                    <td class="mono" style="color:var(--indigo);">${r.sigma_ne_ms_per_cm} mS/cm</td>
+                    <td class="mono">${r.beta_diffusive}</td>
+                    <td class="mono">${r.anisotropy_dz_dxy}×</td>
+                    <td class="mono muted">${r.max_fw_msd_a2} Å²</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+            <div class="muted" style="font-size:11px;margin-top:6px;">
+              Inside <code>hcp P-3m1</code>, Br⁻ cut anisotropy (<code>3.48× → 2.01×</code>) but raised barrier <code>0.210 → ${brR2.arrhenius_3d?.ea_ev} eV</code> (R²=${brR2.arrhenius_3d?.r2}, NVE <code>${fmtSci(brR2.nve_audit_4x10ps_500K_ev_per_atom_per_ps)}</code>, <strong>6/6 PASS</strong>) &rarr; directly motivating Swarm B's Wave 9 <code>ccp C2/m</code> polymorph hypothesis!
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  // Wave 9: 2x2 Halide Polymorph Selection & Class #8 Antiperovskite Li3OCl R2->R3 Melting Self-Correction Card
+  const w9 = state.bundle.nvidia_wave9_polymorph_ap;
+  const w9Box = document.getElementById('pro6000Wave9Box');
+  const w9Badge = document.getElementById('pro6000Wave9Badge');
+  if (w9Box) {
+    if (!w9) {
+      w9Box.innerHTML = '<div class="muted">Loading Wave 9 Polymorph &amp; Antiperovskite telemetry...</div>';
+    } else {
+      const st = w9.study_t_halide_polymorph_selection_2x2 || {};
+      const su = w9.study_u_material_class8_antiperovskite_li3ocl || {};
+      const cBr = st.ccp_li3ybr6_arrhenius || {};
+      const cCl = st.ccp_li3ycl6_arrhenius || {};
+      const r3 = su.round3_submelting_self_correction || {};
+      if (w9Badge) {
+        w9Badge.textContent = `${w9.total_real_md_ns} ns (147.10 ns total!) · 3/3 6/6 Rubric PASS · Dual Self-Correction`;
+      }
+      w9Box.innerHTML = `
+        <div class="grid-2" style="gap:14px;">
+          <div style="padding:13px;border-radius:12px;background:var(--surface-subtle);border:1px solid var(--border);overflow-x:auto;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Study T · 2×2 Halide Polymorph Law (hcp P-3m1 1D &rarr; ccp C2/m 3D Isotropic!)</div>
+            <table class="data-table" style="font-size:11px;">
+              <thead><tr><th>Polymorph</th><th>Mean D_z/D_xy</th><th>E_a (eV)</th><th>R²</th><th>NVE</th><th>Rubric</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">hcp-Li₃YCl₆</td><td class="mono" style="color:#e11d48;font-weight:700;">3.25× (1D)</td><td class="mono">0.210</td><td class="mono">0.9989</td><td class="mono muted">5.74e-7</td><td><span class="badge badge-emerald" style="font-size:10px;">6/6</span></td></tr>
+                <tr style="background:var(--emerald-soft);"><td class="mono"><strong>ccp-Li₃YCl₆</strong></td><td class="mono" style="color:var(--emerald);font-weight:700;">${cCl.mean_anisotropy_dz_over_dxy}× (3D)</td><td class="mono"><strong>${cCl.arrhenius_3d?.ea_ev?.toFixed(3)}</strong></td><td class="mono">${cCl.arrhenius_3d?.r2?.toFixed(4)}</td><td class="mono muted">${fmtSci(cCl.nve_audit_4x10ps_ev_per_atom_per_ps)}</td><td><span class="badge badge-emerald" style="font-size:10px;">6/6</span></td></tr>
+                <tr><td class="mono">hcp-Li₃YBr₆</td><td class="mono" style="color:#d97706;">1.74× (1D)</td><td class="mono">0.240</td><td class="mono">0.9647</td><td class="mono muted">3.96e-7</td><td><span class="badge badge-emerald" style="font-size:10px;">6/6</span></td></tr>
+                <tr style="background:var(--emerald-soft);"><td class="mono"><strong>ccp-Li₃YBr₆</strong></td><td class="mono" style="color:var(--emerald);font-weight:700;">${cBr.mean_anisotropy_dz_over_dxy}× (3D)</td><td class="mono"><strong>${cBr.arrhenius_3d?.ea_ev?.toFixed(3)}</strong></td><td class="mono">${cBr.arrhenius_3d?.r2?.toFixed(4)}</td><td class="mono muted">${fmtSci(cBr.nve_audit_4x10ps_ev_per_atom_per_ps)}</td><td><span class="badge badge-emerald" style="font-size:10px;">6/6</span></td></tr>
+              </tbody>
+            </table>
+            <div class="muted" style="font-size:11px;margin-top:6px;">
+              Switching anion sublattice stacking <code>hcp (ABAB) &rarr; ccp (ABCABC)</code> universally converts <code>1D c-channels</code> into <strong>3D isotropic oct-tet-oct percolation</strong> across both Cl⁻ &amp; Br⁻ pure zero-shot!
+            </div>
+          </div>
+          <div style="padding:13px;border-radius:12px;background:var(--surface-subtle);border:1px solid var(--border);overflow-x:auto;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Study U · Class #8 Antiperovskite Li₃OCl (971× Schottky + R2&rarr;R3 Melting Fix!)</div>
+            <table class="data-table" style="font-size:11px;">
+              <thead><tr><th>Schottky x (800 K)</th><th>σ (mS/cm)</th><th>β</th><th>FW MSD</th><th>Verdict</th></tr></thead>
+              <tbody>
+                ${(su.round1_schottky_screen_800K || []).map((r) => {
+                  const isWin = r.x_schottky === su.autonomous_winner_selection?.selected_x_schottky;
+                  return `<tr style="${isWin ? 'background:var(--emerald-soft);font-weight:700;' : ''}">
+                    <td class="mono">${r.formula}</td>
+                    <td class="mono">${r.sigma_ne_ms_per_cm}</td>
+                    <td class="mono">${r.beta_diffusive}</td>
+                    <td class="mono" style="color:${r.crystalline_pass ? 'inherit' : 'var(--rose)'};">${r.max_fw_msd_a2} Å²</td>
+                    <td><span class="badge ${isWin ? 'badge-emerald' : (r.crystalline_pass ? 'badge-gray' : 'badge-rose')}" style="font-size:10px;">${isWin ? 'WINNER 971×' : (r.x_schottky === 0 ? 'FROZEN' : (r.crystalline_pass ? 'OK' : 'MELTED'))}</span></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+            <div class="muted" style="font-size:11px;margin-top:6px;">
+              <strong>Rubric Self-Correction #2</strong>: R2 (600–1,000 K) melted at 900–1,000 K (<code>FW=5.44–20.05 Å²</code>, REJECTED!) &rarr; R3 tightened &le;805 K (350 ps×4): <strong>FW=${r3.max_framework_msd_a2} Å², 3D D_z/D_xy=${r3.mean_anisotropy_dz_over_dxy}×, E_a=${r3.arrhenius_3d?.ea_ev?.toFixed(3)} eV, NVE ${fmtSci(r3.nve_audit_4x10ps_ev_per_atom_per_ps)}, 6/6 PASS</strong>!
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
 }
 
 function renderEvolutionPage() {
@@ -1805,22 +2002,22 @@ function renderEvolutionPage() {
     },
     {
       chip: 'Huawei Ascend 910C + 910B4',
-      tag: b.ascend_910b4_7class_nve?.all_7_classes_passed ? '910B4 7/7 + 5× NVE PURE-ACL' : '910C + 910B4 CANN 9.0.0 LIVE',
+      tag: b.ascend_910b4_11chem?.all_11_passed ? '910B4 11/11 + 9× NVE PURE-ACL' : '910B4 7/7 + 5× NVE PURE-ACL',
       badge: 'badge-emerald',
       headline: b.ascend_v8?.a08s_256
-        ? `${b.ascend_v8.a08s_256.v0_vs_v8_npugraph.speedup.toFixed(2)}× MD · 7/7 Classes`
+        ? `${b.ascend_v8.a08s_256.v0_vs_v8_npugraph.speedup.toFixed(2)}× MD · 11/11 Chem`
         : 'Benchmarking...',
       lines: b.ascend_v8?.a08s_256
         ? [
             `910C v8_AscendC: A08-S ${b.ascend_v8.a08s_256.v8_npugraph_ms}ms (${b.ascend_v8.a08s_256.v5_vs_v8_npugraph.speedup_vs_nexus001_lammps_72p7ms}× LAMMPS) · Li416 913→2 kernels!`,
-            `910B4 CANN 9.0.0 Pure-ACL (0 torch_npu): ALL 7/7 Material Classes PASS incl. Halide Li₃YCl₆ (1.103ms, FD 1.61e-8, 0 recompiles!)`,
-            `910B4 Live 5× 1,000-step NVE PASS: A08-S, Li₆PS₅Cl, NASICON Na⁺ (7.91e-4), Na₃PS₄-Cl (3.08e-4), Halide Li₃YCl₆ (1.57e-4 eV/at/ps, dw=0)`,
+            `910B4 CANN 9.0.0 Pure-ACL (0 torch_npu): ALL 11/11 Chemistries across ALL 8 Material Classes PASS incl. Ta-LLZTO 5-elem, hcp/ccp-Li₃YBr₆ &amp; Class #8 Li₃OCl (1.100ms, FD 1.37e-8, 0 recompiles!)`,
+            `910B4 Live 9× 1,000-step NVE PASS: A08-S, Li₆PS₅Cl, NASICON Na⁺, Na₃PS₄-Cl, hcp-Li₃YCl₆, hcp-Li₃YBr₆ (4.96e-9), Ta-LLZTO (2.87e-8), ccp-Li₃YBr₆ &amp; Li₃OCl (1.12e-5 eV/at/ps, dw=0)`,
           ]
         : ['Running v0->v8 4-Leg ABBA on npu:0'],
     },
     {
       chip: 'NVIDIA RTX PRO 6000 Blackwell',
-      tag: b.nvidia_wave7_halide_100ns ? '11,511 ns/d · 0.855s 5k FT' : 'v19 0.898 s SUB-SECOND FT',
+      tag: b.nvidia_v20_train ? 'v20 86.5× B=32 · 11,511 ns/d' : '11,511 ns/d · 0.855s 5k FT',
       badge: nvA ? 'badge-indigo' : 'badge-amber',
       headline: (() => {
         const nsD = Math.max(
@@ -1829,6 +2026,7 @@ function renderEvolutionPage() {
         );
         const ftS = Math.min(
           b.nvidia_v19_train?.pbesol_5k_e2e_ft?.total_wall_incl_setup_s ?? 99,
+          b.nvidia_v20_train?.pbesol_5k_e2e_ft?.total_wall_incl_setup_s ?? 99,
           b.nvidia_wave7_halide_100ns?.study_q_32p64ns_r32_winter_crossover_marathon?.live_v19_5k_ft_wall_s ?? 99
         );
         return `${Math.round(nsD || 11511).toLocaleString()} ns/d · ${ftS}s FT`;
@@ -1837,7 +2035,7 @@ function renderEvolutionPage() {
         ? [
             `CUDA v14_batch_md (R=32, 32.64 ns single-shot): 11,511.4 ns/day = 9,686× LAMMPS! (dw=0 · 0-COM)`,
             `CUDA v13 7-Scale (N=13..16,385, 1.11M edges): 0.0307ms (256) · 0.295ms (16,385, LDG.E.128, 0 atomics)`,
-            `CUDA v19_train (12/14k, Device-Scheduled CUDAGraph): SUB-SECOND 0.855s live / 0.898s bench 5k PBEsol FT (80.4× vs v12 / 112.5× vs v0!) · A08 12k 0.1353ms!`,
+            `CUDA v19/v20_train (128 MiB L2 RBF cache, 0B spill): B=32 RECORD 0.2949ms (86.49× vs v0!) · SUB-SECOND 0.855s live / 0.892s standalone 5k FT (80.4× vs v12!)`,
           ]
         : [
             'Custom Fwd+Bwd OpenAI Triton kernels (triton_dpa4c_kernel.py)',
@@ -1906,39 +2104,40 @@ function renderEvolutionPage() {
     const tr17 = b.nvidia_v17_train;
     const tr18 = b.nvidia_v18_train;
     const tr19 = b.nvidia_v19_train;
+    const tr20 = b.nvidia_v20_train;
     const batch = b.nvidia_v14_batch_md;
+    const ft20 = tr20?.pbesol_5k_e2e_ft;
     const ft19 = tr19?.pbesol_5k_e2e_ft;
     const ft18 = tr18?.pbesol_5k_e2e_ft;
-    const ftBest = ft19 || ft18;
+    const ftBest = ft20 || ft19 || ft18;
     const ftSp = b.nvidia_finetune_speedup?.v17_train_end_to_end;
     const lp = b.nvidia_closed_loop;
     const keys = ['train_a08_b16', 'train_li6ps5cl_b8', 'train_li6ps5cl_b32'];
-    const trRows = keys.filter((k) => tr12?.[k] || tr19?.[k] || tr18?.[k] || tr17?.[k]).map((k) => {
+    const trRows = keys.filter((k) => tr12?.[k] || tr20?.[k] || tr19?.[k] || tr18?.[k]).map((k) => {
       const r12 = tr12?.[k];
-      const r16 = tr16?.[k];
-      const r17 = tr17?.[k];
       const r18 = tr18?.[k];
       const r19 = tr19?.[k];
+      const r20 = tr20?.[k];
       const bestMs = Math.min(
-        r17?.v16_vs_v17_supergraph4?.candidate_gm_ms ?? 99,
         r18?.v17_vs_v18_supergraph4?.candidate_gm_ms ?? 99,
-        r19?.v18_vs_v19_supergraph4?.candidate_gm_ms ?? 99
+        r19?.v18_vs_v19_supergraph4?.candidate_gm_ms ?? 99,
+        r20?.v19_vs_v20_supergraph4?.candidate_gm_ms ?? 99
       );
-      const is19Best = r19 && Math.abs((r19.v18_vs_v19_supergraph4?.candidate_gm_ms ?? 99) - bestMs) < 0.0005;
-      const is18Best = !is19Best && r18 && Math.abs((r18.v17_vs_v18_supergraph4?.candidate_gm_ms ?? 99) - bestMs) < 0.0005;
+      const is20Best = r20 && Math.abs((r20.v19_vs_v20_supergraph4?.candidate_gm_ms ?? 99) - bestMs) < 0.0005;
+      const is19Best = !is20Best && r19 && Math.abs((r19.v18_vs_v19_supergraph4?.candidate_gm_ms ?? 99) - bestMs) < 0.0005;
       return {
-        name: r19?.name || r18?.name || r17?.name || r12?.name || k,
+        name: r20?.name || r19?.name || r18?.name || r12?.name || k,
         v12: r12?.v12_hybrid_supergraph4?.h2h_v12_ms,
-        v17: r17?.v16_vs_v17_supergraph4?.candidate_gm_ms,
         v18: r18?.v17_vs_v18_supergraph4?.candidate_gm_ms,
         v19: r19?.v18_vs_v19_supergraph4?.candidate_gm_ms,
+        v20: r20?.v19_vs_v20_supergraph4?.candidate_gm_ms,
         bestSp: Math.max(
-          r17?.v0_vs_v17_supergraph4?.speedup || 0,
           r18?.v0_vs_v18_supergraph4?.speedup || 0,
-          r19?.v0_vs_v19_supergraph4?.speedup || 0
+          r19?.v0_vs_v19_supergraph4?.speedup || 0,
+          r20?.v0_vs_v20_supergraph4?.speedup || 0
         ),
-        launches: is19Best ? (r19.cuda_kernel_launches_per_step || 12) : is18Best ? (r18.cuda_kernel_launches_per_step || 14) : (r17?.cuda_kernel_launches_per_step || 26),
-        is19Best, is18Best,
+        launches: is20Best ? (r20.cuda_kernel_launches_per_step || 14) : is19Best ? (r19.cuda_kernel_launches_per_step || 12) : (r18?.cuda_kernel_launches_per_step || 14),
+        is20Best, is19Best,
       };
     });
     const r32 = batch?.replica_scaling_ladder?.find((r) => r.n_replicas === 32);
@@ -1947,16 +2146,16 @@ function renderEvolutionPage() {
       ${trRows.length ? `
         <div style="overflow-x:auto;margin-bottom:10px;">
         <table class="data-table" style="font-size:10.5px;white-space:nowrap;">
-          <thead><tr><th style="padding:5px 4px;">FP32 Train</th><th style="padding:5px 4px;">v12</th><th style="padding:5px 4px;">v17</th><th style="padding:5px 4px;">v18</th><th style="padding:5px 4px;">v19</th><th style="padding:5px 4px;">vs v0</th></tr></thead>
+          <thead><tr><th style="padding:5px 4px;">FP32 Train</th><th style="padding:5px 4px;">v12</th><th style="padding:5px 4px;">v18</th><th style="padding:5px 4px;">v19</th><th style="padding:5px 4px;">v20</th><th style="padding:5px 4px;">vs v0</th></tr></thead>
           <tbody>
             ${trRows
               .map(
                 (t) => `<tr>
                   <td class="mono" style="padding:5px 4px;"><strong>${String(t.name).replace('Li6PS5Cl_nat52_', 'Li52_').replace('A08_AgPd_', 'A08_')}</strong></td>
                   <td class="mono muted" style="padding:5px 4px;">${t.v12 ?? '--'}</td>
-                  <td class="mono" style="padding:5px 4px;${(!t.is18Best && !t.is19Best) ? 'color:var(--emerald);font-weight:700;' : ''}">${t.v17 ?? '--'}</td>
-                  <td class="mono" style="padding:5px 4px;${t.is18Best ? 'color:var(--emerald);font-weight:700;' : ''}">${t.v18 ?? '--'}</td>
+                  <td class="mono" style="padding:5px 4px;${(!t.is19Best && !t.is20Best) ? 'color:var(--emerald);font-weight:700;' : ''}">${t.v18 ?? '--'}</td>
                   <td class="mono" style="padding:5px 4px;${t.is19Best ? 'color:var(--emerald);font-weight:700;' : ''}">${t.v19 ?? '--'}</td>
+                  <td class="mono" style="padding:5px 4px;${t.is20Best ? 'color:var(--emerald);font-weight:700;' : ''}">${t.v20 ?? '--'}</td>
                   <td class="mono" style="padding:5px 4px;"><strong>${Number(t.bestSp || 0).toFixed(1)}×</strong> <span class="muted">(${t.launches}k)</span></td>
                 </tr>`
               )
@@ -1966,7 +2165,7 @@ function renderEvolutionPage() {
         </div>` : ''}
       ${ftBest || ftSp ? `
         <div style="padding:9px 12px;border-radius:10px;background:rgba(79,70,229,0.08);border:1px solid rgba(79,70,229,0.22);font-size:12px;margin-bottom:8px;">
-          <div class="row-between"><strong>Real 5,000-Step Zenodo PBEsol FT (${ft19 ? 'CUDA v19 SUB-SECOND!' : 'CUDA v18'})</strong><span class="badge badge-indigo mono">${ftBest?.total_wall_incl_setup_s ?? ftSp?.total_wall_incl_setup_s}s TOTAL (${ftBest?.speedup_total_vs_v12_68p7s ?? ftSp?.speedup_total_incl_setup_vs_v12}× vs v12 · ${ftBest?.speedup_total_vs_v0_96p2s ?? 84.2}× vs v0!)</span></div>
+          <div class="row-between"><strong>Real 5,000-Step Zenodo PBEsol FT (${ft20 ? 'CUDA v20 0B-Spill!' : 'CUDA v19'})</strong><span class="badge badge-indigo mono">${ftBest?.total_wall_incl_setup_s ?? ftSp?.total_wall_incl_setup_s}s TOTAL (${ftBest?.speedup_total_vs_v12_68p7s ?? ftSp?.speedup_total_incl_setup_vs_v12}× vs v12 · ${ftBest?.speedup_total_vs_v0_96p2s ?? 107.8}× vs v0!)</span></div>
           <div class="muted" style="margin-top:3px;">Setup: <code>${ftBest?.setup_s ?? ftSp?.native_graph_setup_s}s</code> (0 JIT!) &rarr; 5k steps in <code>${ftBest?.steady_5000_s ?? ftSp?.steady_5000_step_s}s</code> (${ftBest?.steady_ms_per_step ?? ftSp?.steady_ms_per_step}ms/step) · Test F-RMSE: <code>${ftBest?.zero_shot_test?.f_rmse_mev_per_a ?? 156.3} &rarr; ${ftBest?.finetuned_test?.f_rmse_mev_per_a ?? 74.8} meV/Å</code></div>
         </div>` : ''}
       ${r32 ? `
@@ -2362,45 +2561,45 @@ function togglePlayback() {
 
 function getDemoActs() {
   const b = state.bundle || {};
+  const hasW9 = Boolean(b.nvidia_wave9_polymorph_ap);
   const hasW7 = Boolean(b.nvidia_wave7_halide_100ns);
-  const hasW6 = Boolean(b.nvidia_wave6_na3ps4_gpucb);
-  const totalNs = (((b.nvidia_mega_science?.total_real_md_ps || 0) + (b.nvidia_roomtemp_volcano?.total_real_md_ps || 0) + (b.nvidia_material_class3_lgps?.total_real_md_ps || 0) + (b.nvidia_llzo_16ns?.total_real_md_ps || 0) + (b.nvidia_wave5_llzto_nasicon?.total_real_md_ps || 0) + (b.nvidia_wave6_na3ps4_gpucb?.total_real_md_ps || 0) + (b.nvidia_wave7_halide_100ns?.total_real_md_ps || 0) + 1217 + 990) / 1000.0).toFixed(2);
+  const totalNs = (((b.nvidia_mega_science?.total_real_md_ps || 0) + (b.nvidia_roomtemp_volcano?.total_real_md_ps || 0) + (b.nvidia_material_class3_lgps?.total_real_md_ps || 0) + (b.nvidia_llzo_16ns?.total_real_md_ps || 0) + (b.nvidia_wave5_llzto_nasicon?.total_real_md_ps || 0) + (b.nvidia_wave6_na3ps4_gpucb?.total_real_md_ps || 0) + (b.nvidia_wave7_halide_100ns?.total_real_md_ps || 0) + (b.nvidia_wave8_al_halide_br?.total_real_md_ps || 0) + (b.nvidia_wave9_polymorph_ap?.total_real_md_ps || 0) + 1217 + 990) / 1000.0).toFixed(2);
   return [
     {
-      title: 'Swarm B Protagonist — Shattered 100 ns Across 7 Material Classes!',
-      caption: `EvoMatter puts Swarm B center stage: ${totalNs} ns (>0.10 µs!) of real-silicon MD across 7 Material Classes & 16 Elements (Full Tri-Anion Sulfide < Halide < Oxide Ladder + Beyond-Li Na⁺ + 3-Rd GP-UCB!) with 0 kernel recompilations, backed by Swarm A's 4-chip AI Infra foundation.`,
+      title: 'Swarm B Protagonist — 147.10 ns Across 8 Material Classes & 9 AutoSkills!',
+      caption: `EvoMatter puts Swarm B center stage: ${totalNs} ns (~0.15 µs!) of real-silicon MD across 8 Material Classes & 16 Elements (4-Framework Barrier Ladder + Sub-Second QBC Active Learning 2× DFT Savings + 2×2 Halide Polymorphs + Dual Rubric Self-Correction!) with 0 kernel recompilations.`,
       run: async () => { switchPage('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     },
     {
-      title: 'Live End-to-End Dual-Swarm & 7-Class Tri-Anion Physics Atlas',
-      caption: 'All 3 Humanize2 stages executed live on RTX PRO 6000 (Swarm A Infer + Sub-Second 0.855 s 5k PBEsol FT + Swarm B discovery, R=1.0002). Plus autonomous LLZO R1→R2 Rubric self-correction (R² 0.685 → 0.9955) & the emergent Sulfide < Halide < Oxide barrier ladder!',
+      title: 'Live E2E Dual-Swarm, 8-Class Atlas & Dual Rubric Self-Correction',
+      caption: 'All 3 Humanize2 stages ran live in 24.51 s (R=1.0011). Watch TWO real autonomous Rubric self-corrections: (1) LLZO R1→R2 horizon escalation (R² 0.685 → 0.9955), and (2) Class #8 Antiperovskite Li₃OCl R2→R3 melting fix (FW 20.05 → 1.63 Å², 6/6 PASS)!',
       run: async () => { switchPage('research'); window.scrollTo({ top: 380, behavior: 'smooth' }); },
     },
     {
-      title: '3D Molecular Lab — Class #7 Halide Li₃YCl₆ (1D→3D) & 275 K Onset',
-      caption: hasW7
-        ? 'Interactive 60-FPS 3D crystals: pure zero-shot trigonal halide Li₃YCl₆ (Y Z=39 = 16th elem, D_z/D_xy 6.04×→1.95×, E_a=0.210 eV, R²=0.9989) beside our 32.64 ns single-shot R=32 marathon pinning Li₆PS₅Cl exact diffusive onset right at 275 K (+1.9 °C, β=0.764)!'
+      title: '3D Molecular Lab — QBC Active Learning, ccp-Li₃YBr₆ & Class #8 Li₃OCl',
+      caption: hasW9
+        ? 'Interactive 60-FPS 3D crystals: ccp-Li₃YBr₆ (3D isotropic D_z/D_xy=0.86× vs hcp 1D 3.25×) beside Class #8 Antiperovskite Li₂.₈₇₅OCl₀.₈₇₅ (971× Schottky boost!), plus live QBC Active Learning curve where 50% DFT labels (79.93 meV/Å) beat 100% random (82.69 meV/Å) in 0.43 s/gen!'
         : 'Interactive 60-FPS 3D crystals powered by CUDA v14_batch_md!',
       run: async () => {
         switchPage('laboratory');
-        await loadLaboratoryScenario(hasW7 ? 'wave7_halide_100ns' : 'wave6_na3ps4_gpucb');
+        await loadLaboratoryScenario(hasW9 ? 'wave89_qbc_poly_ap' : 'wave7_halide_100ns');
         window.scrollTo({ top: 100, behavior: 'smooth' });
       },
     },
     {
-      title: 'Class #6 Cubic Na₃PS₄-Cl (>3,620×) & 3-Round GP-UCB Champion',
-      caption: hasW6
-        ? 'Pure zero-shot cubic Na₂.₅PS₃.₅Cl₀.₅ (>3,620× Cl-vacancy activation, E_a=0.145 eV) beside 3-Round Adaptive GP-UCB champion Li₅PS₄Cl₂ (1,874.5 mS/cm = +62.3%, 48% grid sampled, R²=0.9998)!'
-        : '16.32 ns winter battery marathon!',
+      title: 'Class #7 Halide Li₃YCl₆ (1D→3D) & 32.64 ns Winter Onset (275 K!)',
+      caption: hasW7
+        ? 'Pure zero-shot trigonal halide Li₃YCl₆ (Y Z=39, D_z/D_xy 6.04×→1.95×, E_a=0.210 eV, R²=0.9989) beside our 32.64 ns single-shot R=32 marathon @ 11,511 ns/day pinning Li₆PS₅Cl exact diffusive onset right at 275 K (+1.9 °C, β=0.764)!'
+        : '32.64 ns winter battery marathon!',
       run: async () => {
         switchPage('laboratory');
-        await loadLaboratoryScenario('wave6_na3ps4_gpucb');
+        await loadLaboratoryScenario('wave7_halide_100ns');
         window.scrollTo({ top: 100, behavior: 'smooth' });
       },
     },
     {
-      title: '4-Chip Swarm A Foundation (11,511 ns/d · 0.855s FT · 910B4 7/7) + Audit',
-      caption: 'Swarm A multiplies compute across RTX PRO 6000 (11,511 ns/day = 9,686× LAMMPS · CUDA v19 0.855 s SUB-SECOND 5k FT!), Ascend 910C/910B4 CANN 9.0.0 Pure-ACL (ALL 7/7 Classes + 5× 1,000-Step NVE PASS, 0 recompiles!), and MTT S5000 (141.49×) — 25/25 LIVE AUDITS GREEN.',
+      title: '4-Chip Swarm A Foundation (v20 86.5× B=32 · 910B4 11/11 + 9× NVE) + 29/29 Audits',
+      caption: 'Swarm A multiplies compute across RTX PRO 6000 (11,511 ns/day = 9,686× LAMMPS · CUDA v20 86.49× B=32 0B-spill & 0.855–0.892 s 5k FT!), Huawei Ascend 910C/910B4 CANN 9.0.0 Pure-ACL (ALL 11/11 Chemistries across 8 Classes + 9× 1,000-Step NVE PASS, 0 recompiles!), and MTT S5000 (141.49×) — 29/29 LIVE AUDITS GREEN.',
       run: async () => {
         switchPage('evolution');
         await triggerCompareAudit();
@@ -2498,6 +2697,7 @@ async function init() {
 
   // Laboratory Controls
   document.getElementById('labBtnLi').addEventListener('click', () => loadLaboratoryScenario('li6ps5cl'));
+  document.getElementById('labBtnWave89')?.addEventListener('click', () => loadLaboratoryScenario('wave89_qbc_poly_ap'));
   document.getElementById('labBtnWave7')?.addEventListener('click', () => loadLaboratoryScenario('wave7_halide_100ns'));
   document.getElementById('labBtnWave6')?.addEventListener('click', () => loadLaboratoryScenario('wave6_na3ps4_gpucb'));
   document.getElementById('labBtnPro6000')?.addEventListener('click', () => loadLaboratoryScenario('pro6000_ns'));

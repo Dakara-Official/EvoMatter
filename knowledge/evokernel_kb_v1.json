@@ -1054,6 +1054,33 @@
       "q_draft": 0.98,
       "q_refine": 0.985,
       "evidence_ref": "evidence/ascend_910b4_v8_7class_and_na_nve.json"
+    },
+    {
+      "id": "OPT-CUDA-012",
+      "title": "Blackwell 128 MiB L2 RBF Cache Unlock (E <= 131,072) + Zero-Spill SMEM Readout (CUDA v20_train: 86.49x B=32 & 0.892 s 5k FT)",
+      "category": "memory_hierarchy_and_register_spill",
+      "transfer_tier": "L1_CHIP_SPECIFIC",
+      "verified_chips": [
+        "nvidia_rtx_pro_6000_blackwell"
+      ],
+      "q_draft": 0.9,
+      "q_refine": 0.98,
+      "principle": "On NVIDIA RTX PRO 6000 Blackwell (128 MiB L2 cache, 188 SMs), raising the flat-edge RBF cache threshold from E <= 40,000 to E <= 131,072 keeps B=32 (72k edges = 9.2 MiB) 100% L2-resident and eliminates redundant RBF recomputation in backward, cutting profiled CUDA time by -33.2 us (339.2 -> 306.0 us) for a record 0.2949 ms (86.49x vs v0) and 0.892 s standalone 5k PBEsol FT with verified 0-byte register spill (ptxas -v).",
+      "evidence_ref": "evidence/swarm_a_nvidia_v20_train.json"
+    },
+    {
+      "id": "OPT-ASC-013",
+      "title": "Pure libascendcl.so Zero-Torch Universal 11-Chemistry / 8-Class Single-Binary Deployment + 9x NVE MD on Ascend 910B4 CANN 9.0.0",
+      "category": "cross_chemistry_portability",
+      "transfer_tier": "L2_CROSS_CHIP",
+      "verified_chips": [
+        "huawei_ascend_910b4_cann9"
+      ],
+      "q_draft": 0.94,
+      "q_refine": 0.97,
+      "principle": "Decoupling native Ascend C .so execution from PyTorch/torch_npu via direct ctypes libascendcl.so enables zero-recompile generalization across 11 chemistries spanning all 8 material classes (T_act=2..5, 16 elements, incl. 5-elem Ta-LLZTO, hcp/ccp-Li3YBr6, and Class #8 Antiperovskite Li3OCl) with dw_e0e1=0.0, FP64 FD 6.0e-9..4.15e-8, and 9x live 1,000-step Velocity-Verlet NVE MD passes.",
+      "evidence_ref": "evidence/ascend_910b4_v8_11chem_8class.json"
     }
-  ]
+  ],
+  "updated_at_utc": "2026-12-25T09:42:36Z"
 }

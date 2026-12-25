@@ -24,6 +24,6 @@ Verified beyond-Lithium zero-shot 118-element Na+ superionic transport protocol 
 - All temperatures reported with 4 independent seeds, 95% CI, diffusive slope beta, and Arrhenius R^2
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T08:51:26Z`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T09:42:36Z`.
 - Supporting observations: `OBS-PRO6000-NASICON-NA-CLASS5, OBS-NASICON-R3C-ORTHO-PROTOCOL`.
 - Embedded negative-lesson guards: `SCI-KILL-004, SCI-KILL-005`.

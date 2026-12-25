@@ -24,6 +24,6 @@ Verified zero-shot 118-element aliovalent Cl-vacancy activation protocol for cub
 - 3D cubic isotropic Na+ transport (D_z/D_xy in [0.85, 1.20]) and Arrhenius R^2 >= 0.95 (verified 0.9912) certified
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T08:51:26Z`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T09:42:36Z`.
 - Supporting observations: `OBS-PRO6000-NA3PS4-CLASS6-CL-ACTIVATION, OBS-NA3PS4-I43M-PROTOCOL`.
 - Embedded negative-lesson guards: `SCI-KILL-004`.

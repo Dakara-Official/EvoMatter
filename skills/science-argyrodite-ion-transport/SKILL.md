@@ -24,6 +24,6 @@ Verified multi-temperature Arrhenius, Van Hove jump, and halide-doping protocol 
 - Finetuned engine retains >= 0.85x of pretrained Swarm-A kernel speed
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T08:51:26Z`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T09:42:36Z`.
 - Supporting observations: `OBS-FT-5K, OBS-DECOUPLED-RETENTION, OBS-LI-6T-ARRHENIUS, OBS-HALIDE-DOPING-V8, OBS-PRO6000-2NS-ARRHENIUS, OBS-PRO6000-CLBR-SYNERGY, OBS-PRO6000-FINITE-SIZE-3328, OBS-PRO6000-CLOSED-LOOP-V13, OBS-PRO6000-3NS-300K-RESOLVED, OBS-PRO6000-7PHASE-VOLCANO, OBS-PRO6000-VACANCY-HIGHENTROPY, OBS-PRO6000-16NS-BATCHED-250K-300K, OBS-PRO6000-GPUCB-3ROUND-2D-CODOPING, OBS-PRO6000-32NS-R32-WINTER-CROSSOVER`.
 - Embedded negative-lesson guards: `SCI-KILL-001, SCI-KILL-003, SCI-KILL-004`.

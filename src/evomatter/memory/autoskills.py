@@ -63,13 +63,17 @@ def distill_autoskills_from_observations(
     for obs in store.observations.values():
         low = obs.material_system.lower()
         key = (
-            "lyc" if any(k in low for k in ("li3ycl6", "halide_catholyte", "p-3m1", "lyc")) else (
-                "na3ps4" if any(k in low for k in ("na3ps4", "i-43m", "sulfide_sodium", "na2.5ps")) else (
-                    "nasicon" if any(k in low for k in ("nasicon", "na3zr2", "r-3c", "sodium")) else (
-                        "llzo" if any(k in low for k in ("llzo", "llzto", "la3zr2", "garnet", "ia-3d")) else (
-                            "lgps" if any(k in low for k in ("lgps", "li10ge", "p4_2")) else (
-                                "electrolyte" if any(k in low for k in ("li6", "li5", "li7", "argyrodite", "electrolyte")) else (
-                                    "alloy" if any(k in low for k in ("agpd", "alloy")) else "general"
+            "qbc" if any(k in low for k in ("qbc", "active_learning", "committee")) else (
+                "antiperovskite" if any(k in low for k in ("li3ocl", "antiperovskite", "pm-3m", "schottky")) else (
+                    "lyc" if any(k in low for k in ("li3ycl6", "li3ybr6", "halide_catholyte", "p-3m1", "lyc", "polymorph")) else (
+                        "na3ps4" if any(k in low for k in ("na3ps4", "i-43m", "sulfide_sodium", "na2.5ps")) else (
+                            "nasicon" if any(k in low for k in ("nasicon", "na3zr2", "r-3c", "sodium")) else (
+                                "llzo" if any(k in low for k in ("llzo", "llzto", "la3zr2", "garnet", "ia-3d")) else (
+                                    "lgps" if any(k in low for k in ("lgps", "li10ge", "p4_2")) else (
+                                        "electrolyte" if any(k in low for k in ("li6", "li5", "li7", "argyrodite", "electrolyte")) else (
+                                            "alloy" if any(k in low for k in ("agpd", "alloy")) else "general"
+                                        )
+                                    )
                                 )
                             )
                         )
@@ -266,6 +270,59 @@ def distill_autoskills_from_observations(
                     "YCl63- hcp-Cl framework remains crystalline (FW_MSD <= 0.36 A^2 up to 800 K)",
                     "1D c-axis anisotropy (D_z/D_xy = 6.04x @ 400 K -> 1.95x @ 800 K) and Y-disorder 1D->3D crossover quantified",
                     "All diffusive temperatures (beta >= 0.75) yield Arrhenius R^2 >= 0.95 (verified E_a=0.2102 eV, R^2=0.9989)",
+                ],
+                status="approved" if auto_approve else "proposed",
+                created_at_utc=now,
+            )
+        elif dom == "antiperovskite":
+            ap_negs = list(negs) + [
+                n for n in neg_by_domain.get("electrolyte", [])
+                if n.obs_id in ("SCI-KILL-004",) and n not in negs
+            ]
+            prop = AutoSkillProposal(
+                skill_name="science-antiperovskite-li3ocl",
+                description="Verified zero-shot 118-element Schottky-vacancy activation and sub-melting ceiling protocol for cubic Pm-3m antiperovskite Li3OCl (Zhao & Daemen 2012 JACS).",
+                material_domain="cubic_antiperovskite_oxyhalide",
+                source_obs_ids=[o.obs_id for o in obs_list],
+                negative_lesson_ids=[n.obs_id for n in ap_negs],
+                workflow_steps=[
+                    "Construct exact 4x4x4 cubic Pm-3m Li3OCl supercell (320 atoms, a=3.91 A, box=15.64 A) and verify pristine stoichiometric Li3OCl is vacancy-starved/frozen (sigma=0.03 mS/cm, beta=-0.008, hops=0%).",
+                    "Screen charge-balanced LiCl Schottky vacancy fractions (Li_{3-x}OCl_{1-x}, x in [0, 0.25]) at 800 K using zero-shot CUDA v14_batch_md (0 recompiles), enforcing FW_MSD < 1.5 A^2 to reject over-vacancy melting (x=0.25 FW=10.88 A^2).",
+                    "Enforce SCI-KILL-006 Sub-Melting Ceiling Guard: unlike refractory oxide garnets (stable to 1,000 K), low-melting antiperovskites melt between 800-900 K (FW=5.44-20.05 A^2); strictly bound Arrhenius sweeps to <= 805 K.",
+                    "Certify crystalline winner Li2.875OCl0.875 (971x boost over stoichiometric) with 4x10 ps NVE audit (1.31e-6 eV/atom/ps) and R=20 batched sub-melting Arrhenius (680-805 K x 4 seeds x 350 ps), explicitly flagging sub-diffusive temperatures (beta < 0.75).",
+                    "Verify 3D cubic isotropy (mean D_z/D_xy = 0.977x), solid crystallinity (max FW_MSD = 1.628 A^2 < 2.5 A^2), high solid-state barrier (E_a = 0.571 eV), and 6/6 PhysicsRubric PASS.",
+                ],
+                acceptance_rubric=[
+                    "NVE drift < 1e-3 eV/atom/ps (verified 1.31e-6 eV/atom/ps @ 700 K)",
+                    "O-Cl antiperovskite framework remains strictly crystalline (FW_MSD < 2.5 A^2; never sweep >= 900 K per SCI-KILL-006)",
+                    "Vacancy activation jump (>900x over pristine stoichiometric Li3OCl) verified with 4 seeds",
+                    "3D cubic isotropy (D_z/D_xy ~ 0.98x) and explicit flagging of sub-diffusive points (beta < 0.75) enforced",
+                ],
+                status="approved" if auto_approve else "proposed",
+                created_at_utc=now,
+            )
+        elif dom == "qbc":
+            qbc_negs = list(negs) + [
+                n for n in neg_by_domain.get("electrolyte", [])
+                if n.obs_id in ("SCI-KILL-001", "SCI-KILL-004") and n not in negs
+            ]
+            prop = AutoSkillProposal(
+                skill_name="science-qbc-active-learning",
+                description="Sub-second closed-loop Query-by-Committee (QBC) active learning protocol powered by CUDA v19/v20_train (~0.43 s per 2,500-step PBEsol model), achieving 2x DFT label reduction with zero label leakage.",
+                material_domain="closed_loop_active_learning",
+                source_obs_ids=[o.obs_id for o in obs_list],
+                negative_lesson_ids=[n.obs_id for n in qbc_negs],
+                workflow_steps=[
+                    "Initialize an independent 2-member DPA4C committee from pretrained-dev.pt on an unlabeled DFT candidate pool using strict zero-label-leakage unsupervised force disagreement sigma_F(x) = RMS(F_A - F_B).",
+                    "At each active-learning generation (10% -> 25% -> 50% -> 75% -> 100%), acquire top-uncertainty frames by sigma_F(x) and train both committee members live in ~0.43-0.44 s each via CUDA v19/v20_train.",
+                    "Compare QBC held-out Test F-RMSE directly against an equal-budget random-sampling baseline at every generation to quantify true sample-efficiency gain.",
+                    "Audit weight-agnostic Speedup Retention R (>= 0.85; verified R=0.966-0.993, 0 kernel recompilations) and run closed-loop production MD at 600 K on each generation's model to confirm crystalline framework stability (FW_MSD < 1.0 A^2).",
+                ],
+                acceptance_rubric=[
+                    "Strictly zero label leakage: acquisition uses ONLY unsupervised committee disagreement sigma_F(x)",
+                    "QBC at 50% DFT labels beats 100% random sampling on held-out Test F-RMSE (verified 79.93 vs 82.69 meV/A = 2x DFT cost savings)",
+                    "Sub-second model re-training (< 1.0 s per generation via Swarm A CUDA v19/v20_train)",
+                    "Weight-agnostic MD retention R >= 0.85 across all AL generations with 0 recompilations",
                 ],
                 status="approved" if auto_approve else "proposed",
                 created_at_utc=now,

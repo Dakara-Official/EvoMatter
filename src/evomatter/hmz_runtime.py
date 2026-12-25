@@ -195,6 +195,7 @@ def load_live_measured_speedups(repo_root: Path) -> Dict[str, float]:
         ("swarm_a_nvidia_v17_train.json", "v0_vs_v17_supergraph4"),
         ("swarm_a_nvidia_v18_train.json", "v0_vs_v18_supergraph4"),
         ("swarm_a_nvidia_v19_train.json", "v0_vs_v19_supergraph4"),
+        ("swarm_a_nvidia_v20_train.json", "v0_vs_v20_supergraph4"),
     ):
         nv_t = _read(fname)
         for k, tid in (

@@ -22,6 +22,6 @@ True melt-quench equilibration protocol for liquid metallic alloy (AgPd) self-di
 - All 3 independent seeds reported with explicit 95% CI
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T08:51:26Z`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T09:42:36Z`.
 - Supporting observations: `OBS-AGPD-2000K-MELT, OBS-AGPD-PROTOCOL`.
 - Embedded negative-lesson guards: `SCI-KILL-002`.

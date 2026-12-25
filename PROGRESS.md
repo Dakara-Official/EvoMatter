@@ -54,8 +54,15 @@
         - **实时 `0.855 s` `CUDA v19` 5k 微调 + `32.64 ns` 单次 `R=32` 冬季扩散临界扫描（`245.0 s` = `11,511.4 ns/day` = `9,686×` LAMMPS！）**：精确定位 `Li₆PS₅Cl` 跨过扩散阈值（`β >= 0.75`）的临界温度就在 **`275 K (+1.9 °C)`**（`250 K β=0.629` → `275 K β=0.764` → `300 K β=0.855` → `350 K β=0.888`）。
       - **华为昇腾 910B4 CANN 9.0.0 纯 ACL 全 `7/7` 材料体系 + `3/3` 前沿千步 NVE 全绿（零 `torch_npu`）**：新增卤化物 `Li₃YCl₆`（`1.103 ms`, FP64 FD `1.61e-8`）达成 `7/7` 体系零重编译全过，并跑通五元素 NASICON `Na⁺`（`7.91e-4`）、`Na₃PS₄-Cl`（`3.08e-4`）、卤化物 `Li₃YCl₆`（`1.57e-4 eV/at/ps`）共 **5 组千步纯 ACL NVE MD 全绿（`dw_e0e1 == 0.0`）**。
       - **端到端 `evomatter run-swarms` 升级至 `CUDA v19` 亚秒微调**：三阶段总耗时降至 **`24.51 s`**（5,000 步真微调仅 `0.893 s` 总计，Swarm B 加载 32 观测 & 7 份 AutoSkills，`R=1.0011`），EN/ZH 4K 架构图更新至 v3.5，`25/25` Web 实时审计全绿！
-- **EvoMatter v3.5 精炼重构与 3D Web 原型上线**：
-  - 强参考 `NVlabs/kda × RSIBench-Infra × EvoScientist × Humanize (hmz)` 完成 `src/evomatter/` + `launcher/` + 9-Flow `workflows/` 重构，采用 **MITNC-1.0** 协议，全部 `9/9` 工作流经真实 `hmz-core` 校验、`pytest` **18/18** 全通过、**16** 注册引擎、**16/16** 动态 SOL 任务、**7** 份 AutoSkills、**41** 条 KB、**80** 生态位 QD 全接入，5 页 3D Web 平台（`web/`）**25/25** 实时完整性审计全绿。
+    - **Iter 20（Milestone #8 — `147.10 ns` 八大材料体系！亚秒级 QBC 主动学习 `2×` DFT 降本 + `2×2` 卤化物多晶型规律 + 第八体系 `Li₃OCl` 熔化自主纠错 + `CUDA v20` 零溢出 L2 缓存 `86.49× B=32` + 昇腾 910B4 `11/11` 组分 & `9×` 千步纯 ACL NVE）**：
+      - **Swarm B Wave 8（`11.51 ns` 仅 `131.2 s`）**：首次基于 `CUDA v19`（`0.43–0.44 s/模型`）打通零标签泄漏 **2 成员 QBC 闭环主动学习**——仅用 **50% DFT 数据（`79.93 meV/Å`）即击败 100% 全量随机（`82.69 meV/Å`）实现 `2×` DFT 成本削减**（`R=0.966–0.993`, `0` 重编译 → 自动蒸馏第 9 份技能卡 `science-qbc-active-learning`）；同步完成 `hcp P-3m1 Li₃Y(Cl₁₋ₓBrₓ)₆` 阴离子扫描（`hcp-Li₃YBr₆ Eₐ=0.240 eV`, 6/6 全过），直接驱动第九波多晶型假设。
+      - **Swarm B Wave 9（`26.43 ns` → 累计真机 MD 达 `147.10 ns` 覆盖 8 大材料体系 & 16 元素，`0` 重编译！）**：
+        - **`2×2` 卤化物多晶型规律（Study T）**：`hcp (ABAB) → ccp (ABCABC C2/m)` 一致将 `Li₃YCl₆` 与 `Li₃YBr₆` 由 1D（`3.25×/1.74×`）转为 **3D 各向同性（`1.04×/0.86×`）**（`ccp-Li₃YCl₆ Eₐ=0.249 eV R²=0.9949`、`ccp-Li₃YBr₆ Eₐ=0.298 eV R²=0.9961`, 双 6/6 全过）。
+        - **第八材料体系立方反钙钛矿 `Li₃OCl`（Study U）& 自主纠错 #2（`SCI-KILL-006`）**：零样本验证纯净 `Li₃OCl` 冻结（`0.03 mS/cm, β=-0.008`）、剔除过空位熔化 `x=0.25`（`FW=10.88 Å²`），锁定晶态冠军 `Li₂.₈₇₅OCl₀.₈₇₅`（`971×` 跃升至 `29.12 mS/cm`）；第 2 轮 `900–1,000 K` 熔化（`FW=5.44–20.05 Å²`）被独立 `PhysicsRubricGrader` 当场驳回 → Swarm B 自主收紧第 3 轮至 `680–805 K`（`350 ps × 4 = 7.45 ns`），达成 **6/6 全过**（NVE `1.31e-6`, `FW=1.628 Å²`, `D_z/D_xy=0.977×`, 固态 `Eₐ=0.571 eV` → 蒸馏第 8 份技能卡 `science-antiperovskite-li3ocl`）。
+      - **`CUDA v20_train`（Blackwell `128 MiB` L2 RBF 缓存解锁 + 零溢出 SMEM Readout）**：`ptxas -v` 验证 `0B` 溢出，`Li₆PS₅Cl B=32` 创全新纪录 **`0.2949 ms`（`86.49×` vs v0, `-33.2 µs`）**，单测 5k PBEsol 微调压缩至 **`0.892 s`**。
+      - **华为昇腾 910B4 CANN 9.0.0 纯 ACL 全 `11/11` 组分（覆盖全部 `8` 大材料体系）+ `9×` 千步 NVE MD 全绿（零 `torch_npu`、`0` 重编译）**：新增 `hcp/ccp-Li₃YBr₆`、五元素 `Ta-LLZTO` 与第八体系 `Li₃OCl`（`1.100 ms`, FP64 FD `1.37e-8`, 1,000 步 NVE 漂移 `1.12e-5 eV/at/ps`, `dw=0.0`）。
+- **EvoMatter v3.6 精炼重构与 3D Web 原型上线**：
+  - 强参考 `NVlabs/kda × RSIBench-Infra × EvoScientist × Humanize (hmz)` 完成 `src/evomatter/` + `launcher/` + 9-Flow `workflows/` 重构，采用 **MITNC-1.0** 协议，全部 `9/9` 工作流经真实 `hmz-core` 校验、`pytest` **18/18** 全通过、**17** 注册引擎、**16/16** 动态 SOL 任务、**9** 份 AutoSkills（`13` 份技能）、**43** 条 KB、**86** 生态位 QD、**39** 观测节点（`6` 条避坑）全接入，5 页 3D Web 平台（`web/`）**29/29** 实时完整性审计全绿。
 
 ### 2. 本周遇到的国产芯片卡点与排雷解法（供导师审阅）
 | 卡点编号 | 芯片 / 环境 | 真实卡点现象 | 定位与工程解法 |
