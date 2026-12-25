@@ -24,6 +24,6 @@ Verified zero-shot 118-element 3D-isotropic oxide garnet (cubic Ia-3d LLZO Li7La
 - Autonomous R1->R2 horizon escalation enforces Arrhenius R^2 >= 0.95 (verified E_a=0.249 eV, R^2=0.9955)
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T08:13:48Z`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T08:51:26Z`.
 - Supporting observations: `OBS-PRO6000-LLZO-GARNET-R2, OBS-LLZO-RUBRIC-ESCALATION-PROTOCOL, OBS-PRO6000-LLZTO-TA-VOLCANO`.
 - Embedded negative-lesson guards: `SCI-KILL-005, SCI-KILL-001, SCI-KILL-004`.

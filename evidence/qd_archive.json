@@ -1,7 +1,7 @@
 {
   "schema_version": "evomatter.qd_archive.v1",
-  "n_niches": 76,
-  "n_total_evaluated": 78,
+  "n_niches": 80,
+  "n_total_evaluated": 82,
   "elites": {
     "A08-S_256:fp32_vec128_parity_apb1:nvidia_pro6000": {
       "entry_id": "cuda-v13-a08s-256",
@@ -2428,6 +2428,38 @@
       "verified": true,
       "notes": "Ascend 910B4 CANN 9.0.0 Pure-ACL 6/6 Material Classes PASS (0 recompiles, T_act=2..5, dw=0.0, FP64 FD 6.0e-9..3.55e-8 eV/A)"
     },
+    "ascend_910b4|7class_tri_anion_generalization|fp32_pure_acl": {
+      "entry_id": "sa_ascend_910b4_v8_7class_zero_recompile",
+      "niche_key": "ascend_910b4|7class_tri_anion_generalization|fp32_pure_acl",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910b4",
+      "workload": "7class_zero_recompile_pure_acl",
+      "precision_class": "fp32_pure_acl_cann9",
+      "primary_score": 7.0,
+      "secondary_metrics": {},
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "Live Huawei Ascend 910B4 CANN 9.0.0 Pure-ACL (0 torch_npu): ALL 7/7 Material Classes PASS incl. Halide Li3YCl6 (1.103 ms, FD 1.61e-8 eV/A, dw=0, 0 recompiles)!"
+    },
+    "ascend_910b4|frontier_3class_1000step_nve|fp32_pure_acl": {
+      "entry_id": "sa_ascend_910b4_v8_frontier_3nve_pure_acl",
+      "niche_key": "ascend_910b4|frontier_3class_1000step_nve|fp32_pure_acl",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910b4",
+      "workload": "nasicon_na3ps4_li3ycl6_1000step_nve",
+      "precision_class": "fp32_pure_acl_cann9",
+      "primary_score": 5.0,
+      "secondary_metrics": {},
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "Live Huawei Ascend 910B4 Pure-ACL 3/3 Frontier 1,000-step NVE PASS: NASICON Na+ (7.91e-4), Na3PS4-Cl (3.08e-4), Halide Li3YCl6 (1.57e-4 eV/at/ps, dw=0) -> 5/5 total NVE PASS!"
+    },
     "mtt_s5000:dpa4c_end_to_end_12item_gm:fp32_ozaki_fp16x6_bf16_train": {
       "entry_id": "s5000-v19-official",
       "niche_key": "mtt_s5000:dpa4c_end_to_end_12item_gm:fp32_ozaki_fp16x6_bf16_train",
@@ -2643,6 +2675,38 @@
       "artifact_ref": "evidence/swarm_a_nvidia_v19_train.json",
       "verified": true,
       "notes": "SUB-SECOND 0.898s real 5,000-step PBEsol FT (76.5x vs v12 / 107.1x vs v0; Test F-RMSE 156.3->74.8 meV/A); A08 12-kernel 0.1353ms!"
+    },
+    "nvidia_rtx_pro6000|li3ycl6_halide_class7_1d3d|fp32_zero_shot_y": {
+      "entry_id": "sb_pro6000_wave7_li3ycl6_halide_class7",
+      "niche_key": "nvidia_rtx_pro6000|li3ycl6_halide_class7_1d3d|fp32_zero_shot_y",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro6000",
+      "workload": "li3ycl6_p3m1_360_1d3d_arrhenius",
+      "precision_class": "fp32_zero_shot_118elem",
+      "primary_score": 0.9989,
+      "secondary_metrics": {},
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "Class #7 Halide Li3YCl6 (Y Z=39, 16th elem, 0 recompiles): 1D->3D D_z/D_xy=6.04x->1.95x, E_a=0.2102 eV (R^2=0.9989), NVE 5.74e-7, 6/6 PASS; completes Sulfide<Halide<Oxide ladder!"
+    },
+    "nvidia_rtx_pro6000|li6ps5cl_32ns_r32_winter_crossover|fp32_batched_md": {
+      "entry_id": "sb_pro6000_wave7_32p64ns_winter_crossover",
+      "niche_key": "nvidia_rtx_pro6000|li6ps5cl_32ns_r32_winter_crossover|fp32_batched_md",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro6000",
+      "workload": "li6ps5cl_250_350K_32rep_1ns",
+      "precision_class": "fp32_zero_com",
+      "primary_score": 11511.36,
+      "secondary_metrics": {},
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "SHATTERED 100 ns (109.16 ns total!): 32.64 ns single-shot R=32 @ 11,511.4 ns/day (9,686x LAMMPS) + live 0.855s v19 5k FT; exact diffusive onset at 275 K (+1.9 C, beta=0.764)!"
     }
   },
   "history": [
@@ -5597,6 +5661,70 @@
       "artifact_ref": "evidence/ascend_910b4_v8_6class_generalization.json",
       "verified": true,
       "notes": "Ascend 910B4 CANN 9.0.0 Pure-ACL 6/6 Material Classes PASS (0 recompiles, T_act=2..5, dw=0.0, FP64 FD 6.0e-9..3.55e-8 eV/A)"
+    },
+    {
+      "entry_id": "sb_pro6000_wave7_li3ycl6_halide_class7",
+      "niche_key": "nvidia_rtx_pro6000|li3ycl6_halide_class7_1d3d|fp32_zero_shot_y",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro6000",
+      "workload": "li3ycl6_p3m1_360_1d3d_arrhenius",
+      "precision_class": "fp32_zero_shot_118elem",
+      "primary_score": 0.9989,
+      "secondary_metrics": {},
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "Class #7 Halide Li3YCl6 (Y Z=39, 16th elem, 0 recompiles): 1D->3D D_z/D_xy=6.04x->1.95x, E_a=0.2102 eV (R^2=0.9989), NVE 5.74e-7, 6/6 PASS; completes Sulfide<Halide<Oxide ladder!"
+    },
+    {
+      "entry_id": "sb_pro6000_wave7_32p64ns_winter_crossover",
+      "niche_key": "nvidia_rtx_pro6000|li6ps5cl_32ns_r32_winter_crossover|fp32_batched_md",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro6000",
+      "workload": "li6ps5cl_250_350K_32rep_1ns",
+      "precision_class": "fp32_zero_com",
+      "primary_score": 11511.36,
+      "secondary_metrics": {},
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "SHATTERED 100 ns (109.16 ns total!): 32.64 ns single-shot R=32 @ 11,511.4 ns/day (9,686x LAMMPS) + live 0.855s v19 5k FT; exact diffusive onset at 275 K (+1.9 C, beta=0.764)!"
+    },
+    {
+      "entry_id": "sa_ascend_910b4_v8_7class_zero_recompile",
+      "niche_key": "ascend_910b4|7class_tri_anion_generalization|fp32_pure_acl",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910b4",
+      "workload": "7class_zero_recompile_pure_acl",
+      "precision_class": "fp32_pure_acl_cann9",
+      "primary_score": 7.0,
+      "secondary_metrics": {},
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "Live Huawei Ascend 910B4 CANN 9.0.0 Pure-ACL (0 torch_npu): ALL 7/7 Material Classes PASS incl. Halide Li3YCl6 (1.103 ms, FD 1.61e-8 eV/A, dw=0, 0 recompiles)!"
+    },
+    {
+      "entry_id": "sa_ascend_910b4_v8_frontier_3nve_pure_acl",
+      "niche_key": "ascend_910b4|frontier_3class_1000step_nve|fp32_pure_acl",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910b4",
+      "workload": "nasicon_na3ps4_li3ycl6_1000step_nve",
+      "precision_class": "fp32_pure_acl_cann9",
+      "primary_score": 5.0,
+      "secondary_metrics": {},
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "",
+      "verified": true,
+      "notes": "Live Huawei Ascend 910B4 Pure-ACL 3/3 Frontier 1,000-step NVE PASS: NASICON Na+ (7.91e-4), Na3PS4-Cl (3.08e-4), Halide Li3YCl6 (1.57e-4 eV/at/ps, dw=0) -> 5/5 total NVE PASS!"
     }
   ]
 }

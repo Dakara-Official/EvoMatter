@@ -24,6 +24,6 @@ Verified zero-shot 118-element anisotropic 1D c-axis vs 2D ab-plane Li+ superion
 - Sub-diffusive temperatures (beta < 0.75) explicitly flagged and excluded from Arrhenius fit
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T08:13:48Z`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T08:51:26Z`.
 - Supporting observations: `OBS-PRO6000-LGPS-ANISO, OBS-LGPS-ANISO-PROTOCOL`.
 - Embedded negative-lesson guards: `SCI-KILL-001, SCI-KILL-004`.

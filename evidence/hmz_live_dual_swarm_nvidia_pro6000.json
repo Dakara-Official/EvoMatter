@@ -1,9 +1,9 @@
 {
   "schema_version": "evomatter.hmz_live_dual_swarm.v4",
-  "timestamp_utc": "2026-12-25T04:45:47Z",
+  "timestamp_utc": "2026-12-25T08:51:26Z",
   "chip": "nvidia_cuda",
   "device_id": "cuda:0",
-  "total_elapsed_s": 30.25,
+  "total_elapsed_s": 24.51,
   "humanize2_foundation": {
     "flowverse_manifest": "workflows/hmz.toml",
     "flows_discovered": [
@@ -26,8 +26,8 @@
     "rsibench_stage0_grm_passed": true,
     "rsibench_oci_layer": {
       "cell_dir_staged": "dpa4c_infer_force_md__nvidia_cuda__live_s1",
-      "layer_sha256": "8fca69a195da2bbdfc8ed06532704c3b47e95a6dba360a9d4631bd66b8c36841",
-      "compressed_bytes": 66654,
+      "layer_sha256": "01f68abc7181f0a293aca3758f31ef3a142bb819427de341d9dbcc35d6e4dfdb",
+      "compressed_bytes": 66872,
       "delivered_files": [
         "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
         "engines/nvidia_cuda/dpa4c_v13_cuda_engine.py",
@@ -217,7 +217,11 @@
   "autoskills_distilled": [
     "science-argyrodite-ion-transport",
     "science-melt-quench-liquid-alloy",
-    "science-lgps-anisotropic-channels"
+    "science-lgps-anisotropic-channels",
+    "science-garnet-oxide-electrolyte",
+    "science-nasicon-sodium-electrolyte",
+    "science-sulfide-sodium-electrolyte",
+    "science-halide-catholyte-lyc"
   ],
   "compute_roi_gate": {
     "profitable": true,
@@ -227,42 +231,44 @@
   "swarm_a": {
     "executed": true,
     "exit_code": 0,
-    "elapsed_s": 1.82,
-    "stdout_tail": "[E2E Stage 1: Swarm A Infer] v13=0.0364ms (164.9x vs v0) | v14_batch(R=16)=0.01205ms/rep (7168.69 ns/day, 6032x LAMMPS) | dw_e0e1=0.0\n",
+    "elapsed_s": 1.54,
+    "stdout_tail": "[E2E Stage 1: Swarm A Infer] v13=0.0328ms (183.0x vs v0) | v14_batch(R=16)=0.00965ms/rep (8956.88 ns/day, 7537x LAMMPS) | dw_e0e1=0.0\n",
     "stderr_tail": "",
     "silicon_evidence": {
-      "timestamp_utc": "2026-12-25T04:45:18Z",
+      "timestamp_utc": "2026-12-25T08:51:03Z",
       "stage": "swarm_a_infer_live",
       "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
       "li6ps5cl_416": {
-        "v13_ms_per_step": 0.03644,
-        "speedup_vs_v0_6p0086ms": 164.88,
+        "v13_ms_per_step": 0.03283,
+        "speedup_vs_v0_6p0086ms": 183.03,
         "dw_e0e1": 0.0,
-        "v14_batch_r16_eff_ms_per_rep_step": 0.01205,
-        "v14_batch_r16_aggregate_ns_per_day": 7168.69,
-        "v14_batch_r16_speedup_vs_lammps": 6032.0
+        "v14_batch_r16_eff_ms_per_rep_step": 0.00965,
+        "v14_batch_r16_aggregate_ns_per_day": 8956.88,
+        "v14_batch_r16_speedup_vs_lammps": 7536.6
       },
       "passed": true,
-      "elapsed_s": 0.41
+      "elapsed_s": 0.34
     }
   },
   "swarm_a_train": {
     "executed": true,
     "exit_code": 0,
-    "elapsed_s": 11.21,
-    "stdout_tail": "[Bias Calibration] PBEsol delta_bias (eV): [-0.2746, -0.0515, -0.2232, -0.0856]\n[Bias Calibration] PBEsol delta_bias (eV): [-0.0054, 0.0085, -0.0139, 0.065]\n[E2E Stage 2: Swarm A Train v17.2] 5,000 real PBEsol steps in 1.17s (setup 2.263s) | Test F-RMSE: 156.3 -> 74.8 meV/A!\n",
+    "elapsed_s": 5.58,
+    "stdout_tail": "[Bias Calibration] PBEsol delta_bias (eV): [-0.2746, -0.0515, -0.2232, -0.0856]\n[Bias Calibration] PBEsol delta_bias (eV): [-0.0054, 0.0085, -0.0139, 0.065]\n[E2E Stage 2: Swarm A Train v19 SUB-SECOND] 5,000 real PBEsol steps in 0.893s TOTAL (setup 0.0177s + steady 0.875s) | Test F-RMSE: 156.3 -> 74.8 meV/A!\n",
     "stderr_tail": "",
     "silicon_evidence": {
-      "timestamp_utc": "2026-12-25T04:45:30Z",
+      "timestamp_utc": "2026-12-25T08:51:08Z",
       "stage": "swarm_a_train_live",
       "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
-      "engine": "cuda_v17_2_100pct_native_zero_jit",
+      "engine": "cuda_v19_subsecond_device_scheduled_supergraph",
       "steps": 5000,
-      "setup_s": 2.2627,
-      "train_5000_steps_s": 1.166,
-      "ms_per_step": 0.2332,
+      "setup_s": 0.0177,
+      "steady_5000_s": 0.875,
+      "train_5000_steps_s": 0.875,
+      "total_wall_incl_setup_s": 0.893,
+      "ms_per_step": 0.1751,
       "zero_shot_test": {
-        "e_rmse_mev_per_atom": 20.76,
+        "e_rmse_mev_per_atom": 20.759,
         "e_rmse_shifted_mev_per_atom": 6.206,
         "f_rmse_mev_per_a": 156.283,
         "n_frames_eval": 240
@@ -276,36 +282,40 @@
       "force_rmse_improvement_factor": 2.09,
       "exported_checkpoint": "/content/sibling_evomatter/runs/e2e_live_pbesol_ft5k.pt",
       "passed": true,
-      "elapsed_s": 9.87
+      "elapsed_s": 4.4
     }
   },
   "swarm_b": {
     "executed": true,
     "exit_code": 0,
-    "elapsed_s": 17.03,
+    "elapsed_s": 17.23,
     "resolved_engine": "nvidia_v13_cuda_vec128_parity_cell_list",
-    "stdout_tail": "[Swarm B Step B1] Loaded 19 observations & 7 AutoSkills: ['ascend910-hardware', 'cuda-triton-hardware', 'dpa4c-5layer-opt', 's5000-mp31-hardware', 'science-argyrodite-ion-transport', 'science-lgps-anisotropic-channels', 'science-melt-quench-liquid-alloy']\n[Swarm B Step B2] Live Handoff: dF=121.6 meV/A, R=1.0002 (0 recompilations!)\n[Swarm B Step B3] R1 Scout caught 300K caged=True (MSD=3.44 A^2, beta=1.03) -> Escalating via CUDA v14_batch_md!\n[E2E Stage 3: Swarm B Discovery] DONE in 15.81s | Argyrodite=821.4 mS/cm | LGPS=471.7 mS/cm (D_z/D_xy=3.051x) | LLZO=90.8 mS/cm (D_z/D_xy=1.159x, FW=0.119 A^2) | TrapCaught=True | PASSED=True\n",
+    "stdout_tail": "[Swarm B Step B1] Loaded 32 observations & 11 AutoSkills: ['ascend910-hardware', 'cuda-triton-hardware', 'dpa4c-5layer-opt', 's5000-mp31-hardware', 'science-argyrodite-ion-transport', 'science-garnet-oxide-electrolyte', 'science-halide-catholyte-lyc', 'science-lgps-anisotropic-channels', 'science-melt-quench-liquid-alloy', 'science-nasicon-sodium-electrolyte', 'science-sulfide-sodium-electrolyte']\n[Swarm B Step B2] Live Handoff: dF=121.6 meV/A, R=1.0011 (0 recompilations!)\n[Swarm B Step B3] R1 Scout caught 300K caged=True (MSD=3.53 A^2, beta=0.83) -> Escalating via CUDA v14_batch_md!\n[E2E Stage 3: Swarm B Discovery] DONE in 16.06s | Argyrodite=797.1 mS/cm | LGPS=448.2 mS/cm (D_z/D_xy=1.693x) | LLZO=131.3 mS/cm (D_z/D_xy=0.867x, FW=0.118 A^2) | TrapCaught=True | PASSED=True\n",
     "stderr_tail": "",
     "silicon_evidence": {
-      "timestamp_utc": "2026-12-25T04:45:47Z",
+      "timestamp_utc": "2026-12-25T08:51:26Z",
       "stage": "swarm_b_autonomous_discovery_live",
       "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
-      "total_elapsed_s": 15.81,
-      "weight_agnostic_retention_r": 1.0002,
+      "total_elapsed_s": 16.06,
+      "weight_agnostic_retention_r": 1.0011,
       "recompilations_needed": 0,
       "timeline": [
         {
           "step": "B1_memory_and_autoskills_load",
-          "ts": "2026-12-25T04:45:31Z",
-          "observations_loaded": 19,
+          "ts": "2026-12-25T08:51:10Z",
+          "observations_loaded": 32,
           "autoskills_loaded": [
             "ascend910-hardware",
             "cuda-triton-hardware",
             "dpa4c-5layer-opt",
             "s5000-mp31-hardware",
             "science-argyrodite-ion-transport",
+            "science-garnet-oxide-electrolyte",
+            "science-halide-catholyte-lyc",
             "science-lgps-anisotropic-channels",
-            "science-melt-quench-liquid-alloy"
+            "science-melt-quench-liquid-alloy",
+            "science-nasicon-sodium-electrolyte",
+            "science-sulfide-sodium-electrolyte"
           ],
           "key_priors": [
             "SCI-KILL-001: 300 K argyrodite requires >= 200-1,000 ps Zero-COM MD to cross caged-to-diffusive beta >= 0.75",
@@ -315,25 +325,25 @@
         },
         {
           "step": "B2_live_weight_agnostic_handoff",
-          "ts": "2026-12-25T04:45:31Z",
+          "ts": "2026-12-25T08:51:10Z",
           "recompilations": 0,
-          "ms_base": 0.03079,
-          "ms_fresh_pbesol_ft": 0.03078,
-          "speedup_retention_r": 1.0002,
+          "ms_base": 0.03284,
+          "ms_fresh_pbesol_ft": 0.0328,
+          "speedup_retention_r": 1.0011,
           "physics_force_delta_mev_per_a": 121.6,
           "verdict": "DECOUPLED_VERIFIED"
         },
         {
           "step": "B3_round1_scout_and_autonomous_escalation",
-          "ts": "2026-12-25T04:45:32Z",
+          "ts": "2026-12-25T08:51:11Z",
           "scout_300K_20ps": {
-            "max_msd_a2": 3.445,
-            "beta": 1.029,
+            "max_msd_a2": 3.528,
+            "beta": 0.827,
             "flagged_caged_sci_kill_001": true
           },
           "scout_600K_20ps": {
-            "max_msd_a2": 14.901,
-            "beta": 0.829,
+            "max_msd_a2": 15.916,
+            "beta": 1.007,
             "rel_ci_pct": 200.0
           },
           "autonomous_decision": "ESCALATE_TO_BATCHED_MULTISEED_AND_EXTEND_300K_HORIZON",
@@ -348,7 +358,7 @@
               "n_replicas": 12,
               "t_act": 4
             },
-            "scientific_bottleneck": "R1 20ps scout flagged 300K caged (MSD=3.44 A^2, beta=1.03) & 1-seed CI=200%; need parallel multi-seed cross-class screening!",
+            "scientific_bottleneck": "R1 20ps scout flagged 300K caged (MSD=3.53 A^2, beta=0.83) & 1-seed CI=200%; need parallel multi-seed cross-class screening!",
             "requested_speedup_factor": 3.5,
             "priority_dimension": "ensemble_throughput_ns_per_day",
             "created_at_utc": ""
@@ -362,7 +372,7 @@
         },
         {
           "step": "B4_round2_multiclass_batched_discovery",
-          "ts": "2026-12-25T04:45:47Z",
+          "ts": "2026-12-25T08:51:26Z",
           "total_live_md_ps_this_run": 990,
           "recompilations_across_3_crystal_classes": 0,
           "candidate_ranking": [
@@ -370,11 +380,11 @@
               "material_class": "Class #1 \u00b7 Cubic Sulfide Argyrodite",
               "formula": "Li6PS5Cl (Fresh Stage-2 PBEsol FT)",
               "temperature_k": 600,
-              "d_li_cm2_s": 1.130460311505099e-05,
-              "sigma_ms_per_cm": 821.4,
-              "rel_ci95_pct": 31.1,
-              "beta": 0.942,
-              "fw_msd_a2": 0.534,
+              "d_li_cm2_s": 1.0970708791009194e-05,
+              "sigma_ms_per_cm": 797.1,
+              "rel_ci95_pct": 15.3,
+              "beta": 0.849,
+              "fw_msd_a2": 0.53,
               "anisotropy_dz_dxy": 1.0,
               "recompilations": 0
             },
@@ -382,31 +392,31 @@
               "material_class": "Class #3 \u00b7 Tetragonal 1D Sulfide",
               "formula": "LGPS Li10GeP2S12 (Zero-Shot Ge)",
               "temperature_k": 600,
-              "d_li_cm2_s": 7.3083948420967234e-06,
-              "sigma_ms_per_cm": 471.7,
-              "rel_ci95_pct": 20.4,
-              "beta": 0.918,
-              "fw_msd_a2": 0.25,
-              "anisotropy_dz_dxy": 3.051,
+              "d_li_cm2_s": 6.944586120471137e-06,
+              "sigma_ms_per_cm": 448.2,
+              "rel_ci95_pct": 35.3,
+              "beta": 0.908,
+              "fw_msd_a2": 0.249,
+              "anisotropy_dz_dxy": 1.693,
               "recompilations": 0
             },
             {
               "material_class": "Class #4 \u00b7 Cubic Oxide Garnet",
               "formula": "LLZO Li7La3Zr2O12 (Zero-Shot La/Zr/O)",
               "temperature_k": 700,
-              "d_li_cm2_s": 1.3351933263116832e-06,
-              "sigma_ms_per_cm": 90.8,
-              "rel_ci95_pct": 48.3,
-              "beta": 0.673,
-              "fw_msd_a2": 0.119,
-              "anisotropy_dz_dxy": 1.159,
+              "d_li_cm2_s": 1.932295611371241e-06,
+              "sigma_ms_per_cm": 131.3,
+              "rel_ci95_pct": 106.9,
+              "beta": 1.009,
+              "fw_msd_a2": 0.118,
+              "anisotropy_dz_dxy": 0.867,
               "recompilations": 0
             }
           ]
         },
         {
           "step": "B5_physics_rubric_and_antihallucination_audit",
-          "ts": "2026-12-25T04:45:47Z",
+          "ts": "2026-12-25T08:51:26Z",
           "antihallucination_trap_caught": true,
           "trap_failed_criteria": [
             "P4_STATISTICAL_UNCERTAINTY"
@@ -419,11 +429,11 @@
           "material_class": "Class #1 \u00b7 Cubic Sulfide Argyrodite",
           "formula": "Li6PS5Cl (Fresh Stage-2 PBEsol FT)",
           "temperature_k": 600,
-          "d_li_cm2_s": 1.130460311505099e-05,
-          "sigma_ms_per_cm": 821.4,
-          "rel_ci95_pct": 31.1,
-          "beta": 0.942,
-          "fw_msd_a2": 0.534,
+          "d_li_cm2_s": 1.0970708791009194e-05,
+          "sigma_ms_per_cm": 797.1,
+          "rel_ci95_pct": 15.3,
+          "beta": 0.849,
+          "fw_msd_a2": 0.53,
           "anisotropy_dz_dxy": 1.0,
           "recompilations": 0
         },
@@ -431,24 +441,24 @@
           "material_class": "Class #3 \u00b7 Tetragonal 1D Sulfide",
           "formula": "LGPS Li10GeP2S12 (Zero-Shot Ge)",
           "temperature_k": 600,
-          "d_li_cm2_s": 7.3083948420967234e-06,
-          "sigma_ms_per_cm": 471.7,
-          "rel_ci95_pct": 20.4,
-          "beta": 0.918,
-          "fw_msd_a2": 0.25,
-          "anisotropy_dz_dxy": 3.051,
+          "d_li_cm2_s": 6.944586120471137e-06,
+          "sigma_ms_per_cm": 448.2,
+          "rel_ci95_pct": 35.3,
+          "beta": 0.908,
+          "fw_msd_a2": 0.249,
+          "anisotropy_dz_dxy": 1.693,
           "recompilations": 0
         },
         {
           "material_class": "Class #4 \u00b7 Cubic Oxide Garnet",
           "formula": "LLZO Li7La3Zr2O12 (Zero-Shot La/Zr/O)",
           "temperature_k": 700,
-          "d_li_cm2_s": 1.3351933263116832e-06,
-          "sigma_ms_per_cm": 90.8,
-          "rel_ci95_pct": 48.3,
-          "beta": 0.673,
-          "fw_msd_a2": 0.119,
-          "anisotropy_dz_dxy": 1.159,
+          "d_li_cm2_s": 1.932295611371241e-06,
+          "sigma_ms_per_cm": 131.3,
+          "rel_ci95_pct": 106.9,
+          "beta": 1.009,
+          "fw_msd_a2": 0.118,
+          "anisotropy_dz_dxy": 0.867,
           "recompilations": 0
         }
       ],
@@ -457,7 +467,7 @@
   },
   "hmz_trace": [
     {
-      "ts": "2026-12-25T04:45:17Z",
+      "ts": "2026-12-25T08:51:02Z",
       "event": "hmz.flowverse.init",
       "hmz_core": {
         "installed": true,
@@ -484,14 +494,14 @@
       "device_id": "cuda:0"
     },
     {
-      "ts": "2026-12-25T04:45:17Z",
+      "ts": "2026-12-25T08:51:02Z",
       "event": "kda.fence.verified",
       "ok": true,
       "read_count": 1,
       "write_count": 1
     },
     {
-      "ts": "2026-12-25T04:45:17Z",
+      "ts": "2026-12-25T08:51:02Z",
       "event": "rsibench.stage0_grm",
       "passed": true,
       "errors": [],
@@ -504,11 +514,11 @@
       ]
     },
     {
-      "ts": "2026-12-25T04:45:17Z",
+      "ts": "2026-12-25T08:51:02Z",
       "event": "rsibench.oci_layer.committed",
       "cell_dir_staged": "dpa4c_infer_force_md__nvidia_cuda__live_s1",
-      "layer_sha256": "8fca69a195da2bbdfc8ed06532704c3b47e95a6dba360a9d4631bd66b8c36841",
-      "compressed_bytes": 66654,
+      "layer_sha256": "01f68abc7181f0a293aca3758f31ef3a142bb819427de341d9dbcc35d6e4dfdb",
+      "compressed_bytes": 66872,
       "delivered_files": [
         "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
         "engines/nvidia_cuda/dpa4c_v13_cuda_engine.py",
@@ -522,83 +532,80 @@
       "clean_room_verified_files": 8
     },
     {
-      "ts": "2026-12-25T04:45:17Z",
+      "ts": "2026-12-25T08:51:02Z",
       "event": "kda.broker.acquired",
       "device_id": "cuda:0",
       "telemetry_before": {}
     },
     {
-      "ts": "2026-12-25T04:45:17Z",
+      "ts": "2026-12-25T08:51:02Z",
       "event": "hmz.flow.swarm_a_flame_chase.start",
       "cmd": [
         "python3",
-        "-u",
-        "/content/sibling_evomatter/scripts/run_e2e_dual_swarm_pro6000.py",
+        "scripts/run_e2e_dual_swarm_pro6000.py",
         "--root",
         "/content/sibling_evomatter",
         "--stage",
         "swarm_a_infer",
         "--out",
-        "/content/sibling_evomatter/runs/e2e_stage1_swarm_a_infer.json"
+        "runs/e2e_s1_infer.json"
       ]
     },
     {
-      "ts": "2026-12-25T04:45:19Z",
+      "ts": "2026-12-25T08:51:03Z",
       "event": "hmz.flow.swarm_a_flame_chase.done",
       "exit_code": 0,
-      "elapsed_s": 1.82
+      "elapsed_s": 1.54
     },
     {
-      "ts": "2026-12-25T04:45:19Z",
+      "ts": "2026-12-25T08:51:03Z",
       "event": "hmz.flow.swarm_a_train_rsi.start",
       "cmd": [
         "python3",
-        "-u",
-        "/content/sibling_evomatter/scripts/run_e2e_dual_swarm_pro6000.py",
+        "scripts/run_e2e_dual_swarm_pro6000.py",
         "--root",
         "/content/sibling_evomatter",
         "--stage",
         "swarm_a_train",
         "--out",
-        "/content/sibling_evomatter/runs/e2e_stage2_swarm_a_train.json",
+        "runs/e2e_s2_train.json",
         "--ckpt",
-        "/content/sibling_evomatter/runs/e2e_live_pbesol_ft5k.pt"
+        "runs/e2e_live_pbesol_ft5k.pt"
       ]
     },
     {
-      "ts": "2026-12-25T04:45:30Z",
+      "ts": "2026-12-25T08:51:09Z",
       "event": "hmz.flow.swarm_a_train_rsi.done",
       "exit_code": 0,
-      "elapsed_s": 11.21
+      "elapsed_s": 5.58
     },
     {
-      "ts": "2026-12-25T04:45:30Z",
+      "ts": "2026-12-25T08:51:09Z",
       "event": "hmz.flow.swarm_b_science_discovery.resolve_engine",
       "chip": "nvidia_cuda",
       "resolved_engine": "nvidia_v13_cuda_vec128_parity_cell_list"
     },
     {
-      "ts": "2026-12-25T04:45:30Z",
+      "ts": "2026-12-25T08:51:09Z",
       "event": "hmz.flow.swarm_b_science_discovery.start",
       "cmd": [
         "python3",
-        "-u",
-        "/content/sibling_evomatter/scripts/run_e2e_dual_swarm_pro6000.py",
+        "scripts/run_e2e_dual_swarm_pro6000.py",
         "--root",
         "/content/sibling_evomatter",
         "--stage",
         "swarm_b_discovery",
         "--out",
-        "/content/sibling_evomatter/evidence/e2e_dual_swarm_demo_trace_pro6000.json",
+        "evidence/e2e_dual_swarm_demo_trace_pro6000.json",
         "--ckpt",
-        "/content/sibling_evomatter/runs/e2e_live_pbesol_ft5k.pt"
+        "runs/e2e_live_pbesol_ft5k.pt"
       ]
     },
     {
-      "ts": "2026-12-25T04:45:47Z",
+      "ts": "2026-12-25T08:51:26Z",
       "event": "hmz.flow.swarm_b_science_discovery.done",
       "exit_code": 0,
-      "elapsed_s": 17.03
+      "elapsed_s": 17.23
     }
   ]
 }

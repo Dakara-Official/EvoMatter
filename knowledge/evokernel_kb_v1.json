@@ -978,7 +978,7 @@
       "bottleneck": "v18.1_train still paid ~0.31 s of Python .copy_()/.fill_() host loop overhead across 5,000 multi-stoichiometry PBEsol fine-tuning steps (1.143 s total vs 0.84 s pure GPU compute), and small-N workloads (N<=376) paid 2 extra launches for split Readout/FitNet double-backward.",
       "principle": "Pack each training system's pre-padded batches into one 16B-aligned contiguous float/int32 slab pool, launch a 22-reg 0B-spill device-indexed float4 loader + on-GPU exp/linear LR & prefactor scheduler (k_load_batch_and_sched_v19) INSIDE a multi-system CUDAGraph (ZERO Python calls/step!), and dispatch wave-quantized 12-kernel fused k_ro_fit_double_bwd_v19<1> (0B spills, 1 wave) for N<=376 vs 14-kernel 32-lane SIMD Readout + Early-Fork DAG for N>376.",
       "mathematical_invariant": "100% pure IEEE FP32 (allow_tf32=False): A08 max_grad_rel=1.43e-4 (conv=1.000000), B8 max_grad_rel=6.86e-4 (conv=1.000000), B32 max_grad_rel=7.03e-4 (conv=1.000001), verified_gpu_steps=5000, held-out Test F-RMSE 156.3 -> 74.8 meV/A.",
-      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: FIRST SUB-SECOND REAL 5,000-STEP DFT FINE-TUNING — 0.898 s TOTAL (0.017 s setup + 0.881 s steady = 0.1762 ms/step, 76.51x vs v12 68.7s, 107.14x vs v0 96.2s!); A08 B=16 0.1353 ms (12 launches, beats v18.1!).",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: FIRST SUB-SECOND REAL 5,000-STEP DFT FINE-TUNING \u2014 0.898 s TOTAL (0.017 s setup + 0.881 s steady = 0.1762 ms/step, 76.51x vs v12 68.7s, 107.14x vs v0 96.2s!); A08 B=16 0.1353 ms (12 launches, beats v18.1!).",
       "accuracy_contract": "Strict 17-param gradient parity < 1e-3 + 200-step Adam ratio = 1.000000 + 240-frame held-out PBEsol F-RMSE/E-RMSE audit.",
       "adaptation_hints": {
         "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v19_train_cuda.cu + dpa4c_v19_train_engine.py.",
@@ -1021,6 +1021,39 @@
         "ascend_910b4"
       ],
       "last_reward": 0.996
+    },
+    {
+      "id": "OPT-CUDA-011",
+      "title": "Single-Shot R=32 Production Batched MD (11,511 ns/day = 9,686x LAMMPS) + Live 0.855s v19 5k FT",
+      "domain": "infer_and_train",
+      "transfer_tier": "HIGH_ALGORITHMIC",
+      "problem_signature": "Multi-temperature 1.0 ns convergence curves (4 temperatures x 8 seeds = 32 replicas) require >30 ns in a single run after fresh DFT fine-tuning",
+      "mechanism": "Pair CUDA v19_train sub-second device-scheduled 5,000-step PBEsol FT (0.855 s) directly with CUDA v14_batch_md R=32 Zero-COM SuperGraph-10 (13,312 atoms, 244.98 s for 32.64 ns = 11,511.4 ns/day) with 0 kernel recompilations.",
+      "measured_speedup": "11,511.4 ns/day (9,686x LAMMPS) + 0.855 s live 5k PBEsol FT (112.5x vs v0)",
+      "source_chip": "nvidia_rtx_pro6000",
+      "verified_chips": [
+        "nvidia_rtx_pro6000"
+      ],
+      "q_draft": 0.99,
+      "q_refine": 0.995,
+      "evidence_ref": "evidence/swarm_b_pro6000_wave7_halide_lyc_100ns.json"
+    },
+    {
+      "id": "OPT-ASC-012",
+      "title": "Pure-ACL Zero-torch_npu Ascend 910B4 7/7 Material Class Generalization + 5x 1,000-Step NVE MD",
+      "domain": "infer",
+      "transfer_tier": "HIGH_ALGORITHMIC",
+      "problem_signature": "Cross-vendor NPU deployment without PyTorch/torch_npu across 7 diverse material classes (T_act=2..5, up to 480 atoms, Li/Na/Ag/Pd/Ge/La/Zr/Si/Y/P/S/O/Cl)",
+      "mechanism": "Single compiled libdpa4c_v8_ascendc.so (2-kernel native Ascend C, TILE=96) driven directly through ctypes libascendcl.so executes 7/7 Material Classes (FP64 FD 6.01e-9..3.55e-8 eV/A, dw_e0e1=0.0) and 5 distinct 1,000-step Velocity-Verlet NVE trajectories (incl. 5-elem NASICON, Na3PS4-Cl, Halide Li3YCl6) with 0 recompilations.",
+      "measured_speedup": "0.87-1.60 ms/step across 7/7 Classes + 5/5 1,000-step Pure-ACL NVE PASS",
+      "source_chip": "ascend_910b4",
+      "verified_chips": [
+        "ascend_910b4",
+        "ascend_910c"
+      ],
+      "q_draft": 0.98,
+      "q_refine": 0.985,
+      "evidence_ref": "evidence/ascend_910b4_v8_7class_and_na_nve.json"
     }
   ]
 }

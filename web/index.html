@@ -35,7 +35,7 @@
   <main class="container">
     <!-- Dynamic Mode Status Strip -->
     <div class="mode-banner" id="modeBanner">
-      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Dual-Swarm Mode</strong> &middot; <span id="modeDesc"><strong>Swarm B Protagonist</strong> (67.87 ns Verified Real MD &middot; 6 Material Classes &middot; 2&times;2 Li&#8314;/Na&#8314; &times; Sulfide/Oxide Law &middot; 3-Round GP-UCB &middot; 6 AutoSkills &middot; 0 Recompiles) powered by <strong>Swarm A</strong> (RTX PRO 6000 11,095 ns/day &middot; <strong>0.898 s SUB-SECOND 5k FT</strong> &middot; Ascend 910C/910B4 6/6 Classes Pure-ACL &middot; MTT S5000 141.49&times;).</span></div>
+      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Dual-Swarm Mode</strong> &middot; <span id="modeDesc"><strong>Swarm B Protagonist</strong> (<strong>109.16 ns</strong> Verified Real MD &gt;0.10 &micro;s &middot; <strong>7 Material Classes</strong> &middot; 16 Elements &middot; Tri-Anion Sulfide&lt;Halide&lt;Oxide Ladder &middot; 3-Rd GP-UCB &middot; <strong>7 AutoSkills</strong> &middot; 0 Recompiles) powered by <strong>Swarm A</strong> (RTX PRO 6000 <strong>11,511 ns/day</strong> &middot; <strong>0.855 s SUB-SECOND 5k FT</strong> &middot; Ascend 910C/910B4 <strong>7/7 Classes + 5&times; NVE</strong> Pure-ACL &middot; MTT S5000 141.49&times;).</span></div>
       <div class="mono" id="modeTelemetry">Loading evidence bundle...</div>
     </div>
 
@@ -48,7 +48,7 @@
           <div class="eyebrow">Hackbridge &times; neXus 2027 &middot; Track 03 AI for Science</div>
           <h1 class="hero-title">Autonomous<br />material discovery.</h1>
           <p class="subtitle">
-            <strong>Swarm B (Material Science Protagonist)</strong> autonomously formulates hypotheses, discovers superionic Li&#8314;/Na&#8314; electrolytes &amp; alloys across <strong>6 crystal/liquid classes (67.87 ns real MD, 15 elements, 3-Round GP-UCB Bayesian Co-Doping)</strong>, self-corrects via an immutable <strong>6-Criterion Physics Rubric</strong>, and distills <strong>6 AutoSkills</strong> &mdash; powered underneath by <strong>Swarm A's</strong> cross-chip AI Infra foundation (<code>11,095 ns/day</code> Blackwell &middot; <code>0.898 s</code> SUB-SECOND 5k FT &middot; <code>Ascend 910C/910B4 6/6 Classes</code> &middot; <code>S5000 141.49&times;</code>).
+            <strong>Swarm B (Material Science Protagonist)</strong> autonomously formulates hypotheses, discovers superionic Li&#8314;/Na&#8314; electrolytes &amp; alloys across <strong>7 crystal/liquid classes (109.16 ns real MD &mdash; shattered 100 ns!, 16 elements, Tri-Anion Sulfide &lt; Halide &lt; Oxide ladder, 3-Rd GP-UCB)</strong>, self-corrects via an immutable <strong>6-Criterion Physics Rubric</strong>, and distills <strong>7 AutoSkills</strong> &mdash; powered underneath by <strong>Swarm A's</strong> cross-chip AI Infra foundation (<code>11,511 ns/day</code> Blackwell &middot; <code>0.855 s</code> SUB-SECOND 5k FT &middot; <code>Ascend 910C/910B4 7/7 Classes + 5&times; NVE</code> &middot; <code>S5000 141.49&times;</code>).
           </p>
 
           <form class="prompt-bar" id="homePromptForm">
@@ -57,17 +57,17 @@
           </form>
 
           <div class="pill-row">
+            <button class="pill" data-quick-prompt="Inspect Class #7 Halide Catholyte Li3YCl6 (1D->3D crossover) and 32.64 ns Winter 250-350 K Diffusive Onset (>100 ns Milestone)" data-target-page="laboratory" data-lab-scenario="wave7_halide_100ns">
+              <span>&#x1F48E;</span> Class #7 Li&#8323;YCl&#8326; &amp; 109 ns
+            </button>
             <button class="pill" data-quick-prompt="Inspect Cubic Sulfide Na3PS4 Cl-vacancy activation (>3,620x boost) and 3-Round GP-UCB 2D Argyrodite co-doping" data-target-page="laboratory" data-lab-scenario="wave6_na3ps4_gpucb">
-              <span>&#x1F9EC;</span> Class #6 Na&#8323;PS&#8324;-Cl &amp; 3-Rd GP-UCB
+              <span>&#x1F9EC;</span> Class #6 Na&#8323;PS&#8324;-Cl &amp; GP-UCB
             </button>
             <button class="pill" data-quick-prompt="Run full end-to-end dual-swarm solid-state electrolyte discovery (Argyrodite vs LGPS vs LLZO)" data-target-page="research">
-              <span>&#x1F9EA;</span> Live E2E Dual-Swarm (30.25 s)
-            </button>
-            <button class="pill" data-quick-prompt="Compare 1.0 ns winter 250 K vs 1.0 ns room-temp 300 K Li6PS5Cl (16.32 ns marathon)" data-target-page="laboratory" data-lab-scenario="pro6000_ns">
-              <span>&#x1F50B;</span> 16.32 ns Winter 250 K vs 300 K
+              <span>&#x1F9EA;</span> Live E2E Dual-Swarm
             </button>
             <button class="pill" data-quick-prompt="Inspect Swarm A cross-chip foundation across S5000, Ascend 910C/910B4, and RTX PRO 6000" data-target-page="evolution">
-              <span>&#x26A1;</span> 4-Chip Foundation &amp; 0.898 s FT
+              <span>&#x26A1;</span> 4-Chip &amp; 0.855 s 5k FT
             </button>
           </div>
         </div>
@@ -79,8 +79,8 @@
             <span class="badge badge-gray">Drag to Orbit &middot; Scroll to Zoom</span>
           </div>
           <div class="canvas-overlay-bottom">
-            <span class="badge badge-emerald" id="heroDpaBadge">Unified 118-Element DPA4C &middot; 0 Recompiles</span>
-            <span class="mono" style="font-size:11.5px;color:#6e6e73;" id="heroFrameLabel">t = 0.00 ps</span>
+            <span class="badge badge-emerald" id="heroDpaBadge" style="white-space:nowrap;">118-Elem DPA4C &middot; 0 Recompiles</span>
+            <span class="mono" style="font-size:11px;color:#6e6e73;white-space:nowrap;" id="heroFrameLabel">t = 0.00 ps</span>
           </div>
         </div>
       </div>
@@ -93,17 +93,14 @@
         <div class="card" style="border-color:rgba(13,148,136,0.35);">
           <div class="row-between">
             <span class="badge badge-emerald">Swarm B &middot; Material Science Protagonist</span>
-            <span class="mono muted">67.87 ns Real MD &middot; 6 Material Classes &middot; 6 AutoSkills</span>
+            <span class="mono muted">109.16 ns Real MD (&gt;0.10 &micro;s) &middot; 7 Classes &middot; 7 AutoSkills</span>
           </div>
-          <h3 class="card-title" style="margin-top:12px;">Autonomous Self-Correcting Discovery (2&times;2 Li&#8314;/Na&#8314; &times; Sulfide/Oxide &amp; GP-UCB)</h3>
+          <h3 class="card-title" style="margin-top:12px;">Autonomous Discovery: Full Tri-Anion (Sulfide &lt; Halide &lt; Oxide) &amp; Beyond-Li Atlas</h3>
           <p class="muted" style="line-height:1.55;">
-            Discovers across <strong>6 distinct material classes &amp; 15 elements</strong> with <strong>0 kernel recompilations</strong>, emerging the universal <strong>2&times;2 Ion &times; Anion law</strong> (soft <code>S&sup2;&minus;</code> lowers <code>E_a</code> vs stiff <code>O&sup2;&minus;</code> for both <code>Li&#8314;</code> &amp; <code>Na&#8314;</code>!):
-            (1) <strong>Argyrodite + 3-Round Closed-Loop GP-UCB</strong> (<code>Li&#8325;PS&#8324;Cl&#8322;</code> <strong><code>1,874.5 mS/cm</code></strong> <code>+62.3%</code>, <code>R&sup2;=0.9998</code>, 48% grid sampled),
-            (2) <strong>LGPS 1D</strong> (<code>D_z/D_xy=2.49&ndash;3.24&times;</code>),
-            (3) <strong>LLZO &rarr; Ta-LLZTO Oxide</strong> (Rubric R1&rarr;R2 <code>R&sup2;=0.9955</code>; <code>Ta&#8309;&#8314;</code> <strong><code>+43.8% &sigma;</code></strong>, <code>E_a=0.234 eV</code>),
-            (4) <strong>NASICON Oxide <code>Na&#8314;</code></strong> (<code>E_a=0.181 eV</code>),
-            (5) <strong>Cubic Sulfide <code>Na&#8323;PS&#8324;-Cl</code></strong> (<strong><code>&gt;3,620&times;</code></strong> vacancy activation, <code>E_a=0.145 eV</code>, <code>R&sup2;=0.9912</code>), and
-            (6) <strong>Liquid AgPd</strong>.
+            Discovers across <strong>7 material classes &amp; 16 elements</strong> with <strong>0 kernel recompilations</strong>, emerging the complete <strong>Tri-Anion Barrier Ladder</strong> (Soft <code>S&sup2;&minus;</code> <code>0.130&ndash;0.145 eV</code> &lt; Halide <code>Cl&minus;</code> <strong><code>0.210 eV</code></strong> &lt; Stiff <code>O&sup2;&minus;</code> <code>0.234&ndash;0.249 eV</code>):
+            (1) <strong>Argyrodite + 3-Rd GP-UCB</strong> (<code>Li&#8325;PS&#8324;Cl&#8322;</code> <strong><code>1,874.5 mS/cm</code></strong>, <code>R&sup2;=0.9998</code>; <strong>32.64 ns</strong> winter onset right at <strong><code>275 K</code></strong>!),
+            (2) <strong>Halide <code>Li&#8323;YCl&#8326;</code></strong> (zero-shot <code>Y Z=39</code>, 1D&rarr;3D <code>D_z/D_xy=6.04&times;&rarr;1.95&times;</code>, <code>E_a=0.210 eV</code>, <code>R&sup2;=0.9989</code>),
+            (3) <strong>LGPS 1D</strong>, (4) <strong>LLZO/Ta-LLZTO Oxide</strong> (Rubric R1&rarr;R2 <code>R&sup2;=0.9955</code>, <code>+43.8%</code>), (5) <strong>NASICON <code>Na&#8314;</code></strong>, (6) <strong>Sulfide <code>Na&#8323;PS&#8324;-Cl</code></strong> (<code>&gt;3,620&times;</code>), and (7) <strong>Liquid AgPd</strong>.
           </p>
           <div class="pill-row" style="margin-top:14px;">
             <button class="btn-primary" data-nav="research">Open Swarm B Live Walkthrough &rarr;</button>
@@ -118,9 +115,9 @@
           </div>
           <h3 class="card-title" style="margin-top:12px;">Weight-Agnostic Compute Multiplier Across 4 Live Chips</h3>
           <p class="muted" style="line-height:1.55;">
-            Unlocks nanosecond Swarm B campaigns via <strong>39 EvoKernel KB principles</strong> &amp; <strong>76 MAP-Elites</strong> across <strong>4 live accelerator SKUs</strong>:
-            <strong>NVIDIA RTX PRO 6000</strong> (<code>CUDA v14_batch_md</code> <strong><code>11,095 ns/day</code> = <code>9,336&times;</code> LAMMPS</strong>; <code>CUDA v19_train</code> <strong><code>0.898 s</code> SUB-SECOND</strong> real 5k PBEsol FT = <code>76.5&times;</code> vs v12 / <code>107.1&times;</code> vs v0, 12k A08 <code>0.1353 ms</code>),
-            <strong>Huawei Ascend 910C &amp; 910B4 CANN 9.0.0</strong> (<code>v8_AscendC</code> 913&rarr;2 kernels, pure-ACL zero-<code>torch_npu</code> <strong>6/6 Material Classes PASS</strong> + 1,000-step NVE <code>1.49e-7</code>), and
+            Unlocks &gt;100 ns Swarm B campaigns via <strong>41 EvoKernel KB principles</strong> &amp; <strong>80 MAP-Elites</strong> across <strong>4 live accelerator SKUs</strong>:
+            <strong>NVIDIA RTX PRO 6000</strong> (<code>CUDA v14_batch_md</code> <strong><code>11,511 ns/day</code> = <code>9,686&times;</code> LAMMPS</strong>; <code>CUDA v19_train</code> <strong><code>0.855 s</code> SUB-SECOND</strong> live 5k PBEsol FT = <code>80.4&times;</code> vs v12 / <code>112.5&times;</code> vs v0, 12k A08 <code>0.1353 ms</code>),
+            <strong>Huawei Ascend 910C &amp; 910B4 CANN 9.0.0</strong> (<code>v8_AscendC</code> 913&rarr;2 kernels, pure-ACL zero-<code>torch_npu</code> <strong>7/7 Material Classes + 5&times; 1,000-Step NVE PASS</strong>), and
             <strong>MTT S5000</strong> (<code>141.49&times;</code> cloud) &mdash; all weight-agnostic (<code>R &asymp; 1.0002</code>).
           </p>
           <div style="margin-top:14px;">
@@ -145,9 +142,10 @@
       <div class="grid-2">
         <div class="card stack">
           <div>
-            <h3 class="card-title">1. Choose Material System (6 Verified Classes &middot; 15 Elements &middot; 2&times;2 Li&#8314;/Na&#8314; &times; Sulfide/Oxide &middot; 0 Recompiles)</h3>
+            <h3 class="card-title">1. Choose Material System (7 Verified Classes &middot; 16 Elements &middot; Tri-Anion Sulfide/Halide/Oxide &middot; 0 Recompiles)</h3>
             <div class="pill-row" id="cfgMaterial">
               <button class="btn-secondary active" data-val="li6ps5cl">Li&#8326;PS&#8325;Cl Argyrodite &amp; GP-UCB (Class #1)</button>
+              <button class="btn-secondary" data-val="li3ycl6">Halide Catholyte Li&#8323;YCl&#8326; (Class #7 &middot; Y)</button>
               <button class="btn-secondary" data-val="na3ps4">Cubic Sulfide Na&#8323;PS&#8324;-Cl (Class #6 &middot; Na&#8314;)</button>
               <button class="btn-secondary" data-val="nasicon">Oxide NASICON Na&#8323;Zr&#8322;Si&#8322;PO&#8321;&#8322; (Class #5 &middot; Na&#8314;)</button>
               <button class="btn-secondary" data-val="llzo">Oxide Garnet LLZO / Ta-LLZTO (Class #4)</button>
@@ -195,14 +193,14 @@
         <div id="e2eWalkthroughBox"></div>
       </div>
 
-      <!-- 6-CLASS CROSS-MATERIAL DESIGN MATRIX (SWARM B DISCOVERY ATLAS) -->
+      <!-- 7-CLASS CROSS-MATERIAL DESIGN MATRIX (SWARM B DISCOVERY ATLAS) -->
       <div class="card" style="margin-top:20px;">
         <div class="row-between" style="margin-bottom:14px;">
           <div>
-            <div class="eyebrow">Swarm B Cross-Material Discovery Atlas &middot; 67.87 ns Real MD &middot; 0 Kernel Recompilations</div>
-            <h3 class="card-title">6-Class Universal 2&times;2 Ion (Li&#8314;/Na&#8314;) &times; Anion (Sulfide/Oxide) &amp; Metallic Alloy Matrix</h3>
+            <div class="eyebrow">Swarm B Cross-Material Discovery Atlas &middot; 109.16 ns Real MD (&gt;0.10 &micro;s) &middot; 0 Kernel Recompilations</div>
+            <h3 class="card-title">7-Class Tri-Anion (Sulfide &lt; Halide &lt; Oxide) &times; Beyond-Li (Na&#8314;) &amp; Metallic Alloy Matrix</h3>
           </div>
-          <span class="badge badge-indigo mono">15 Elements &middot; 6 AutoSkills &middot; 910B4 6/6 Verified</span>
+          <span class="badge badge-indigo mono">16 Elements &middot; 7 AutoSkills &middot; 910B4 7/7 + 5&times; NVE</span>
         </div>
         <div id="twoByTwoLawBanner" style="margin-bottom:12px;"></div>
         <div style="overflow-x:auto;">
@@ -423,9 +421,10 @@
         </div>
         <div class="pill-row" style="margin-top:0;">
           <button class="btn-secondary active" id="labBtnLi">Li&#8326;PS&#8325;Cl (6-T)</button>
-          <button class="btn-secondary" id="labBtnWave6">Class #6 Na&#8323;PS&#8324;-Cl &amp; 3-Rd GP-UCB</button>
+          <button class="btn-secondary" id="labBtnWave7">Class #7 Li&#8323;YCl&#8326; &amp; 32.6 ns</button>
+          <button class="btn-secondary" id="labBtnWave6">Class #6 Na&#8323;PS&#8324;-Cl &amp; GP-UCB</button>
           <button class="btn-secondary" id="labBtnPro6000">16.32 ns: 250 K vs 300 K</button>
-          <button class="btn-secondary" id="labBtnNasicon">Class #5 NASICON Na&#8314; &amp; Ta-LLZTO</button>
+          <button class="btn-secondary" id="labBtnNasicon">Class #5 NASICON &amp; Ta-LLZTO</button>
           <button class="btn-secondary" id="labBtnLLZO">Class #4 LLZO Oxide</button>
           <button class="btn-secondary" id="labBtnLGPS">Class #3 LGPS 1D</button>
           <button class="btn-secondary" id="labBtnAgPd">Class #2 AgPd</button>
@@ -593,12 +592,24 @@
       <div class="card" style="margin-top:20px;border-color:rgba(13,148,136,0.38);" id="pro6000Wave6Card">
         <div class="row-between" style="margin-bottom:10px;">
           <div>
-            <div class="eyebrow">Wave 6 Swarm B Frontier &middot; 20.70 ns Real MD (67.87 ns Cumulative) &middot; Universal 2&times;2 Ion &times; Anion Law &amp; Closed-Loop Bayesian Optimization</div>
+            <div class="eyebrow">Wave 6 Swarm B Frontier &middot; 20.70 ns Real MD &middot; Universal 2&times;2 Ion &times; Anion Law &amp; Closed-Loop Bayesian Optimization</div>
             <h3 class="card-title">Class #6 Cubic Sulfide Na<sub>3&minus;x</sub>PS<sub>4&minus;x</sub>Cl<sub>x</sub> (&gt;3,620&times; Activation!) &amp; 3-Round Adaptive GP-UCB 2D Co-Doping</h3>
           </div>
           <span class="badge badge-emerald mono" id="pro6000Wave6Badge">20.70 ns &middot; 48% Grid Sampled &middot; 6/6 PASS</span>
         </div>
         <div id="pro6000Wave6Box"></div>
+      </div>
+
+      <!-- Wave 7: SHATTERED 100 ns MILESTONE (109.16 ns!) — Class #7 Halide Catholyte Li3YCl6 & 32.64 ns Winter Crossover -->
+      <div class="card" style="margin-top:20px;border-color:rgba(225,29,72,0.34);" id="pro6000Wave7Card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div class="eyebrow">Wave 7 &middot; SHATTERED 100 ns MILESTONE (109.16 ns Cumulative Real MD!) &middot; 41.29 ns in 327.5 s &middot; Live 0.855 s v19 FT</div>
+            <h3 class="card-title">Class #7 Halide Catholyte Li<sub>3</sub>YCl<sub>6</sub> (Y Z=39 &middot; 1D&rarr;3D Crossover) &amp; 32.64 ns Single-Shot R=32 Winter Onset (250&ndash;350 K)</h3>
+          </div>
+          <span class="badge badge-indigo mono" id="pro6000Wave7Badge">41.29 ns &middot; 11,511 ns/d &middot; 6/6 PASS</span>
+        </div>
+        <div id="pro6000Wave7Box"></div>
       </div>
     </section>
 
@@ -639,9 +650,9 @@
           <div class="row-between" style="margin-bottom:10px;">
             <div>
               <div class="eyebrow">Blackwell Pure-FP32 Training RSI (v12 &rarr; v16.2 &rarr; v17.2 &rarr; v18.1 &rarr; v19 Sub-Second 5k FT) &amp; v14_batch_md</div>
-              <h3 class="card-title">0.898 s SUB-SECOND 5k FT (76.5&times; vs v12) &middot; 136.7&times; Train &middot; 11,095 ns/day Batched MD</h3>
+              <h3 class="card-title">0.855 s SUB-SECOND 5k FT (80.4&times; vs v12) &middot; 136.7&times; Train &middot; 11,511 ns/day Batched MD</h3>
             </div>
-            <span class="badge badge-emerald mono" id="nvTrainLoopBadge">0.898 s 5k FT &middot; 11,095 ns/d</span>
+            <span class="badge badge-emerald mono" id="nvTrainLoopBadge">0.855 s 5k FT &middot; 11,511 ns/d</span>
           </div>
           <div id="nvTrainAndLoopBox"></div>
         </div>

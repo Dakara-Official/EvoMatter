@@ -43,10 +43,11 @@ from engines.common.paths import bootstrap_evomatter_paths, resolve_evomatter_ro
 bootstrap_evomatter_paths(_HERE)
 
 from dataset import GPUStaticDataset
+from dpa4c_v11_train_engine import _stream_ptr
 from dpa4c_v13_cuda_engine import CUDAv13Engine
 from dpa4c_v14_batch_md_engine import BatchedCUDAv14MDSimulator
 from dpa4c_v15_train_engine import CUDAFusedAdam17Direct
-from dpa4c_v17_train_engine import CUDAv17NativeTrainStep
+from dpa4c_v19_train_engine import CUDAv19NativeTrainStep, _pack_system_slab_pool, load_cuda_v19_train_lib
 from evomatter.judge.physics_rubric import grade_material_science_study
 from evomatter.memory.observation_graph import ObservationGraphStore
 from evomatter.registry.engine_contract import (
@@ -210,25 +211,49 @@ def run_stage_swarm_a_train(root: Path, out_path: Path, ckpt_out: Path) -> Dict:
         "div0", "divp", "inv_div0", "inv_divp", "two_inv_divp",
     )
 
+    lib19 = load_cuda_v19_train_lib()
+    n_steps = 5000
+
     t_setup0 = time.perf_counter()
-    sys_runners = []
+    slabs = [_pack_system_slab_pool(pools[si], geom_keys, dev) for si in range(n_sys)]
+    engines = [
+        CUDAv19NativeTrainStep(B=slabs[si]["B"], nat=slabs[si]["nat"], E=sys_epads[si], state=state, params=params, bias_dev=bias_dev, device=dev)
+        for si in range(n_sys)
+    ]
+
+    # Warmup one cycle outside graph
+    sp0 = _stream_ptr(dev)
     for si in range(n_sys):
-        gp_ex, sp_ex, dp_ex, pp_ex, at_ex, el_ex, fl_ex, Bi, ni = pools[si][0]
-        eng = CUDAv17NativeTrainStep(B=Bi, nat=ni, E=sys_epads[si], state=state, params=params, bias_dev=bias_dev, device=dev)
-        static_g = {k: gp_ex[k].clone() for k in geom_keys}
-        static_s, static_d, static_p = sp_ex.clone(), dp_ex.clone(), pp_ex.clone()
-        static_at, static_el, static_fl = at_ex.clone(), el_ex.clone(), fl_ex.clone()
-        eng.forward_and_backward(static_g, static_s, static_d, static_p, static_at, static_el, static_fl)
-        torch.cuda.synchronize(dev)
-        cg = torch.cuda.CUDAGraph()
-        with torch.cuda.graph(cg):
-            eng.forward_and_backward(static_g, static_s, static_d, static_p, static_at, static_el, static_fl)
-            opt.step_grads(eng.grads_tuple)
-        torch.cuda.synchronize(dev)
-        sys_runners.append({
-            "eng": eng, "cg": cg, "static_g": static_g, "static_s": static_s, "static_d": static_d,
-            "static_p": static_p, "static_at": static_at, "static_el": static_el, "static_fl": static_fl,
-        })
+        sl = slabs[si]; eng = engines[si]
+        lib19.launch_load_batch_and_sched_v19(
+            sp0, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
+            opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
+            sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,
+            1.5e-3, 0.04, 0.02, 2.0, 1000.0, 100.0,
+        )
+        eng.forward_and_backward(sl["sg"], sl["ss"], sl["sd"], sl["sp"], sl["sat"], sl["sel"], sl["sfl"])
+        opt.step_grads(eng.grads_tuple)
+    torch.cuda.synchronize(dev)
+
+    # Capture ONE multi-system device-scheduled CUDAGraph (ZERO Python overhead across 5,000 steps!)
+    cycles_per_replay = 5 if (n_steps % (5 * n_sys) == 0) else (2 if (n_steps % (2 * n_sys) == 0) else 1)
+    steps_per_replay = cycles_per_replay * n_sys
+    cg_cycle = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(cg_cycle):
+        sp_g = _stream_ptr(dev)
+        for _ in range(cycles_per_replay):
+            for si in range(n_sys):
+                sl = slabs[si]; eng = engines[si]
+                lib19.launch_load_batch_and_sched_v19(
+                    sp_g, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
+                    opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
+                    sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,
+                    1.5e-3, 0.04, 0.02, 2.0, 1000.0, 100.0,
+                )
+                eng.forward_and_backward(sl["sg"], sl["ss"], sl["sd"], sl["sp"], sl["sat"], sl["sel"], sl["sfl"])
+                opt.step_grads(eng.grads_tuple)
+    torch.cuda.synchronize(dev)
+
     for k in SHORT_NAMES:
         params[k].copy_(init_params[k])
     for m, v in zip(opt.m_list, opt.v_list):
@@ -237,26 +262,26 @@ def run_stage_swarm_a_train(root: Path, out_path: Path, ckpt_out: Path) -> Dict:
     torch.cuda.synchronize(dev)
     setup_s = time.perf_counter() - t_setup0
 
-    n_steps = 5000
+    n_replays = n_steps // steps_per_replay
+    rem_steps = n_steps - n_replays * steps_per_replay
     t_tr0 = time.perf_counter()
-    for st in range(n_steps):
-        frac = st / max(1, n_steps - 1)
-        lr_now = 1.5e-3 * (0.04 ** frac)
-        pe_now = 0.02 + (2.0 - 0.02) * frac
-        pf_now = 1000.0 + (100.0 - 1000.0) * frac
-        si = st % n_sys
-        gp, sp, dp, pp, at_i, el, fl, _, _ = pools[si][(st // n_sys) % len(pools[si])]
-        rn = sys_runners[si]
-        opt.lr_dev.fill_(lr_now)
-        rn["eng"].pref_e_dev.fill_(pe_now)
-        rn["eng"].pref_f_dev.fill_(pf_now)
-        for k in geom_keys:
-            rn["static_g"][k].copy_(gp[k])
-        rn["static_s"].copy_(sp); rn["static_d"].copy_(dp); rn["static_p"].copy_(pp)
-        rn["static_at"].copy_(at_i); rn["static_el"].copy_(el); rn["static_fl"].copy_(fl)
-        rn["cg"].replay()
+    for _ in range(n_replays):
+        cg_cycle.replay()
+    if rem_steps > 0:
+        sp_r = _stream_ptr(dev)
+        for si in range(rem_steps):
+            sl = slabs[si % n_sys]; eng = engines[si % n_sys]
+            lib19.launch_load_batch_and_sched_v19(
+                sp_r, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
+                opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
+                sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,
+                1.5e-3, 0.04, 0.02, 2.0, 1000.0, 100.0,
+            )
+            eng.forward_and_backward(sl["sg"], sl["ss"], sl["sd"], sl["sp"], sl["sat"], sl["sel"], sl["sfl"])
+            opt.step_grads(eng.grads_tuple)
     torch.cuda.synchronize(dev)
     train_s = time.perf_counter() - t_tr0
+    total_ft_s = setup_s + train_s
 
     ft_params = {k: v.detach().clone() for k, v in params.items()}
     calibrate_out_bias_least_squares(ds_tv.train_systems, ft_params, state, dev)
@@ -277,22 +302,25 @@ def run_stage_swarm_a_train(root: Path, out_path: Path, ckpt_out: Path) -> Dict:
         "timestamp_utc": _utc_now(),
         "stage": "swarm_a_train_live",
         "hardware": f"nvidia_{torch.cuda.get_device_name(0)}",
-        "engine": "cuda_v17_2_100pct_native_zero_jit",
+        "engine": "cuda_v19_subsecond_device_scheduled_supergraph",
         "steps": n_steps,
         "setup_s": round(setup_s, 4),
+        "steady_5000_s": round(train_s, 3),
         "train_5000_steps_s": round(train_s, 3),
+        "total_wall_incl_setup_s": round(total_ft_s, 3),
         "ms_per_step": round(train_s * 1000.0 / n_steps, 4),
         "zero_shot_test": zs_test,
         "finetuned_test": ft_test,
         "force_rmse_improvement_factor": round(zs_test["f_rmse_mev_per_a"] / max(1e-6, ft_test["f_rmse_mev_per_a"]), 2),
         "exported_checkpoint": str(ckpt_out),
-        "passed": ft_test["f_rmse_mev_per_a"] < zs_test["f_rmse_mev_per_a"] * 0.65,
+        "passed": ft_test["f_rmse_mev_per_a"] < zs_test["f_rmse_mev_per_a"] * 0.65 and total_ft_s < 1.2,
         "elapsed_s": round(time.perf_counter() - t0, 2),
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(
-        f"[E2E Stage 2: Swarm A Train v17.2] 5,000 real PBEsol steps in {train_s:.2f}s (setup {setup_s:.3f}s) | "
+        f"[E2E Stage 2: Swarm A Train v19 SUB-SECOND] 5,000 real PBEsol steps in {total_ft_s:.3f}s TOTAL "
+        f"(setup {setup_s:.4f}s + steady {train_s:.3f}s) | "
         f"Test F-RMSE: {zs_test['f_rmse_mev_per_a']:.1f} -> {ft_test['f_rmse_mev_per_a']:.1f} meV/A!",
         flush=True,
     )

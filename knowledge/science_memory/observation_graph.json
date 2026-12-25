@@ -1,7 +1,7 @@
 {
   "schema_version": "evomatter.science.observation_graph.v1",
-  "n_observations": 29,
-  "n_edges": 25,
+  "n_observations": 32,
+  "n_edges": 28,
   "n_negative_lessons": 5,
   "observations": [
     {
@@ -1005,6 +1005,93 @@
         }
       ],
       "created_at_utc": "2026-12-25T08:13:48Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-LI3YCL6-CLASS7-HALIDE-1D3D",
+      "title": "Material Class #7 Halide Catholyte Li3YCl6 (P-3m1): Pure Zero-Shot Y (Z=39) 1D->3D Crossover & Tri-Anion Barrier Ladder",
+      "memory_type": "finding",
+      "material_system": "Li3YCl6_halide_catholyte",
+      "summary": "Zero-shot 118-element DPA4C on exact trigonal P-3m1 Li3YCl6 (360 atoms, 0 recompiles, Y Z=39 = 16th element) discovers textbook 1D c-axis octahedral channel conduction (D_z/D_xy = 6.04x @ 400 K -> 1.95x @ 800 K) that collapses to 3D (1.06x) and drops sigma 190.6 -> 70.4-98.1 mS/cm under Y3+ anti-site channel blocking. R2 Arrhenius (400-800 K x 4 seeds x 250 ps): E_a = 0.2102 eV (R^2 = 0.9989), NVE = 5.74e-7 eV/at/ps, FW <= 0.360 A^2, 6/6 PhysicsRubric PASS — completing the Tri-Anion Barrier Ladder: Sulfide (0.130-0.145 eV) < Halide (0.210 eV) < Oxide (0.234-0.249 eV)!",
+      "body_md": "RTX PRO 6000 CUDA v14_batch_md Wave 7 Study P (8.65 ns) + Live Huawei Ascend 910B4 Pure-ACL (1.103 ms, FD 1.61e-8, 1,000-step NVE drift 1.57e-4 eV/at/ps).",
+      "metrics": {},
+      "tags": [
+        "li3ycl6",
+        "halide",
+        "catholyte",
+        "p-3m1",
+        "yttrium",
+        "anisotropy",
+        "tri_anion_ladder",
+        "class7"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave7_halide_lyc_100ns.json",
+      "confidence": 0.9,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-NA3PS4-CLASS6-CL-ACTIVATION",
+          "relation": "supports",
+          "reason": "Completes Tri-Anion Battery Barrier Ladder (Sulfide < Halide < Oxide) across 7 Material Classes",
+          "linked_at_utc": "2026-12-25T08:51:26Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T08:51:26Z"
+    },
+    {
+      "obs_id": "OBS-LI3YCL6-P3M1-PROTOCOL",
+      "title": "Auto-Protocol: Trigonal P-3m1 Halide Catholyte Y3+ Disorder & Directional D_z/D_xy Verification",
+      "memory_type": "protocol",
+      "material_system": "Li3YCl6_halide_catholyte",
+      "summary": "Construct exact orthorhombic C-cell of P-3m1 Li3YCl6 (a_o=a_h, b_o=sqrt(3)*a_h, c_o=c_h; min half-box >= 9.0 A), separate Y3+ disorder screening (f_dis = 0..1) from Arrhenius certification, measure directional D_z/D_xy vs T, and enforce 4x10 ps NVE + FW_MSD <= 0.40 A^2 across 400-800 K.",
+      "body_md": "Distilled into AutoSkill #7 skills/science-halide-catholyte-lyc/SKILL.md.",
+      "metrics": {},
+      "tags": [
+        "li3ycl6",
+        "halide",
+        "protocol",
+        "p-3m1",
+        "autoskill"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave7_halide_lyc_100ns.json",
+      "confidence": 0.9,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-LI3YCL6-CLASS7-HALIDE-1D3D",
+          "relation": "refines",
+          "reason": "AutoSkill #7 distilled from verified Class #7 Halide Li3YCl6",
+          "linked_at_utc": "2026-12-25T08:51:26Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T08:51:26Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-32NS-R32-WINTER-CROSSOVER",
+      "title": "SHATTERED 100 ns Milestone (109.16 ns!): 32.64 ns Single-Shot R=32 Winter Diffusive Onset (250-350 K) @ 11,511 ns/day",
+      "memory_type": "finding",
+      "material_system": "Li6PS5Cl_electrolyte",
+      "summary": "Live CUDA v19_train 5,000-step PBEsol FT in 0.855 s followed by 32 simultaneous 1.0 ns replicas (32.64 ns in 244.98 s = 11,511.4 ns/day = 9,686x LAMMPS) pinpoints the exact winter-to-room-temp diffusive crossover of Li6PS5Cl: 250 K (-23 C, beta=0.629 caged, 27.2 mS/cm) -> 275 K (+1.9 C, beta=0.764 EXACT DIFFUSIVE ONSET, 49.3 mS/cm) -> 300 K (beta=0.855, 84.0 mS/cm) -> 350 K (beta=0.888, 197.4 mS/cm), all crystalline (FW <= 0.296 A^2).",
+      "body_md": "Cumulative Swarm B verified MD = 109.157 ns (> 0.10 us!) across 7 Material Classes & 16 Elements with 0 kernel recompilations.",
+      "metrics": {},
+      "tags": [
+        "li6ps5cl",
+        "winter_crossover",
+        "100ns_milestone",
+        "r32_batched",
+        "v19_subsecond"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave7_halide_lyc_100ns.json",
+      "confidence": 0.9,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-16NS-BATCHED-250K-300K",
+          "relation": "refines",
+          "reason": "Resolves continuous 250/275/300/350 K diffusive onset right at 275 K (+1.9 C)",
+          "linked_at_utc": "2026-12-25T08:51:26Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T08:51:26Z"
     }
   ]
 }

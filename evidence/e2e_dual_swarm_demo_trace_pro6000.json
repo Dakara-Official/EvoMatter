@@ -1,23 +1,27 @@
 {
-  "timestamp_utc": "2026-12-25T04:45:47Z",
+  "timestamp_utc": "2026-12-25T08:51:26Z",
   "stage": "swarm_b_autonomous_discovery_live",
   "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
-  "total_elapsed_s": 15.81,
-  "weight_agnostic_retention_r": 1.0002,
+  "total_elapsed_s": 16.06,
+  "weight_agnostic_retention_r": 1.0011,
   "recompilations_needed": 0,
   "timeline": [
     {
       "step": "B1_memory_and_autoskills_load",
-      "ts": "2026-12-25T04:45:31Z",
-      "observations_loaded": 19,
+      "ts": "2026-12-25T08:51:10Z",
+      "observations_loaded": 32,
       "autoskills_loaded": [
         "ascend910-hardware",
         "cuda-triton-hardware",
         "dpa4c-5layer-opt",
         "s5000-mp31-hardware",
         "science-argyrodite-ion-transport",
+        "science-garnet-oxide-electrolyte",
+        "science-halide-catholyte-lyc",
         "science-lgps-anisotropic-channels",
-        "science-melt-quench-liquid-alloy"
+        "science-melt-quench-liquid-alloy",
+        "science-nasicon-sodium-electrolyte",
+        "science-sulfide-sodium-electrolyte"
       ],
       "key_priors": [
         "SCI-KILL-001: 300 K argyrodite requires >= 200-1,000 ps Zero-COM MD to cross caged-to-diffusive beta >= 0.75",
@@ -27,25 +31,25 @@
     },
     {
       "step": "B2_live_weight_agnostic_handoff",
-      "ts": "2026-12-25T04:45:31Z",
+      "ts": "2026-12-25T08:51:10Z",
       "recompilations": 0,
-      "ms_base": 0.03079,
-      "ms_fresh_pbesol_ft": 0.03078,
-      "speedup_retention_r": 1.0002,
+      "ms_base": 0.03284,
+      "ms_fresh_pbesol_ft": 0.0328,
+      "speedup_retention_r": 1.0011,
       "physics_force_delta_mev_per_a": 121.6,
       "verdict": "DECOUPLED_VERIFIED"
     },
     {
       "step": "B3_round1_scout_and_autonomous_escalation",
-      "ts": "2026-12-25T04:45:32Z",
+      "ts": "2026-12-25T08:51:11Z",
       "scout_300K_20ps": {
-        "max_msd_a2": 3.445,
-        "beta": 1.029,
+        "max_msd_a2": 3.528,
+        "beta": 0.827,
         "flagged_caged_sci_kill_001": true
       },
       "scout_600K_20ps": {
-        "max_msd_a2": 14.901,
-        "beta": 0.829,
+        "max_msd_a2": 15.916,
+        "beta": 1.007,
         "rel_ci_pct": 200.0
       },
       "autonomous_decision": "ESCALATE_TO_BATCHED_MULTISEED_AND_EXTEND_300K_HORIZON",
@@ -60,7 +64,7 @@
           "n_replicas": 12,
           "t_act": 4
         },
-        "scientific_bottleneck": "R1 20ps scout flagged 300K caged (MSD=3.44 A^2, beta=1.03) & 1-seed CI=200%; need parallel multi-seed cross-class screening!",
+        "scientific_bottleneck": "R1 20ps scout flagged 300K caged (MSD=3.53 A^2, beta=0.83) & 1-seed CI=200%; need parallel multi-seed cross-class screening!",
         "requested_speedup_factor": 3.5,
         "priority_dimension": "ensemble_throughput_ns_per_day",
         "created_at_utc": ""
@@ -74,7 +78,7 @@
     },
     {
       "step": "B4_round2_multiclass_batched_discovery",
-      "ts": "2026-12-25T04:45:47Z",
+      "ts": "2026-12-25T08:51:26Z",
       "total_live_md_ps_this_run": 990,
       "recompilations_across_3_crystal_classes": 0,
       "candidate_ranking": [
@@ -82,11 +86,11 @@
           "material_class": "Class #1 \u00b7 Cubic Sulfide Argyrodite",
           "formula": "Li6PS5Cl (Fresh Stage-2 PBEsol FT)",
           "temperature_k": 600,
-          "d_li_cm2_s": 1.130460311505099e-05,
-          "sigma_ms_per_cm": 821.4,
-          "rel_ci95_pct": 31.1,
-          "beta": 0.942,
-          "fw_msd_a2": 0.534,
+          "d_li_cm2_s": 1.0970708791009194e-05,
+          "sigma_ms_per_cm": 797.1,
+          "rel_ci95_pct": 15.3,
+          "beta": 0.849,
+          "fw_msd_a2": 0.53,
           "anisotropy_dz_dxy": 1.0,
           "recompilations": 0
         },
@@ -94,31 +98,31 @@
           "material_class": "Class #3 \u00b7 Tetragonal 1D Sulfide",
           "formula": "LGPS Li10GeP2S12 (Zero-Shot Ge)",
           "temperature_k": 600,
-          "d_li_cm2_s": 7.3083948420967234e-06,
-          "sigma_ms_per_cm": 471.7,
-          "rel_ci95_pct": 20.4,
-          "beta": 0.918,
-          "fw_msd_a2": 0.25,
-          "anisotropy_dz_dxy": 3.051,
+          "d_li_cm2_s": 6.944586120471137e-06,
+          "sigma_ms_per_cm": 448.2,
+          "rel_ci95_pct": 35.3,
+          "beta": 0.908,
+          "fw_msd_a2": 0.249,
+          "anisotropy_dz_dxy": 1.693,
           "recompilations": 0
         },
         {
           "material_class": "Class #4 \u00b7 Cubic Oxide Garnet",
           "formula": "LLZO Li7La3Zr2O12 (Zero-Shot La/Zr/O)",
           "temperature_k": 700,
-          "d_li_cm2_s": 1.3351933263116832e-06,
-          "sigma_ms_per_cm": 90.8,
-          "rel_ci95_pct": 48.3,
-          "beta": 0.673,
-          "fw_msd_a2": 0.119,
-          "anisotropy_dz_dxy": 1.159,
+          "d_li_cm2_s": 1.932295611371241e-06,
+          "sigma_ms_per_cm": 131.3,
+          "rel_ci95_pct": 106.9,
+          "beta": 1.009,
+          "fw_msd_a2": 0.118,
+          "anisotropy_dz_dxy": 0.867,
           "recompilations": 0
         }
       ]
     },
     {
       "step": "B5_physics_rubric_and_antihallucination_audit",
-      "ts": "2026-12-25T04:45:47Z",
+      "ts": "2026-12-25T08:51:26Z",
       "antihallucination_trap_caught": true,
       "trap_failed_criteria": [
         "P4_STATISTICAL_UNCERTAINTY"
@@ -131,11 +135,11 @@
       "material_class": "Class #1 \u00b7 Cubic Sulfide Argyrodite",
       "formula": "Li6PS5Cl (Fresh Stage-2 PBEsol FT)",
       "temperature_k": 600,
-      "d_li_cm2_s": 1.130460311505099e-05,
-      "sigma_ms_per_cm": 821.4,
-      "rel_ci95_pct": 31.1,
-      "beta": 0.942,
-      "fw_msd_a2": 0.534,
+      "d_li_cm2_s": 1.0970708791009194e-05,
+      "sigma_ms_per_cm": 797.1,
+      "rel_ci95_pct": 15.3,
+      "beta": 0.849,
+      "fw_msd_a2": 0.53,
       "anisotropy_dz_dxy": 1.0,
       "recompilations": 0
     },
@@ -143,24 +147,24 @@
       "material_class": "Class #3 \u00b7 Tetragonal 1D Sulfide",
       "formula": "LGPS Li10GeP2S12 (Zero-Shot Ge)",
       "temperature_k": 600,
-      "d_li_cm2_s": 7.3083948420967234e-06,
-      "sigma_ms_per_cm": 471.7,
-      "rel_ci95_pct": 20.4,
-      "beta": 0.918,
-      "fw_msd_a2": 0.25,
-      "anisotropy_dz_dxy": 3.051,
+      "d_li_cm2_s": 6.944586120471137e-06,
+      "sigma_ms_per_cm": 448.2,
+      "rel_ci95_pct": 35.3,
+      "beta": 0.908,
+      "fw_msd_a2": 0.249,
+      "anisotropy_dz_dxy": 1.693,
       "recompilations": 0
     },
     {
       "material_class": "Class #4 \u00b7 Cubic Oxide Garnet",
       "formula": "LLZO Li7La3Zr2O12 (Zero-Shot La/Zr/O)",
       "temperature_k": 700,
-      "d_li_cm2_s": 1.3351933263116832e-06,
-      "sigma_ms_per_cm": 90.8,
-      "rel_ci95_pct": 48.3,
-      "beta": 0.673,
-      "fw_msd_a2": 0.119,
-      "anisotropy_dz_dxy": 1.159,
+      "d_li_cm2_s": 1.932295611371241e-06,
+      "sigma_ms_per_cm": 131.3,
+      "rel_ci95_pct": 106.9,
+      "beta": 1.009,
+      "fw_msd_a2": 0.118,
+      "anisotropy_dz_dxy": 0.867,
       "recompilations": 0
     }
   ],
