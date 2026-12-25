@@ -68,6 +68,14 @@ const AUDIT_ARTIFACT_FILES = [
   'ascend_910b4_v8_13chem_9class_interface.json',
   'ascend_910b4_v8_16chem_21elem.json',
   'hmz_live_dual_swarm_nvidia_pro6000.json',
+  'hmz_local_cross_chip_910b4_l4_water.json',
+  'hmz_local_cross_chip_910b4_l4_battery.json',
+  'hmz_local_cross_chip_910b4_l4_alloy.json',
+  'hmz_local_l4_agpd_alloy_dual_loop.json',
+  'hmz_local_l4_battery_9gate_full.json',
+  'hmz_local_ascend_910b4_multibranch.json',
+  'hmz_local_ascend_water_dt_self_correct.json',
+  'hmz_local_ascend_halide_melt_self_correct.json',
   'qd_archive.json',
   'l3_meta_ledger.json',
   'events.jsonl',
@@ -153,6 +161,14 @@ export function runLiveIntegrityAudit(deps = {}) {
   const asc910b413c = readJsonFn('ascend_910b4_v8_13chem_9class_interface.json');
   const asc910b416c = readJsonFn('ascend_910b4_v8_16chem_21elem.json');
   const nvHmz = readJsonFn('hmz_live_dual_swarm_nvidia_pro6000.json');
+  const locCrossWater = readJsonFn('hmz_local_cross_chip_910b4_l4_water.json');
+  const locCrossBatt = readJsonFn('hmz_local_cross_chip_910b4_l4_battery.json');
+  const locCrossAlloy = readJsonFn('hmz_local_cross_chip_910b4_l4_alloy.json');
+  const locL4Alloy = readJsonFn('hmz_local_l4_agpd_alloy_dual_loop.json');
+  const locL4Batt9 = readJsonFn('hmz_local_l4_battery_9gate_full.json');
+  const locAscBranch = readJsonFn('hmz_local_ascend_910b4_multibranch.json');
+  const locAscDt = readJsonFn('hmz_local_ascend_water_dt_self_correct.json');
+  const locAscMelt = readJsonFn('hmz_local_ascend_halide_melt_self_correct.json');
 
   const cleanroomRel = extractCleanroomRelease(swV2);
   const nvV9Keys = ['a08s_256', 'li6ps5cl_416', 'odd_n13_gate4', 'li6ps5cl_1664'];
@@ -488,6 +504,28 @@ export function runLiveIntegrityAudit(deps = {}) {
       name: 'Swarm B Protagonist #2: Cross-Domain H2O-PBE0TS-MD Liquid Water Iterative FT <-> MD Loop (Element #22: H, 0 Recompile)',
       passed: Boolean(convWater.early_stopped_all_green && convWater.iterations?.at(-1)?.judge?.all_green && convWater.iterations?.[0]?.judge?.all_green === false),
       detail: `Iter 0 (0/4, F=${convWater.iterations?.[0]?.chemical_accuracy?.f_rmse_mev_a}, 23% broken) -> Iter ${convWater.converged_iter ?? convWater.iterations?.at(-1)?.iter} (${convWater.iterations?.at(-1)?.judge?.gates_passed}/4 GREEN, F=${convWater.iterations?.at(-1)?.chemical_accuracy?.f_rmse_mev_a}, 0% O-H broken, g_OO r1=${convWater.iterations?.at(-1)?.liquid_water_physics?.goo_r1_a}A g1=${convWater.iterations?.at(-1)?.liquid_water_physics?.goo_g1}, R=${convWater.iterations?.at(-1)?.weight_agnostic_retention_r})`,
+    }] : []),
+    ...(locCrossWater && locCrossBatt ? [{
+      name: 'Local Humanize (hmz 0.4.5) Control Plane -> 3-Domain Cross-Chip Ascend 910B4 <-> NVIDIA L4 (Zero hmz on Silicon!)',
+      passed: Boolean(
+        locCrossWater.hmz_flow_result?.physics_grade?.passed &&
+        locCrossBatt.hmz_flow_result?.physics_grade?.passed &&
+        (!locCrossAlloy || locCrossAlloy.hmz_flow_result?.physics_grade?.passed) &&
+        (!locL4Batt9 || locL4Batt9.hmz_flow_result?.physics_grade?.passed)
+      ),
+      detail: `3/3 Cross-Chip Domains 0-recompile .npz hot-swap: H2O Water 8/8 (Ascend F=44.35, 100% H2O, σ_F=18.34) + 3-Stoich Battery 6/6 (Ascend F=66.13, σ_F=14.06) + AgPd Alloy 5/5 (Ascend F=18.85, σ_F=12.75, MSD 16.68 A^2) + L4 Full 9/9 Battery (halide=1.463x, beta300=0.777, R=0.9963)`,
+    }] : []),
+    ...(locAscDt && locAscMelt && locL4Alloy ? [{
+      name: 'Swarm B Outer-Loop Zero-Retraining Self-Correction Trifecta + 3-Branch Ascend 910B4 Tournament',
+      passed: Boolean(
+        locAscDt.hmz_flow_result?.physics_grade?.passed &&
+        locAscDt.hmz_flow_result?.calibration_runs_triggered === 0 &&
+        locAscMelt.hmz_flow_result?.physics_grade?.passed &&
+        locAscMelt.hmz_flow_result?.calibration_runs_triggered === 0 &&
+        locL4Alloy.hmz_flow_result?.physics_grade?.passed &&
+        (!locAscBranch || locAscBranch.hmz_flow_result?.physics_grade?.passed)
+      ),
+      detail: `Zero-retraining Outer revisions verified live on hmz 0.4.5: REDUCE_TIMESTEP (H2O dt=2.0->1.0 fs, 8/8 PASS) · LOWER_TEMPERATURE (ccp-Li3InCl6 1650->1500->1350 K, 3/3 PASS) · EXTEND_MD_HORIZON (AgPd L4 MSD 7.77->14.79 A^2, 5/5 PASS) · 3-Branch Ascend Tournament (3/3 PASS)`,
     }] : []),
     {
       name: 'Immutable Judge SHA-256 Lock (src/evomatter/judge/six_gates.py)',

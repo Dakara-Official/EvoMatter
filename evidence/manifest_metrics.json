@@ -1,7 +1,7 @@
 {
   "schema_version": "evomatter.manifest_metrics.v1",
   "generated_by": "scripts/build_metrics_manifest.py",
-  "source_evidence_count": 27,
+  "source_evidence_count": 36,
   "headline": {
     "cumulative_real_md_ns": 293.53,
     "cumulative_real_md_ns_exact": 293.529,
@@ -32,7 +32,10 @@
     "ascend_910c_v8_li6ps5cl_416_speedup": 18.97,
     "mtt_s5000_total_speedup": 141.49,
     "mtt_s5000_infer_gm9_speedup": 32.71,
-    "mtt_s5000_train_gm3_speedup": 612.12
+    "mtt_s5000_train_gm3_speedup": 612.12,
+    "local_hmz_cross_chip_domains_verified": 3,
+    "local_hmz_outer_self_corrections_verified": 3,
+    "local_hmz_campaigns_verified": 9
   },
   "md_breakdown_ps": {
     "waves_1_to_11_pro6000_ps": 271170.0,
@@ -113,6 +116,134 @@
       "final_sigma_f_md_mev_a": 15.94,
       "final_training_frames": 240,
       "weight_agnostic_retention_r": 1.0111
+    }
+  },
+  "swarm_b_local_hmz_cross_chip": {
+    "control_plane": "local_host_hmz_0.4.5",
+    "compute_nodes": [
+      "huawei_ascend_910b4_ssh",
+      "nvidia_l4_colab"
+    ],
+    "cross_chip_domains_verified": 3,
+    "outer_self_corrections_verified": 3,
+    "campaigns": {
+      "cross_chip_water_910b4_l4": {
+        "evidence_file": "evidence/hmz_local_cross_chip_910b4_l4_water.json",
+        "kind": "cross_chip",
+        "control_plane": "local_windows_hmz_0.4.5",
+        "compute_plane": [
+          "huawei_ascend_910b4_ssh",
+          "nvidia_l4_colab"
+        ],
+        "elapsed_s": 483.36,
+        "outer_rounds_executed": 2,
+        "calibration_runs_triggered": 1,
+        "passed": true,
+        "triage_decision": "CONVERGED_VERIFIED",
+        "summary": "ALL 8/8 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+      },
+      "cross_chip_battery_910b4_l4": {
+        "evidence_file": "evidence/hmz_local_cross_chip_910b4_l4_battery.json",
+        "kind": "cross_chip",
+        "control_plane": "local_hmz_0.4.5_autonomous_policy_driver",
+        "compute_plane": [],
+        "elapsed_s": 595.22,
+        "outer_rounds_executed": 2,
+        "calibration_runs_triggered": 1,
+        "passed": true,
+        "triage_decision": "CONVERGED_VERIFIED",
+        "summary": "ALL 6/6 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+      },
+      "cross_chip_alloy_910b4_l4": {
+        "evidence_file": "evidence/hmz_local_cross_chip_910b4_l4_alloy.json",
+        "kind": "cross_chip",
+        "control_plane": "local_hmz_0.4.5_autonomous_policy_driver",
+        "compute_plane": [],
+        "elapsed_s": 217.71,
+        "outer_rounds_executed": 3,
+        "calibration_runs_triggered": 1,
+        "passed": true,
+        "triage_decision": "CONVERGED_VERIFIED",
+        "summary": "ALL 5/5 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+      },
+      "l4_agpd_alloy_dual_loop": {
+        "evidence_file": "evidence/hmz_local_l4_agpd_alloy_dual_loop.json",
+        "kind": "outer_self_correct",
+        "control_plane": "local_windows_hmz_0.4.5",
+        "compute_plane": [
+          "nvidia_l4_colab"
+        ],
+        "elapsed_s": 193.75,
+        "outer_rounds_executed": 2,
+        "calibration_runs_triggered": 1,
+        "passed": true,
+        "triage_decision": "CONVERGED_VERIFIED",
+        "summary": "ALL 5/5 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+      },
+      "l4_water_single_chip": {
+        "evidence_file": "evidence/hmz_swarm_b_l4_water.json",
+        "kind": "single_chip",
+        "control_plane": "local_hmz_0.4.5",
+        "compute_plane": [],
+        "elapsed_s": 203.59,
+        "outer_rounds_executed": 1,
+        "calibration_runs_triggered": 1,
+        "passed": true,
+        "triage_decision": "CONVERGED_VERIFIED",
+        "summary": "Converged via inner potential calibration (3 iters, ckpt=water_cuda_v22_iter3.pt)."
+      },
+      "l4_battery_9gate_full": {
+        "evidence_file": "evidence/hmz_local_l4_battery_9gate_full.json",
+        "kind": "single_chip",
+        "control_plane": "local_windows_hmz_0.4.5",
+        "compute_plane": [
+          "nvidia_l4_colab"
+        ],
+        "elapsed_s": 1181.02,
+        "outer_rounds_executed": 2,
+        "calibration_runs_triggered": 1,
+        "passed": true,
+        "triage_decision": "CONVERGED_VERIFIED",
+        "summary": "ALL 9/9 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+      },
+      "ascend_910b4_multibranch": {
+        "evidence_file": "evidence/hmz_local_ascend_910b4_multibranch.json",
+        "kind": "multibranch",
+        "control_plane": "local_windows_hmz_0.4.5",
+        "compute_plane": [
+          "huawei_ascend_910b4_ssh"
+        ],
+        "elapsed_s": 37.38,
+        "outer_rounds_executed": 1,
+        "calibration_runs_triggered": 0,
+        "passed": true,
+        "triage_decision": "CONVERGED_VERIFIED",
+        "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+      },
+      "ascend_water_dt_self_correct": {
+        "evidence_file": "evidence/hmz_local_ascend_water_dt_self_correct.json",
+        "kind": "outer_self_correct",
+        "control_plane": "local_hmz_0.4.5_autonomous_policy_driver",
+        "compute_plane": [],
+        "elapsed_s": 112.55,
+        "outer_rounds_executed": 2,
+        "calibration_runs_triggered": 0,
+        "passed": true,
+        "triage_decision": "CONVERGED_VERIFIED",
+        "summary": "ALL 8/8 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+      },
+      "ascend_halide_melt_self_correct": {
+        "evidence_file": "evidence/hmz_local_ascend_halide_melt_self_correct.json",
+        "kind": "outer_self_correct",
+        "control_plane": "local_hmz_0.4.5_autonomous_policy_driver",
+        "compute_plane": [],
+        "elapsed_s": 54.74,
+        "outer_rounds_executed": 3,
+        "calibration_runs_triggered": 0,
+        "passed": true,
+        "triage_decision": "CONVERGED_VERIFIED",
+        "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+      }
     }
   },
   "swarm_a_silicon": {

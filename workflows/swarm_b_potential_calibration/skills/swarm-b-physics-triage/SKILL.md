@@ -15,7 +15,8 @@ Your job is to inspect **on-disk numerical artifacts** (never trust prose claims
 
 - Single-branch round: call `sb_check_physics` (or `python -m evomatter sb check-physics`).
 - Multi-branch parallel round: first call `sb_compare_branches(run_dir, round_tag)` to grade every `branch_*/metrics.json`, rank competing hypotheses deterministically into `branch_tournament.json`, and identify falsified branches.
-- Whenever `decision == "REVISE_EXPERIMENT_OR_HYPOTHESIS"`, call `sb_apply_protocol_revision(run_dir, verdict_path)` so updated `md_duration_ps`, `dt_fs`, `temperature_k` (with 250 K physical floor), and `n_seeds` are persisted deterministically in `protocol_state.json` — never rely on memory or prose!
+- Whenever `decision == "REVISE_EXPERIMENT_OR_HYPOTHESIS"`, call `sb_apply_protocol_revision(run_dir, verdict_path)` so updated `md_duration_ps`, `dt_fs`, `temperature_k` (with 250 K physical floor), and `n_seeds` are persisted idempotently in `protocol_state.json` (keyed by `verdict_key` for safe `hmz` crash-replay!) — never rely on memory or prose!
+- Before finalizing any round, run `sb_verify_artifacts`, and upon `CONVERGED_VERIFIED`, call `sb_export_report`.
 
 ```bash
 python -m evomatter sb check-physics \

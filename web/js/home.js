@@ -131,6 +131,83 @@ export function renderHomeProtagonistConv(actions = null) {
   const box = document.getElementById('homeConvDashboardBox');
   if (!box) return;
   const scen = state.homeConvScenario || 'battery';
+  if (scen === 'cross_chip') {
+    const cards = [
+      {
+        title: 'Cross-Chip Water (Ascend 910B4 ↔ NVIDIA L4)',
+        doc: b.hmz_local_cross_water,
+        accent: 'var(--blue)',
+        tag: '8/8 ALL GREEN · 0 Recompiles',
+        detail: 'Ascend R1 (3/8 FAIL, F=465.8) → L4 3-iter QBC → dual-member .npz hot-swap → Ascend R2 (8/8 PASS, F=44.35, 100% H₂O, live Ascend σ_F=18.34, NVE=2.58e-5, R=1.00)',
+      },
+      {
+        title: 'Cross-Chip 3-Stoich Battery (Ascend 910B4 ↔ NVIDIA L4)',
+        doc: b.hmz_local_cross_battery,
+        accent: 'var(--emerald)',
+        tag: '6/6 ALL GREEN · 0 Recompiles',
+        detail: 'Ascend R1 (3/6 FAIL, F=155.94 on Li5/Li6/Li7) → L4 2-iter QBC → dual-member .npz hot-swap → Ascend R2 (6/6 PASS, F=66.13, E_sh=2.32, live Ascend σ_F=14.06, NVE≤2.93e-6, R=1.00)',
+      },
+      ...(b.hmz_local_cross_alloy ? [{
+        title: 'Cross-Chip Metallic Alloy Ag₅₀Pd₅₀ (Ascend 910B4 ↔ L4)',
+        doc: b.hmz_local_cross_alloy,
+        accent: 'var(--indigo)',
+        tag: '5/5 ALL GREEN · 0 Recompiles',
+        detail: 'Real DFT A08.tar.gz: Ascend R1 (3/5) → L4 0.45s Cal (F=17.61) → dual-member .npz hot-swap → Ascend R2→R3 Outer EXTEND_MD_HORIZON (24→48 ps, 0 extra retraining) → 5/5 PASS (F=18.85, live Ascend σ_F=12.75, min MSD=16.68 Å², NVE=1.27e-5, R=1.00)',
+      }] : []),
+      ...(b.hmz_local_l4_battery_9gate ? [{
+        title: 'Full 9-Gate Battery Option-C Dual-Loop (NVIDIA L4)',
+        doc: b.hmz_local_l4_battery_9gate,
+        accent: 'var(--emerald)',
+        tag: '9/9 ALL GREEN · Cal + Horizon',
+        detail: 'R1 (4/9) → Cal Iter 1–2 (8/9, 1.35s FT, halide=1.31x) → Inner auto-exit → Outer EXTEND_MD_HORIZON (500→937.5 ps, 0 extra retraining) → R2 9/9 PASS (F=63.83, σ_F=14.32, halide=1.463x, R²=0.964, β₃₀₀=0.777, R=0.9963)',
+      }] : []),
+      {
+        title: 'Outer-Loop Zero-Retraining: REDUCE_TIMESTEP (Ascend 910B4)',
+        doc: b.hmz_local_ascend_water_dt,
+        accent: 'var(--amber)',
+        tag: '8/8 ALL GREEN · 0 Retraining',
+        detail: 'H₂O @ unsafe dt=2.0 fs → fast-fail step 39 → INTEGRATOR_TIMESTEP_BLOWUP (static DFT PASS!) → Outer halves dt=2.0→1.0 fs → Ascend R2 8/8 PASS (NVE=7.13e-6, 100% H₂O)',
+      },
+      {
+        title: 'Outer-Loop Zero-Retraining: LOWER_TEMPERATURE (Ascend 910B4)',
+        doc: b.hmz_local_ascend_halide_melt,
+        accent: 'var(--amber)',
+        tag: '3/3 ALL GREEN · 0 Retraining',
+        detail: 'ccp-Li₃InCl₆ melting boundary: R1 1650 K (FW=0.96 Å² FAIL) → R2 1500 K (FW=0.83 Å² FAIL) → R3 1350 K (FW=0.63 Å² PASS, NVE=1.33e-5, cals=0)',
+      },
+      {
+        title: '3-Branch Parallel Hypothesis Tournament (Ascend 910B4)',
+        doc: b.hmz_local_ascend_multibranch,
+        accent: 'var(--emerald)',
+        tag: '3/3 ALL GREEN · sb_compare_branches',
+        detail: 'Real-weight parallel screening on Ascend 910B4: Li₆PS₅Cl @ 600 K, ccp-Li₃InCl₆ @ 400 K, Li₃OCl @ 1200 K ranked deterministically into branch_tournament.json (NVE=8.27e-6)',
+      },
+    ].filter((c) => Boolean(c.doc));
+
+    box.innerHTML = `
+      <div style="padding:10px 13px;border-radius:10px;background:rgba(13,148,136,0.06);border:1px solid rgba(13,148,136,0.25);margin-bottom:14px;font-size:12px;">
+        <strong>Local Host Control Plane (<code>hmz 0.4.5</code>) &rarr; Remote Stateless Compute Plane (Huawei Ascend 910B4 SSH &#8596; NVIDIA L4 Colab)</strong>
+        <span class="muted"> &middot; Zero <code>hmz</code> installed on GPUs/NPUs &middot; 12 Native <code>ReflectiveTool</code>s &middot; 4 Synced Operational Skills &middot; Crash-Resumable <code>hmz</code> Journal</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:12px;">
+        ${cards.map((c) => {
+          const fr = c.doc.hmz_flow_result || {};
+          const ok = Boolean(fr.physics_grade?.passed);
+          return `
+            <div style="padding:13px 14px;border-radius:12px;background:${ok ? 'rgba(13,148,136,0.05)' : 'var(--surface-subtle)'};border:1.5px solid ${ok ? 'var(--emerald)' : 'var(--border)'};display:flex;flex-direction:column;gap:6px;">
+              <div class="row-between" style="gap:6px;">
+                <strong style="font-size:12.5px;">${c.title}</strong>
+                <span class="badge ${ok ? 'badge-emerald' : 'badge-amber'} mono" style="font-size:10px;white-space:nowrap;">${c.tag}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--ink-muted);line-height:1.5;">${c.detail}</div>
+              <div class="mono" style="font-size:10.5px;color:var(--indigo);background:rgba(88,86,214,0.06);padding:4px 7px;border-radius:6px;">
+                hmz rounds: ${fr.outer_rounds_executed ?? '-'} · cals: ${fr.calibration_runs_triggered ?? 0} · wall: ${c.doc.elapsed_s ?? '-'}s · ${fr.physics_grade?.triage_decision || 'VERIFIED'}
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+    return;
+  }
   const data = scen === 'water' ? b.conv_water : b.conv_battery;
   if (!data || !data.iterations?.length) {
     box.innerHTML = '<div class="muted">Iterative FT⇄MD convergence receipts loading...</div>';

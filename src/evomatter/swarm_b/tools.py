@@ -314,8 +314,9 @@ def tool_apply_protocol_revision(
         delta = float(exp_act.get("temperature_delta_k", -150.0))
         new_t = round(max(float(min_temp_k), float(pstate["temperature_k"]) + delta), 1)
         pstate["temperature_k"] = new_t
+        prev_temps = pstate.get("temperatures_k") or [before["temperature_k"]]
         pstate["temperatures_k"] = [
-            round(max(float(min_temp_k), min(float(t), new_t)), 1) for t in pstate["temperatures_k"]
+            round(max(float(min_temp_k), min(float(t), new_t)), 1) for t in prev_temps
         ]
     elif action_type == "RAISE_MELT_TEMPERATURE":
         delta = float(exp_act.get("temperature_delta_k", 400.0))

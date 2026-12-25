@@ -128,6 +128,12 @@ class SwarmBAutonomousPolicyDriver:
             "temperature_k": float(
                 self.cfg.initial_temp_override if self.cfg.initial_temp_override is not None else max(h0.temperatures_k)
             ),
+            "temperatures_k": [
+                float(self.cfg.initial_temp_override)
+                if self.cfg.initial_temp_override is not None
+                else float(t)
+                for t in h0.temperatures_k
+            ],
             "md_duration_ps": float(
                 self.cfg.initial_duration_override if self.cfg.initial_duration_override is not None else h0.md_duration_ps
             ),

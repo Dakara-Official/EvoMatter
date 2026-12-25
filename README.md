@@ -76,7 +76,17 @@ Instead of cherry-picking static benchmarks, Swarm B starts from real **zero-sho
 | **Solid-State Battery Electrolytes**<br>Li₇PS₆ / Li₆PS₅Cl / Li₅PS₄Cl₂ (Zenodo PBEsol) | **3/4 Failed** — Force error 153.2 meV/Å; inverted halide conductivity ranking | Caught high uncertainty on unseen Li₅PS₄Cl₂; fetched only **6.1%** (366 frames) of the DFT pool | **Iter 2 · All Green** — Force error **65.5 meV/Å**, correct halide ranking restored, R² = 0.997 | **0.54 s** on RTX PRO 6000 (0 recompiles) |
 | **Liquid Water Hydrogen Bonds**<br>512 H₂O / 1,536 atoms @ 300 K (unseen H) | **4/4 Failed** — Force error 466.9 meV/Å; 19% of water molecules broke apart | Iteratively sampled high-uncertainty frames across 4 rounds until MD trajectories stabilized | **Iter 4 · All Green** — Force error **42.9 meV/Å** (10.9× drop), **100% intact H₂O**, textbook oxygen RDF | **2.80 s** for 12k steps (0 recompiles) |
 
-Beyond these two closed-loop campaigns, Swarm B ran **293.5 ns of verified real-silicon MD** across **11 material classes**, **2 solid-solid battery interfaces**, and **22 chemical elements**, distilling **15 reusable scientific skills** and executing **4 autonomous physics self-corrections**.  
+Beyond these two closed-loop campaigns, Swarm B now runs on a **local Humanize (`hmz 0.4.5`) control plane** dispatching stateless native workers over SSH / Colab-CLI to heterogeneous remote silicon (**zero `hmz` installed on GPUs/NPUs**), verified end-to-end across **9/9 live real-silicon campaigns** (`evomatter sb run-hmz --journal ... --resume`):
+
+| Local `hmz 0.4.5` Campaign (Real Silicon) | Compute Plane | Autonomous Recovery Path | Verified Outcome |
+|---|---|---|---|
+| **Cross-Chip Liquid Water** (`H2O-PBE0TS`, 1,536 atoms) | Ascend 910B4 ↔ NVIDIA L4 | Ascend R1 (3/8 FAIL) → L4 3-iter QBC → dual-member `.npz` 0-recompile hot-swap → Ascend R2 | **8/8 ALL GREEN** (`F=44.35`, `100%` H₂O, live Ascend `σ_F=18.34`, `R=1.00`) |
+| **Cross-Chip 3-Stoich Battery** (`Li5/Li6/Li7`) | Ascend 910B4 ↔ NVIDIA L4 | Ascend R1 (3/6 FAIL, `F=155.9`) → L4 2-iter QBC → dual-member `.npz` hot-swap → Ascend R2 | **6/6 ALL GREEN** (`F=66.13`, `E_sh=2.32`, live Ascend `σ_F=14.06`, `R=1.00`) |
+| **Cross-Chip Liquid Alloy** (`Ag50Pd50`, `A08.tar.gz`) | Ascend 910B4 ↔ NVIDIA L4 | Ascend R1 (3/5) → L4 QBC (`0.45 s`) → Ascend R2→R3 Outer `EXTEND_MD_HORIZON` (`24→48 ps`) | **5/5 ALL GREEN** (`F=18.85`, live Ascend `σ_F=12.75`, `MSD=16.68 Å²`, `R=1.00`) |
+| **Full 9-Gate Battery Option-C Dual-Loop** | NVIDIA L4 (`sm_89` 0-spill) | R1 (4/9) → Cal Iter 1–2 (8/9, `1.35 s` FT) → Outer `EXTEND_MD_HORIZON` (`500→937.5 ps`, 0 retraining) | **9/9 ALL GREEN** (`F=63.83`, halide `1.46×`, `R²=0.964`, `β₃₀₀=0.777`, `R=0.996`) |
+| **Zero-Retraining Outer-Loop Trifecta + Tournament** | Ascend 910B4 + NVIDIA L4 | `REDUCE_TIMESTEP` (H₂O `2.0→1.0 fs`), `LOWER_TEMPERATURE` (`Li3InCl6 1650→1350 K`), `EXTEND_MD_HORIZON` + 3-Branch Ascend Tournament | **All PASS (`0` wasted retraining)** via deterministic `protocol_state.json` |
+
+Swarm B also ran **293.5 ns of verified real-silicon MD** across **11 material classes**, **2 solid-solid battery interfaces**, and **22 chemical elements**, distilling **15 reusable scientific skills** + **4 contract-linted Swarm B operational skills**.  
 → See every wave, material family, and ablation table in **[Campaign Chronicle](docs/CAMPAIGN_CHRONICLE.md)**.
 
 ---
@@ -102,9 +112,10 @@ Run locally on any machine (Windows / Linux / macOS) with Node.js 18+ and Python
 # 1. Start the interactive 5-page 3D Web Studio (http://127.0.0.1:8787)
 node web/server.mjs
 
-# 2. Verify all 19 unit tests, SHA-256 judge lock, and single-source metrics manifest
+# 2. Verify all 40 unit tests, SHA-256 judge lock, skill-tool contracts, and metrics manifest
 pytest -v
 python -m evomatter audit --repo .
+python -m evomatter sb lint-skills --repo .
 
 # 3. Print the executive summary from verified hardware receipts
 python -m evomatter demo
@@ -116,16 +127,16 @@ python -m evomatter demo
 
 ```text
 evomatter/
-├── src/evomatter/       # Core orchestration runtime, SHA-256 locked judge, registry & memory
-├── workflows/           # 9 Humanize (hmz) workflows for Swarm A, Swarm B & meta-evolution
+├── src/evomatter/       # Core orchestration runtime, Option-C Swarm B driver, SHA-256 judge & registry
+├── workflows/           # 10 Humanize (hmz) workflows for Swarm A, Swarm B & meta-evolution
 ├── launcher/            # Sandboxed build/eval staging and exclusive multi-chip scheduler
 ├── engines/             # Production native kernels for NVIDIA CUDA, Ascend C & shared Python oracle
-├── scripts/             # Flagship closed-loop discovery runners, metrics manifest & wave archive
-├── web/                 # Zero-dependency ES-module 3D Web Studio and 37-check live integrity auditor
+├── scripts/             # Flagship closed-loop runners, stateless remote GPU/NPU workers & manifest builder
+├── web/                 # Zero-dependency ES-module 3D Web Studio and 39-check live integrity auditor
 ├── evidence/            # Verified hardware JSON receipts, metrics manifest & gzipped 3D trajectories
-├── science/ & skills/   # MD physics metrics, dataset loaders & 19 modular agent skills
+├── science/ & skills/   # MD physics metrics, dataset loaders & 23 modular agent skills
 ├── docs/                # Architecture whitepaper, Wave 0–11 chronicle & 4K diagrams
-└── tests/               # Automated pytest suite covering judges, workflows, registry & CLI
+└── tests/               # 40 automated pytest tests covering judges, real hmz 0.4.5 flows, triage & CLI
 ```
 
 ---

@@ -132,6 +132,17 @@ def get_silicon_session() -> Any:
     return _ACTIVE_SILICON_SESSION
 
 
+def _safe_tool(fn):
+    async def _wrapped(inp: Any) -> str:
+        try:
+            return await fn(inp)
+        except Exception as exc:
+            return json.dumps({"ok": False, "error_type": type(exc).__name__, "error": str(exc)}, ensure_ascii=False)
+    _wrapped.__name__ = fn.__name__
+    return _wrapped
+
+
+@_safe_tool
 async def _call_init_campaign(inp: InitCampaignInput) -> str:
     if inp.preset not in PRESETS:
         raise ValueError(f"Unknown preset {inp.preset!r}; expected one of {sorted(PRESETS)}")
@@ -140,6 +151,7 @@ async def _call_init_campaign(inp: InitCampaignInput) -> str:
     return json.dumps(res, ensure_ascii=False)
 
 
+@_safe_tool
 async def _call_resolve_engines(inp: ResolveEnginesInput) -> str:
     res = tool_resolve_engines(
         target_chip=inp.target_chip, natoms=inp.natoms, t_act=inp.t_act, n_replicas=inp.n_replicas
@@ -147,6 +159,7 @@ async def _call_resolve_engines(inp: ResolveEnginesInput) -> str:
     return json.dumps(res, ensure_ascii=False)
 
 
+@_safe_tool
 async def _call_check_physics(inp: CheckPhysicsInput) -> str:
     res = tool_check_physics(
         run_dir=Path(inp.run_dir),
@@ -158,6 +171,7 @@ async def _call_check_physics(inp: CheckPhysicsInput) -> str:
     return json.dumps(res, ensure_ascii=False)
 
 
+@_safe_tool
 async def _call_plan_qbc(inp: PlanQbcInput) -> str:
     vpath = Path(inp.verdict_path)
     verdict = json.loads(vpath.read_text(encoding="utf-8"))
@@ -170,16 +184,19 @@ async def _call_plan_qbc(inp: PlanQbcInput) -> str:
     return json.dumps(res, ensure_ascii=False)
 
 
+@_safe_tool
 async def _call_verify_artifacts(inp: RunDirInput) -> str:
     res = tool_verify_artifacts(Path(inp.run_dir), phase=inp.phase)
     return json.dumps(res, ensure_ascii=False)
 
 
+@_safe_tool
 async def _call_compare_branches(inp: CompareBranchesInput) -> str:
     res = tool_compare_branches(run_dir=Path(inp.run_dir), round_tag=inp.round_tag)
     return json.dumps(res, ensure_ascii=False)
 
 
+@_safe_tool
 async def _call_apply_protocol_revision(inp: ApplyProtocolRevisionInput) -> str:
     res = tool_apply_protocol_revision(
         run_dir=Path(inp.run_dir),
@@ -189,11 +206,13 @@ async def _call_apply_protocol_revision(inp: ApplyProtocolRevisionInput) -> str:
     return json.dumps(res, ensure_ascii=False)
 
 
+@_safe_tool
 async def _call_export_report(inp: RunDirInput) -> str:
     res = tool_export_report(Path(inp.run_dir))
     return json.dumps(res, ensure_ascii=False)
 
 
+@_safe_tool
 async def _call_inspect_accelerator(inp: InspectAcceleratorInput) -> str:
     sess = _ACTIVE_SILICON_SESSION
     if sess is None or not hasattr(sess, "inspect_accelerator"):
@@ -202,6 +221,7 @@ async def _call_inspect_accelerator(inp: InspectAcceleratorInput) -> str:
     return json.dumps(res, ensure_ascii=False)
 
 
+@_safe_tool
 async def _call_remote_exec(inp: RemoteExecInput) -> str:
     sess = _ACTIVE_SILICON_SESSION
     if sess is None or not hasattr(sess, "remote_exec"):

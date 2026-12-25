@@ -16,6 +16,20 @@
 
 ---
 
+## Option-C Swarm B 控制面/算力面分离与 9/9 跨芯片真机验证（2026-12-26）
+
+严格基于真实 **`Humanize (hmz 0.4.5)`** 在本地主机控制面编排，通过 SSH / Colab-CLI 向**华为昇腾 910B4** 与 **NVIDIA L4** 无状态派发原生计算工人（算力卡零安装 `hmz`），完成 12 项原生 `ReflectiveTool`、4 份经 `evomatter sb lint-skills` 校验的操作技能卡、通用策略驱动（`src/evomatter/swarm_b/policy_driver.py`、`evomatter sb run-hmz --journal --resume`）以及 **9/9 真机闭环全绿**：
+
+| 真机闭环实验（本地 `hmz 0.4.5`） | 异构算力面 | 核心实测与自主纠偏突破 | 证据文件 |
+|---|---|---|---|
+| **跨芯片液态水 8/8** | 昇腾 910B4 ↔ NVIDIA L4 | 昇腾 R1（3/8, `F=465.8`）→ L4 3 轮 QBC → 双成员 `.npz` 零重编译热切换 → 昇腾 R2 **8/8 全绿**（`F=44.35`, `100%` H₂O, 昇腾实时 `σ_F=18.34`, `NVE=2.58e-5`, `R=1.00`） | [hmz_local_cross_chip_910b4_l4_water.json](evidence/hmz_local_cross_chip_910b4_l4_water.json) |
+| **跨芯片三组分电池 6/6** | 昇腾 910B4 ↔ NVIDIA L4 | 昇腾 R1（3/6, `F=155.94`）→ L4 2 轮 QBC → 双成员 `.npz` 热切换 → 昇腾 R2 **6/6 全绿**（`F=66.13`, `E_sh=2.32`, 昇腾实时 `σ_F=14.06`, `NVE≤2.93e-6`, `R=1.00`） | [hmz_local_cross_chip_910b4_l4_battery.json](evidence/hmz_local_cross_chip_910b4_l4_battery.json) |
+| **跨芯片液态合金 5/5** | 昇腾 910B4 ↔ NVIDIA L4 | `A08.tar.gz` 真 DFT：昇腾 R1（3/5）→ L4 `0.45 s` QBC → 昇腾 R2→R3 外环 `EXTEND_MD_HORIZON`（`24→48 ps`）→ **5/5 全绿**（`F=18.85`, 昇腾实时 `σ_F=12.75`, `MSD=16.68 Å²`, `R=1.00`） | [hmz_local_cross_chip_910b4_l4_alloy.json](evidence/hmz_local_cross_chip_910b4_l4_alloy.json) |
+| **完整 9 门禁固态电池双环** | NVIDIA L4 (`sm_89`) | R1（4/9）→ 内环 2 轮 QBC（8/9, `1.35 s` FT）→ 内环自动退出 → 外环 `EXTEND_MD_HORIZON`（`500→937.5 ps`, 零重训）→ R2 **9/9 全绿**（卤素 `1.463×`, `R²=0.964`, `β₃₀₀=0.777`, `R=0.9963`） | [hmz_local_l4_battery_9gate_full.json](evidence/hmz_local_l4_battery_9gate_full.json) |
+| **外环零重训三联自纠错 + 三分支锦标赛** | 昇腾 910B4 + NVIDIA L4 | `REDUCE_TIMESTEP`（H₂O 步长爆震快速熔断 `2.0→1.0 fs`, 8/8 PASS, `cals=0`）、`LOWER_TEMPERATURE`（`ccp-Li3InCl6 1650→1500→1350 K`, 3/3 PASS, `cals=0`）、`EXTEND_MD_HORIZON`（L4 AgPd 5/5 PASS）及昇腾 3 分支真权重锦标赛（3/3 PASS） | [hmz_local_ascend_water_dt_self_correct.json](evidence/hmz_local_ascend_water_dt_self_correct.json) · [hmz_local_ascend_halide_melt_self_correct.json](evidence/hmz_local_ascend_halide_melt_self_correct.json) · [hmz_local_ascend_910b4_multibranch.json](evidence/hmz_local_ascend_910b4_multibranch.json) |
+
+---
+
 ## Tier A+B+C 洁净室架构重构与仓库瘦身（2026-12-25）
 
 为提升开源评审可读性、消除冗余演进副本并建立单一真源指标管道，完成三层全仓重构（零实测指标损失，零测试回退）：

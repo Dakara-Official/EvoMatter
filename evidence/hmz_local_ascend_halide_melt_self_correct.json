@@ -1,0 +1,651 @@
+{
+  "schema_version": "evomatter.hmz_autonomous_campaign.v1",
+  "timestamp_utc": "2026-12-25T17:00:40Z",
+  "control_plane": "local_hmz_0.4.5_autonomous_policy_driver",
+  "campaign_id": "ascend_910b4_halide_melting_boundary_self_correction",
+  "domain": "solid_electrolyte",
+  "target_chip": "ascend_910b4",
+  "calibration_chip": "ascend_910b4",
+  "resumed": false,
+  "elapsed_s": 54.74,
+  "skills_attached_by_hmz": [
+    "swarm-b-scientific-planning",
+    "swarm-b-md-execution",
+    "swarm-b-active-calibration"
+  ],
+  "tools_offered_scientist": [
+    "sb_inspect_accelerator",
+    "sb_remote_exec",
+    "sb_init_campaign",
+    "sb_resolve_engines",
+    "sb_run_silicon_md",
+    "sb_check_physics",
+    "sb_compare_branches",
+    "sb_apply_protocol_revision",
+    "sb_verify_artifacts",
+    "sb_export_report",
+    "sb_plan_qbc",
+    "sb_run_silicon_calibrate"
+  ],
+  "accelerator_telemetry": {
+    "ascend_910b4": {
+      "ok": true,
+      "chip": "ascend_910b4",
+      "transport": "ssh",
+      "host": "ascend-910b4-ssh-node",
+      "elapsed_s": 2.68,
+      "telemetry": "aa5ec15239a8\n+------------------------------------------------------------------------------------------------------------------+\n| npu-smi 26.0.rc1                            Version: 26.0.rc1                                                    |\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)   |\n| Chip                      | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)           |\n+===========================+===============+======================================================================+\n| 0     910B4               | Alarm         | 85.6                 32                      0    / 0                |\n| 0                         | 0000:C1:00.0  | 0                    0    / 0                2913 / 32768            |\n+===========================+===============+======================================================================+\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU     Chip              | Process id    | Process name       | Process memory(MB)    | Process id in container |\n+===========================+===============+======================================================================+\n| No running processes found in NPU 0                                                                              |\n+===========================+===============+======================================================================+",
+      "stderr": ""
+    }
+  },
+  "dispatch_log": [
+    {
+      "action": "inspect_accelerator",
+      "chip": "ascend_910b4",
+      "ok": true,
+      "elapsed_s": 2.68
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_001",
+      "chip": "ascend_910b4",
+      "system": "ccp-Li3InCl6",
+      "wall_s": 19.19
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_002",
+      "chip": "ascend_910b4",
+      "system": "ccp-Li3InCl6",
+      "wall_s": 15.8
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_003",
+      "chip": "ascend_910b4",
+      "system": "ccp-Li3InCl6",
+      "wall_s": 16.58
+    }
+  ],
+  "hmz_flow_result": {
+    "flow": "swarm_b_science_discovery",
+    "target_chip": "ascend_910b4",
+    "material_class": "solid_electrolyte",
+    "resolved_engine": "ascend_910b4_v8_pure_acl_cann9",
+    "resolved_train_engine": "UNCOVERED_TRAIN(ascend_910b4/T=3)",
+    "skills_loaded": [
+      "swarm-b-scientific-planning",
+      "swarm-b-md-execution",
+      "swarm-b-physics-triage"
+    ],
+    "outer_rounds_executed": 3,
+    "calibration_runs_triggered": 0,
+    "final_checkpoint": ".runs\\pretrained-dev.portable.npz",
+    "branches_evaluated": 3,
+    "pool_used": false,
+    "physics_grade": {
+      "passed": true,
+      "triage_decision": "CONVERGED_VERIFIED",
+      "failed_criteria": [],
+      "revision_action": "",
+      "needs_faster_engine": false,
+      "requested_speedup_factor": 1.0,
+      "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+    },
+    "rounds_trace": [
+      {
+        "round": 1,
+        "round_tag": "round_01",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\pretrained-dev.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": false,
+          "triage_decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+          "failed_criteria": [
+            "M1_FW_MSD"
+          ],
+          "revision_action": "LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "Potential accuracy & uncertainty passed, but host framework melted (FW_MSD exceeded limit). Lower maximum temperature below T_m and revise stability hypothesis in Outer Science Loop."
+        },
+        "triggered_calibration": false
+      },
+      {
+        "round": 2,
+        "round_tag": "round_02",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\pretrained-dev.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": false,
+          "triage_decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+          "failed_criteria": [
+            "M1_FW_MSD"
+          ],
+          "revision_action": "LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "Potential accuracy & uncertainty passed, but host framework melted (FW_MSD exceeded limit). Lower maximum temperature below T_m and revise stability hypothesis in Outer Science Loop."
+        },
+        "triggered_calibration": false
+      },
+      {
+        "round": 3,
+        "round_tag": "round_03",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\pretrained-dev.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": true,
+          "triage_decision": "CONVERGED_VERIFIED",
+          "failed_criteria": [],
+          "revision_action": "",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+        },
+        "triggered_calibration": false
+      }
+    ],
+    "emitted_demand_signals": [],
+    "usage": {
+      "cost_usd": 0.0,
+      "output_tokens": 9
+    }
+  },
+  "trace": [
+    {
+      "phase": "plan_r1",
+      "init": {
+        "ok": true,
+        "campaign_id": "ascend_910b4_halide_melting_boundary_self_correction",
+        "frozen_sha256": "d612bb4088975b98aad1ffce8f1cef00952416c7db82317cbdaf1323ab9b2157",
+        "setup_check": {
+          "ok": true,
+          "violations": [],
+          "warnings": []
+        },
+        "spec_path": ".runs\\local_hmz_ascend_li3ocl_melt\\campaign_spec.json"
+      },
+      "engines": {
+        "target_chip": "ascend_910b4",
+        "envelope": {
+          "natoms": 320,
+          "t_act": 3,
+          "n_replicas": 1
+        },
+        "md_engine": {
+          "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+          "chip": "ascend_910b4",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 3328,
+          "max_active_species": 8,
+          "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+          "verified_speedup": 22.64,
+          "verified_sol_score": 0.958,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "single_replica_engine": {
+          "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+          "chip": "ascend_910b4",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 3328,
+          "max_active_species": 8,
+          "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+          "verified_speedup": 22.64,
+          "verified_sol_score": 0.958,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "train_engine": {
+          "engine_id": "UNCOVERED_TRAIN(ascend_910b4/T=3)",
+          "verified_sol_score": 0.0,
+          "weight_agnostic": true
+        },
+        "both_resolved": false,
+        "zero_recompile_ready": true
+      },
+      "protocol": {
+        "system_name": "ccp-Li3InCl6",
+        "candidate_systems": [
+          "ccp-Li3InCl6"
+        ],
+        "temperature_k": 1650.0,
+        "temperatures_k": [
+          1650.0,
+          1650.0
+        ],
+        "md_duration_ps": 3.0,
+        "dt_fs": 1.0,
+        "n_seeds": 3,
+        "revision_count": 0,
+        "history": []
+      }
+    },
+    {
+      "phase": "outer_round_01",
+      "chip": "ascend_910b4",
+      "protocol": {
+        "system": "ccp-Li3InCl6",
+        "temperature_k": 1650.0,
+        "dt_fs": 1.0,
+        "duration_ps": 3.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "ccp-Li3InCl6",
+        "species_order": [
+          "Li",
+          "In",
+          "Cl"
+        ],
+        "natoms": 320,
+        "t_act": 3,
+        "temperature_k": 1650.0,
+        "dt_fs": 1.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "pretrained-dev.portable.npz",
+        "committee_b_loaded": false,
+        "weight_meta": {
+          "source": "pretrained-dev.pt",
+          "kind": "pretrained_universal_118elem",
+          "species_order": [
+            "Li",
+            "In",
+            "Cl"
+          ],
+          "t_act": 3,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 999.0,
+        "nve_drift_ev_per_atom_per_ps": 9.591323128469155e-06,
+        "max_framework_msd_a2": 0.9645,
+        "rebuilds": 335,
+        "md_aborted_instability": false,
+        "ms_per_step_e2e": 4.191,
+        "md_wall_seconds": 7.963,
+        "total_worker_wall_s": 8.0,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 19.19
+      },
+      "verdict": {
+        "campaign_id": "ascend_910b4_halide_melting_boundary_self_correction",
+        "decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+        "all_passed": false,
+        "gates_passed": 2,
+        "gates_total": 3,
+        "failed_gates": [
+          "M1_FW_MSD"
+        ],
+        "root_causes": [
+          "HOST_FRAMEWORK_MELTING_AT_TARGET_T"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "M1_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.9645,
+            "passed": false,
+            "detail": "FAIL: max_framework_msd_a2=0.9645 (target < 0.8; In/Cl host framework remains crystalline (< 0.80 A^2))",
+            "required": true
+          },
+          {
+            "gate_id": "M2_NVE",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 9.591323128469155e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=9.59132e-06 (target < 0.0001; Ascend NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "M3_RETENTION",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": {
+          "action_type": "LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+          "md_duration_multiplier": 1.0,
+          "dt_multiplier": 1.0,
+          "temperature_delta_k": -150.0,
+          "min_seeds": 3,
+          "reason": "Potential accuracy & uncertainty passed, but host framework melted (FW_MSD exceeded limit). Lower maximum temperature below T_m and revise stability hypothesis in Outer Science Loop."
+        },
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "c613907017e37b49",
+        "summary": "Potential accuracy & uncertainty passed, but host framework melted (FW_MSD exceeded limit). Lower maximum temperature below T_m and revise stability hypothesis in Outer Science Loop.",
+        "checked_at_utc": "2026-12-25T17:00:08Z",
+        "metrics_path": ".runs\\local_hmz_ascend_li3ocl_melt\\round_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "plan_r2",
+      "protocol_revision": {
+        "ok": true,
+        "protocol_state_path": ".runs\\local_hmz_ascend_li3ocl_melt\\protocol_state.json",
+        "protocol_state": {
+          "system_name": "ccp-Li3InCl6",
+          "candidate_systems": [
+            "ccp-Li3InCl6"
+          ],
+          "temperature_k": 1500.0,
+          "temperatures_k": [
+            1500.0,
+            1500.0
+          ],
+          "md_duration_ps": 3.0,
+          "dt_fs": 1.0,
+          "n_seeds": 3,
+          "revision_count": 1,
+          "history": [
+            {
+              "applied_at_utc": "2026-12-25T17:00:08Z",
+              "verdict_key": "verdict.json:c613907017e37b49:LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+              "action_type": "LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+              "reason": "Potential accuracy & uncertainty passed, but host framework melted (FW_MSD exceeded limit). Lower maximum temperature below T_m and revise stability hypothesis in Outer Science Loop.",
+              "before": {
+                "temperature_k": 1650.0,
+                "md_duration_ps": 3.0,
+                "dt_fs": 1.0,
+                "n_seeds": 3
+              },
+              "after": {
+                "temperature_k": 1500.0,
+                "md_duration_ps": 3.0,
+                "dt_fs": 1.0,
+                "n_seeds": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "outer_round_02",
+      "chip": "ascend_910b4",
+      "protocol": {
+        "system": "ccp-Li3InCl6",
+        "temperature_k": 1500.0,
+        "dt_fs": 1.0,
+        "duration_ps": 3.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "ccp-Li3InCl6",
+        "species_order": [
+          "Li",
+          "In",
+          "Cl"
+        ],
+        "natoms": 320,
+        "t_act": 3,
+        "temperature_k": 1500.0,
+        "dt_fs": 1.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "pretrained-dev.portable.npz",
+        "committee_b_loaded": false,
+        "weight_meta": {
+          "source": "pretrained-dev.pt",
+          "kind": "pretrained_universal_118elem",
+          "species_order": [
+            "Li",
+            "In",
+            "Cl"
+          ],
+          "t_act": 3,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 999.0,
+        "nve_drift_ev_per_atom_per_ps": 1.8421334104050648e-05,
+        "max_framework_msd_a2": 0.8304,
+        "rebuilds": 326,
+        "md_aborted_instability": false,
+        "ms_per_step_e2e": 4.095,
+        "md_wall_seconds": 7.781,
+        "total_worker_wall_s": 7.81,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 15.8
+      },
+      "verdict": {
+        "campaign_id": "ascend_910b4_halide_melting_boundary_self_correction",
+        "decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+        "all_passed": false,
+        "gates_passed": 2,
+        "gates_total": 3,
+        "failed_gates": [
+          "M1_FW_MSD"
+        ],
+        "root_causes": [
+          "HOST_FRAMEWORK_MELTING_AT_TARGET_T"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "M1_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.8304,
+            "passed": false,
+            "detail": "FAIL: max_framework_msd_a2=0.8304 (target < 0.8; In/Cl host framework remains crystalline (< 0.80 A^2))",
+            "required": true
+          },
+          {
+            "gate_id": "M2_NVE",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.8421334104050648e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.84213e-05 (target < 0.0001; Ascend NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "M3_RETENTION",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": {
+          "action_type": "LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+          "md_duration_multiplier": 1.0,
+          "dt_multiplier": 1.0,
+          "temperature_delta_k": -150.0,
+          "min_seeds": 3,
+          "reason": "Potential accuracy & uncertainty passed, but host framework melted (FW_MSD exceeded limit). Lower maximum temperature below T_m and revise stability hypothesis in Outer Science Loop."
+        },
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "228c247ce9a31a73",
+        "summary": "Potential accuracy & uncertainty passed, but host framework melted (FW_MSD exceeded limit). Lower maximum temperature below T_m and revise stability hypothesis in Outer Science Loop.",
+        "checked_at_utc": "2026-12-25T17:00:23Z",
+        "metrics_path": ".runs\\local_hmz_ascend_li3ocl_melt\\round_02\\metrics.json"
+      }
+    },
+    {
+      "phase": "plan_r3",
+      "protocol_revision": {
+        "ok": true,
+        "protocol_state_path": ".runs\\local_hmz_ascend_li3ocl_melt\\protocol_state.json",
+        "protocol_state": {
+          "system_name": "ccp-Li3InCl6",
+          "candidate_systems": [
+            "ccp-Li3InCl6"
+          ],
+          "temperature_k": 1350.0,
+          "temperatures_k": [
+            1350.0,
+            1350.0
+          ],
+          "md_duration_ps": 3.0,
+          "dt_fs": 1.0,
+          "n_seeds": 3,
+          "revision_count": 2,
+          "history": [
+            {
+              "applied_at_utc": "2026-12-25T17:00:08Z",
+              "verdict_key": "verdict.json:c613907017e37b49:LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+              "action_type": "LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+              "reason": "Potential accuracy & uncertainty passed, but host framework melted (FW_MSD exceeded limit). Lower maximum temperature below T_m and revise stability hypothesis in Outer Science Loop.",
+              "before": {
+                "temperature_k": 1650.0,
+                "md_duration_ps": 3.0,
+                "dt_fs": 1.0,
+                "n_seeds": 3
+              },
+              "after": {
+                "temperature_k": 1500.0,
+                "md_duration_ps": 3.0,
+                "dt_fs": 1.0,
+                "n_seeds": 3
+              }
+            },
+            {
+              "applied_at_utc": "2026-12-25T17:00:23Z",
+              "verdict_key": "verdict.json:228c247ce9a31a73:LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+              "action_type": "LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS",
+              "reason": "Potential accuracy & uncertainty passed, but host framework melted (FW_MSD exceeded limit). Lower maximum temperature below T_m and revise stability hypothesis in Outer Science Loop.",
+              "before": {
+                "temperature_k": 1500.0,
+                "md_duration_ps": 3.0,
+                "dt_fs": 1.0,
+                "n_seeds": 3
+              },
+              "after": {
+                "temperature_k": 1350.0,
+                "md_duration_ps": 3.0,
+                "dt_fs": 1.0,
+                "n_seeds": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "outer_round_03",
+      "chip": "ascend_910b4",
+      "protocol": {
+        "system": "ccp-Li3InCl6",
+        "temperature_k": 1350.0,
+        "dt_fs": 1.0,
+        "duration_ps": 3.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "ccp-Li3InCl6",
+        "species_order": [
+          "Li",
+          "In",
+          "Cl"
+        ],
+        "natoms": 320,
+        "t_act": 3,
+        "temperature_k": 1350.0,
+        "dt_fs": 1.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "pretrained-dev.portable.npz",
+        "committee_b_loaded": false,
+        "weight_meta": {
+          "source": "pretrained-dev.pt",
+          "kind": "pretrained_universal_118elem",
+          "species_order": [
+            "Li",
+            "In",
+            "Cl"
+          ],
+          "t_act": 3,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 999.0,
+        "nve_drift_ev_per_atom_per_ps": 1.3332249110760547e-05,
+        "max_framework_msd_a2": 0.6303,
+        "rebuilds": 306,
+        "md_aborted_instability": false,
+        "ms_per_step_e2e": 3.938,
+        "md_wall_seconds": 7.481,
+        "total_worker_wall_s": 7.52,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 16.58
+      },
+      "verdict": {
+        "campaign_id": "ascend_910b4_halide_melting_boundary_self_correction",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 3,
+        "gates_total": 3,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "M1_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.6303,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.6303 (target < 0.8; In/Cl host framework remains crystalline (< 0.80 A^2))",
+            "required": true
+          },
+          {
+            "gate_id": "M2_NVE",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.3332249110760547e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.33322e-05 (target < 0.0001; Ascend NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "M3_RETENTION",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "76e9a125933bd51e",
+        "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T17:00:40Z",
+        "metrics_path": ".runs\\local_hmz_ascend_li3ocl_melt\\round_03\\metrics.json"
+      }
+    }
+  ]
+}

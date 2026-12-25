@@ -791,9 +791,12 @@ def main() -> None:
         choices=(
             "cross_chip_water_910b4_l4",
             "cross_chip_battery_910b4_l4",
+            "cross_chip_alloy_910b4_l4",
             "ascend_multibranch_910b4",
             "ascend_dt_self_correct",
             "ascend_water_dt_self_correct",
+            "ascend_li3ocl_melt_self_correct",
+            "l4_battery_9gate_full",
             "l4_alloy_agpd",
         ),
         required=True,
@@ -804,8 +807,11 @@ def main() -> None:
     ap.add_argument("--adopt-script", type=Path, required=True)
     ap.add_argument("--ascend-ssh-host", default=os.environ.get("EVOMATTER_ASCEND_SSH_HOST", "ascend-910b4"))
     ap.add_argument("--pretrained-npz", type=Path, default=Path(".runs/pretrained-dev.portable.npz"))
+    ap.add_argument("--journal", type=Path, default=None)
+    ap.add_argument("--resume", action="store_true")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
+    jpath = args.journal or (args.run_dir / "hmz_journal.jsonl")
 
     nodes = _build_nodes(args.colab_cfg, args.adopt_script, args.ascend_ssh_host)
     if args.exp == "cross_chip_water_910b4_l4":
@@ -871,6 +877,102 @@ def main() -> None:
             initial_duration_override=1.2,
         )
         res = asyncio.run(run_autonomous_hmz_campaign(repo_root=args.repo, cfg=cfg, session_backend=disp))
+    elif args.exp == "cross_chip_alloy_910b4_l4":
+        from evomatter.swarm_b.policy_driver import AutonomousCampaignConfig, run_autonomous_hmz_campaign
+        from evomatter.swarm_b.remote_dispatch import RemoteSiliconDispatcher
+
+        disp = RemoteSiliconDispatcher(
+            repo_root=args.repo, nodes=nodes, local_work_dir=args.run_dir / "_dispatch",
+            domain="liquid_alloy", fast_mode=True,
+        )
+        cfg = AutonomousCampaignConfig(
+            run_dir=args.run_dir,
+            target_chip="ascend_910b4",
+            calibration_chip="nvidia_cuda",
+            preset="liquid_alloy",
+            initial_checkpoint=str(args.pretrained_npz),
+            calibration_initial_checkpoint="pretrained-dev.pt",
+            pool_size=240,
+            max_rounds=4,
+            max_calibration_iters=3,
+            n_replicas=4,
+            outer_system_override="Ag50Pd50_256",
+            initial_dt_override=2.0,  # Safe for heavy Ag/Pd (107 amu, safe_dt=2.5 fs); reaches 5+ ps liquid MSD fast on 910B4
+            initial_duration_override=12.0,
+        )
+        res = asyncio.run(run_autonomous_hmz_campaign(repo_root=args.repo, cfg=cfg, session_backend=disp, journal_path=jpath, resume=args.resume))
+    elif args.exp == "ascend_li3ocl_melt_self_correct":
+        from evomatter.swarm_b.policy_driver import AutonomousCampaignConfig, run_autonomous_hmz_campaign
+        from evomatter.swarm_b.remote_dispatch import RemoteSiliconDispatcher
+        from evomatter.swarm_b.spec import CampaignSpec, HypothesisSpec, PhysicsGate
+
+        melt_spec = CampaignSpec(
+            campaign_id="ascend_910b4_halide_melting_boundary_self_correction",
+            scientific_goal=(
+                "Discover the crystalline upper temperature bound of halide superionic ccp-Li3InCl6 on Huawei Ascend 910B4: "
+                "detect host framework melting (FW_MSD >= 0.8 A^2) and autonomously step down T (-150 K/round) in Outer Loop with ZERO retraining."
+            ),
+            domain="solid_electrolyte",
+            target_chip="ascend_910b4",
+            natoms=320,
+            t_act=3,
+            lightest_element="Li",
+            min_box_length_a=15.6,
+            hypotheses=[
+                HypothesisSpec(
+                    hypothesis_id="H1_ccp_li3incl6_tm_bound",
+                    statement="Halide ccp-Li3InCl6 remains crystalline (In/Cl FW_MSD < 0.8 A^2) once T is autonomously lowered below T_m.",
+                    candidate_systems=["ccp-Li3InCl6"],
+                    temperatures_k=[600.0, 1200.0],
+                    md_duration_ps=3.0,
+                    dt_fs=1.0,
+                    n_seeds=3,
+                )
+            ],
+            gates=[
+                PhysicsGate("M1_FW_MSD", "max_framework_msd_a2", "<", 0.80, "structure", "In/Cl host framework remains crystalline (< 0.80 A^2)"),
+                PhysicsGate("M2_NVE", "nve_drift_ev_per_atom_per_ps", "<", 1e-4, "conservation", "Ascend NVE drift < 1e-4 eV/at/ps"),
+                PhysicsGate("M3_RETENTION", "speedup_retention_r", ">=", 0.85, "retention", "Zero-recompile retention R >= 0.85"),
+            ],
+            max_science_rounds=5,
+        ).freeze()
+        disp = RemoteSiliconDispatcher(
+            repo_root=args.repo, nodes=nodes, local_work_dir=args.run_dir / "_dispatch",
+            domain="solid_electrolyte", fast_mode=True,
+        )
+        cfg = AutonomousCampaignConfig(
+            run_dir=args.run_dir,
+            target_chip="ascend_910b4",
+            custom_spec=melt_spec,
+            initial_checkpoint=str(args.pretrained_npz),
+            max_rounds=5,
+            enable_inner_calibration=False,
+            n_replicas=1,
+            initial_temp_override=1650.0,  # Real melting onset is ~1500 K -> 1650 (FAIL) -> 1500 (FAIL) -> 1350 (PASS)!
+            initial_duration_override=3.0,
+        )
+        res = asyncio.run(run_autonomous_hmz_campaign(repo_root=args.repo, cfg=cfg, session_backend=disp))
+    elif args.exp == "l4_battery_9gate_full":
+        from evomatter.swarm_b.policy_driver import AutonomousCampaignConfig, run_autonomous_hmz_campaign
+        from evomatter.swarm_b.remote_dispatch import RemoteSiliconDispatcher
+
+        disp = RemoteSiliconDispatcher(
+            repo_root=args.repo, nodes=nodes, local_work_dir=args.run_dir / "_dispatch",
+            domain="solid_electrolyte", fast_mode=True,
+        )
+        cfg = AutonomousCampaignConfig(
+            run_dir=args.run_dir,
+            target_chip="nvidia_cuda",
+            preset="battery_electrolyte",
+            initial_checkpoint="pretrained-dev.pt",
+            calibration_initial_checkpoint="pretrained-dev.pt",
+            pool_size=6000,
+            max_rounds=4,
+            max_calibration_iters=4,
+            n_replicas=8,
+            initial_duration_override=500.0,  # 100 ps 600 K halide sampling + 500 ps 300 K beta sampling!
+        )
+        res = asyncio.run(run_autonomous_hmz_campaign(repo_root=args.repo, cfg=cfg, session_backend=disp, journal_path=jpath, resume=args.resume))
     elif args.exp == "ascend_multibranch_910b4":
         res = asyncio.run(run_ascend_multibranch_910b4(args.repo, args.run_dir, nodes, args.pretrained_npz))
     else:

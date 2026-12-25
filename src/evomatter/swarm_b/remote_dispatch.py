@@ -102,8 +102,20 @@ class ColabTransport:
         )
 
     def refresh_token(self) -> None:
-        if self.cfg.colab_adopt_script and Path(self.cfg.colab_adopt_script).is_file():
-            subprocess.run([self.colab_py, self.cfg.colab_adopt_script], capture_output=True, timeout=30)
+        if not (self.cfg.colab_adopt_script and Path(self.cfg.colab_adopt_script).is_file()):
+            return
+        for attempt in range(2):
+            try:
+                res = subprocess.run(
+                    [self.colab_py, self.cfg.colab_adopt_script],
+                    capture_output=True,
+                    timeout=60,
+                )
+                if res.returncode == 0:
+                    return
+            except (subprocess.TimeoutExpired, OSError):
+                if attempt == 0:
+                    time.sleep(3.0)
 
     def exec_short_py(self, py_code: str, *, tag: str = "cmd", timeout_s: float = 45.0) -> str:
         """Execute a short (<10s) Python snippet on Colab with 3x retry + automatic token refresh."""
@@ -223,9 +235,18 @@ rc = int(rc_p.read_text().strip()) if rc_p.is_file() else None
 tail = "\\n".join(log_p.read_text(encoding="utf-8", errors="replace").splitlines()[-30:]) if log_p.is_file() else ""
 print(json.dumps({{"done": rc is not None, "rc": rc, "alive": alive, "tail": tail}}))
 """
+        consecutive_poll_errs = 0
         while True:
             time.sleep(poll_interval_s)
-            out = self.exec_short_py(poll_py, tag=f"poll_{job_id}")
+            try:
+                out = self.exec_short_py(poll_py, tag=f"poll_{job_id}")
+                consecutive_poll_errs = 0
+            except RemoteComputeError:
+                consecutive_poll_errs += 1
+                if consecutive_poll_errs >= 4 or (time.monotonic() - t0 > max_wait_s):
+                    raise
+                self.refresh_token()
+                continue
             lines = [ln for ln in out.strip().splitlines() if ln.strip().startswith("{")]
             if not lines:
                 continue

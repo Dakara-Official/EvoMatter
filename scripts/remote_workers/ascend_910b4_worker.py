@@ -309,6 +309,8 @@ def _run_pure_acl_md(
     dt_fs: float,
     nve_steps: int,
     nvt_steps: int,
+    melt_temp_k: float = 0.0,
+    melt_steps: int = 0,
     seed: int = 8042,
 ) -> Dict[str, Any]:
     """Run real Pure-ACL Velocity-Verlet NVE + optional Zero-COM BAOAB NVT on Ascend 910B4."""
@@ -362,7 +364,7 @@ def _run_pure_acl_md(
 
     aborted = False
     abort_reason = ""
-    max_rebuilds_allowed = max(60, int(0.18 * (nvt_steps + nve_steps)) + 25)
+    max_rebuilds_allowed = max(80, int(0.25 * (melt_steps + nvt_steps + nve_steps)) + 40)
     total_rebuilds = 0
 
     def _is_unstable(p_arr: np.ndarray, v_arr: np.ndarray, f_arr: np.ndarray) -> str:
@@ -374,45 +376,91 @@ def _run_pure_acl_md(
             return f"excessive_rebuilds_{total_rebuilds}"
         return ""
 
+    # Phase 0: Optional high-T melt pre-stage (for liquid alloy melt-quench from crystal seed)
+    t_md0 = time.perf_counter()
+    steps_done = 0
+    if melt_steps > 0 and melt_temp_k > 0.0:
+        gamma_m = 1.0 / 50.0
+        c1_m = math.exp(-gamma_m * dt_fs)
+        c2_m = math.sqrt(max(0.0, 1.0 - c1_m * c1_m))
+        sigma_vm = np.sqrt(KB_EV_PER_K * melt_temp_k / (masses[:, None] * AMU_A2_FS2_TO_EV))
+        vel = rng.normal(0.0, sigma_vm, size=(nat, 3))
+        vel -= np.sum(vel * masses[:, None], axis=0, keepdims=True) / np.sum(masses)
+        for step in range(melt_steps):
+            vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
+            dr1 = 0.5 * dt_fs * vel
+            pos += dr1
+            vel = c1_m * vel + c2_m * sigma_vm * rng.standard_normal(vel.shape)
+            vel -= np.sum(vel * masses[:, None], axis=0, keepdims=True) / np.sum(masses)
+            dr2 = 0.5 * dt_fs * vel
+            pos += dr2
+            if float(np.max(np.linalg.norm(pos - ref_pos, axis=-1))) > skin_half:
+                pos %= box_l[None, :]
+                ref_pos = pos.copy()
+                total_rebuilds += 1
+                try:
+                    cur_ep = _upload_csr(build_csr(pos.astype(np.float32), atype, box_l, t_act=t_act, cutoff=6.6, include_raw=False))
+                except RuntimeError as exc:
+                    aborted, abort_reason = True, str(exc)
+                    break
+            _, F = _step_ef(pos, cur_ep, 0)
+            vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
+            steps_done += 1
+            err_chk = _is_unstable(pos, vel, F)
+            if err_chk:
+                aborted, abort_reason = True, f"melt_{err_chk}_step{step}"
+                break
+        pos %= box_l[None, :]
+        unwrapped = pos.copy()
+        pos0 = pos.copy()
+        ref_pos = pos.copy()
+        vel = rng.normal(0.0, np.sqrt(KB_EV_PER_K * temperature_k / (masses[:, None] * AMU_A2_FS2_TO_EV)), size=(nat, 3))
+        vel -= np.sum(vel * masses[:, None], axis=0, keepdims=True) / np.sum(masses)
+        if not aborted:
+            try:
+                cur_ep = _upload_csr(build_csr(pos.astype(np.float32), atype, box_l, t_act=t_act, cutoff=6.6, include_raw=False))
+                _, F = _step_ef(pos, cur_ep, 0)
+            except RuntimeError as exc:
+                aborted, abort_reason = True, str(exc)
+
     # Phase 1: Optional BAOAB Langevin NVT equilibration/sampling
     nvt_frames: List[np.ndarray] = []
     gamma_fs = 1.0 / 100.0
     c1 = math.exp(-gamma_fs * dt_fs)
     c2 = math.sqrt(max(0.0, 1.0 - c1 * c1))
     sigma_v = np.sqrt(KB_EV_PER_K * temperature_k / (masses[:, None] * AMU_A2_FS2_TO_EV))
-    t_md0 = time.perf_counter()
-    steps_done = 0
-    for step in range(nvt_steps):
-        vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
-        dr1 = 0.5 * dt_fs * vel
-        pos += dr1
-        unwrapped += dr1
-        vel = c1 * vel + c2 * sigma_v * rng.standard_normal(vel.shape)
-        vel -= np.sum(vel * masses[:, None], axis=0, keepdims=True) / np.sum(masses)
-        dr2 = 0.5 * dt_fs * vel
-        pos += dr2
-        unwrapped += dr2
-        if float(np.max(np.linalg.norm(pos - ref_pos, axis=-1))) > skin_half:
-            pos %= box_l[None, :]
-            ref_pos = pos.copy()
-            total_rebuilds += 1
-            if total_rebuilds > max_rebuilds_allowed:
-                aborted, abort_reason = True, f"excessive_nvt_rebuilds_{total_rebuilds}"
+    if not aborted:
+        for step in range(nvt_steps):
+            vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
+            dr1 = 0.5 * dt_fs * vel
+            pos += dr1
+            unwrapped += dr1
+            vel = c1 * vel + c2 * sigma_v * rng.standard_normal(vel.shape)
+            vel -= np.sum(vel * masses[:, None], axis=0, keepdims=True) / np.sum(masses)
+            dr2 = 0.5 * dt_fs * vel
+            pos += dr2
+            unwrapped += dr2
+            if float(np.max(np.linalg.norm(pos - ref_pos, axis=-1))) > skin_half:
+                pos %= box_l[None, :]
+                ref_pos = pos.copy()
+                total_rebuilds += 1
+                if total_rebuilds > max_rebuilds_allowed:
+                    aborted, abort_reason = True, f"excessive_nvt_rebuilds_{total_rebuilds}"
+                    break
+                try:
+                    cur_ep = _upload_csr(build_csr(pos.astype(np.float32), atype, box_l, t_act=t_act, cutoff=6.6, include_raw=False))
+                except RuntimeError as exc:
+                    aborted, abort_reason = True, str(exc)
+                    break
+            _, F = _step_ef(pos, cur_ep, 0)
+            vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
+            steps_done += 1
+            err_chk = _is_unstable(pos, vel, F)
+            if err_chk:
+                aborted, abort_reason = True, f"nvt_{err_chk}_step{step}"
                 break
-            try:
-                cur_ep = _upload_csr(build_csr(pos.astype(np.float32), atype, box_l, t_act=t_act, cutoff=6.6, include_raw=False))
-            except RuntimeError as exc:
-                aborted, abort_reason = True, str(exc)
-                break
-        _, F = _step_ef(pos, cur_ep, 0)
-        vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
-        steps_done += 1
-        err_chk = _is_unstable(pos, vel, F)
-        if err_chk:
-            aborted, abort_reason = True, f"nvt_{err_chk}_step{step}"
-            break
-        if step >= nvt_steps // 3 and (step % max(1, nvt_steps // 16) == 0 or step == nvt_steps - 1):
-            nvt_frames.append(np.mod(pos, box_l[None, :]).copy())
+            if step >= nvt_steps // 3 and (step % max(1, nvt_steps // 16) == 0 or step == nvt_steps - 1):
+                nvt_frames.append(np.mod(pos, box_l[None, :]).copy())
 
     # Phase 2: Pure Velocity-Verlet NVE Conservation Audit
     pos_nve = np.mod(pos, box_l[None, :])
@@ -511,6 +559,14 @@ def _run_pure_acl_md(
         else:
             atom_syms = [species_order[int(t)] for t in atype]
             out.update(_eval_water_voronoi_and_goo(nvt_frames, atom_syms, box_l))
+    if set(species_order) == {"Ag", "Pd"}:
+        if aborted:
+            out.update({"min_liquid_msd_a2": 1e6, "mean_liquid_msd_a2": 1e6})
+        else:
+            sq_d = np.sum(disp ** 2, axis=-1)
+            sub_msds = [float(np.mean(sq_d[atype == ti])) for ti in range(len(species_order))]
+            out["min_liquid_msd_a2"] = round(float(min(sub_msds)), 3)
+            out["mean_liquid_msd_a2"] = round(float(np.mean(sq_d)), 3)
     return out
 
 
@@ -685,7 +741,8 @@ def main() -> None:
         box_l = np.array([16.0, 16.0, 16.0], dtype=np.float64)
         cand = args.repo / "data" / "a08_test_sys"
         default_test_dir = cand if cand.is_dir() else None
-        nvt_steps = args.nvt_steps if args.nvt_steps > 0 else 200
+        # True physical production steps = duration_ps / dt_fs (e.g. 12 ps @ 2 fs = 6000 steps, 48 ps = 24000 steps)
+        nvt_steps = args.nvt_steps if args.nvt_steps > 0 else max(3000, min(40000, int(round(args.duration_ps * 1000.0 / max(0.5, args.dt_fs)))))
     elif args.system in spec_map:
         sp, species_order = spec_map[args.system]
         coords_init, atype = sp["geom"]
@@ -695,7 +752,7 @@ def main() -> None:
             cand = args.repo / "data" / "li6ps5cl" / "pbesol_28k_pool" / "test" / "li6ps5cl_n52"
             if cand.is_dir():
                 default_test_dir = cand
-        nvt_steps = args.nvt_steps
+        nvt_steps = args.nvt_steps if args.nvt_steps > 0 else (max(400, int(round(args.duration_ps * 500))) if float(args.temp_k) >= 900.0 else 0)
     else:
         raise ValueError(f"Unknown Ascend worker system '{args.system}'")
 
@@ -733,10 +790,29 @@ def main() -> None:
     # Optional real held-out DFT Force/Energy RMSE directly on Huawei Ascend 910B4 NPU!
     tdir = args.test_dir or default_test_dir
     if using_real_weights and tdir is not None and tdir.is_dir():
-        dft_eval = _eval_deepmd_test_on_ascend(
-            runner, build_ortho_csr, w_buf, tdir, species_order, w_buf_b=w_buf_b, max_frames=24
-        )
-        metrics.update(dft_eval)
+        sub_sys = sorted(p for p in tdir.glob("system_*") if (p / "set.000").is_dir())
+        if sub_sys:
+            f_all_sq, e_sh_sq, sig_all = [], [], []
+            tot_nf = 0
+            for sd in sub_sys:
+                d_s = _eval_deepmd_test_on_ascend(
+                    runner, build_ortho_csr, w_buf, sd, species_order, w_buf_b=w_buf_b, max_frames=24
+                )
+                f_all_sq.append(float(d_s["f_rmse_mev_a"]) ** 2)
+                e_sh_sq.append(float(d_s["e_rmse_shifted_mev_atom"]) ** 2)
+                tot_nf += int(d_s["test_frames_eval"])
+                if "sigma_f_test_mev_a" in d_s:
+                    sig_all.append(float(d_s["sigma_f_test_mev_a"]))
+            metrics["f_rmse_mev_a"] = round(float(math.sqrt(np.mean(f_all_sq))), 3)
+            metrics["e_rmse_shifted_mev_atom"] = round(float(math.sqrt(np.mean(e_sh_sq))), 3)
+            metrics["test_frames_eval"] = tot_nf
+            if sig_all:
+                metrics["sigma_f_test_mev_a"] = round(float(np.mean(sig_all)), 3)
+        else:
+            dft_eval = _eval_deepmd_test_on_ascend(
+                runner, build_ortho_csr, w_buf, tdir, species_order, w_buf_b=w_buf_b, max_frames=24
+            )
+            metrics.update(dft_eval)
     elif not using_real_weights and args.system in spec_map:
         rec, dw, _ = runner.certify_chemistry(spec_map[args.system][0], weight_seed=9104, n_rep=25)
         metrics["ms_per_step"] = float(rec["latency_ms_pure_acl"])
@@ -744,6 +820,8 @@ def main() -> None:
         metrics["fp64_fd_max_err_ev_a"] = float(rec["fp64_fd_max_err_ev_a"])
         metrics["f_rmse_mev_a"] = round(float(rec["fp64_fd_max_err_ev_a"] * 1000.0), 4)
 
+    melt_temp_k = max(4800.0, float(args.temp_k) + 2800.0) if (args.system == "Ag50Pd50_256" and float(args.temp_k) >= 1600.0) else 0.0
+    melt_steps = 2500 if melt_temp_k > 0.0 else 0
     md_res = _run_pure_acl_md(
         runner,
         build_ortho_csr,
@@ -757,6 +835,8 @@ def main() -> None:
         dt_fs=float(args.dt_fs),
         nve_steps=int(args.nve_steps),
         nvt_steps=int(nvt_steps),
+        melt_temp_k=melt_temp_k,
+        melt_steps=melt_steps,
     )
     metrics.update(md_res)
     metrics["total_worker_wall_s"] = round(time.perf_counter() - t0, 2)

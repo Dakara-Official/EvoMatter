@@ -255,6 +255,45 @@ def build_metrics_manifest(repo_root: Path = REPO_ROOT) -> Dict[str, Any]:
 
     s5_last = (s5.get("milestones") or [{}])[-1]
 
+    # 2b. Local Humanize (hmz>=0.4.5) Control Plane -> Remote GPU/NPU Compute Plane receipts
+    local_hmz_specs = [
+        ("cross_chip_water_910b4_l4", "hmz_local_cross_chip_910b4_l4_water.json", "cross_chip"),
+        ("cross_chip_battery_910b4_l4", "hmz_local_cross_chip_910b4_l4_battery.json", "cross_chip"),
+        ("cross_chip_alloy_910b4_l4", "hmz_local_cross_chip_910b4_l4_alloy.json", "cross_chip"),
+        ("l4_agpd_alloy_dual_loop", "hmz_local_l4_agpd_alloy_dual_loop.json", "outer_self_correct"),
+        ("l4_water_single_chip", "hmz_swarm_b_l4_water.json", "single_chip"),
+        ("l4_battery_9gate_full", "hmz_local_l4_battery_9gate_full.json", "single_chip"),
+        ("ascend_910b4_multibranch", "hmz_local_ascend_910b4_multibranch.json", "multibranch"),
+        ("ascend_water_dt_self_correct", "hmz_local_ascend_water_dt_self_correct.json", "outer_self_correct"),
+        ("ascend_halide_melt_self_correct", "hmz_local_ascend_halide_melt_self_correct.json", "outer_self_correct"),
+    ]
+    local_hmz_runs: Dict[str, Any] = {}
+    cross_chip_verified = 0
+    outer_self_correct_verified = 0
+    for key, fname, kind in local_hmz_specs:
+        doc = _load_ev(fname)
+        if not doc:
+            continue
+        fr = doc.get("hmz_flow_result") or {}
+        pg = fr.get("physics_grade") or {}
+        passed = bool(pg.get("passed"))
+        if passed and kind == "cross_chip":
+            cross_chip_verified += 1
+        if passed and kind == "outer_self_correct":
+            outer_self_correct_verified += 1
+        local_hmz_runs[key] = {
+            "evidence_file": f"evidence/{fname}",
+            "kind": kind,
+            "control_plane": doc.get("control_plane", "local_hmz_0.4.5"),
+            "compute_plane": doc.get("compute_plane", []),
+            "elapsed_s": doc.get("elapsed_s"),
+            "outer_rounds_executed": fr.get("outer_rounds_executed"),
+            "calibration_runs_triggered": fr.get("calibration_runs_triggered"),
+            "passed": passed,
+            "triage_decision": pg.get("triage_decision"),
+            "summary": pg.get("summary", ""),
+        }
+
     # 3. Knowledge, AutoSkills, Flows & Active Engines
     obs_graph = _read_json(root / "knowledge" / "science_memory" / "observation_graph.json")
     obs_count = len(obs_graph.get("observations") or [])
@@ -325,6 +364,9 @@ def build_metrics_manifest(repo_root: Path = REPO_ROOT) -> Dict[str, Any]:
             "mtt_s5000_total_speedup": round(float(s5_last.get("speedup_total", 0.0) or 0.0), 2),
             "mtt_s5000_infer_gm9_speedup": round(float(s5_last.get("speedup_infer", 0.0) or 0.0), 2),
             "mtt_s5000_train_gm3_speedup": round(float(s5_last.get("speedup_train", 0.0) or 0.0), 2),
+            "local_hmz_cross_chip_domains_verified": cross_chip_verified,
+            "local_hmz_outer_self_corrections_verified": outer_self_correct_verified,
+            "local_hmz_campaigns_verified": sum(1 for r in local_hmz_runs.values() if r.get("passed")),
         },
         "md_breakdown_ps": {
             "waves_1_to_11_pro6000_ps": round(waves_ps, 3),
@@ -340,6 +382,13 @@ def build_metrics_manifest(repo_root: Path = REPO_ROOT) -> Dict[str, Any]:
         "swarm_b_iterative_convergence": {
             "battery_cross_stoich": _summarize_battery_convergence(conv_batt_doc),
             "water_h2o_pbe0ts": _summarize_water_convergence(conv_water_doc),
+        },
+        "swarm_b_local_hmz_cross_chip": {
+            "control_plane": "local_host_hmz_0.4.5",
+            "compute_nodes": ["huawei_ascend_910b4_ssh", "nvidia_l4_colab"],
+            "cross_chip_domains_verified": cross_chip_verified,
+            "outer_self_corrections_verified": outer_self_correct_verified,
+            "campaigns": local_hmz_runs,
         },
         "swarm_a_silicon": {
             "nvidia_pro6000": {

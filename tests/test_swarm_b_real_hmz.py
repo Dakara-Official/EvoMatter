@@ -541,6 +541,71 @@ def test_integrator_timestep_blowup_vs_overfit_explosion() -> None:
     assert "MD_TRAJECTORY_EXPLOSION_OVERFIT" in v_pot.root_causes
 
 
+def test_multistep_high_t_melting_stays_in_outer_loop() -> None:
+    """Verify multi-step high-T melting (> 600 K with monotonic FW_MSD drop) keeps cooling in Outer Loop."""
+    from evomatter.swarm_b.spec import CampaignSpec, HypothesisSpec, PhysicsGate
+    from evomatter.swarm_b.triage import triage_round
+
+    spec = CampaignSpec(
+        campaign_id="melt_test",
+        scientific_goal="Test multi-step cooling below T_m",
+        domain="solid_electrolyte",
+        target_chip="ascend_910b4",
+        natoms=320,
+        t_act=3,
+        lightest_element="Li",
+        min_box_length_a=15.6,
+        hypotheses=[HypothesisSpec("H1", "Stay crystalline", ["ccp-Li3InCl6"], [600.0, 1200.0], 1.0, 1.0, 3)],
+        gates=[
+            PhysicsGate("M1_FW", "max_framework_msd_a2", "<", 0.80, "structure", "FW crystalline"),
+            PhysicsGate("M2_NVE", "nve_drift_ev_per_atom_per_ps", "<", 1e-4, "conservation", "NVE ok"),
+        ],
+    ).freeze()
+    prev = {"temperature_k": 1500.0, "max_framework_msd_a2": 2.4, "nve_drift_ev_per_atom_per_ps": 1e-5}
+    cur = {"temperature_k": 1350.0, "max_framework_msd_a2": 1.2, "nve_drift_ev_per_atom_per_ps": 1e-5}
+    v = triage_round(spec, cur, prev_metrics=prev)
+    assert v.decision == "REVISE_EXPERIMENT_OR_HYPOTHESIS"
+    assert v.experiment_action is not None
+    assert v.experiment_action.action_type == "LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS"
+
+    # Non-monotonic (FW_MSD got WORSE after cooling) -> blame potential!
+    cur_bad = {"temperature_k": 1350.0, "max_framework_msd_a2": 3.1, "nve_drift_ev_per_atom_per_ps": 1e-5}
+    v2 = triage_round(spec, cur_bad, prev_metrics=prev)
+    assert v2.decision == "CALIBRATE_POTENTIAL"
+
+
+def test_sb_run_hmz_cli_parser_and_remote_node_config() -> None:
+    """Verify `evomatter sb run-hmz` parser & RemoteNodeConfig field alignment."""
+    from evomatter.cli import build_parser
+    from evomatter.swarm_b.remote_dispatch import RemoteNodeConfig
+
+    ap = build_parser()
+    ns = ap.parse_args([
+        "sb", "run-hmz",
+        "--preset", "liquid_water",
+        "--target-chip", "ascend_910b4",
+        "--calibration-chip", "nvidia_cuda",
+        "--run-dir", ".runs/test_cli",
+        "--ascend-ssh-host", "openlibing-testnode01",
+        "--journal", ".runs/test_cli/hmz.jsonl",
+        "--resume",
+    ])
+    assert ns.sb_cmd == "run-hmz"
+    assert ns.calibration_chip == "nvidia_cuda"
+    assert ns.resume is True
+    node = RemoteNodeConfig(
+        chip="ascend_910b4",
+        transport="ssh",
+        ssh_host=ns.ascend_ssh_host,
+        remote_repo_dir=ns.ascend_remote_repo,
+        remote_python=ns.ascend_remote_python,
+        so_dir=ns.ascend_so_dir,
+    )
+    assert node.so_dir == "/root/evomatter_910b4"
+
+
+
+
 
 
 

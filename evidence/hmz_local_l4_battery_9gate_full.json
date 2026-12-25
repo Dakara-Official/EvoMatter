@@ -1,0 +1,1227 @@
+{
+  "experiment": "local_hmz_l4_battery_9gate_dual_loop",
+  "control_plane": "local_windows_hmz_0.4.5",
+  "compute_plane": [
+    "nvidia_l4_colab"
+  ],
+  "elapsed_s": 1181.02,
+  "protocol_state": {
+    "system_name": "Li7PS6",
+    "candidate_systems": [
+      "Li7PS6",
+      "Li6PS5Cl",
+      "Li5PS4Cl2"
+    ],
+    "temperature_k": 700.0,
+    "md_duration_ps": 937.5,
+    "dt_fs": 1.0,
+    "n_seeds": 3,
+    "revision_count": 1,
+    "history": [
+      {
+        "applied_at_utc": "2026-12-25T17:10:20Z",
+        "verdict_key": "verdict.json:5ea814ac52d2f724:EXTEND_MD_HORIZON",
+        "action_type": "EXTEND_MD_HORIZON",
+        "reason": "Potential is calibrated, but low-T diffusive exponent beta < 0.75 (caged regime). Extend MD sampling horizon by 1.875x (e.g., 400 -> 750 ps) without wasteful retraining.",
+        "before": {
+          "temperature_k": 700.0,
+          "md_duration_ps": 500.0,
+          "dt_fs": 1.0,
+          "n_seeds": 3
+        },
+        "after": {
+          "temperature_k": 700.0,
+          "md_duration_ps": 937.5,
+          "dt_fs": 1.0,
+          "n_seeds": 3
+        }
+      }
+    ]
+  },
+  "hmz_flow_result": {
+    "outer_rounds_executed": 2,
+    "calibration_runs_triggered": 1,
+    "physics_grade": {
+      "passed": true,
+      "triage_decision": "CONVERGED_VERIFIED",
+      "failed_criteria": [],
+      "summary": "ALL 9/9 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+    }
+  },
+  "trace": [
+    {
+      "phase": "outer_round_01",
+      "metrics": {
+        "hardware": "nvidia_NVIDIA L4",
+        "engine_md": "nvidia_v14_batch_md",
+        "engine_train": "nvidia_v22_train",
+        "zero_recompiles": true,
+        "n_seeds": 4,
+        "rel_ci_pct": 25.0,
+        "md_600k_ps": 100.0,
+        "rt_horizon_ps": 500.0,
+        "f_rmse_mev_a": 153.16,
+        "worst_stoich_f_rmse_mev_a": 169.3,
+        "e_rmse_shifted_mev_atom": 12.982,
+        "sigma_f_md_mev_a": 999.0,
+        "per_system_sigma_f_mev_a": {},
+        "nve_drift_ev_per_atom_per_ps": 1.53e-06,
+        "max_framework_msd_a2": 0.3291,
+        "halide_d_ratio_li5_over_li7": 0.849,
+        "arrhenius_r2": 0.9991,
+        "arrhenius_ea_ev": 0.1541,
+        "diffusive_beta_300k": 0.612,
+        "sigma_300k_ms_cm": 50.91,
+        "speedup_retention_r": 1.0,
+        "md_wall_seconds": 226.47,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 341.11
+      },
+      "verdict": {
+        "campaign_id": "battery_argyrodite_halide_transport",
+        "decision": "CALIBRATE_POTENTIAL",
+        "all_passed": false,
+        "gates_passed": 4,
+        "gates_total": 9,
+        "failed_gates": [
+          "G1_F_RMSE",
+          "G1_E_RMSE",
+          "G2_SIGMA_F_MD",
+          "G4_HALIDE_RATIO",
+          "G4_BETA_300K"
+        ],
+        "root_causes": [
+          "POTENTIAL_ACCURACY_INSUFFICIENT",
+          "ON_TRAJECTORY_UNCERTAINTY_HIGH"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "G1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 153.16,
+            "passed": false,
+            "detail": "FAIL: f_rmse_mev_a=153.16 (target < 75.0; Held-out F-RMSE < 75 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "G1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 12.982,
+            "passed": false,
+            "detail": "FAIL: e_rmse_shifted_mev_atom=12.982 (target < 3.5; Shifted E-RMSE < 3.5 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "G2_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 999.0,
+            "passed": false,
+            "detail": "FAIL: sigma_f_md_mev_a=999 (target < 18.0; On-trajectory committee sigma_F < 18 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "G3_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.53e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.53e-06 (target < 0.0001; 1,000-step NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "G3_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.3291,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.3291 (target < 0.8; Host framework MSD < 0.8 A^2 (no melting))",
+            "required": true
+          },
+          {
+            "gate_id": "G4_HALIDE_RATIO",
+            "category": "transport",
+            "metric_key": "halide_d_ratio_li5_over_li7",
+            "observed": 0.849,
+            "passed": false,
+            "detail": "FAIL: halide_d_ratio_li5_over_li7=0.849 (target >= 1.2; Halide enhancement D(Li5)/D(Li7) >= 1.20)",
+            "required": true
+          },
+          {
+            "gate_id": "G4_ARRHENIUS_R2",
+            "category": "transport",
+            "metric_key": "arrhenius_r2",
+            "observed": 0.9991,
+            "passed": true,
+            "detail": "PASS: arrhenius_r2=0.9991 (target >= 0.96; Arrhenius fit R^2 >= 0.96)",
+            "required": true
+          },
+          {
+            "gate_id": "G4_BETA_300K",
+            "category": "transport",
+            "metric_key": "diffusive_beta_300k",
+            "observed": 0.612,
+            "passed": false,
+            "detail": "FAIL: diffusive_beta_300k=0.612 (target >= 0.75; 300 K diffusive exponent beta >= 0.75)",
+            "required": true
+          },
+          {
+            "gate_id": "G5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": {
+          "qbc_frames_to_add": 96,
+          "train_steps": 4000,
+          "pref_f_scale": 1.5,
+          "pref_e_scale": 1.5,
+          "lr_scale": 1.0,
+          "bootstrap_bag_fraction": 0.75,
+          "head_prior_std": 0.04,
+          "calibrate_out_bias": true,
+          "focus_systems": [],
+          "reason": "Dispatch Inner Potential Calibration: failed ['G1_F_RMSE', 'G1_E_RMSE', 'G2_SIGMA_F_MD', 'G4_HALIDE_RATIO', 'G4_BETA_300K']; run unsupervised QBC (+96 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x1.5)."
+        },
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "4cb030f345b4c9ff",
+        "summary": "Dispatch Inner Potential Calibration: failed ['G1_F_RMSE', 'G1_E_RMSE', 'G2_SIGMA_F_MD', 'G4_HALIDE_RATIO', 'G4_BETA_300K']; run unsupervised QBC (+96 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x1.5).",
+        "checked_at_utc": "2026-12-25T17:01:56Z",
+        "metrics_path": ".runs\\local_hmz_l4_battery_9gate\\round_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "cal_iter_1",
+      "metrics": {
+        "hardware": "nvidia_NVIDIA L4",
+        "engine_md": "nvidia_v14_batch_md",
+        "engine_train": "nvidia_v22_train",
+        "zero_recompiles": true,
+        "n_seeds": 4,
+        "rel_ci_pct": 25.0,
+        "md_600k_ps": 50.0,
+        "rt_horizon_ps": 450.0,
+        "f_rmse_mev_a": 86.34,
+        "worst_stoich_f_rmse_mev_a": 88.56,
+        "e_rmse_shifted_mev_atom": 3.794,
+        "sigma_f_md_mev_a": 20.14,
+        "per_system_sigma_f_mev_a": {
+          "Li5PS4Cl2_600K": {
+            "mean_mev_a": 25.87,
+            "p95_mev_a": 29.27,
+            "max_mev_a": 30.13,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_600K": {
+            "mean_mev_a": 20.15,
+            "p95_mev_a": 23.61,
+            "max_mev_a": 23.7,
+            "n_snapshots": 16
+          },
+          "Li7PS6_600K": {
+            "mean_mev_a": 21.34,
+            "p95_mev_a": 23.32,
+            "max_mev_a": 23.76,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_300K": {
+            "mean_mev_a": 13.19,
+            "p95_mev_a": 14.44,
+            "max_mev_a": 15.54,
+            "n_snapshots": 16
+          }
+        },
+        "nve_drift_ev_per_atom_per_ps": 1.7e-06,
+        "max_framework_msd_a2": 0.4985,
+        "halide_d_ratio_li5_over_li7": 1.2497,
+        "arrhenius_r2": 0.9928,
+        "arrhenius_ea_ev": 0.1361,
+        "diffusive_beta_300k": 0.821,
+        "sigma_300k_ms_cm": 97.25,
+        "speedup_retention_r": 1.0014,
+        "md_wall_seconds": 190.23,
+        "calibration_iter": 1,
+        "total_training_frames": 96,
+        "selected_by_stoich": {
+          "Li5PS4Cl2": 0,
+          "Li6PS5Cl": 96,
+          "Li7PS6": 0
+        },
+        "qbc_selected_mean_mev_a": null,
+        "ft_committee_wall_s": 1.35,
+        "ft_model_a_total_s": 0.677,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 278.28,
+        "local_portable_npz": ".runs\\local_hmz_l4_battery_9gate\\portable_ckpts\\cal_iter_01.portable.npz"
+      },
+      "verdict": {
+        "campaign_id": "battery_argyrodite_halide_transport",
+        "decision": "CALIBRATE_POTENTIAL",
+        "all_passed": false,
+        "gates_passed": 6,
+        "gates_total": 9,
+        "failed_gates": [
+          "G1_F_RMSE",
+          "G1_E_RMSE",
+          "G2_SIGMA_F_MD"
+        ],
+        "root_causes": [
+          "POTENTIAL_ACCURACY_INSUFFICIENT",
+          "ON_TRAJECTORY_UNCERTAINTY_HIGH"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "G1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 86.34,
+            "passed": false,
+            "detail": "FAIL: f_rmse_mev_a=86.34 (target < 75.0; Held-out F-RMSE < 75 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "G1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 3.794,
+            "passed": false,
+            "detail": "FAIL: e_rmse_shifted_mev_atom=3.794 (target < 3.5; Shifted E-RMSE < 3.5 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "G2_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 20.14,
+            "passed": false,
+            "detail": "FAIL: sigma_f_md_mev_a=20.14 (target < 18.0; On-trajectory committee sigma_F < 18 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "G3_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.7e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.7e-06 (target < 0.0001; 1,000-step NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "G3_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.4985,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.4985 (target < 0.8; Host framework MSD < 0.8 A^2 (no melting))",
+            "required": true
+          },
+          {
+            "gate_id": "G4_HALIDE_RATIO",
+            "category": "transport",
+            "metric_key": "halide_d_ratio_li5_over_li7",
+            "observed": 1.2497,
+            "passed": true,
+            "detail": "PASS: halide_d_ratio_li5_over_li7=1.2497 (target >= 1.2; Halide enhancement D(Li5)/D(Li7) >= 1.20)",
+            "required": true
+          },
+          {
+            "gate_id": "G4_ARRHENIUS_R2",
+            "category": "transport",
+            "metric_key": "arrhenius_r2",
+            "observed": 0.9928,
+            "passed": true,
+            "detail": "PASS: arrhenius_r2=0.9928 (target >= 0.96; Arrhenius fit R^2 >= 0.96)",
+            "required": true
+          },
+          {
+            "gate_id": "G4_BETA_300K",
+            "category": "transport",
+            "metric_key": "diffusive_beta_300k",
+            "observed": 0.821,
+            "passed": true,
+            "detail": "PASS: diffusive_beta_300k=0.821 (target >= 0.75; 300 K diffusive exponent beta >= 0.75)",
+            "required": true
+          },
+          {
+            "gate_id": "G5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0014,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1.0014 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": {
+          "qbc_frames_to_add": 270,
+          "train_steps": 8500,
+          "pref_f_scale": 1.5,
+          "pref_e_scale": 1.5,
+          "lr_scale": 1.0,
+          "bootstrap_bag_fraction": 0.75,
+          "head_prior_std": 0.04,
+          "calibrate_out_bias": true,
+          "focus_systems": [
+            "Li5PS4Cl2_600K",
+            "Li7PS6_600K"
+          ],
+          "reason": "Dispatch Inner Potential Calibration: failed ['G1_F_RMSE', 'G1_E_RMSE', 'G2_SIGMA_F_MD']; run unsupervised QBC (+270 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (8500 steps, pref_f x1.5)."
+        },
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "e0e385f44cb1e085",
+        "summary": "Dispatch Inner Potential Calibration: failed ['G1_F_RMSE', 'G1_E_RMSE', 'G2_SIGMA_F_MD']; run unsupervised QBC (+270 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (8500 steps, pref_f x1.5).",
+        "checked_at_utc": "2026-12-25T17:06:42Z",
+        "metrics_path": ".runs\\local_hmz_l4_battery_9gate\\round_01\\cal_iter_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "cal_iter_2",
+      "metrics": {
+        "hardware": "nvidia_NVIDIA L4",
+        "engine_md": "nvidia_v14_batch_md",
+        "engine_train": "nvidia_v22_train",
+        "zero_recompiles": true,
+        "n_seeds": 4,
+        "rel_ci_pct": 25.0,
+        "md_600k_ps": 50.0,
+        "rt_horizon_ps": 120.0,
+        "f_rmse_mev_a": 63.83,
+        "worst_stoich_f_rmse_mev_a": 67.28,
+        "e_rmse_shifted_mev_atom": 2.258,
+        "sigma_f_md_mev_a": 14.24,
+        "per_system_sigma_f_mev_a": {
+          "Li5PS4Cl2_600K": {
+            "mean_mev_a": 16.26,
+            "p95_mev_a": 17.49,
+            "max_mev_a": 17.98,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_600K": {
+            "mean_mev_a": 14.74,
+            "p95_mev_a": 15.48,
+            "max_mev_a": 15.67,
+            "n_snapshots": 16
+          },
+          "Li7PS6_600K": {
+            "mean_mev_a": 13.43,
+            "p95_mev_a": 14.1,
+            "max_mev_a": 14.12,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_300K": {
+            "mean_mev_a": 12.53,
+            "p95_mev_a": 13.39,
+            "max_mev_a": 13.43,
+            "n_snapshots": 16
+          }
+        },
+        "nve_drift_ev_per_atom_per_ps": 1.95e-06,
+        "max_framework_msd_a2": 0.5298,
+        "halide_d_ratio_li5_over_li7": 1.3128,
+        "arrhenius_r2": 0.9984,
+        "arrhenius_ea_ev": 0.1453,
+        "diffusive_beta_300k": 0.704,
+        "sigma_300k_ms_cm": 114.16,
+        "speedup_retention_r": 1.0068,
+        "md_wall_seconds": 96.56,
+        "calibration_iter": 2,
+        "total_training_frames": 367,
+        "selected_by_stoich": {
+          "Li5PS4Cl2": 115,
+          "Li6PS5Cl": 157,
+          "Li7PS6": 95
+        },
+        "qbc_selected_mean_mev_a": 57.39,
+        "ft_committee_wall_s": 2.691,
+        "ft_model_a_total_s": 1.352,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 210.42,
+        "local_portable_npz": ".runs\\local_hmz_l4_battery_9gate\\portable_ckpts\\cal_iter_02.portable.npz"
+      },
+      "verdict": {
+        "campaign_id": "battery_argyrodite_halide_transport",
+        "decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+        "all_passed": false,
+        "gates_passed": 8,
+        "gates_total": 9,
+        "failed_gates": [
+          "G4_BETA_300K"
+        ],
+        "root_causes": [
+          "SUBDIFFUSIVE_CAGED_SAMPLING_TOO_SHORT"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "G1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 63.83,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=63.83 (target < 75.0; Held-out F-RMSE < 75 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "G1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 2.258,
+            "passed": true,
+            "detail": "PASS: e_rmse_shifted_mev_atom=2.258 (target < 3.5; Shifted E-RMSE < 3.5 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "G2_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 14.24,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=14.24 (target < 18.0; On-trajectory committee sigma_F < 18 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "G3_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.95e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.95e-06 (target < 0.0001; 1,000-step NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "G3_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.5298,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.5298 (target < 0.8; Host framework MSD < 0.8 A^2 (no melting))",
+            "required": true
+          },
+          {
+            "gate_id": "G4_HALIDE_RATIO",
+            "category": "transport",
+            "metric_key": "halide_d_ratio_li5_over_li7",
+            "observed": 1.3128,
+            "passed": true,
+            "detail": "PASS: halide_d_ratio_li5_over_li7=1.3128 (target >= 1.2; Halide enhancement D(Li5)/D(Li7) >= 1.20)",
+            "required": true
+          },
+          {
+            "gate_id": "G4_ARRHENIUS_R2",
+            "category": "transport",
+            "metric_key": "arrhenius_r2",
+            "observed": 0.9984,
+            "passed": true,
+            "detail": "PASS: arrhenius_r2=0.9984 (target >= 0.96; Arrhenius fit R^2 >= 0.96)",
+            "required": true
+          },
+          {
+            "gate_id": "G4_BETA_300K",
+            "category": "transport",
+            "metric_key": "diffusive_beta_300k",
+            "observed": 0.704,
+            "passed": false,
+            "detail": "FAIL: diffusive_beta_300k=0.704 (target >= 0.75; 300 K diffusive exponent beta >= 0.75)",
+            "required": true
+          },
+          {
+            "gate_id": "G5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0068,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1.0068 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": {
+          "action_type": "EXTEND_MD_HORIZON",
+          "md_duration_multiplier": 1.875,
+          "dt_multiplier": 1.0,
+          "temperature_delta_k": 0.0,
+          "min_seeds": 3,
+          "reason": "Potential is calibrated, but low-T diffusive exponent beta < 0.75 (caged regime). Extend MD sampling horizon by 1.875x (e.g., 400 -> 750 ps) without wasteful retraining."
+        },
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "5ea814ac52d2f724",
+        "summary": "Potential is calibrated, but low-T diffusive exponent beta < 0.75 (caged regime). Extend MD sampling horizon by 1.875x (e.g., 400 -> 750 ps) without wasteful retraining.",
+        "checked_at_utc": "2026-12-25T17:10:20Z",
+        "metrics_path": ".runs\\local_hmz_l4_battery_9gate\\round_01\\cal_iter_02\\metrics.json"
+      }
+    },
+    {
+      "phase": "plan_r2_protocol_revision",
+      "protocol_state": {
+        "system_name": "Li7PS6",
+        "candidate_systems": [
+          "Li7PS6",
+          "Li6PS5Cl",
+          "Li5PS4Cl2"
+        ],
+        "temperature_k": 700.0,
+        "md_duration_ps": 937.5,
+        "dt_fs": 1.0,
+        "n_seeds": 3,
+        "revision_count": 1,
+        "history": [
+          {
+            "applied_at_utc": "2026-12-25T17:10:20Z",
+            "verdict_key": "verdict.json:5ea814ac52d2f724:EXTEND_MD_HORIZON",
+            "action_type": "EXTEND_MD_HORIZON",
+            "reason": "Potential is calibrated, but low-T diffusive exponent beta < 0.75 (caged regime). Extend MD sampling horizon by 1.875x (e.g., 400 -> 750 ps) without wasteful retraining.",
+            "before": {
+              "temperature_k": 700.0,
+              "md_duration_ps": 500.0,
+              "dt_fs": 1.0,
+              "n_seeds": 3
+            },
+            "after": {
+              "temperature_k": 700.0,
+              "md_duration_ps": 937.5,
+              "dt_fs": 1.0,
+              "n_seeds": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "phase": "outer_round_02",
+      "metrics": {
+        "hardware": "nvidia_NVIDIA L4",
+        "engine_md": "nvidia_v14_batch_md",
+        "engine_train": "nvidia_v22_train",
+        "zero_recompiles": true,
+        "n_seeds": 4,
+        "rel_ci_pct": 25.0,
+        "md_600k_ps": 100.0,
+        "rt_horizon_ps": 937.5,
+        "f_rmse_mev_a": 63.83,
+        "worst_stoich_f_rmse_mev_a": 67.28,
+        "e_rmse_shifted_mev_atom": 2.258,
+        "sigma_f_md_mev_a": 14.32,
+        "per_system_sigma_f_mev_a": {
+          "Li5PS4Cl2_600K": {
+            "mean_mev_a": 16.09,
+            "p95_mev_a": 17.1,
+            "max_mev_a": 17.36,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_600K": {
+            "mean_mev_a": 14.97,
+            "p95_mev_a": 15.65,
+            "max_mev_a": 15.65,
+            "n_snapshots": 16
+          },
+          "Li7PS6_600K": {
+            "mean_mev_a": 13.59,
+            "p95_mev_a": 14.33,
+            "max_mev_a": 14.39,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_300K": {
+            "mean_mev_a": 12.63,
+            "p95_mev_a": 13.14,
+            "max_mev_a": 13.36,
+            "n_snapshots": 16
+          }
+        },
+        "nve_drift_ev_per_atom_per_ps": 1.37e-06,
+        "max_framework_msd_a2": 0.5275,
+        "halide_d_ratio_li5_over_li7": 1.4625,
+        "arrhenius_r2": 0.9642,
+        "arrhenius_ea_ev": 0.1301,
+        "diffusive_beta_300k": 0.777,
+        "sigma_300k_ms_cm": 70.99,
+        "speedup_retention_r": 0.9963,
+        "md_wall_seconds": 351.21
+      },
+      "verdict": {
+        "campaign_id": "battery_argyrodite_halide_transport",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 9,
+        "gates_total": 9,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "G1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 63.83,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=63.83 (target < 75.0; Held-out F-RMSE < 75 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "G1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 2.258,
+            "passed": true,
+            "detail": "PASS: e_rmse_shifted_mev_atom=2.258 (target < 3.5; Shifted E-RMSE < 3.5 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "G2_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 14.32,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=14.32 (target < 18.0; On-trajectory committee sigma_F < 18 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "G3_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.37e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.37e-06 (target < 0.0001; 1,000-step NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "G3_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.5275,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.5275 (target < 0.8; Host framework MSD < 0.8 A^2 (no melting))",
+            "required": true
+          },
+          {
+            "gate_id": "G4_HALIDE_RATIO",
+            "category": "transport",
+            "metric_key": "halide_d_ratio_li5_over_li7",
+            "observed": 1.4625,
+            "passed": true,
+            "detail": "PASS: halide_d_ratio_li5_over_li7=1.4625 (target >= 1.2; Halide enhancement D(Li5)/D(Li7) >= 1.20)",
+            "required": true
+          },
+          {
+            "gate_id": "G4_ARRHENIUS_R2",
+            "category": "transport",
+            "metric_key": "arrhenius_r2",
+            "observed": 0.9642,
+            "passed": true,
+            "detail": "PASS: arrhenius_r2=0.9642 (target >= 0.96; Arrhenius fit R^2 >= 0.96)",
+            "required": true
+          },
+          {
+            "gate_id": "G4_BETA_300K",
+            "category": "transport",
+            "metric_key": "diffusive_beta_300k",
+            "observed": 0.777,
+            "passed": true,
+            "detail": "PASS: diffusive_beta_300k=0.777 (target >= 0.75; 300 K diffusive exponent beta >= 0.75)",
+            "required": true
+          },
+          {
+            "gate_id": "G5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 0.9963,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=0.9963 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "8a790da101b0e092",
+        "summary": "ALL 9/9 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T17:17:54Z",
+        "metrics_path": "<HOST_HOME>\\Desktop\\neXus-2027\\evomatter\\.runs\\local_hmz_l4_battery_9gate\\round_02\\metrics.json"
+      }
+    }
+  ],
+  "final_report": {
+    "ok": true,
+    "report_json": "<HOST_HOME>\\Desktop\\neXus-2027\\evomatter\\.runs\\local_hmz_l4_battery_9gate\\final_report.json",
+    "summary_md": "<HOST_HOME>\\Desktop\\neXus-2027\\evomatter\\.runs\\local_hmz_l4_battery_9gate\\summary.md",
+    "report": {
+      "schema_version": "evomatter.swarm_b_report.v1",
+      "generated_at_utc": "2026-12-25T17:26:42Z",
+      "campaign_id": "battery_argyrodite_halide_transport",
+      "domain": "solid_electrolyte",
+      "scientific_goal": "Verify halide-doping conductivity enhancement (Li5PS4Cl2 > Li6PS5Cl > Li7PS6) and converged 300 K diffusive Li+ transport across argyrodite stoichiometries.",
+      "frozen_spec_sha256": "fc10879e6cd6d79ee65aebc0993f4fcf5277a2ae2f40dadc9b614ab13e53ff80",
+      "converged": true,
+      "final_decision": "CONVERGED_VERIFIED",
+      "final_gates_passed": 9,
+      "final_gates_total": 9,
+      "verdict_history": [
+        {
+          "path": "round_01\\cal_iter_01\\verdict.json",
+          "campaign_id": "battery_argyrodite_halide_transport",
+          "decision": "CALIBRATE_POTENTIAL",
+          "all_passed": false,
+          "gates_passed": 6,
+          "gates_total": 9,
+          "failed_gates": [
+            "G1_F_RMSE",
+            "G1_E_RMSE",
+            "G2_SIGMA_F_MD"
+          ],
+          "root_causes": [
+            "POTENTIAL_ACCURACY_INSUFFICIENT",
+            "ON_TRAJECTORY_UNCERTAINTY_HIGH"
+          ],
+          "gate_results": [
+            {
+              "gate_id": "G1_F_RMSE",
+              "category": "chemical_accuracy",
+              "metric_key": "f_rmse_mev_a",
+              "observed": 86.34,
+              "passed": false,
+              "detail": "FAIL: f_rmse_mev_a=86.34 (target < 75.0; Held-out F-RMSE < 75 meV/A)",
+              "required": true
+            },
+            {
+              "gate_id": "G1_E_RMSE",
+              "category": "chemical_accuracy",
+              "metric_key": "e_rmse_shifted_mev_atom",
+              "observed": 3.794,
+              "passed": false,
+              "detail": "FAIL: e_rmse_shifted_mev_atom=3.794 (target < 3.5; Shifted E-RMSE < 3.5 meV/atom)",
+              "required": true
+            },
+            {
+              "gate_id": "G2_SIGMA_F_MD",
+              "category": "uncertainty",
+              "metric_key": "sigma_f_md_mev_a",
+              "observed": 20.14,
+              "passed": false,
+              "detail": "FAIL: sigma_f_md_mev_a=20.14 (target < 18.0; On-trajectory committee sigma_F < 18 meV/A)",
+              "required": true
+            },
+            {
+              "gate_id": "G3_NVE_DRIFT",
+              "category": "conservation",
+              "metric_key": "nve_drift_ev_per_atom_per_ps",
+              "observed": 1.7e-06,
+              "passed": true,
+              "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.7e-06 (target < 0.0001; 1,000-step NVE drift < 1e-4 eV/at/ps)",
+              "required": true
+            },
+            {
+              "gate_id": "G3_FW_MSD",
+              "category": "structure",
+              "metric_key": "max_framework_msd_a2",
+              "observed": 0.4985,
+              "passed": true,
+              "detail": "PASS: max_framework_msd_a2=0.4985 (target < 0.8; Host framework MSD < 0.8 A^2 (no melting))",
+              "required": true
+            },
+            {
+              "gate_id": "G4_HALIDE_RATIO",
+              "category": "transport",
+              "metric_key": "halide_d_ratio_li5_over_li7",
+              "observed": 1.2497,
+              "passed": true,
+              "detail": "PASS: halide_d_ratio_li5_over_li7=1.2497 (target >= 1.2; Halide enhancement D(Li5)/D(Li7) >= 1.20)",
+              "required": true
+            },
+            {
+              "gate_id": "G4_ARRHENIUS_R2",
+              "category": "transport",
+              "metric_key": "arrhenius_r2",
+              "observed": 0.9928,
+              "passed": true,
+              "detail": "PASS: arrhenius_r2=0.9928 (target >= 0.96; Arrhenius fit R^2 >= 0.96)",
+              "required": true
+            },
+            {
+              "gate_id": "G4_BETA_300K",
+              "category": "transport",
+              "metric_key": "diffusive_beta_300k",
+              "observed": 0.821,
+              "passed": true,
+              "detail": "PASS: diffusive_beta_300k=0.821 (target >= 0.75; 300 K diffusive exponent beta >= 0.75)",
+              "required": true
+            },
+            {
+              "gate_id": "G5_RETENTION_R",
+              "category": "retention",
+              "metric_key": "speedup_retention_r",
+              "observed": 1.0014,
+              "passed": true,
+              "detail": "PASS: speedup_retention_r=1.0014 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+              "required": true
+            }
+          ],
+          "calibration_action": {
+            "qbc_frames_to_add": 270,
+            "train_steps": 8500,
+            "pref_f_scale": 1.5,
+            "pref_e_scale": 1.5,
+            "lr_scale": 1.0,
+            "bootstrap_bag_fraction": 0.75,
+            "head_prior_std": 0.04,
+            "calibrate_out_bias": true,
+            "focus_systems": [
+              "Li5PS4Cl2_600K",
+              "Li7PS6_600K"
+            ],
+            "reason": "Dispatch Inner Potential Calibration: failed ['G1_F_RMSE', 'G1_E_RMSE', 'G2_SIGMA_F_MD']; run unsupervised QBC (+270 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (8500 steps, pref_f x1.5)."
+          },
+          "experiment_action": null,
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "metrics_sha256": "e0e385f44cb1e085",
+          "summary": "Dispatch Inner Potential Calibration: failed ['G1_F_RMSE', 'G1_E_RMSE', 'G2_SIGMA_F_MD']; run unsupervised QBC (+270 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (8500 steps, pref_f x1.5).",
+          "checked_at_utc": "2026-12-25T17:06:42Z",
+          "metrics_path": ".runs\\local_hmz_l4_battery_9gate\\round_01\\cal_iter_01\\metrics.json"
+        },
+        {
+          "path": "round_01\\cal_iter_02\\verdict.json",
+          "campaign_id": "battery_argyrodite_halide_transport",
+          "decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+          "all_passed": false,
+          "gates_passed": 8,
+          "gates_total": 9,
+          "failed_gates": [
+            "G4_BETA_300K"
+          ],
+          "root_causes": [
+            "SUBDIFFUSIVE_CAGED_SAMPLING_TOO_SHORT"
+          ],
+          "gate_results": [
+            {
+              "gate_id": "G1_F_RMSE",
+              "category": "chemical_accuracy",
+              "metric_key": "f_rmse_mev_a",
+              "observed": 63.83,
+              "passed": true,
+              "detail": "PASS: f_rmse_mev_a=63.83 (target < 75.0; Held-out F-RMSE < 75 meV/A)",
+              "required": true
+            },
+            {
+              "gate_id": "G1_E_RMSE",
+              "category": "chemical_accuracy",
+              "metric_key": "e_rmse_shifted_mev_atom",
+              "observed": 2.258,
+              "passed": true,
+              "detail": "PASS: e_rmse_shifted_mev_atom=2.258 (target < 3.5; Shifted E-RMSE < 3.5 meV/atom)",
+              "required": true
+            },
+            {
+              "gate_id": "G2_SIGMA_F_MD",
+              "category": "uncertainty",
+              "metric_key": "sigma_f_md_mev_a",
+              "observed": 14.24,
+              "passed": true,
+              "detail": "PASS: sigma_f_md_mev_a=14.24 (target < 18.0; On-trajectory committee sigma_F < 18 meV/A)",
+              "required": true
+            },
+            {
+              "gate_id": "G3_NVE_DRIFT",
+              "category": "conservation",
+              "metric_key": "nve_drift_ev_per_atom_per_ps",
+              "observed": 1.95e-06,
+              "passed": true,
+              "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.95e-06 (target < 0.0001; 1,000-step NVE drift < 1e-4 eV/at/ps)",
+              "required": true
+            },
+            {
+              "gate_id": "G3_FW_MSD",
+              "category": "structure",
+              "metric_key": "max_framework_msd_a2",
+              "observed": 0.5298,
+              "passed": true,
+              "detail": "PASS: max_framework_msd_a2=0.5298 (target < 0.8; Host framework MSD < 0.8 A^2 (no melting))",
+              "required": true
+            },
+            {
+              "gate_id": "G4_HALIDE_RATIO",
+              "category": "transport",
+              "metric_key": "halide_d_ratio_li5_over_li7",
+              "observed": 1.3128,
+              "passed": true,
+              "detail": "PASS: halide_d_ratio_li5_over_li7=1.3128 (target >= 1.2; Halide enhancement D(Li5)/D(Li7) >= 1.20)",
+              "required": true
+            },
+            {
+              "gate_id": "G4_ARRHENIUS_R2",
+              "category": "transport",
+              "metric_key": "arrhenius_r2",
+              "observed": 0.9984,
+              "passed": true,
+              "detail": "PASS: arrhenius_r2=0.9984 (target >= 0.96; Arrhenius fit R^2 >= 0.96)",
+              "required": true
+            },
+            {
+              "gate_id": "G4_BETA_300K",
+              "category": "transport",
+              "metric_key": "diffusive_beta_300k",
+              "observed": 0.704,
+              "passed": false,
+              "detail": "FAIL: diffusive_beta_300k=0.704 (target >= 0.75; 300 K diffusive exponent beta >= 0.75)",
+              "required": true
+            },
+            {
+              "gate_id": "G5_RETENTION_R",
+              "category": "retention",
+              "metric_key": "speedup_retention_r",
+              "observed": 1.0068,
+              "passed": true,
+              "detail": "PASS: speedup_retention_r=1.0068 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+              "required": true
+            }
+          ],
+          "calibration_action": null,
+          "experiment_action": {
+            "action_type": "EXTEND_MD_HORIZON",
+            "md_duration_multiplier": 1.875,
+            "dt_multiplier": 1.0,
+            "temperature_delta_k": 0.0,
+            "min_seeds": 3,
+            "reason": "Potential is calibrated, but low-T diffusive exponent beta < 0.75 (caged regime). Extend MD sampling horizon by 1.875x (e.g., 400 -> 750 ps) without wasteful retraining."
+          },
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "metrics_sha256": "5ea814ac52d2f724",
+          "summary": "Potential is calibrated, but low-T diffusive exponent beta < 0.75 (caged regime). Extend MD sampling horizon by 1.875x (e.g., 400 -> 750 ps) without wasteful retraining.",
+          "checked_at_utc": "2026-12-25T17:10:20Z",
+          "metrics_path": ".runs\\local_hmz_l4_battery_9gate\\round_01\\cal_iter_02\\metrics.json"
+        },
+        {
+          "path": "round_01\\verdict.json",
+          "campaign_id": "battery_argyrodite_halide_transport",
+          "decision": "CALIBRATE_POTENTIAL",
+          "all_passed": false,
+          "gates_passed": 4,
+          "gates_total": 9,
+          "failed_gates": [
+            "G1_F_RMSE",
+            "G1_E_RMSE",
+            "G2_SIGMA_F_MD",
+            "G4_HALIDE_RATIO",
+            "G4_BETA_300K"
+          ],
+          "root_causes": [
+            "POTENTIAL_ACCURACY_INSUFFICIENT",
+            "ON_TRAJECTORY_UNCERTAINTY_HIGH"
+          ],
+          "gate_results": [
+            {
+              "gate_id": "G1_F_RMSE",
+              "category": "chemical_accuracy",
+              "metric_key": "f_rmse_mev_a",
+              "observed": 153.16,
+              "passed": false,
+              "detail": "FAIL: f_rmse_mev_a=153.16 (target < 75.0; Held-out F-RMSE < 75 meV/A)",
+              "required": true
+            },
+            {
+              "gate_id": "G1_E_RMSE",
+              "category": "chemical_accuracy",
+              "metric_key": "e_rmse_shifted_mev_atom",
+              "observed": 12.982,
+              "passed": false,
+              "detail": "FAIL: e_rmse_shifted_mev_atom=12.982 (target < 3.5; Shifted E-RMSE < 3.5 meV/atom)",
+              "required": true
+            },
+            {
+              "gate_id": "G2_SIGMA_F_MD",
+              "category": "uncertainty",
+              "metric_key": "sigma_f_md_mev_a",
+              "observed": 999.0,
+              "passed": false,
+              "detail": "FAIL: sigma_f_md_mev_a=999 (target < 18.0; On-trajectory committee sigma_F < 18 meV/A)",
+              "required": true
+            },
+            {
+              "gate_id": "G3_NVE_DRIFT",
+              "category": "conservation",
+              "metric_key": "nve_drift_ev_per_atom_per_ps",
+              "observed": 1.53e-06,
+              "passed": true,
+              "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.53e-06 (target < 0.0001; 1,000-step NVE drift < 1e-4 eV/at/ps)",
+              "required": true
+            },
+            {
+              "gate_id": "G3_FW_MSD",
+              "category": "structure",
+              "metric_key": "max_framework_msd_a2",
+              "observed": 0.3291,
+              "passed": true,
+              "detail": "PASS: max_framework_msd_a2=0.3291 (target < 0.8; Host framework MSD < 0.8 A^2 (no melting))",
+              "required": true
+            },
+            {
+              "gate_id": "G4_HALIDE_RATIO",
+              "category": "transport",
+              "metric_key": "halide_d_ratio_li5_over_li7",
+              "observed": 0.849,
+              "passed": false,
+              "detail": "FAIL: halide_d_ratio_li5_over_li7=0.849 (target >= 1.2; Halide enhancement D(Li5)/D(Li7) >= 1.20)",
+              "required": true
+            },
+            {
+              "gate_id": "G4_ARRHENIUS_R2",
+              "category": "transport",
+              "metric_key": "arrhenius_r2",
+              "observed": 0.9991,
+              "passed": true,
+              "detail": "PASS: arrhenius_r2=0.9991 (target >= 0.96; Arrhenius fit R^2 >= 0.96)",
+              "required": true
+            },
+            {
+              "gate_id": "G4_BETA_300K",
+              "category": "transport",
+              "metric_key": "diffusive_beta_300k",
+              "observed": 0.612,
+              "passed": false,
+              "detail": "FAIL: diffusive_beta_300k=0.612 (target >= 0.75; 300 K diffusive exponent beta >= 0.75)",
+              "required": true
+            },
+            {
+              "gate_id": "G5_RETENTION_R",
+              "category": "retention",
+              "metric_key": "speedup_retention_r",
+              "observed": 1.0,
+              "passed": true,
+              "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+              "required": true
+            }
+          ],
+          "calibration_action": {
+            "qbc_frames_to_add": 96,
+            "train_steps": 4000,
+            "pref_f_scale": 1.5,
+            "pref_e_scale": 1.5,
+            "lr_scale": 1.0,
+            "bootstrap_bag_fraction": 0.75,
+            "head_prior_std": 0.04,
+            "calibrate_out_bias": true,
+            "focus_systems": [],
+            "reason": "Dispatch Inner Potential Calibration: failed ['G1_F_RMSE', 'G1_E_RMSE', 'G2_SIGMA_F_MD', 'G4_HALIDE_RATIO', 'G4_BETA_300K']; run unsupervised QBC (+96 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x1.5)."
+          },
+          "experiment_action": null,
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "metrics_sha256": "4cb030f345b4c9ff",
+          "summary": "Dispatch Inner Potential Calibration: failed ['G1_F_RMSE', 'G1_E_RMSE', 'G2_SIGMA_F_MD', 'G4_HALIDE_RATIO', 'G4_BETA_300K']; run unsupervised QBC (+96 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x1.5).",
+          "checked_at_utc": "2026-12-25T17:01:56Z",
+          "metrics_path": ".runs\\local_hmz_l4_battery_9gate\\round_01\\metrics.json"
+        },
+        {
+          "path": "round_02\\verdict.json",
+          "campaign_id": "battery_argyrodite_halide_transport",
+          "decision": "CONVERGED_VERIFIED",
+          "all_passed": true,
+          "gates_passed": 9,
+          "gates_total": 9,
+          "failed_gates": [],
+          "root_causes": [],
+          "gate_results": [
+            {
+              "gate_id": "G1_F_RMSE",
+              "category": "chemical_accuracy",
+              "metric_key": "f_rmse_mev_a",
+              "observed": 63.83,
+              "passed": true,
+              "detail": "PASS: f_rmse_mev_a=63.83 (target < 75.0; Held-out F-RMSE < 75 meV/A)",
+              "required": true
+            },
+            {
+              "gate_id": "G1_E_RMSE",
+              "category": "chemical_accuracy",
+              "metric_key": "e_rmse_shifted_mev_atom",
+              "observed": 2.258,
+              "passed": true,
+              "detail": "PASS: e_rmse_shifted_mev_atom=2.258 (target < 3.5; Shifted E-RMSE < 3.5 meV/atom)",
+              "required": true
+            },
+            {
+              "gate_id": "G2_SIGMA_F_MD",
+              "category": "uncertainty",
+              "metric_key": "sigma_f_md_mev_a",
+              "observed": 14.32,
+              "passed": true,
+              "detail": "PASS: sigma_f_md_mev_a=14.32 (target < 18.0; On-trajectory committee sigma_F < 18 meV/A)",
+              "required": true
+            },
+            {
+              "gate_id": "G3_NVE_DRIFT",
+              "category": "conservation",
+              "metric_key": "nve_drift_ev_per_atom_per_ps",
+              "observed": 1.37e-06,
+              "passed": true,
+              "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.37e-06 (target < 0.0001; 1,000-step NVE drift < 1e-4 eV/at/ps)",
+              "required": true
+            },
+            {
+              "gate_id": "G3_FW_MSD",
+              "category": "structure",
+              "metric_key": "max_framework_msd_a2",
+              "observed": 0.5275,
+              "passed": true,
+              "detail": "PASS: max_framework_msd_a2=0.5275 (target < 0.8; Host framework MSD < 0.8 A^2 (no melting))",
+              "required": true
+            },
+            {
+              "gate_id": "G4_HALIDE_RATIO",
+              "category": "transport",
+              "metric_key": "halide_d_ratio_li5_over_li7",
+              "observed": 1.4625,
+              "passed": true,
+              "detail": "PASS: halide_d_ratio_li5_over_li7=1.4625 (target >= 1.2; Halide enhancement D(Li5)/D(Li7) >= 1.20)",
+              "required": true
+            },
+            {
+              "gate_id": "G4_ARRHENIUS_R2",
+              "category": "transport",
+              "metric_key": "arrhenius_r2",
+              "observed": 0.9642,
+              "passed": true,
+              "detail": "PASS: arrhenius_r2=0.9642 (target >= 0.96; Arrhenius fit R^2 >= 0.96)",
+              "required": true
+            },
+            {
+              "gate_id": "G4_BETA_300K",
+              "category": "transport",
+              "metric_key": "diffusive_beta_300k",
+              "observed": 0.777,
+              "passed": true,
+              "detail": "PASS: diffusive_beta_300k=0.777 (target >= 0.75; 300 K diffusive exponent beta >= 0.75)",
+              "required": true
+            },
+            {
+              "gate_id": "G5_RETENTION_R",
+              "category": "retention",
+              "metric_key": "speedup_retention_r",
+              "observed": 0.9963,
+              "passed": true,
+              "detail": "PASS: speedup_retention_r=0.9963 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+              "required": true
+            }
+          ],
+          "calibration_action": null,
+          "experiment_action": null,
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "metrics_sha256": "8a790da101b0e092",
+          "summary": "ALL 9/9 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+          "checked_at_utc": "2026-12-25T17:17:54Z",
+          "metrics_path": "<HOST_HOME>\\Desktop\\neXus-2027\\evomatter\\.runs\\local_hmz_l4_battery_9gate\\round_02\\metrics.json"
+        }
+      ]
+    }
+  }
+}

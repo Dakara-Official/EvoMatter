@@ -350,6 +350,14 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         if conv_water:
             cw = summary["act0_protagonist_iterative_ft_md_convergence"]["water_h2o_pbe0ts_loop"]
             print(f"  Scenario #2 Water   : H2O-PBE0TS (Elem #22 H, 0 recompile): Iter 0 ({cw['iter0_gates_passed']}/4, F={cw['iter0_f_rmse_mev_a']}, {cw['iter0_intact_h2o_pct']}% intact) -> Iter {cw['converged_iter']} ALL 4/4 GREEN Early-Stop! (F={cw['final_f_rmse_mev_a']}, E(sh)={cw['final_e_rmse_sh_mev_atom']}, {cw['final_intact_h2o_pct']}% intact, g_OO r1={cw['final_goo_r1_a']}A g1={cw['final_goo_g1']}, sigma_F={cw['final_sigma_f_md_mev_a']}, R={cw['retention_r']})")
+    loc_hmz = (manifest or {}).get("swarm_b_local_hmz_cross_chip") or {}
+    if loc_hmz.get("campaigns"):
+        print(f"\n[ACT 0B · LOCAL HUMANIZE (hmz 0.4.5) CONTROL PLANE -> CROSS-CHIP SILICON (ASCEND 910B4 <-> NVIDIA L4)]")
+        print(f"  Cross-Chip Domains  : {loc_hmz.get('cross_chip_domains_verified', 0)} verified (0 recompiles, zero hmz on compute nodes)")
+        print(f"  Outer Self-Correct  : {loc_hmz.get('outer_self_corrections_verified', 0)} zero-retraining protocol revisions (REDUCE_TIMESTEP / LOWER_TEMPERATURE / EXTEND_MD_HORIZON)")
+        for cname, crow in loc_hmz["campaigns"].items():
+            st_lbl = "PASS" if crow.get("passed") else "FAIL"
+            print(f"  - {cname:32s}: {st_lbl} | rounds={crow.get('outer_rounds_executed')} cals={crow.get('calibration_runs_triggered')} wall={crow.get('elapsed_s')}s ({crow.get('triage_decision')})")
     print(f"\n[ACT 1 · UNIVERSAL FOUNDATION ZERO-SHOT GENERALIZATION ATLAS]")
     print(f"  Verified Real MD : {summary['act1_swarm_b_protagonist']['cumulative_verified_real_md_ns']:.3f} ns across {summary['act1_swarm_b_protagonist']['material_classes_verified']} Material Classes ({summary['act1_swarm_b_protagonist']['chemical_elements_zero_recompile']} elements, 0 recompiles)")
     print(f"  AutoSkills       : {', '.join(skills)}")
@@ -552,28 +560,29 @@ def _cmd_sb(args: argparse.Namespace) -> int:
     if action == "run-hmz":
         import asyncio
         from evomatter.swarm_b.policy_driver import AutonomousCampaignConfig, run_autonomous_hmz_campaign
-        from evomatter.swarm_b.remote_dispatch import ComputeNodeConfig, RemoteSiliconDispatcher
+        from evomatter.swarm_b.remote_dispatch import RemoteNodeConfig, RemoteSiliconDispatcher
 
         repo = Path(args.repo).resolve()
-        nodes: Dict[str, ComputeNodeConfig] = {}
+        nodes: Dict[str, RemoteNodeConfig] = {}
         if args.ascend_ssh_host:
-            nodes["ascend_910b4"] = ComputeNodeConfig(
+            nodes["ascend_910b4"] = RemoteNodeConfig(
                 chip="ascend_910b4",
                 transport="ssh",
                 ssh_host=args.ascend_ssh_host,
-                remote_repo=args.ascend_remote_repo,
+                remote_repo_dir=args.ascend_remote_repo,
                 remote_python=args.ascend_remote_python,
-                remote_so_dir=args.ascend_so_dir,
+                so_dir=args.ascend_so_dir,
                 remote_work_dir="/root/evomatter_dispatch",
+                env_setup_cmd="source /usr/local/Ascend/ascend-toolkit/set_env.sh >/dev/null 2>&1 || true",
             )
         if args.colab_cfg:
-            nodes["nvidia_cuda"] = ComputeNodeConfig(
+            nodes["nvidia_cuda"] = RemoteNodeConfig(
                 chip="nvidia_cuda",
                 transport="colab",
                 colab_config=str(args.colab_cfg),
                 colab_session=args.colab_session,
                 colab_adopt_script=str(args.adopt_script) if args.adopt_script else "",
-                remote_repo=args.cuda_remote_repo,
+                remote_repo_dir=args.cuda_remote_repo,
                 remote_python="python3",
                 remote_work_dir="/content/evomatter_dispatch",
             )

@@ -11,14 +11,15 @@ role: planner
 
 Your job is to convert an open-ended scientific question into a **falsifiable, physically valid, SHA-256-frozen** `campaign_spec.json` before running any simulation or fine-tuning.
 
-## 2. Control-Plane / Compute-Plane Separation & Accelerator Inspection
+## 1. Control-Plane / Compute-Plane Separation & Accelerator Inspection
 
 - Humanize (`hmz`) runs strictly on the **local host control plane** — compute GPUs/NPUs NEVER need `hmz` installed.
-- Before dispatching any MD run, call `sb_inspect_accelerator` (`nvidia-smi` on CUDA nodes, `npu-smi` on Ascend nodes) to verify live VRAM/HBM availability and hardware readiness.
+- Before dispatching any MD run, call `sb_inspect_accelerator` (`nvidia-smi` on CUDA nodes, `npu-smi` on Ascend nodes) to verify live VRAM/HBM availability and hardware readiness (or `sb_remote_exec` for custom environment checks).
 - For parallel hypothesis exploration (`hypothesis_branches > 1`), pass a unique `branch_tag` (`branch_01`, `branch_02`, ...) to `sb_run_silicon_md` so concurrent forks never collide on `metrics.json`, then rank branches deterministically with `sb_compare_branches`.
-- For cross-chip campaigns (e.g. `target_chip=ascend_910b4` with `calibration_chip=nvidia_cuda`), pass portable `.npz` weights (`~220 KB`) back onto the inference NPU with **0 kernel recompilations**.
+- For cross-chip campaigns (e.g. `target_chip=ascend_910b4` with `calibration_chip=nvidia_cuda`), pass dual-member portable `.npz` weights (`~130 KB` per member: `*.portable.npz` + `*.memberB.portable.npz`) back onto the inference NPU with **0 kernel recompilations** and live on-NPU `sigma_F(MD)`.
+- Launch fault-tolerant local-HMZ campaigns via `evomatter sb run-hmz --journal <path> --resume` so workstation crashes replay completed rounds from the `hmz` journal without re-running silicon MD.
 
-## 3. Required Workflow (Run in Order)
+## 2. Required Workflow (Run in Order)
 
 1. **Formulate Falsifiable Hypotheses**:
    - State what physical trend or threshold would *confirm* or *falsify* each hypothesis (e.g. dopant conductivity ordering, covalent bond stability, melting boundary, or diffusive onset).
@@ -41,7 +42,7 @@ Your job is to convert an open-ended scientific question into a **falsifiable, p
      - **Covalent molecular liquids**: `intact_h2o_pct >= 99.9` (Voronoi nearest-neighbor O–H check), `goo_r1_a` & `goo_g1` structural window.
      - **Liquid alloys**: `min_liquid_msd_a2 >= 10.0` (true melt after quench), partial RDF verification.
      - **Solid-solid interfaces**: per-slab framework MSD + interfacial ion crossing fraction.
-4. **Freeze the Contract via Atomic Tool**:
+4. **Freeze the Contract via Atomic Tool (`sb_init_campaign`)**:
    ```bash
    python -m evomatter sb init-campaign --preset battery_electrolyte --run-dir .runs/sb_campaign
    # Or pass a custom JSON spec:

@@ -318,12 +318,18 @@ def triage_round(
     # then cooling further is physically nonsensical -> classify as POTENTIAL/WEIGHTS UNCALIBRATED!
     cur_temp = float(metrics.get("temperature_k", 600.0) or 600.0)
     untrained_weights = bool(metrics.get("synthetic_or_untrained_weights", False))
-    prev_fw_melted = bool(
+    cur_fw_msd = float(metrics.get("max_framework_msd_a2", 0.0) or 0.0)
+    prev_fw_msd = float(prev_metrics.get("max_framework_msd_a2", 0.0) or 0.0) if prev_metrics is not None else 0.0
+    prev_temp = float(prev_metrics.get("temperature_k", 9999.0) or 9999.0) if prev_metrics is not None else 9999.0
+    # Only blame the potential for persistent melting after cooling if T is already moderate (<= 600 K)
+    # OR if cooling failed to reduce FW_MSD at all (unphysical non-monotonic instability).
+    prev_fw_melted_unphysical = bool(
         prev_metrics is not None
-        and float(prev_metrics.get("max_framework_msd_a2", 0.0) or 0.0) >= 0.8
-        and float(prev_metrics.get("temperature_k", 9999.0) or 9999.0) > cur_temp
+        and prev_fw_msd >= 0.8
+        and prev_temp > cur_temp
+        and (cur_temp <= 600.0 or cur_fw_msd >= prev_fw_msd)
     )
-    fw_requires_calibration = fw_melted and (untrained_weights or cur_temp <= 350.0 or prev_fw_melted)
+    fw_requires_calibration = fw_melted and (untrained_weights or cur_temp <= 350.0 or prev_fw_melted_unphysical)
 
     # Priority 1: Potential reliability is broken -> MUST calibrate MLIP in Inner Sub-Loop!
     if acc_failed or unc_failed or bond_or_rdf_failed or fw_requires_calibration:

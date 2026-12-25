@@ -1,0 +1,892 @@
+{
+  "schema_version": "evomatter.hmz_autonomous_campaign.v1",
+  "timestamp_utc": "2026-12-25T17:26:19Z",
+  "control_plane": "local_hmz_0.4.5_autonomous_policy_driver",
+  "campaign_id": "agpd_melt_quench_2000k",
+  "domain": "liquid_alloy",
+  "target_chip": "ascend_910b4",
+  "calibration_chip": "nvidia_cuda",
+  "resumed": false,
+  "elapsed_s": 217.71,
+  "skills_attached_by_hmz": [
+    "swarm-b-scientific-planning",
+    "swarm-b-md-execution",
+    "swarm-b-active-calibration"
+  ],
+  "tools_offered_scientist": [
+    "sb_inspect_accelerator",
+    "sb_remote_exec",
+    "sb_init_campaign",
+    "sb_resolve_engines",
+    "sb_run_silicon_md",
+    "sb_check_physics",
+    "sb_compare_branches",
+    "sb_apply_protocol_revision",
+    "sb_verify_artifacts",
+    "sb_export_report",
+    "sb_plan_qbc",
+    "sb_run_silicon_calibrate"
+  ],
+  "accelerator_telemetry": {
+    "ascend_910b4": {
+      "ok": true,
+      "chip": "ascend_910b4",
+      "transport": "ssh",
+      "host": "ascend-910b4-ssh-node",
+      "elapsed_s": 2.92,
+      "telemetry": "aa5ec15239a8\n+------------------------------------------------------------------------------------------------------------------+\n| npu-smi 26.0.rc1                            Version: 26.0.rc1                                                    |\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)   |\n| Chip                      | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)           |\n+===========================+===============+======================================================================+\n| 0     910B4               | Alarm         | 85.4                 30                      0    / 0                |\n| 0                         | 0000:C1:00.0  | 0                    0    / 0                2913 / 32768            |\n+===========================+===============+======================================================================+\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU     Chip              | Process id    | Process name       | Process memory(MB)    | Process id in container |\n+===========================+===============+======================================================================+\n| No running processes found in NPU 0                                                                              |\n+===========================+===============+======================================================================+",
+      "stderr": ""
+    },
+    "nvidia_cuda": {
+      "ok": true,
+      "chip": "nvidia_cuda",
+      "transport": "colab",
+      "session": "evomatter-gpu",
+      "elapsed_s": 19.0,
+      "telemetry": {
+        "gpu_name": "NVIDIA L4",
+        "capability": [
+          8,
+          9
+        ],
+        "smi": "name, memory.total [MiB], memory.free [MiB], utilization.gpu [%], temperature.gpu\nNVIDIA L4, 23034 MiB, 22561 MiB, 0 %, 59"
+      }
+    }
+  },
+  "dispatch_log": [
+    {
+      "action": "inspect_accelerator",
+      "chip": "ascend_910b4",
+      "ok": true,
+      "elapsed_s": 2.92
+    },
+    {
+      "action": "inspect_accelerator",
+      "chip": "nvidia_cuda",
+      "ok": true,
+      "elapsed_s": 19.0
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_001",
+      "chip": "ascend_910b4",
+      "system": "Ag50Pd50_256",
+      "wall_s": 35.59
+    },
+    {
+      "action": "run_calibration_step",
+      "job_id": "cal_nvidia_cuda_iter01_002",
+      "chip": "nvidia_cuda",
+      "cal_iter": 1,
+      "wall_s": 23.64
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_003",
+      "chip": "ascend_910b4",
+      "system": "Ag50Pd50_256",
+      "wall_s": 51.75
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_004",
+      "chip": "ascend_910b4",
+      "system": "Ag50Pd50_256",
+      "wall_s": 77.91
+    }
+  ],
+  "hmz_flow_result": {
+    "flow": "swarm_b_science_discovery",
+    "target_chip": "ascend_910b4",
+    "material_class": "liquid_alloy",
+    "resolved_engine": "ascend_910b4_v8_pure_acl_cann9",
+    "resolved_train_engine": "UNCOVERED_TRAIN(ascend_910b4/T=2)",
+    "skills_loaded": [
+      "swarm-b-scientific-planning",
+      "swarm-b-md-execution",
+      "swarm-b-physics-triage"
+    ],
+    "outer_rounds_executed": 3,
+    "calibration_runs_triggered": 1,
+    "final_checkpoint": ".runs\\local_hmz_cross_chip_alloy\\portable_ckpts\\cal_iter_01.portable.npz",
+    "branches_evaluated": 3,
+    "pool_used": false,
+    "physics_grade": {
+      "passed": true,
+      "triage_decision": "CONVERGED_VERIFIED",
+      "failed_criteria": [],
+      "revision_action": "",
+      "needs_faster_engine": false,
+      "requested_speedup_factor": 1.0,
+      "summary": "ALL 5/5 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+    },
+    "rounds_trace": [
+      {
+        "round": 1,
+        "round_tag": "round_01",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\pretrained-dev.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": false,
+          "triage_decision": "CALIBRATE_POTENTIAL",
+          "failed_criteria": [
+            "M2_SIGMA_F_MD",
+            "M4_LIQUID_MSD"
+          ],
+          "revision_action": "",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "Dispatch Inner Potential Calibration: failed ['M2_SIGMA_F_MD', 'M4_LIQUID_MSD']; run unsupervised QBC (+28 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x1.0)."
+        },
+        "triggered_calibration": true,
+        "calibration_chip": "nvidia_cuda",
+        "calibration_summary": {
+          "calibration_chip": "nvidia_cuda",
+          "converged": false,
+          "iters_executed": 1,
+          "calibrated_checkpoint_id": ".runs\\local_hmz_cross_chip_alloy\\portable_ckpts\\cal_iter_01.portable.npz",
+          "final_decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS"
+        }
+      },
+      {
+        "round": 2,
+        "round_tag": "round_02",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\local_hmz_cross_chip_alloy\\portable_ckpts\\cal_iter_01.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": false,
+          "triage_decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+          "failed_criteria": [
+            "M4_LIQUID_MSD"
+          ],
+          "revision_action": "EXTEND_MD_HORIZON",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "System is already melted (min_liquid_msd_a2=8.84 A^2) but below target threshold. Double production MD window in Outer Loop without retraining."
+        },
+        "triggered_calibration": false
+      },
+      {
+        "round": 3,
+        "round_tag": "round_03",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\local_hmz_cross_chip_alloy\\portable_ckpts\\cal_iter_01.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": true,
+          "triage_decision": "CONVERGED_VERIFIED",
+          "failed_criteria": [],
+          "revision_action": "",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "ALL 5/5 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+        },
+        "triggered_calibration": false
+      }
+    ],
+    "emitted_demand_signals": [],
+    "usage": {
+      "cost_usd": 0.0,
+      "output_tokens": 11
+    }
+  },
+  "trace": [
+    {
+      "phase": "plan_r1",
+      "init": {
+        "ok": true,
+        "campaign_id": "agpd_melt_quench_2000k",
+        "frozen_sha256": "056b118c70aad79dd5710b68197f834471f8167eeb7d8f5241a773c0b8c83aae",
+        "setup_check": {
+          "ok": true,
+          "violations": [],
+          "warnings": []
+        },
+        "spec_path": ".runs\\local_hmz_cross_chip_alloy\\campaign_spec.json"
+      },
+      "engines": {
+        "target_chip": "ascend_910b4",
+        "envelope": {
+          "natoms": 256,
+          "t_act": 2,
+          "n_replicas": 4
+        },
+        "md_engine": {
+          "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+          "chip": "ascend_910b4",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 3328,
+          "max_active_species": 8,
+          "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+          "verified_speedup": 22.64,
+          "verified_sol_score": 0.958,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "single_replica_engine": {
+          "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+          "chip": "ascend_910b4",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 3328,
+          "max_active_species": 8,
+          "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+          "verified_speedup": 22.64,
+          "verified_sol_score": 0.958,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "train_engine": {
+          "engine_id": "UNCOVERED_TRAIN(ascend_910b4/T=2)",
+          "verified_sol_score": 0.0,
+          "weight_agnostic": true
+        },
+        "both_resolved": false,
+        "zero_recompile_ready": true
+      },
+      "protocol": {
+        "system_name": "Ag50Pd50_256",
+        "candidate_systems": [
+          "Ag25Pd75",
+          "Ag50Pd50",
+          "Ag75Pd25"
+        ],
+        "temperature_k": 2000.0,
+        "temperatures_k": [
+          2000.0
+        ],
+        "md_duration_ps": 12.0,
+        "dt_fs": 2.0,
+        "n_seeds": 3,
+        "revision_count": 0,
+        "history": []
+      }
+    },
+    {
+      "phase": "outer_round_01",
+      "chip": "ascend_910b4",
+      "protocol": {
+        "system": "Ag50Pd50_256",
+        "temperature_k": 2000.0,
+        "dt_fs": 2.0,
+        "duration_ps": 12.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "Ag50Pd50_256",
+        "species_order": [
+          "Ag",
+          "Pd"
+        ],
+        "natoms": 256,
+        "t_act": 2,
+        "temperature_k": 2000.0,
+        "dt_fs": 2.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "pretrained-dev.portable.npz",
+        "committee_b_loaded": false,
+        "weight_meta": {
+          "source": "pretrained-dev.pt",
+          "kind": "pretrained_universal_118elem",
+          "species_order": [
+            "Ag",
+            "Pd"
+          ],
+          "t_act": 2,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 999.0,
+        "f_rmse_mev_a": 26.37,
+        "e_rmse_shifted_mev_atom": 14.419,
+        "test_frames_eval": 93,
+        "nve_drift_ev_per_atom_per_ps": 6.751331333953202e-07,
+        "max_framework_msd_a2": 7.1026,
+        "rebuilds": 1096,
+        "md_aborted_instability": false,
+        "ms_per_step_e2e": 2.637,
+        "md_wall_seconds": 23.472,
+        "min_liquid_msd_a2": 6.904,
+        "mean_liquid_msd_a2": 7.103,
+        "total_worker_wall_s": 24.34,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 35.59
+      },
+      "verdict": {
+        "campaign_id": "agpd_melt_quench_2000k",
+        "decision": "CALIBRATE_POTENTIAL",
+        "all_passed": false,
+        "gates_passed": 3,
+        "gates_total": 5,
+        "failed_gates": [
+          "M2_SIGMA_F_MD",
+          "M4_LIQUID_MSD"
+        ],
+        "root_causes": [
+          "ON_TRAJECTORY_UNCERTAINTY_HIGH"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "M1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 26.37,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=26.37 (target < 80.0; Held-out F-RMSE < 80 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "M2_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 999.0,
+            "passed": false,
+            "detail": "FAIL: sigma_f_md_mev_a=999 (target < 25.0; On-trajectory sigma_F < 25 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "M3_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 6.751331333953202e-07,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=6.75133e-07 (target < 0.001; NVE drift < 1e-3 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "M4_LIQUID_MSD",
+            "category": "transport",
+            "metric_key": "min_liquid_msd_a2",
+            "observed": 6.904,
+            "passed": false,
+            "detail": "FAIL: min_liquid_msd_a2=6.904 (target >= 10.0; True liquid MSD >= 10 A^2)",
+            "required": true
+          },
+          {
+            "gate_id": "M5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": {
+          "qbc_frames_to_add": 28,
+          "train_steps": 4000,
+          "pref_f_scale": 1.0,
+          "pref_e_scale": 1.0,
+          "lr_scale": 1.0,
+          "bootstrap_bag_fraction": 0.75,
+          "head_prior_std": 0.04,
+          "calibrate_out_bias": true,
+          "focus_systems": [],
+          "reason": "Dispatch Inner Potential Calibration: failed ['M2_SIGMA_F_MD', 'M4_LIQUID_MSD']; run unsupervised QBC (+28 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x1.0)."
+        },
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "bf68900ec7bdc02e",
+        "summary": "Dispatch Inner Potential Calibration: failed ['M2_SIGMA_F_MD', 'M4_LIQUID_MSD']; run unsupervised QBC (+28 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x1.0).",
+        "checked_at_utc": "2026-12-25T17:23:39Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_alloy\\round_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "cal_iter_1",
+      "chip": "nvidia_cuda",
+      "qbc_plan": {
+        "iter": 1,
+        "selection_method": "unsupervised_bootstrap_committee_qbc",
+        "zero_test_leakage": true,
+        "frames_to_add": 28,
+        "new_total_frames": 28,
+        "pool_coverage_pct": 11.67,
+        "committee_members": 2,
+        "bootstrap_bag_fraction": 0.75,
+        "head_prior_std": 0.04,
+        "calibrate_out_bias": true,
+        "allow_tf32": false,
+        "train_steps": 4000,
+        "lr_scale": 1.0,
+        "pref_f_scale": 1.0,
+        "pref_e_scale": 1.0,
+        "focus_systems": []
+      },
+      "portable_npz": ".runs\\local_hmz_cross_chip_alloy\\portable_ckpts\\cal_iter_01.portable.npz",
+      "metrics": {
+        "hardware": "nvidia_NVIDIA L4",
+        "engine_md": "nvidia_v14_batch_md",
+        "engine_train": "nvidia_v22_train",
+        "system": "Ag50Pd50_256",
+        "temperature_k": 2000.0,
+        "dt_fs": 1.0,
+        "zero_recompiles": true,
+        "f_rmse_mev_a": 17.61,
+        "e_rmse_shifted_mev_atom": 19.114,
+        "sigma_f_md_mev_a": 13.95,
+        "nve_drift_ev_per_atom_per_ps": 1.181e-05,
+        "min_liquid_msd_a2": 4.653,
+        "mean_liquid_msd_a2": 5.457,
+        "speedup_retention_r": 1.0,
+        "md_wall_seconds": 2.87,
+        "calibration_iter": 1,
+        "total_training_frames": 33,
+        "ft_committee_wall_s": 0.454,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 23.64,
+        "local_portable_npz": ".runs\\local_hmz_cross_chip_alloy\\portable_ckpts\\cal_iter_01.portable.npz"
+      },
+      "verdict": {
+        "campaign_id": "agpd_melt_quench_2000k",
+        "decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+        "all_passed": false,
+        "gates_passed": 4,
+        "gates_total": 5,
+        "failed_gates": [
+          "M4_LIQUID_MSD"
+        ],
+        "root_causes": [
+          "LIQUID_DIFFUSION_WINDOW_TOO_SHORT"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "M1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 17.61,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=17.61 (target < 80.0; Held-out F-RMSE < 80 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "M2_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 13.95,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=13.95 (target < 25.0; On-trajectory sigma_F < 25 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "M3_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.181e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.181e-05 (target < 0.001; NVE drift < 1e-3 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "M4_LIQUID_MSD",
+            "category": "transport",
+            "metric_key": "min_liquid_msd_a2",
+            "observed": 4.653,
+            "passed": false,
+            "detail": "FAIL: min_liquid_msd_a2=4.653 (target >= 10.0; True liquid MSD >= 10 A^2)",
+            "required": true
+          },
+          {
+            "gate_id": "M5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": {
+          "action_type": "EXTEND_MD_HORIZON",
+          "md_duration_multiplier": 2.0,
+          "dt_multiplier": 1.0,
+          "temperature_delta_k": 0.0,
+          "min_seeds": 3,
+          "reason": "System is already melted (min_liquid_msd_a2=4.65 A^2) but below target threshold. Double production MD window in Outer Loop without retraining."
+        },
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "183871826cd4d3ed",
+        "summary": "System is already melted (min_liquid_msd_a2=4.65 A^2) but below target threshold. Double production MD window in Outer Loop without retraining.",
+        "checked_at_utc": "2026-12-25T17:24:09Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_alloy\\round_01\\cal_iter_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "plan_r2",
+      "protocol_revision": {
+        "ok": true,
+        "protocol_state_path": ".runs\\local_hmz_cross_chip_alloy\\protocol_state.json",
+        "protocol_state": {
+          "system_name": "Ag50Pd50_256",
+          "candidate_systems": [
+            "Ag25Pd75",
+            "Ag50Pd50",
+            "Ag75Pd25"
+          ],
+          "temperature_k": 2000.0,
+          "temperatures_k": [
+            2000.0
+          ],
+          "md_duration_ps": 24.0,
+          "dt_fs": 2.0,
+          "n_seeds": 3,
+          "revision_count": 1,
+          "history": [
+            {
+              "applied_at_utc": "2026-12-25T17:24:09Z",
+              "verdict_key": "verdict.json:183871826cd4d3ed:EXTEND_MD_HORIZON",
+              "action_type": "EXTEND_MD_HORIZON",
+              "reason": "System is already melted (min_liquid_msd_a2=4.65 A^2) but below target threshold. Double production MD window in Outer Loop without retraining.",
+              "before": {
+                "temperature_k": 2000.0,
+                "md_duration_ps": 12.0,
+                "dt_fs": 2.0,
+                "n_seeds": 3
+              },
+              "after": {
+                "temperature_k": 2000.0,
+                "md_duration_ps": 24.0,
+                "dt_fs": 2.0,
+                "n_seeds": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "outer_round_02",
+      "chip": "ascend_910b4",
+      "protocol": {
+        "system": "Ag50Pd50_256",
+        "temperature_k": 2000.0,
+        "dt_fs": 2.0,
+        "duration_ps": 24.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "Ag50Pd50_256",
+        "species_order": [
+          "Ag",
+          "Pd"
+        ],
+        "natoms": 256,
+        "t_act": 2,
+        "temperature_k": 2000.0,
+        "dt_fs": 2.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "cal_iter_01.portable.npz",
+        "committee_b_loaded": true,
+        "weight_meta": {
+          "domain": "liquid_alloy",
+          "cal_iter": 1,
+          "checkpoint_id": "alloy_cuda_v22_iter1.pt",
+          "member": "A",
+          "trained_on_gpu": "NVIDIA L4",
+          "total_training_frames": 33,
+          "f_rmse_mev_a": 17.61,
+          "species_order": [
+            "Ag",
+            "Pd"
+          ],
+          "t_act": 2,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 13.377,
+        "f_rmse_mev_a": 18.846,
+        "e_rmse_shifted_mev_atom": 18.687,
+        "test_frames_eval": 93,
+        "sigma_f_test_mev_a": 1.387,
+        "nve_drift_ev_per_atom_per_ps": 1.044255279435384e-05,
+        "max_framework_msd_a2": 9.0119,
+        "rebuilds": 1749,
+        "md_aborted_instability": false,
+        "ms_per_step_e2e": 2.591,
+        "md_wall_seconds": 38.6,
+        "min_liquid_msd_a2": 8.841,
+        "mean_liquid_msd_a2": 9.012,
+        "total_worker_wall_s": 39.59,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 51.75
+      },
+      "verdict": {
+        "campaign_id": "agpd_melt_quench_2000k",
+        "decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+        "all_passed": false,
+        "gates_passed": 4,
+        "gates_total": 5,
+        "failed_gates": [
+          "M4_LIQUID_MSD"
+        ],
+        "root_causes": [
+          "LIQUID_DIFFUSION_WINDOW_TOO_SHORT"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "M1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 18.846,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=18.846 (target < 80.0; Held-out F-RMSE < 80 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "M2_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 13.377,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=13.377 (target < 25.0; On-trajectory sigma_F < 25 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "M3_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.044255279435384e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.04426e-05 (target < 0.001; NVE drift < 1e-3 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "M4_LIQUID_MSD",
+            "category": "transport",
+            "metric_key": "min_liquid_msd_a2",
+            "observed": 8.841,
+            "passed": false,
+            "detail": "FAIL: min_liquid_msd_a2=8.841 (target >= 10.0; True liquid MSD >= 10 A^2)",
+            "required": true
+          },
+          {
+            "gate_id": "M5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": {
+          "action_type": "EXTEND_MD_HORIZON",
+          "md_duration_multiplier": 2.0,
+          "dt_multiplier": 1.0,
+          "temperature_delta_k": 0.0,
+          "min_seeds": 3,
+          "reason": "System is already melted (min_liquid_msd_a2=8.84 A^2) but below target threshold. Double production MD window in Outer Loop without retraining."
+        },
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "a864566b506b6db4",
+        "summary": "System is already melted (min_liquid_msd_a2=8.84 A^2) but below target threshold. Double production MD window in Outer Loop without retraining.",
+        "checked_at_utc": "2026-12-25T17:25:01Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_alloy\\round_02\\metrics.json"
+      }
+    },
+    {
+      "phase": "plan_r3",
+      "protocol_revision": {
+        "ok": true,
+        "protocol_state_path": ".runs\\local_hmz_cross_chip_alloy\\protocol_state.json",
+        "protocol_state": {
+          "system_name": "Ag50Pd50_256",
+          "candidate_systems": [
+            "Ag25Pd75",
+            "Ag50Pd50",
+            "Ag75Pd25"
+          ],
+          "temperature_k": 2000.0,
+          "temperatures_k": [
+            2000.0
+          ],
+          "md_duration_ps": 48.0,
+          "dt_fs": 2.0,
+          "n_seeds": 3,
+          "revision_count": 2,
+          "history": [
+            {
+              "applied_at_utc": "2026-12-25T17:24:09Z",
+              "verdict_key": "verdict.json:183871826cd4d3ed:EXTEND_MD_HORIZON",
+              "action_type": "EXTEND_MD_HORIZON",
+              "reason": "System is already melted (min_liquid_msd_a2=4.65 A^2) but below target threshold. Double production MD window in Outer Loop without retraining.",
+              "before": {
+                "temperature_k": 2000.0,
+                "md_duration_ps": 12.0,
+                "dt_fs": 2.0,
+                "n_seeds": 3
+              },
+              "after": {
+                "temperature_k": 2000.0,
+                "md_duration_ps": 24.0,
+                "dt_fs": 2.0,
+                "n_seeds": 3
+              }
+            },
+            {
+              "applied_at_utc": "2026-12-25T17:25:01Z",
+              "verdict_key": "verdict.json:a864566b506b6db4:EXTEND_MD_HORIZON",
+              "action_type": "EXTEND_MD_HORIZON",
+              "reason": "System is already melted (min_liquid_msd_a2=8.84 A^2) but below target threshold. Double production MD window in Outer Loop without retraining.",
+              "before": {
+                "temperature_k": 2000.0,
+                "md_duration_ps": 24.0,
+                "dt_fs": 2.0,
+                "n_seeds": 3
+              },
+              "after": {
+                "temperature_k": 2000.0,
+                "md_duration_ps": 48.0,
+                "dt_fs": 2.0,
+                "n_seeds": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "outer_round_03",
+      "chip": "ascend_910b4",
+      "protocol": {
+        "system": "Ag50Pd50_256",
+        "temperature_k": 2000.0,
+        "dt_fs": 2.0,
+        "duration_ps": 48.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "Ag50Pd50_256",
+        "species_order": [
+          "Ag",
+          "Pd"
+        ],
+        "natoms": 256,
+        "t_act": 2,
+        "temperature_k": 2000.0,
+        "dt_fs": 2.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "cal_iter_01.portable.npz",
+        "committee_b_loaded": true,
+        "weight_meta": {
+          "domain": "liquid_alloy",
+          "cal_iter": 1,
+          "checkpoint_id": "alloy_cuda_v22_iter1.pt",
+          "member": "A",
+          "trained_on_gpu": "NVIDIA L4",
+          "total_training_frames": 33,
+          "f_rmse_mev_a": 17.61,
+          "species_order": [
+            "Ag",
+            "Pd"
+          ],
+          "t_act": 2,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 12.745,
+        "f_rmse_mev_a": 18.846,
+        "e_rmse_shifted_mev_atom": 18.687,
+        "test_frames_eval": 93,
+        "sigma_f_test_mev_a": 1.387,
+        "nve_drift_ev_per_atom_per_ps": 1.2658020312298674e-05,
+        "max_framework_msd_a2": 17.1029,
+        "rebuilds": 3051,
+        "md_aborted_instability": false,
+        "ms_per_step_e2e": 2.537,
+        "md_wall_seconds": 68.245,
+        "min_liquid_msd_a2": 16.68,
+        "mean_liquid_msd_a2": 17.103,
+        "total_worker_wall_s": 69.21,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 77.91
+      },
+      "verdict": {
+        "campaign_id": "agpd_melt_quench_2000k",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 5,
+        "gates_total": 5,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "M1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 18.846,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=18.846 (target < 80.0; Held-out F-RMSE < 80 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "M2_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 12.745,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=12.745 (target < 25.0; On-trajectory sigma_F < 25 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "M3_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.2658020312298674e-05,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.2658e-05 (target < 0.001; NVE drift < 1e-3 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "M4_LIQUID_MSD",
+            "category": "transport",
+            "metric_key": "min_liquid_msd_a2",
+            "observed": 16.68,
+            "passed": true,
+            "detail": "PASS: min_liquid_msd_a2=16.68 (target >= 10.0; True liquid MSD >= 10 A^2)",
+            "required": true
+          },
+          {
+            "gate_id": "M5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "446906195bb5bdcc",
+        "summary": "ALL 5/5 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T17:26:19Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_alloy\\round_03\\metrics.json"
+      }
+    }
+  ]
+}

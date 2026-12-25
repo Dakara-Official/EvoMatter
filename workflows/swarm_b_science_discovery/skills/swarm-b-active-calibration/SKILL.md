@@ -13,6 +13,8 @@ Invoke this workflow ONLY when `swarm-b-physics-triage` returns `CALIBRATE_POTEN
 
 ## 1. Generate a Deterministic QBC Calibration Plan
 
+Call `sb_plan_qbc` (or CLI) and then execute native calibration via `sb_run_silicon_calibrate`:
+
 ```bash
 python -m evomatter sb plan-qbc \
   --verdict .runs/sb_campaign/round_01/verdict.json \
@@ -38,5 +40,5 @@ python -m evomatter sb plan-qbc \
    - Scale training steps smoothly with pool coverage (`<= 35 * n_frames` on tiny `< 200`-frame alloy pools with `lr0 <= 8e-4` to prevent overfitting/MD explosions; `5,000–12,000` on rich covalent/battery pools). Always honor `lr_scale` from `qbc_plan` when recovering from `MD_TRAJECTORY_EXPLOSION_OVERFIT`.
 4. **Zero-Recompile Hot-Swap, Cross-Chip Portable Export & Strict Early-Stop**:
    - Hot-swap updated weights into the resolved MD engine (`v14_batch_md` / `v13` / `Ascend v8`) with **0 recompilations**, verify `speedup_retention_r >= 0.85`, re-run MD + `sb_check_physics`.
-   - When calibrating for an inference-only target chip (`cross_chip_export=True`, e.g. training on NVIDIA L4 for Huawei Ascend 910B4), export the calibrated weights as a portable `.npz` (~220 KB) via `export_portable_npz` so the Outer Loop pushes and re-verifies them directly on the target NPU (`0` recompiles, `R ~ 1.00`).
+   - When calibrating for an inference-only target chip (`cross_chip_export=True`, e.g. training on NVIDIA L4 for Huawei Ascend 910B4), export BOTH Bootstrap committee members as portable `.npz` (~130 KB each: `*.portable.npz` + `*.memberB.portable.npz`) via `export_portable_npz` so the Outer Loop pushes and re-verifies full accuracy + live 2-member `sigma_F(MD)` directly on the target NPU (`0` recompiles, `R ~ 1.00`).
    - Exit the inner sub-loop as soon as `decision != "CALIBRATE_POTENTIAL"` (either `CONVERGED_VERIFIED` or handed back to the Outer Loop for experimental refinement / target-chip verification).
