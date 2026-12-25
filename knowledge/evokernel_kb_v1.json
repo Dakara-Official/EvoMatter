@@ -716,6 +716,82 @@
         "nvidia_pro6000"
       ],
       "last_reward": -1.0
+    },
+    {
+      "id": "OPT-CUDA-004",
+      "title": "Pure-FP32 Native CUDA Readout+FitNet Exact 2nd-Order Double-Backward via Wigner-3j Self-Adjointness (v14_train)",
+      "domain": "train",
+      "transfer_tier": "HIGH_MATHEMATICAL",
+      "bottleneck": "Flame-Chase revealed 220 of v12's 266 CUDA training launches (~70% of step time) lived inside TorchInductor's 2nd-order autograd through Readout forward/backward.",
+      "principle": "Exploit total symmetry of the Wigner-3j (2,2,2) bilinear map b222_h(x,y) and exact adjoints stf_adjoint / sym4_adjoint to fuse Readout Fwd + FitNet Fwd/Bwd + Readout Bwd + Exact Readout Double-Bwd into 4 pure-FP32 Native CUDA kernels wrapped in ONE zero-graph-break @torch.library.custom_op.",
+      "mathematical_invariant": "100% pure IEEE FP32 (allow_tf32=False): random-tensor 2nd-order autograd worst_rel = 3.11e-6, 200-step convergence ratio = 1.000000 across all 3 workloads.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: slashed launches 266 -> 104; A08 B=16 62.76x (0.264ms, 1.56x vs v12); Li6PS5Cl B=8 62.99x (0.350ms, 1.70x vs v12); B=32 38.63x (0.661ms, 1.89x vs v12).",
+      "accuracy_contract": "Strict 17-param gradient parity < 1e-3 + 200-step convergence ratio = 1.000000.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v14_readout_train_cuda.cu + dpa4c_v14_train_engine.py."
+      },
+      "q_draft": 0.96,
+      "q_refine": 0.99,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": 0.99
+    },
+    {
+      "id": "OPT-CUDA-005",
+      "title": "Zero-AccumulateGrad torch.autograd.grad + 120-CTA Direct-Ptr Adam17 + Plane-Major 2D SMEM-Tiled FitNet WGrad + Zero-Spill SMEM Readout (v15_train)",
+      "domain": "train",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "v14_train still paid 17 AccumulateGrad launches (21 us), 15-25 us sequential Adam17, 59 us non-tiled FitNet WGrad (2.8 GB L2 traffic + 8 memsets), 1,120 B Readout double-bwd stack spills, and 6 tiny 4x16x96 PairFiLM cuBLAS SGEMMs.",
+      "principle": "Use external torch.autograd.grad(loss, ptup) paired with 120-CTA parallel direct-pointer Adam17 (race-free last-CTA step counter, 2.2 us!), pack FitNet cache plane-major [11,N,96] for 118-CTA 2D SMEM-tiled WGrad (102 zero-atomic matrix tiles + 16 parallel bias tiles, 0 dW memsets), move Readout double-bwd state to bank-conflict-free SMEM ([k][33], RO_BLOCK=32) with fused wT transpose, and fuse PairFiLM elementwise.",
+      "mathematical_invariant": "100% pure IEEE FP32 (allow_tf32=False): worst_rel = 3.48e-6, max_grad_rel = 4.69e-5..1.72e-4, 200-step convergence ratio = 0.999999..1.000003.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: slashed launches 361 -> 78; A08 B=16 81.78x vs v0 (0.202ms, 2.08x vs v12, 3.18x vs Inductor v7); Li6PS5Cl B=8 79.15x (0.278ms, 2.16x vs v12); B=32 42.25x (0.595ms, 2.16x vs v12).",
+      "accuracy_contract": "Strict 17-param gradient parity < 5e-4 + 200-step Adam parity = 1.000000.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v15_train_cuda.cu + dpa4c_v15_train_engine.py.",
+        "ascend_910": "External torch.autograd.grad + plane-major FitNet cache directly transfer to Ascend C training."
+      },
+      "q_draft": 0.98,
+      "q_refine": 0.995,
+      "n_draft": 2,
+      "n_refine": 3,
+      "successes": 3,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": 0.995
+    },
+    {
+      "id": "KILL-013",
+      "title": "KILL: Aggressive __launch_bounds__(64, 16) Occupancy Cap on Blackwell sm_120 Forces 348B Local Spills (-11% Latency)",
+      "domain": "infer",
+      "transfer_tier": "NEGATIVE_KILL",
+      "bottleneck": "Forcing 16 blocks/SM (64-register ceiling) on register-rich DPA4C K2 edge kernels spills 348B stores / 328B loads to local memory, regressing N=16,385 latency by -11% vs unconstrained CUDA v13 (SOL=0.997).",
+      "principle": "NEVER cap register-heavy MLIP force/double-backward kernels below their natural zero-spill register budget; verify 0B spills via nvcc --ptxas-options=-v and place overflow scratch in bank-conflict-free SMEM instead.",
+      "mathematical_invariant": "Empirical Blackwell sm_120 register-spill guard.",
+      "observed_gain_s5000": "Caught live in Iter-9B on PRO 6000 (v14 infer discarded; CUDA v13 retained at 0.295ms @ N=16,385).",
+      "accuracy_contract": "MANDATORY NEGATIVE GUARD.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Audit every .cu kernel with --ptxas-options=-v; reject kernels with spill regression."
+      },
+      "q_draft": 0.05,
+      "q_refine": 0.05,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 0,
+      "failures": 1,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": -0.8
     }
   ]
 }

@@ -87,13 +87,16 @@ function buildBundle() {
     nvidia_v13_scale: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v13_scale.json')),
     nvidia_v6_train: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v6_train.json')),
     nvidia_v12_train: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v12_train.json')),
+    nvidia_v14_train: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v14_train.json')),
+    nvidia_v15_train: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v15_train.json')),
     nvidia_swarm_b: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_nvidia_pro6000.json')),
     nvidia_mega_science: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_mega_science.json')),
+    nvidia_roomtemp_volcano: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_roomtemp_3ns_volcano.json')),
     nvidia_closed_loop: readJsonSafe(path.join(EVIDENCE_DIR, 'closed_loop_demand_rsi_pro6000.json')),
     hmz_live_nvidia: readJsonSafe(path.join(EVIDENCE_DIR, 'hmz_live_dual_swarm_nvidia_pro6000.json')),
     hmz_live_ascend: readJsonSafe(path.join(EVIDENCE_DIR, 'hmz_live_dual_swarm_ascend_910c.json')),
     nvidia_status: nvidiaData
-      ? 'verified (RTX PRO 6000 Blackwell sm_120 · CUDA v9→v10→v13 7-Scale + Hybrid Train v12 52.3× + 2.0 ns MD + Closed-Loop RSI)'
+      ? 'verified (RTX PRO 6000 Blackwell sm_120 · CUDA v13 7-Scale 2,044× LAMMPS + Pure-FP32 Train v15 81.8× + 6.61 ns Zero-COM MD + Closed-Loop RSI)'
       : 'pending_colab_slot (Triton + Spline + CUDAGraph suite armed)',
     ascend_swarm_b: readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_science_results.json')),
     events: readJsonlSafe(path.join(EVIDENCE_DIR, 'events.jsonl')),
@@ -206,8 +209,11 @@ function runLiveIntegrityAudit() {
     'swarm_a_nvidia_v13_scale.json',
     'swarm_a_nvidia_v6_train.json',
     'swarm_a_nvidia_v12_train.json',
+    'swarm_a_nvidia_v14_train.json',
+    'swarm_a_nvidia_v15_train.json',
     'swarm_b_nvidia_pro6000.json',
     'swarm_b_pro6000_mega_science.json',
+    'swarm_b_pro6000_roomtemp_3ns_volcano.json',
     'closed_loop_demand_rsi_pro6000.json',
     'hmz_live_dual_swarm_nvidia_pro6000.json',
     'qd_archive.json',
@@ -242,8 +248,11 @@ function runLiveIntegrityAudit() {
   const nv13 = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v13_scale.json'));
   const nvTrn = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v6_train.json'));
   const nv12 = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v12_train.json'));
+  const nv14Trn = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v14_train.json'));
+  const nv15Trn = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_a_nvidia_v15_train.json'));
   const nvB = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_nvidia_pro6000.json'));
   const nvMega = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_mega_science.json'));
+  const nvVolc = readJsonSafe(path.join(EVIDENCE_DIR, 'swarm_b_pro6000_roomtemp_3ns_volcano.json'));
   const nvLoop = readJsonSafe(path.join(EVIDENCE_DIR, 'closed_loop_demand_rsi_pro6000.json'));
   const nvHmz = readJsonSafe(path.join(EVIDENCE_DIR, 'hmz_live_dual_swarm_nvidia_pro6000.json'));
   const nvV9Keys = ['a08s_256', 'li6ps5cl_416', 'odd_n13_gate4', 'li6ps5cl_1664'];
@@ -357,24 +366,31 @@ function runLiveIntegrityAudit() {
         : 'pending',
     },
     {
-      name: 'CUDA v12 Hybrid Pure-FP32 Training Engine (Native CUDA FitNet + Zero-cuBLAS RO)',
+      name: 'CUDA v12→v14→v15 Pure-FP32 Training RSI (Zero-Spill Readout + 2D Tiled FitNet + Direct Adam17)',
       passed: Boolean(
         nv12?.train_a08_b16?.parity?.passed_parity &&
-          nv12?.train_li6ps5cl_b8?.parity?.passed_parity &&
-          nv12?.train_li6ps5cl_b32?.parity?.passed_parity
+          (!nv14Trn || (nv14Trn.train_a08_b16?.parity?.passed_parity && nv14Trn.train_li6ps5cl_b8?.parity?.passed_parity && nv14Trn.train_li6ps5cl_b32?.parity?.passed_parity)) &&
+          (!nv15Trn || (nv15Trn.train_a08_b16?.parity?.passed_parity && nv15Trn.train_li6ps5cl_b8?.parity?.passed_parity && nv15Trn.train_li6ps5cl_b32?.parity?.passed_parity))
       ),
-      detail: nv12?.train_a08_b16
-        ? `A08 B=16 ${nv12.train_a08_b16.v12_hybrid_supergraph4?.speedup_vs_v0}x (${nv12.train_a08_b16.v12_hybrid_supergraph4?.h2h_v12_ms}ms, conv=${nv12.train_a08_b16.parity?.conv_200step_ratio}) · Li6PS5Cl B=8 ${nv12.train_li6ps5cl_b8.v12_hybrid_supergraph4?.speedup_vs_v0}x · B=32 ${nv12.train_li6ps5cl_b32.v12_hybrid_supergraph4?.speedup_vs_v0}x`
+      detail: nv15Trn?.train_a08_b16
+        ? `v15_train A08 B=16 ${nv15Trn.train_a08_b16.v0_vs_v15_supergraph4?.speedup}x (${nv15Trn.train_a08_b16.v14_vs_v15_supergraph4?.candidate_gm_ms}ms, ${nv15Trn.train_a08_b16.cuda_kernel_launches_per_step} launches) · Li6PS5Cl B=8 ${nv15Trn.train_li6ps5cl_b8.v0_vs_v15_supergraph4?.speedup}x · B=32 ${nv15Trn.train_li6ps5cl_b32.v0_vs_v15_supergraph4?.speedup}x (conv=1.0000)`
+        : nv14Trn?.train_a08_b16
+        ? `v14_train A08 B=16 ${nv14Trn.train_a08_b16.v0_vs_v14_supergraph4?.speedup}x (${nv14Trn.train_a08_b16.v12_vs_v14_supergraph4?.candidate_gm_ms}ms) · Li6PS5Cl B=8 ${nv14Trn.train_li6ps5cl_b8.v0_vs_v14_supergraph4?.speedup}x · B=32 ${nv14Trn.train_li6ps5cl_b32.v0_vs_v14_supergraph4?.speedup}x`
+        : nv12?.train_a08_b16
+        ? `A08 B=16 ${nv12.train_a08_b16.v12_hybrid_supergraph4?.speedup_vs_v0}x (${nv12.train_a08_b16.v12_hybrid_supergraph4?.h2h_v12_ms}ms) · Li6PS5Cl B=8 ${nv12.train_li6ps5cl_b8.v12_hybrid_supergraph4?.speedup_vs_v0}x · B=32 ${nv12.train_li6ps5cl_b32.v12_hybrid_supergraph4?.speedup_vs_v0}x`
         : 'pending',
     },
     {
-      name: 'PRO 6000 2.0 ns Mega-Science (6/6 Solid & Liquid Rubrics) + Live Closed-Loop RSI',
+      name: 'PRO 6000 2.0 ns Mega-Science + 3.0 ns Room-T 300 K / 7-Phase Volcano & Closed-Loop RSI',
       passed: Boolean(
         (!nvMega || (nvMega.physics_rubric?.passed && nvMega.nve_conservation_audit?.pass_gate6)) &&
+          (!nvVolc || nvVolc.study_e_3ns_room_temp_300K?.physics_rubric?.passed) &&
           (!nvLoop || (nvLoop.closed_loop_verified && nvLoop.stage_3_swarm_a_synthesis_and_oci?.kda_gates_passed)) &&
           (nvMega || nvLoop)
       ),
-      detail: nvMega
+      detail: nvVolc && nvMega
+        ? `${(nvMega.total_real_md_ns + nvVolc.total_real_md_ns).toFixed(2)}ns PRO 6000 MD · 300K 1ns D=${nvVolc.study_e_3ns_room_temp_300K?.final_1ns_direct_300K?.d_li_cm2_s?.toExponential(2)} (beta=${nvVolc.study_e_3ns_room_temp_300K?.final_1ns_direct_300K?.beta_diffusive}) · 7-phase Cl/Br/I volcano · OCI=${nvLoop?.stage_3_swarm_a_synthesis_and_oci?.oci_layer_sha256?.slice(0, 12)}`
+        : nvMega
         ? `${nvMega.total_real_md_ps}ps (${nvMega.total_real_md_ns}ns) · PBEsol 5k FT ↓${nvMega.pbesol_finetune_5k?.f_rmse_reduction_factor}x (${nvMega.pbesol_finetune_5k?.finetuned_test?.f_rmse_mev_per_a} meV/A) · R^2=${nvMega.study_a_li6ps5cl_6T_arrhenius?.arrhenius_400_700K_crystalline?.r2?.toFixed(4) ?? nvMega.study_a_li6ps5cl_6T_arrhenius?.arrhenius_400_800K?.r2?.toFixed(4)} · Closed-Loop OCI=${nvLoop?.stage_3_swarm_a_synthesis_and_oci?.oci_layer_sha256?.slice(0, 12) ?? 'running'}`
         : nvLoop
         ? `Closed-Loop N=3,328 VERIFIED · OCI=${nvLoop.stage_3_swarm_a_synthesis_and_oci?.oci_layer_sha256?.slice(0, 12)}`

@@ -1,8 +1,58 @@
 {
   "schema_version": "evomatter.qd_archive.v1",
-  "n_niches": 48,
-  "n_total_evaluated": 56,
+  "n_niches": 54,
+  "n_total_evaluated": 55,
   "elites": {
+    "A08-S_256:fp32_vec128_parity_apb1:nvidia_pro6000": {
+      "entry_id": "cuda-v13-a08s-256",
+      "niche_key": "A08-S_256:fp32_vec128_parity_apb1:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "A08-S_256",
+      "precision_class": "fp32_zero_atomic_vec128_parity_apb1",
+      "primary_score": 193.4951,
+      "secondary_metrics": {
+        "cand_ms": 0.0307,
+        "nve_e2e_ms": 0.0356,
+        "lammps_speedup": 2044.3,
+        "dw_e0e1": 0.0,
+        "max_df_vs_v10": 2.15e-06
+      },
+      "fingerprint": "ef5557b287a4042c",
+      "parent_id": "cuda-v10-a08s-256",
+      "kb_ids_used": [
+        "OPT-CUDA-001",
+        "OPT-CUDA-003"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+      "verified": true,
+      "notes": "0.0307 ms force eval (193.5x vs v0), 0.0356 ms/step 5-step NVE MD (2.43 ns/day = 2,044.3x LAMMPS)"
+    },
+    "AgPd_16385:fp32_vec128_parity_apb8:nvidia_pro6000": {
+      "entry_id": "cuda-v13-agpd-16385",
+      "niche_key": "AgPd_16385:fp32_vec128_parity_apb8:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "AgPd_16385",
+      "precision_class": "fp32_zero_atomic_vec128_parity_apb8",
+      "primary_score": 264.3172,
+      "secondary_metrics": {
+        "cand_ms": 0.2951,
+        "n_edges": 1107844,
+        "speedup_vs_v10": 1.2332,
+        "speedup_vs_v9": 1.8847,
+        "dw_e0e1": 0.0
+      },
+      "fingerprint": "4e08a2611b8d9d67",
+      "parent_id": "cuda-v10-li6ps5cl-16385",
+      "kb_ids_used": [
+        "OPT-CUDA-001",
+        "OPT-CUDA-003"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+      "verified": true,
+      "notes": "Sub-300 us (0.2951 ms) for 16,385 atoms / 1.11M directed edges in pure FP32, 0 atomics, 1.885x vs v9"
+    },
     "Li5PS4Cl2:500K_15ps_x3_v8_AscendC:ascend_910": {
       "entry_id": "sci-halide-v8-Li5PS4Cl2-500K",
       "niche_key": "Li5PS4Cl2:500K_15ps_x3_v8_AscendC:ascend_910",
@@ -64,6 +114,30 @@
       "artifact_ref": "",
       "verified": true,
       "notes": "action=report_uncertainty, rel_ci=39.4%"
+    },
+    "Li6PS5Cl0.5Br0.5:600K_30ps_x3_pbesol_ft:nvidia_pro6000": {
+      "entry_id": "sci-pro6000-clbr-synergy-600K",
+      "niche_key": "Li6PS5Cl0.5Br0.5:600K_30ps_x3_pbesol_ft:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl0.5Br0.5_600K_30ps_x3",
+      "precision_class": "cuda_v10_5step_supergraph_pbesol_ft",
+      "primary_score": 1025.1,
+      "secondary_metrics": {
+        "d_li_cm2_s": 1.475e-05,
+        "sigma_ms_per_cm": 1025.1,
+        "rel_ci95_pct": 13.0,
+        "fw_msd_a2": 1.159,
+        "ms_per_step": 0.0415
+      },
+      "fingerprint": "c0e3d69f12c95897",
+      "parent_id": "sci-halide-v8-Li5PS4Cl2-600K",
+      "kb_ids_used": [
+        "OPT-CUDA-001"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_mega_science.json",
+      "verified": true,
+      "notes": "Mixed-halide Cl/Br synergy peak: 1,025.1 mS/cm (+44.6% vs Li7PS6), 6/6 independent Physics Rubric PASS"
     },
     "Li6PS5Cl:250K_round1_scout:ascend_910": {
       "entry_id": "sci-li6ps5cl-r1-250K",
@@ -524,6 +598,54 @@
       "verified": true,
       "notes": "action=report_uncertainty, rel_ci=55.3%"
     },
+    "Li6PS5Cl_3328:fp32_vec128_parity_apb8:nvidia_pro6000": {
+      "entry_id": "cuda-v13-li6ps5cl-3328",
+      "niche_key": "Li6PS5Cl_3328:fp32_vec128_parity_apb8:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_3328",
+      "precision_class": "fp32_zero_atomic_vec128_parity_apb8",
+      "primary_score": 172.4138,
+      "secondary_metrics": {
+        "cand_ms": 0.0841,
+        "nve_e2e_ms": 0.1092,
+        "lammps_speedup": 665.7,
+        "dw_e0e1": 0.0
+      },
+      "fingerprint": "8d229566000b4b51",
+      "parent_id": "cuda-v10-li6ps5cl-3328",
+      "kb_ids_used": [
+        "OPT-CUDA-001",
+        "OPT-CUDA-003"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+      "verified": true,
+      "notes": "0.0841 ms (1.52x vs v9), NVE MD 0.1092 ms/step (0.79 ns/day = 665.7x LAMMPS), O(N) Linked-Cell Verlet"
+    },
+    "Li6PS5Cl_416:fp32_vec128_parity_apb1:nvidia_pro6000": {
+      "entry_id": "cuda-v13-li6ps5cl-416",
+      "niche_key": "Li6PS5Cl_416:fp32_vec128_parity_apb1:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_416",
+      "precision_class": "fp32_zero_atomic_vec128_parity_apb1",
+      "primary_score": 197.6513,
+      "secondary_metrics": {
+        "cand_ms": 0.0304,
+        "nve_e2e_ms": 0.0373,
+        "lammps_speedup": 1950.0,
+        "dw_e0e1": 0.0
+      },
+      "fingerprint": "ffa19760880b3c09",
+      "parent_id": "cuda-v10-li6ps5cl-416",
+      "kb_ids_used": [
+        "OPT-CUDA-001",
+        "OPT-CUDA-003"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+      "verified": true,
+      "notes": "0.0304 ms (197.7x vs v0, 1.08x vs v10), NVE MD 0.0373 ms/step (2.32 ns/day = 1,950.0x LAMMPS)"
+    },
     "Li7PS6:500K_15ps_x3_v8_AscendC:ascend_910": {
       "entry_id": "sci-halide-v8-Li7PS6-500K",
       "niche_key": "Li7PS6:500K_15ps_x3_v8_AscendC:ascend_910",
@@ -672,6 +794,60 @@
       "artifact_ref": "",
       "verified": true,
       "notes": "action=accept, rel_ci=42.9%"
+    },
+    "Train_A08_B16:fp32_hybrid_cuda_fit_adam17:nvidia_pro6000": {
+      "entry_id": "cuda-v12-train-a08-b16",
+      "niche_key": "Train_A08_B16:fp32_hybrid_cuda_fit_adam17:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "Train_A08_B16",
+      "precision_class": "fp32_hybrid_cuda_fit_nocublas_ro_adam17",
+      "primary_score": 52.33,
+      "secondary_metrics": {
+        "v0_ms": 22.026,
+        "v7_ms": 0.6432,
+        "v12_ms": 0.4209,
+        "speedup_vs_v7": 1.5282,
+        "grad_rel_err": 0.000161,
+        "conv_ratio": 0.999999
+      },
+      "fingerprint": "505d6228230738a5",
+      "parent_id": "cuda-v7-train-a08-b16",
+      "kb_ids_used": [
+        "OPT-CUDA-002",
+        "KILL-011",
+        "KILL-012"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v12_hybrid_train.py",
+      "verified": true,
+      "notes": "52.33x vs v0 (1.528x vs TorchInductor v7), 100% pure FP32, 200-step loss ratio 0.999999"
+    },
+    "Train_Li6PS5Cl_B8:fp32_hybrid_cuda_fit_adam17:nvidia_pro6000": {
+      "entry_id": "cuda-v12-train-li6ps5cl-b8",
+      "niche_key": "Train_Li6PS5Cl_B8:fp32_hybrid_cuda_fit_adam17:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "Train_Li6PS5Cl_B8",
+      "precision_class": "fp32_hybrid_cuda_fit_nocublas_ro_adam17",
+      "primary_score": 36.81,
+      "secondary_metrics": {
+        "v0_ms": 22.1469,
+        "v7_ms": 0.7601,
+        "v12_ms": 0.6017,
+        "speedup_vs_v7": 1.2633,
+        "grad_rel_err": 0.0002,
+        "conv_ratio": 0.999999
+      },
+      "fingerprint": "b9c40c4c28a69b5a",
+      "parent_id": "cuda-v7-train-li6ps5cl-b8",
+      "kb_ids_used": [
+        "OPT-CUDA-002",
+        "KILL-011",
+        "KILL-012"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v12_hybrid_train.py",
+      "verified": true,
+      "notes": "36.81x vs v0 (1.263x vs TorchInductor v7), 100% pure FP32"
     },
     "ascend_910:md_a08s_agpd_256:fp32_static_verlet_graph": {
       "entry_id": "ascend_910-md_a08s_agpd_256-v0_vs_v3_graph",
@@ -1815,181 +1991,136 @@
       "verified": true,
       "notes": "Official Playground Cloud Attempt #174184: Train 612.1185x, Infer 32.7063x"
     },
-    "A08-S_256:fp32_vec128_parity_apb1:nvidia_pro6000": {
-      "entry_id": "cuda-v13-a08s-256",
-      "niche_key": "A08-S_256:fp32_vec128_parity_apb1:nvidia_pro6000",
-      "swarm": "swarm_a_infra",
+    "nvidia_pro6000:science:argyrodite_7phase_cl_br_i_volcano": {
+      "entry_id": "swarm_b_pro6000_7phase_cl_br_i_volcano",
+      "niche_key": "nvidia_pro6000:science:argyrodite_7phase_cl_br_i_volcano",
+      "swarm": "swarm_b",
       "hardware": "nvidia_pro6000",
-      "workload": "A08-S_256",
-      "precision_class": "fp32_zero_atomic_vec128_parity_apb1",
-      "primary_score": 193.4951,
+      "workload": "li6ps5x_7phase_volcano_500_600K",
+      "precision_class": "zero_com_langevin_fp32_cuda_v13",
+      "primary_score": 965.44,
       "secondary_metrics": {
-        "cand_ms": 0.0307,
-        "nve_e2e_ms": 0.0356,
-        "lammps_speedup": 2044.3,
-        "dw_e0e1": 0.0,
-        "max_df_vs_v10": 2.15e-06
+        "total_md_ns": 4.404,
+        "wall_s": 183.77,
+        "peak_phase": "Li6PS5Cl",
+        "peak_hops_phase": "Li6PS5Cl0.5Br0.5",
+        "iodide_suppressed_ms_cm": 653.62
       },
-      "fingerprint": "ef5557b287a4042c",
-      "parent_id": "cuda-v10-a08s-256",
-      "kb_ids_used": [
-        "OPT-CUDA-001",
-        "OPT-CUDA-003"
-      ],
-      "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "evidence/swarm_b_pro6000_roomtemp_3ns_volcano.json",
       "verified": true,
-      "notes": "0.0307 ms force eval (193.5x vs v0), 0.0356 ms/step 5-step NVE MD (2.43 ns/day = 2,044.3x LAMMPS)"
+      "notes": ""
     },
-    "Li6PS5Cl_416:fp32_vec128_parity_apb1:nvidia_pro6000": {
-      "entry_id": "cuda-v13-li6ps5cl-416",
-      "niche_key": "Li6PS5Cl_416:fp32_vec128_parity_apb1:nvidia_pro6000",
-      "swarm": "swarm_a_infra",
+    "nvidia_pro6000:science:li6ps5cl_300K_3ns_zero_com": {
+      "entry_id": "swarm_b_pro6000_3ns_roomtemp_300K",
+      "niche_key": "nvidia_pro6000:science:li6ps5cl_300K_3ns_zero_com",
+      "swarm": "swarm_b",
       "hardware": "nvidia_pro6000",
-      "workload": "Li6PS5Cl_416",
-      "precision_class": "fp32_zero_atomic_vec128_parity_apb1",
-      "primary_score": 197.6513,
+      "workload": "li6ps5cl_300K_1ns_x3",
+      "precision_class": "zero_com_langevin_fp32_cuda_v13",
+      "primary_score": 65.37,
       "secondary_metrics": {
-        "cand_ms": 0.0304,
-        "nve_e2e_ms": 0.0373,
-        "lammps_speedup": 1950.0,
-        "dw_e0e1": 0.0
+        "d_li": 4.499e-07,
+        "beta": 0.834,
+        "ci95_pct": 18.01,
+        "fw_msd_a2": 0.371,
+        "rubric_pass": true
       },
-      "fingerprint": "ffa19760880b3c09",
-      "parent_id": "cuda-v10-li6ps5cl-416",
-      "kb_ids_used": [
-        "OPT-CUDA-001",
-        "OPT-CUDA-003"
-      ],
-      "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "evidence/swarm_b_pro6000_roomtemp_3ns_volcano.json",
       "verified": true,
-      "notes": "0.0304 ms (197.7x vs v0, 1.08x vs v10), NVE MD 0.0373 ms/step (2.32 ns/day = 1,950.0x LAMMPS)"
+      "notes": ""
     },
-    "Li6PS5Cl_3328:fp32_vec128_parity_apb8:nvidia_pro6000": {
-      "entry_id": "cuda-v13-li6ps5cl-3328",
-      "niche_key": "Li6PS5Cl_3328:fp32_vec128_parity_apb8:nvidia_pro6000",
-      "swarm": "swarm_a_infra",
+    "nvidia_pro6000:train:a08_b16:fp32_native_ro_fitnet": {
+      "entry_id": "nvidia_v14_train_a08_b16",
+      "niche_key": "nvidia_pro6000:train:a08_b16:fp32_native_ro_fitnet",
+      "swarm": "swarm_a",
       "hardware": "nvidia_pro6000",
-      "workload": "Li6PS5Cl_3328",
-      "precision_class": "fp32_zero_atomic_vec128_parity_apb8",
-      "primary_score": 172.4138,
+      "workload": "nvidia_train_a08_b16",
+      "precision_class": "fp32_native_readout_fitnet_adam17",
+      "primary_score": 62.76,
       "secondary_metrics": {
-        "cand_ms": 0.0841,
-        "nve_e2e_ms": 0.1092,
-        "lammps_speedup": 665.7,
-        "dw_e0e1": 0.0
+        "ms_per_step": 0.264,
+        "launches": 104,
+        "conv_ratio": 1.0,
+        "vs_v12": 1.563
       },
-      "fingerprint": "8d229566000b4b51",
-      "parent_id": "cuda-v10-li6ps5cl-3328",
-      "kb_ids_used": [
-        "OPT-CUDA-001",
-        "OPT-CUDA-003"
-      ],
-      "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v14_train_engine.py",
       "verified": true,
-      "notes": "0.0841 ms (1.52x vs v9), NVE MD 0.1092 ms/step (0.79 ns/day = 665.7x LAMMPS), O(N) Linked-Cell Verlet"
+      "notes": ""
     },
-    "AgPd_16385:fp32_vec128_parity_apb8:nvidia_pro6000": {
-      "entry_id": "cuda-v13-agpd-16385",
-      "niche_key": "AgPd_16385:fp32_vec128_parity_apb8:nvidia_pro6000",
-      "swarm": "swarm_a_infra",
+    "nvidia_pro6000:train:a08_b16:fp32_zerospill_ro_tiled_fitnet_direct_adam17": {
+      "entry_id": "nvidia_v15_train_a08_b16",
+      "niche_key": "nvidia_pro6000:train:a08_b16:fp32_zerospill_ro_tiled_fitnet_direct_adam17",
+      "swarm": "swarm_a",
       "hardware": "nvidia_pro6000",
-      "workload": "AgPd_16385",
-      "precision_class": "fp32_zero_atomic_vec128_parity_apb8",
-      "primary_score": 264.3172,
+      "workload": "nvidia_train_a08_b16",
+      "precision_class": "fp32_zerospill_ro_smem_tiled_fitnet_direct_adam17",
+      "primary_score": 81.78,
       "secondary_metrics": {
-        "cand_ms": 0.2951,
-        "n_edges": 1107844,
-        "speedup_vs_v10": 1.2332,
-        "speedup_vs_v9": 1.8847,
-        "dw_e0e1": 0.0
+        "ms_per_step": 0.2024,
+        "launches": 80,
+        "adam_us": 2.2,
+        "conv_ratio": 1.000003,
+        "vs_v14": 1.35,
+        "vs_v12": 2.08
       },
-      "fingerprint": "4e08a2611b8d9d67",
-      "parent_id": "cuda-v10-li6ps5cl-16385",
-      "kb_ids_used": [
-        "OPT-CUDA-001",
-        "OPT-CUDA-003"
-      ],
-      "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v15_train_engine.py",
       "verified": true,
-      "notes": "Sub-300 us (0.2951 ms) for 16,385 atoms / 1.11M directed edges in pure FP32, 0 atomics, 1.885x vs v9"
+      "notes": ""
     },
-    "Train_A08_B16:fp32_hybrid_cuda_fit_adam17:nvidia_pro6000": {
-      "entry_id": "cuda-v12-train-a08-b16",
-      "niche_key": "Train_A08_B16:fp32_hybrid_cuda_fit_adam17:nvidia_pro6000",
-      "swarm": "swarm_a_infra",
+    "nvidia_pro6000:train:li6ps5cl_b32:fp32_zerospill_ro_tiled_fitnet_direct_adam17": {
+      "entry_id": "nvidia_v15_train_li6ps5cl_b32",
+      "niche_key": "nvidia_pro6000:train:li6ps5cl_b32:fp32_zerospill_ro_tiled_fitnet_direct_adam17",
+      "swarm": "swarm_a",
       "hardware": "nvidia_pro6000",
-      "workload": "Train_A08_B16",
-      "precision_class": "fp32_hybrid_cuda_fit_nocublas_ro_adam17",
-      "primary_score": 52.33,
+      "workload": "nvidia_train_li6ps5cl_b32",
+      "precision_class": "fp32_zerospill_ro_smem_tiled_fitnet_direct_adam17",
+      "primary_score": 42.25,
       "secondary_metrics": {
-        "v0_ms": 22.026,
-        "v7_ms": 0.6432,
-        "v12_ms": 0.4209,
-        "speedup_vs_v7": 1.5282,
-        "grad_rel_err": 0.000161,
-        "conv_ratio": 0.999999
+        "ms_per_step": 0.5953,
+        "launches": 78,
+        "conv_ratio": 0.999999,
+        "vs_v12": 2.16
       },
-      "fingerprint": "505d6228230738a5",
-      "parent_id": "cuda-v7-train-a08-b16",
-      "kb_ids_used": [
-        "OPT-CUDA-002",
-        "KILL-011",
-        "KILL-012"
-      ],
-      "artifact_ref": "engines/nvidia_cuda/dpa4c_v12_hybrid_train.py",
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v15_train_engine.py",
       "verified": true,
-      "notes": "52.33x vs v0 (1.528x vs TorchInductor v7), 100% pure FP32, 200-step loss ratio 0.999999"
+      "notes": ""
     },
-    "Train_Li6PS5Cl_B8:fp32_hybrid_cuda_fit_adam17:nvidia_pro6000": {
-      "entry_id": "cuda-v12-train-li6ps5cl-b8",
-      "niche_key": "Train_Li6PS5Cl_B8:fp32_hybrid_cuda_fit_adam17:nvidia_pro6000",
-      "swarm": "swarm_a_infra",
+    "nvidia_pro6000:train:li6ps5cl_b8:fp32_zerospill_ro_tiled_fitnet_direct_adam17": {
+      "entry_id": "nvidia_v15_train_li6ps5cl_b8",
+      "niche_key": "nvidia_pro6000:train:li6ps5cl_b8:fp32_zerospill_ro_tiled_fitnet_direct_adam17",
+      "swarm": "swarm_a",
       "hardware": "nvidia_pro6000",
-      "workload": "Train_Li6PS5Cl_B8",
-      "precision_class": "fp32_hybrid_cuda_fit_nocublas_ro_adam17",
-      "primary_score": 36.81,
+      "workload": "nvidia_train_li6ps5cl_b8",
+      "precision_class": "fp32_zerospill_ro_smem_tiled_fitnet_direct_adam17",
+      "primary_score": 79.15,
       "secondary_metrics": {
-        "v0_ms": 22.1469,
-        "v7_ms": 0.7601,
-        "v12_ms": 0.6017,
-        "speedup_vs_v7": 1.2633,
-        "grad_rel_err": 0.0002,
-        "conv_ratio": 0.999999
+        "ms_per_step": 0.2782,
+        "launches": 78,
+        "max_grad_rel": 4.69e-05,
+        "conv_ratio": 0.999999,
+        "vs_v12": 2.16
       },
-      "fingerprint": "b9c40c4c28a69b5a",
-      "parent_id": "cuda-v7-train-li6ps5cl-b8",
-      "kb_ids_used": [
-        "OPT-CUDA-002",
-        "KILL-011",
-        "KILL-012"
-      ],
-      "artifact_ref": "engines/nvidia_cuda/dpa4c_v12_hybrid_train.py",
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v15_train_engine.py",
       "verified": true,
-      "notes": "36.81x vs v0 (1.263x vs TorchInductor v7), 100% pure FP32"
-    },
-    "Li6PS5Cl0.5Br0.5:600K_30ps_x3_pbesol_ft:nvidia_pro6000": {
-      "entry_id": "sci-pro6000-clbr-synergy-600K",
-      "niche_key": "Li6PS5Cl0.5Br0.5:600K_30ps_x3_pbesol_ft:nvidia_pro6000",
-      "swarm": "swarm_b_science",
-      "hardware": "nvidia_pro6000",
-      "workload": "Li6PS5Cl0.5Br0.5_600K_30ps_x3",
-      "precision_class": "cuda_v10_5step_supergraph_pbesol_ft",
-      "primary_score": 1025.1,
-      "secondary_metrics": {
-        "d_li_cm2_s": 1.475e-05,
-        "sigma_ms_per_cm": 1025.1,
-        "rel_ci95_pct": 13.0,
-        "fw_msd_a2": 1.159,
-        "ms_per_step": 0.0415
-      },
-      "fingerprint": "c0e3d69f12c95897",
-      "parent_id": "sci-halide-v8-Li5PS4Cl2-600K",
-      "kb_ids_used": [
-        "OPT-CUDA-001"
-      ],
-      "artifact_ref": "evidence/swarm_b_pro6000_mega_science.json",
-      "verified": true,
-      "notes": "Mixed-halide Cl/Br synergy peak: 1,025.1 mS/cm (+44.6% vs Li7PS6), 6/6 independent Physics Rubric PASS"
+      "notes": ""
     }
   },
   "history": [
@@ -4271,6 +4402,137 @@
       "artifact_ref": "",
       "verified": true,
       "notes": "action=report_uncertainty, rel_ci=39.4%"
+    },
+    {
+      "entry_id": "nvidia_v14_train_a08_b16",
+      "niche_key": "nvidia_pro6000:train:a08_b16:fp32_native_ro_fitnet",
+      "swarm": "swarm_a",
+      "hardware": "nvidia_pro6000",
+      "workload": "nvidia_train_a08_b16",
+      "precision_class": "fp32_native_readout_fitnet_adam17",
+      "primary_score": 62.76,
+      "secondary_metrics": {
+        "ms_per_step": 0.264,
+        "launches": 104,
+        "conv_ratio": 1.0,
+        "vs_v12": 1.563
+      },
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v14_train_engine.py",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "entry_id": "nvidia_v15_train_a08_b16",
+      "niche_key": "nvidia_pro6000:train:a08_b16:fp32_zerospill_ro_tiled_fitnet_direct_adam17",
+      "swarm": "swarm_a",
+      "hardware": "nvidia_pro6000",
+      "workload": "nvidia_train_a08_b16",
+      "precision_class": "fp32_zerospill_ro_smem_tiled_fitnet_direct_adam17",
+      "primary_score": 81.78,
+      "secondary_metrics": {
+        "ms_per_step": 0.2024,
+        "launches": 80,
+        "adam_us": 2.2,
+        "conv_ratio": 1.000003,
+        "vs_v14": 1.35,
+        "vs_v12": 2.08
+      },
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v15_train_engine.py",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "entry_id": "nvidia_v15_train_li6ps5cl_b8",
+      "niche_key": "nvidia_pro6000:train:li6ps5cl_b8:fp32_zerospill_ro_tiled_fitnet_direct_adam17",
+      "swarm": "swarm_a",
+      "hardware": "nvidia_pro6000",
+      "workload": "nvidia_train_li6ps5cl_b8",
+      "precision_class": "fp32_zerospill_ro_smem_tiled_fitnet_direct_adam17",
+      "primary_score": 79.15,
+      "secondary_metrics": {
+        "ms_per_step": 0.2782,
+        "launches": 78,
+        "max_grad_rel": 4.69e-05,
+        "conv_ratio": 0.999999,
+        "vs_v12": 2.16
+      },
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v15_train_engine.py",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "entry_id": "nvidia_v15_train_li6ps5cl_b32",
+      "niche_key": "nvidia_pro6000:train:li6ps5cl_b32:fp32_zerospill_ro_tiled_fitnet_direct_adam17",
+      "swarm": "swarm_a",
+      "hardware": "nvidia_pro6000",
+      "workload": "nvidia_train_li6ps5cl_b32",
+      "precision_class": "fp32_zerospill_ro_smem_tiled_fitnet_direct_adam17",
+      "primary_score": 42.25,
+      "secondary_metrics": {
+        "ms_per_step": 0.5953,
+        "launches": 78,
+        "conv_ratio": 0.999999,
+        "vs_v12": 2.16
+      },
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v15_train_engine.py",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "entry_id": "swarm_b_pro6000_3ns_roomtemp_300K",
+      "niche_key": "nvidia_pro6000:science:li6ps5cl_300K_3ns_zero_com",
+      "swarm": "swarm_b",
+      "hardware": "nvidia_pro6000",
+      "workload": "li6ps5cl_300K_1ns_x3",
+      "precision_class": "zero_com_langevin_fp32_cuda_v13",
+      "primary_score": 65.37,
+      "secondary_metrics": {
+        "d_li": 4.499e-07,
+        "beta": 0.834,
+        "ci95_pct": 18.01,
+        "fw_msd_a2": 0.371,
+        "rubric_pass": true
+      },
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "evidence/swarm_b_pro6000_roomtemp_3ns_volcano.json",
+      "verified": true,
+      "notes": ""
+    },
+    {
+      "entry_id": "swarm_b_pro6000_7phase_cl_br_i_volcano",
+      "niche_key": "nvidia_pro6000:science:argyrodite_7phase_cl_br_i_volcano",
+      "swarm": "swarm_b",
+      "hardware": "nvidia_pro6000",
+      "workload": "li6ps5x_7phase_volcano_500_600K",
+      "precision_class": "zero_com_langevin_fp32_cuda_v13",
+      "primary_score": 965.44,
+      "secondary_metrics": {
+        "total_md_ns": 4.404,
+        "wall_s": 183.77,
+        "peak_phase": "Li6PS5Cl",
+        "peak_hops_phase": "Li6PS5Cl0.5Br0.5",
+        "iodide_suppressed_ms_cm": 653.62
+      },
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "evidence/swarm_b_pro6000_roomtemp_3ns_volcano.json",
+      "verified": true,
+      "notes": ""
     }
   ]
 }

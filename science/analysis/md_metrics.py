@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -46,12 +46,24 @@ def compute_msd_single_seed(
     unwrapped_coords_a: np.ndarray,
     dt_ps: float,
     species_mask: np.ndarray,
+    *,
+    remove_com_drift: bool = False,
+    com_ref_mask: Optional[np.ndarray] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Compute MSD(t) in A^2 from unwrapped trajectory [T, N, 3] for selected atoms."""
-    pos = np.asarray(unwrapped_coords_a, dtype=np.float64)[:, species_mask, :]
+    """Compute MSD(t) in A^2 from unwrapped trajectory [T, N, 3] for selected atoms.
+
+    When `remove_com_drift=True`, subtracts the center-of-mass displacement of `com_ref_mask`
+    (default: all atoms) at every frame to eliminate crystal COM Brownian drift over >100 ps runs.
+    """
+    full = np.asarray(unwrapped_coords_a, dtype=np.float64)
+    pos = full[:, species_mask, :]
     n_frames = pos.shape[0]
     times_ps = np.arange(n_frames, dtype=np.float64) * float(dt_ps)
     disp = pos - pos[0:1, :, :]
+    if remove_com_drift:
+        ref = full[:, com_ref_mask, :] if com_ref_mask is not None else full
+        com_disp = np.mean(ref - ref[0:1, :, :], axis=1, keepdims=True)
+        disp = disp - com_disp
     msd = np.mean(np.sum(disp * disp, axis=-1), axis=-1)
     return times_ps, msd
 
@@ -87,6 +99,9 @@ def aggregate_seeds_diffusion(
     seed_trajectories_a: Sequence[np.ndarray],
     dt_ps: float,
     species_mask: np.ndarray,
+    *,
+    remove_com_drift: bool = False,
+    com_ref_mask: Optional[np.ndarray] = None,
 ) -> DiffusionEstimate:
     """Aggregate diffusion across independent velocity seeds with 95% confidence bounds."""
     ds: List[float] = []
@@ -94,7 +109,13 @@ def aggregate_seeds_diffusion(
     max_msds: List[float] = []
     total_ps = 0.0
     for traj in seed_trajectories_a:
-        t_ps, msd = compute_msd_single_seed(traj, dt_ps=dt_ps, species_mask=species_mask)
+        t_ps, msd = compute_msd_single_seed(
+            traj,
+            dt_ps=dt_ps,
+            species_mask=species_mask,
+            remove_com_drift=remove_com_drift,
+            com_ref_mask=com_ref_mask,
+        )
         total_ps = float(t_ps[-1]) if len(t_ps) > 0 else 0.0
         d_val, beta = fit_einstein_diffusion(t_ps, msd)
         ds.append(d_val)

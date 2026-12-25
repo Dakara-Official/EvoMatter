@@ -179,6 +179,19 @@ class DecoupledEngineRegistry:
                     retention_r_verified=1.00,
                     artifact_ref="engines/nvidia_cuda/dpa4c_v12_hybrid_train.py",
                 ),
+                EngineReleaseSpec(
+                    engine_id="nvidia_v15_train_zerospill_ro_tiled_fitnet_direct_adam17",
+                    chip="nvidia_cuda",
+                    domain="train",
+                    min_atoms=1,
+                    max_atoms=2048,
+                    max_active_species=118,
+                    precision_class="fp32_zerospill_ro_smem_tiled_fitnet_direct_adam17",
+                    verified_speedup=81.78,
+                    verified_sol_score=0.9906,
+                    retention_r_verified=1.00,
+                    artifact_ref="engines/nvidia_cuda/dpa4c_v15_train_engine.py",
+                ),
             ]
         )
 

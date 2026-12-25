@@ -404,6 +404,16 @@ class DeviceDPA4CMDSimulator:
         sigma_v = torch.sqrt(KB_EV_PER_K * max(1.0, float(temperature_k)) * self.inv_mass)  # [N, 1]
         noise_scale = c2_base * sigma_v
         rng = torch.Generator(device="cpu").manual_seed(int(seed) + 777)
+        # Exact zero-COM-momentum Langevin orthogonal projector: P = I - u u^T, u_i = sqrt(m_i / M).
+        # Guarantees sum_i m_i * (sigma_i * xi_i) == 0 identically while preserving exact 3(N-1) DOF variance!
+        m_cpu = self.mass.cpu()
+        u_com = torch.sqrt(m_cpu / m_cpu.sum())[None, :, None]  # [1, N, 1]
+
+        def _gen_zero_com_noise(slab_n: int) -> torch.Tensor:
+            xi = torch.randn((slab_n, self.nat, 3), generator=rng, dtype=torch.float32)
+            if self.nat > 1:
+                xi = xi - (xi * u_com).sum(dim=1, keepdim=True) * u_com
+            return xi
 
         # Fast-Path: Full Native CUDA Fused BAOAB/NVE Multi-Step Super-Graph (M x (k4 -> K1 -> K2 -> k5)!)
         if (
@@ -422,7 +432,7 @@ class DeviceDPA4CMDSimulator:
                 and check_skin_interval % 5 == 0
             ) else 1
             slab_len = 500  # divisible by 5 & 1
-            noise_slab = torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32).to(self.dev).contiguous()
+            noise_slab = _gen_zero_com_noise(slab_len).to(self.dev).contiguous()
             step_buf = torch.zeros((4,), dtype=torch.int32, device=self.dev)
             half_dt = 0.5 * dt_fs
             is_nvt = ensemble == "nvt"
@@ -484,7 +494,7 @@ class DeviceDPA4CMDSimulator:
             slab_used = 0
             for step in range(substeps, equil_steps + 1, substeps):
                 if is_nvt and slab_used >= slab_len:
-                    noise_slab.copy_(torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32), non_blocking=True)
+                    noise_slab.copy_(_gen_zero_com_noise(slab_len), non_blocking=True)
                     slab_used = 0
                 md_graph.replay()
                 slab_used += substeps
@@ -512,7 +522,7 @@ class DeviceDPA4CMDSimulator:
 
             for step in range(substeps, n_steps + 1, substeps):
                 if is_nvt and slab_used >= slab_len:
-                    noise_slab.copy_(torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32), non_blocking=True)
+                    noise_slab.copy_(_gen_zero_com_noise(slab_len), non_blocking=True)
                     slab_used = 0
                 md_graph.replay()
                 slab_used += substeps
@@ -560,7 +570,7 @@ class DeviceDPA4CMDSimulator:
         def _next_xi() -> torch.Tensor:
             nonlocal noise_slab, slab_idx
             if slab_idx >= slab_len or noise_slab is None:
-                noise_slab = torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32).to(self.dev)
+                noise_slab = _gen_zero_com_noise(slab_len).to(self.dev)
                 slab_idx = 0
             x = noise_slab[slab_idx]
             slab_idx += 1

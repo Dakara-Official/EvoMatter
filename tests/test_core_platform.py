@@ -283,9 +283,20 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
         "nvidia_v9_cuda_2kernel_zero_atomic",
     )
     assert nv_inf_16k is not None and nv_inf_16k.max_atoms >= 16385
-    assert nv_trn is not None and nv_trn.engine_id == "nvidia_v12_train_hybrid_cuda_fit_adam17"
-    assert measured.get("nvidia_train_a08_b16", 0.0) > 50.0
+    assert nv_trn is not None and nv_trn.engine_id == "nvidia_v15_train_zerospill_ro_tiled_fitnet_direct_adam17"
+    assert measured.get("nvidia_train_a08_b16", 0.0) > 80.0
+    assert measured.get("nvidia_train_li6ps5cl_b8", 0.0) > 75.0
     assert measured.get("nvidia_infer_agpd_16385", 0.0) > 200.0
+    # Verify Zero-COM MSD removal eliminates crystal center-of-mass drift identically
+    import numpy as np
+    from science.analysis.md_metrics import compute_msd_single_seed
+    rng_t = np.random.default_rng(7)
+    base_pos = rng_t.normal(0.0, 0.05, size=(50, 20, 3))
+    com_drift = np.linspace(0.0, 10.0, 50)[:, None, None] * np.array([[[1.0, 0.0, 0.0]]])
+    mask_all = np.ones(20, dtype=bool)
+    _, msd_raw = compute_msd_single_seed(base_pos + com_drift, dt_ps=1.0, species_mask=mask_all, remove_com_drift=False)
+    _, msd_fix = compute_msd_single_seed(base_pos + com_drift, dt_ps=1.0, species_mask=mask_all, remove_com_drift=True)
+    assert float(msd_raw[-1]) > 90.0 and float(msd_fix[-1]) < 0.05
     with tempfile.TemporaryDirectory() as td:
         out_p = Path(td) / "hmz_dry_trace.json"
         rep = run_live_dual_swarm_campaign(

@@ -188,6 +188,22 @@ def load_live_measured_speedups(repo_root: Path) -> Dict[str, float]:
             if sp > 0:
                 out[tid] = max(out.get(tid, 0.0), round(sp, 4))
 
+    for fname, subkey in (
+        ("swarm_a_nvidia_v14_train.json", "v0_vs_v14_supergraph4"),
+        ("swarm_a_nvidia_v15_train.json", "v0_vs_v15_supergraph4"),
+    ):
+        nv_t = _read(fname)
+        for k, tid in (
+            ("train_a08_b16", "nvidia_train_a08_b16"),
+            ("train_li6ps5cl_b8", "nvidia_train_li6ps5cl_b8"),
+            ("train_li6ps5cl_b32", "nvidia_train_li6ps5cl_b32"),
+        ):
+            blk = nv_t.get(k)
+            if isinstance(blk, dict) and blk.get("parity", {}).get("passed_parity"):
+                sp = float(blk.get(subkey, {}).get("speedup", 0.0) or 0.0)
+                if sp > 0:
+                    out[tid] = max(out.get(tid, 0.0), round(sp, 4))
+
     return out
 
 
@@ -330,10 +346,11 @@ def run_live_dual_swarm_campaign(
         [
             "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
             "engines/nvidia_cuda/dpa4c_v13_cuda_engine.py",
+            "engines/nvidia_cuda/dpa4c_v15_train_cuda.cu",
+            "engines/nvidia_cuda/dpa4c_v15_train_engine.py",
             "engines/nvidia_cuda/dpa4c_v10_cuda.cu",
             "engines/nvidia_cuda/dpa4c_v10_cuda_engine.py",
             "engines/nvidia_cuda/dpa4c_v12_hybrid_train.py",
-            "engines/nvidia_cuda/dpa4c_v11_train_cuda.cu",
         ]
         if chip == "nvidia_cuda"
         else ["engines/ascend_cann/dpa4c_v8_ascendc.asc", "engines/ascend_cann/dpa4c_v8_bench.py"]

@@ -1,0 +1,405 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.1+cu130",
+  "precision": "pure_fp32_zero_tf32",
+  "engine": "v15_train_zerospill_ro_smem_tiled_fitnet_direct_adam17_nocublas_pf_supergraph4",
+  "train_a08_b16": {
+    "name": "A08_AgPd_B16",
+    "nat": 16,
+    "batch_size": 16,
+    "edges_per_frame": 168,
+    "parity": {
+      "dE_max": 1.9073486328125e-05,
+      "dF_max": 9.5367431640625e-06,
+      "max_param_grad_rel_err": 0.00017192084689562152,
+      "passed_parity": true,
+      "conv_200step_v0_loss": 6.037841,
+      "conv_200step_v15_loss": 6.037858,
+      "conv_200step_ratio": 1.000003
+    },
+    "v0_vs_v15_supergraph4": {
+      "baseline_gm_ms": 16.535,
+      "candidate_gm_ms": 0.2022,
+      "speedup": 81.7755,
+      "baseline_drift_pct": 0.03,
+      "candidate_drift_pct": 0.07
+    },
+    "v14_vs_v15_supergraph4": {
+      "baseline_gm_ms": 0.2732,
+      "candidate_gm_ms": 0.2024,
+      "speedup": 1.3498,
+      "baseline_drift_pct": 0.01,
+      "candidate_drift_pct": 0.1
+    },
+    "cuda_kernel_launches_per_step": 80,
+    "profiled_cuda_us": 191.7,
+    "top_kernels": [
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 13.9,
+        "count": 1
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_64x64_8x5_nt_align1>(cutlass",
+        "us": 13.7,
+        "count": 2
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_64x64_8x5_tn_align1>(cutlass",
+        "us": 12.7,
+        "count": 4
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_fwd_bwd_v15<2>(float const*, float con",
+        "us": 11.8,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<2>(float const*, float ",
+        "us": 11.5,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_adj_v15(float const*, float const*, floa",
+        "us": 11.3,
+        "count": 1
+      },
+      {
+        "key": "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, flo",
+        "us": 10.8,
+        "count": 6
+      },
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_tiled_v15(float const*, float const*,",
+        "us": 10.6,
+        "count": 1
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_128x32_8x5_nt_align1>(cutlas",
+        "us": 9.0,
+        "count": 2
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_128x64_8x5_nn_align1>(cutlas",
+        "us": 6.0,
+        "count": 2
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_128x32_8x5_nn_align1>(cutlas",
+        "us": 5.8,
+        "count": 2
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_v15(float const*, float const*, float co",
+        "us": 5.7,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_expand_index_add_index_select_mul_new_zeros_slice_s",
+        "us": 3.5,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_v15(float const*, float const*, float co",
+        "us": 3.4,
+        "count": 1
+      },
+      {
+        "key": "triton_red_fused_add_cos_expand_mul_neg_sin_squeeze_sum_unsqueeze_view_2",
+        "us": 2.9,
+        "count": 1
+      },
+      {
+        "key": "triton_per_fused_add_index_select_mul_slice_sum_unsqueeze_18",
+        "us": 2.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_adam_fused17_direct_v15((anonymous namespace)::",
+        "us": 2.2,
+        "count": 1
+      },
+      {
+        "key": "triton_per_fused_expand_index_select_mul_slice_squeeze_sum_unsqueeze_vie",
+        "us": 1.9,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_cos_expand_mul_sin_squeeze_sub_sum_unsqueeze_view_2",
+        "us": 1.7,
+        "count": 1
+      },
+      {
+        "key": "memcpy32_post",
+        "us": 1.7,
+        "count": 2
+      }
+    ]
+  },
+  "train_li6ps5cl_b8": {
+    "name": "Li6PS5Cl_nat52_B8",
+    "nat": 52,
+    "batch_size": 8,
+    "edges_per_frame": 2248,
+    "parity": {
+      "dE_max": 1.52587890625e-05,
+      "dF_max": 9.834766387939453e-06,
+      "max_param_grad_rel_err": 4.6883123294010125e-05,
+      "passed_parity": true,
+      "conv_200step_v0_loss": 6.150582,
+      "conv_200step_v15_loss": 6.150574,
+      "conv_200step_ratio": 0.999999
+    },
+    "v0_vs_v15_supergraph4": {
+      "baseline_gm_ms": 22.0264,
+      "candidate_gm_ms": 0.2783,
+      "speedup": 79.1462,
+      "baseline_drift_pct": 0.3,
+      "candidate_drift_pct": 0.08
+    },
+    "v14_vs_v15_supergraph4": {
+      "baseline_gm_ms": 0.3529,
+      "candidate_gm_ms": 0.2782,
+      "speedup": 1.2685,
+      "baseline_drift_pct": 0.04,
+      "candidate_drift_pct": 0.02
+    },
+    "cuda_kernel_launches_per_step": 78,
+    "profiled_cuda_us": 266.6,
+    "top_kernels": [
+      {
+        "key": "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, flo",
+        "us": 21.2,
+        "count": 4
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_128x32_8x5_nn_align1>(cutlas",
+        "us": 20.5,
+        "count": 4
+      },
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_tiled_v15(float const*, float const*,",
+        "us": 16.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 14.9,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_fwd_bwd_v15<2>(float const*, float con",
+        "us": 13.2,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<2>(float const*, float ",
+        "us": 13.0,
+        "count": 1
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_32x128_8x5_nt_align1>(cutlas",
+        "us": 12.2,
+        "count": 2
+      },
+      {
+        "key": "triton_poi_fused_add_expand_index_add_index_select_mul_new_zeros_slice_s",
+        "us": 11.9,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_adj_v15(float const*, float const*, floa",
+        "us": 11.2,
+        "count": 1
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_64x64_8x5_nt_align1>(cutlass",
+        "us": 11.0,
+        "count": 2
+      },
+      {
+        "key": "void magma_sgemmEx_kernel<float, float, float, true, false, 6, 4, 6, 3, ",
+        "us": 10.4,
+        "count": 2
+      },
+      {
+        "key": "triton_red_fused_add_cos_expand_mul_neg_sin_squeeze_sum_unsqueeze_view_2",
+        "us": 7.8,
+        "count": 1
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_64x64_8x5_tn_align1>(cutlass",
+        "us": 6.9,
+        "count": 2
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_v15(float const*, float const*, float co",
+        "us": 5.7,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_expand_index_add_mul_new_zeros_slice_slice_backward",
+        "us": 5.1,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_div_expand_index_select_mul_neg_view_0",
+        "us": 3.7,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_mul_neg_sigmoid_sigmoid_backward_slice_20",
+        "us": 3.6,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_index_add_zeros_13",
+        "us": 3.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_v15(float const*, float const*, float co",
+        "us": 3.4,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_mul_sigmoid_slice_slice_backward_21",
+        "us": 3.0,
+        "count": 1
+      }
+    ]
+  },
+  "train_li6ps5cl_b32": {
+    "name": "Li6PS5Cl_nat52_B32",
+    "nat": 52,
+    "batch_size": 32,
+    "edges_per_frame": 2254,
+    "parity": {
+      "dE_max": 3.0517578125e-05,
+      "dF_max": 1.2785196304321289e-05,
+      "max_param_grad_rel_err": 0.00013613825017272843,
+      "passed_parity": true,
+      "conv_200step_v0_loss": 6.277085,
+      "conv_200step_v15_loss": 6.277079,
+      "conv_200step_ratio": 0.999999
+    },
+    "v0_vs_v15_supergraph4": {
+      "baseline_gm_ms": 25.2772,
+      "candidate_gm_ms": 0.5983,
+      "speedup": 42.2484,
+      "baseline_drift_pct": 0.17,
+      "candidate_drift_pct": 0.06
+    },
+    "v14_vs_v15_supergraph4": {
+      "baseline_gm_ms": 0.6678,
+      "candidate_gm_ms": 0.5953,
+      "speedup": 1.1218,
+      "baseline_drift_pct": 0.78,
+      "candidate_drift_pct": 0.89
+    },
+    "cuda_kernel_launches_per_step": 78,
+    "profiled_cuda_us": 568.7,
+    "top_kernels": [
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_tiled_v15(float const*, float const*,",
+        "us": 62.8,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_expand_index_add_index_select_mul_new_zeros_slice_s",
+        "us": 47.7,
+        "count": 1
+      },
+      {
+        "key": "triton_red_fused_add_cos_expand_mul_neg_sin_squeeze_sum_unsqueeze_view_2",
+        "us": 38.4,
+        "count": 1
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_64x64_8x5_nn_align1>(cutlass",
+        "us": 36.7,
+        "count": 4
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_32x128_8x5_nt_align1>(cutlas",
+        "us": 34.4,
+        "count": 2
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_64x64_8x5_nt_align1>(cutlass",
+        "us": 27.1,
+        "count": 2
+      },
+      {
+        "key": "void cutlass::Kernel2<cutlass_80_simt_sgemm_128x256_8x4_tn_align1>(cutla",
+        "us": 25.8,
+        "count": 2
+      },
+      {
+        "key": "void cublasLt::splitKreduce_kernel<32, 16, int, float, float, float, flo",
+        "us": 23.0,
+        "count": 4
+      },
+      {
+        "key": "void magma_sgemmEx_kernel<float, float, float, true, false, 6, 4, 6, 3, ",
+        "us": 21.3,
+        "count": 2
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_fwd_bwd_v15<4>(float const*, float con",
+        "us": 20.2,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<4>(float const*, float ",
+        "us": 19.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 15.1,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_expand_index_add_mul_new_zeros_slice_slice_backward",
+        "us": 12.9,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_adj_v15(float const*, float const*, floa",
+        "us": 12.1,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_mul_neg_sigmoid_sigmoid_backward_slice_20",
+        "us": 11.3,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_mul_rsub_sigmoid_slice_10",
+        "us": 9.7,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_mul_sigmoid_slice_slice_backward_21",
+        "us": 8.8,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_mul_sigmoid_slice_3",
+        "us": 8.6,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_index_add_zeros_13",
+        "us": 8.1,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_v15(float const*, float const*, float co",
+        "us": 7.3,
+        "count": 1
+      }
+    ]
+  }
+}
