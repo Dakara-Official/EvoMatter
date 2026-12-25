@@ -1106,7 +1106,55 @@
       "q_refine": 0.98,
       "principle": "Static UB table sizing for T_act <= 8 (64 pair types) inside libdpa4c_v8_ascendc.so executes 6-element solid-solid heterojunctions (LGPS|ccp-Li3YBr6, 1.201 ms, FD 3.34e-8, 1,000-step NVE drift 1.15e-6 eV/at/ps) and 5-element LATP (Ti/Al, 1.494 ms, FD 2.29e-8, NVE 1.32e-4) with 0 recompiles and zero torch_npu across 13/13 chemistries & 18 elements.",
       "evidence_ref": "evidence/ascend_910b4_v8_13chem_9class_interface.json"
+    },
+    {
+      "id": "OPT-CUDA-014",
+      "title": "4-Lane Register-Resident RO-Bwd-Adj + Low-SMEM Contention-Free Edge-Bwd (CUDA v22_train: 140.6x A08, 149.3x B=8, 99.5x B=32, 0.809 s 5k FT!)",
+      "category": "warp_subdivision_and_smem_occupancy",
+      "transfer_tier": "L1_CHIP_SPECIFIC",
+      "verified_chips": [
+        "nvidia_rtx_pro_6000_blackwell"
+      ],
+      "q_draft": 0.94,
+      "q_refine": 0.995,
+      "principle": "On 188-SM Blackwell (sm_120): (1) 4-lane-per-atom register-resident k_ro_bwd_adj_v22_4lane (5.0 KiB SMEM vs 26.1 KiB in v15, 0B spills) replaces serial 95-idle-thread k_ro_fit_double_bwd_v19 on A08 (0.1312 ms = 140.61x vs v0, 1.052x vs v21!) and speeds up B=32; (2) dropping 4 KiB s_cz4 in k_edge_bwd_v22_lowsmem_pf (reloading L2-hot cos) shrinks SMEM with CTA-local s_dg/s_db to 18.75 KiB for higher occupancy and zero L2 atomic storm (B=32 53.5 -> 49.8 us -> 0.2668 ms = 99.48x vs v0, 1.070x vs v21!); adaptive dispatch preserves zero-stack B=8 (149.28x vs v0) and 0.809 s TOTAL 5k PBEsol FT (0.773 s live in Wave 11!).",
+      "evidence_ref": "evidence/swarm_a_nvidia_v22_train.json"
+    },
+    {
+      "id": "OPT-ASC-015",
+      "title": "Ascend 910B4 CANN 9.0.0 Pure-ACL Single-Binary 16/16 Chemistries (ALL 10 Classes + 2 Battery Interfaces, 21 Elems) + 14x Live NVE MD",
+      "category": "cross_chemistry_portability",
+      "transfer_tier": "L2_CROSS_CHIP",
+      "verified_chips": [
+        "huawei_ascend_910b4_cann9"
+      ],
+      "q_draft": 0.96,
+      "q_refine": 0.99,
+      "principle": "Single compiled bisheng dav-2201 libdpa4c_v8_ascendc.so (0 recompiles, pure libascendcl.so with zero torch/torch_npu) certifies 16/16 chemistries spanning ALL 10 Material Classes + BOTH Solid-Solid Battery Interfaces (21 elements: adding ccp-Li3InCl6 0.998 ms FD=1.76e-8 NVE=2.63e-6, ccp-Li3ScCl6 0.993 ms FD=1.84e-8 NVE=2.63e-7, and 5-elem cathode interface LiCoO2|ccp-Li3InCl6 1.341 ms FD=2.10e-8 NVE=1.08e-7) with 14x live 1,000-step NVE passes & dw_e0e1=0.0.",
+      "evidence_ref": "evidence/ascend_910b4_v8_16chem_21elem.json"
+    },
+    {
+      "id": "OPT-SCI-001",
+      "title": "Bootstrap Deep-Ensemble QBC (75% Bags + Head Prior) Drives 6.1%-Data Closed-Loop MD Convergence",
+      "transfer_tier": "UNIVERSAL",
+      "q_draft": 0.94,
+      "q_refine": 0.96,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "mechanism": "75% bootstrap subsampling + small FitNet head prior (std=0.04) prevents committee collapse on small seeds, exposing live MD OOD cliffs (Li5PS4Cl2 24.43 meV/A; H2O 42.71 meV/A) and driving 4/4 GREEN Auto-Early-Stop with 0 kernel recompiles."
+    },
+    {
+      "id": "OPT-SCI-002",
+      "title": "Cross-Domain Zero-Recompile Generalization from Superionic Crystals to Covalent H-Bond Liquid Water (22 Elements)",
+      "transfer_tier": "UNIVERSAL",
+      "q_draft": 0.92,
+      "q_refine": 0.95,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "mechanism": "Exact same CUDA v22_train + CUDA v14_batch_md binaries converge official H2O-PBE0TS-MD (Element #22 H, 512 H2O / 1,536 atoms, dt=0.5 fs) from 466.9 -> 42.85 meV/A with 100% intact H2O and PRL-2018 g_OO(r) in 103 s."
     }
   ],
-  "updated_at_utc": "2026-12-25T10:30:10Z"
+  "updated_at_utc": "2026-12-25T11:20:48Z"
 }

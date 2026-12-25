@@ -24,6 +24,6 @@ Verified zero-shot 118-element Schottky-vacancy activation and sub-melting ceili
 - 3D cubic isotropy (D_z/D_xy ~ 0.98x) and explicit flagging of sub-diffusive points (beta < 0.75) enforced
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T10:30:10Z`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T11:59:58Z`.
 - Supporting observations: `OBS-PRO6000-LI3OCL-CLASS8-ANTIPEROVSKITE, OBS-LI3OCL-PM3M-PROTOCOL`.
 - Embedded negative-lesson guards: `SCI-KILL-006, SCI-KILL-004`.

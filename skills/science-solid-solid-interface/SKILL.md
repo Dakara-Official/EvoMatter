@@ -2,7 +2,7 @@
 name: science-solid-solid-interface
 description: Verified zero-shot 6-element solid-solid heterojunction interface protocol (LGPS | ccp-Li3YBr6, 1.75% epitaxial strain) quantifying cross-interface Li+ percolation and thermal degradation ceilings.
 domain: solid_solid_heterojunction_interface
-distilled_from: [OBS-PRO6000-INTERFACE-LGPS-LYB-6ELEM, OBS-INTERFACE-HETEROJUNCTION-PROTOCOL, OBS-ASCEND-910B4-13CHEM-9CLASS-INTERFACE]
+distilled_from: [OBS-PRO6000-INTERFACE-LGPS-LYB-6ELEM, OBS-INTERFACE-HETEROJUNCTION-PROTOCOL, OBS-ASCEND-910B4-13CHEM-9CLASS-INTERFACE, OBS-ASCEND-910B4-16CHEM-21ELEM-14NVE]
 kill_guards: [SCI-KILL-007, SCI-KILL-004]
 ---
 
@@ -23,6 +23,6 @@ Verified zero-shot 6-element solid-solid heterojunction interface protocol (LGPS
 - Interfacial thermal degradation ceiling (<= 480 K per SCI-KILL-007) strictly enforced by PhysicsRubric
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T10:30:10Z`.
-- Supporting observations: `OBS-PRO6000-INTERFACE-LGPS-LYB-6ELEM, OBS-INTERFACE-HETEROJUNCTION-PROTOCOL, OBS-ASCEND-910B4-13CHEM-9CLASS-INTERFACE`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T11:59:58Z`.
+- Supporting observations: `OBS-PRO6000-INTERFACE-LGPS-LYB-6ELEM, OBS-INTERFACE-HETEROJUNCTION-PROTOCOL, OBS-ASCEND-910B4-13CHEM-9CLASS-INTERFACE, OBS-ASCEND-910B4-16CHEM-21ELEM-14NVE`.
 - Embedded negative-lesson guards: `SCI-KILL-007, SCI-KILL-004`.

@@ -1,0 +1,680 @@
+{
+  "timestamp_utc": "2026-12-25T11:51:33Z",
+  "scenario_id": "scenario_1_battery_cross_stoich_convergence",
+  "title": "Solid-State Battery Electrolyte Cross-Stoichiometry Extrapolation & Room/High-T MD Convergence",
+  "domain": "Solid-State Battery Electrolytes (Li7PS6 / Li6PS5Cl / Li5PS4Cl2)",
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "train_engine": "cuda_v22_train",
+  "md_engine": "cuda_v14_batch_md",
+  "dft_pool": {
+    "source": "Zenodo 18902499 PBEsol (28,100 real DFT frames)",
+    "stratified_pool_frames": 6000,
+    "disjoint_test_frames": 600,
+    "stoichiometries": [
+      "Li5PS4Cl2",
+      "Li6PS5Cl",
+      "Li7PS6"
+    ],
+    "synthetic_labels": 0,
+    "zero_test_leakage": true
+  },
+  "target_md_rubric": {
+    "g1_combined_f_rmse_max_mev_a": 72.0,
+    "g1_per_stoich_f_rmse_max_mev_a": 80.0,
+    "g1_combined_e_rmse_max_mev_atom": 3.5,
+    "g1_combined_e_rmse_shifted_max_mev_atom": 3.0,
+    "g2_md_sigma_f_mean_max_mev_a": 14.0,
+    "g2_md_sigma_f_per_stoich_max_mev_a": 18.0,
+    "g2_md_sigma_f_p95_max_mev_a": 24.0,
+    "g3_nve_drift_max_ev_atom_ps": 0.0001,
+    "g3_fw_msd_max_a2": 0.8,
+    "g4_halide_enhancement_rule": "sigma(Li5PS4Cl2) > sigma(Li7PS6) AND sigma(Li6PS5Cl) > sigma(Li7PS6) AND D(Li5)/D(Li7) >= 1.20",
+    "g4_arrhenius_r2_min": 0.96,
+    "g4_roomtemp_300k_beta_min": 0.75
+  },
+  "early_stopped_all_green": true,
+  "converged_iter": 2,
+  "total_iterations_run": 3,
+  "total_md_ns_simulated": 19.472,
+  "total_ft_wall_s": 1.685,
+  "total_campaign_wall_s": 266.22,
+  "comparison_trajectories": {
+    "iter0_zeroshot": "evidence/traj_conv_battery_iter0_li5ps4cl2_600K.json",
+    "final_converged": "evidence/traj_conv_battery_iterfinal_li5ps4cl2_600K.json"
+  },
+  "iterations": [
+    {
+      "iter": 0,
+      "label": "Iter 0 (Zero-Shot Pretrained)",
+      "selected_frames_by_stoich": {
+        "Li5PS4Cl2": 0,
+        "Li6PS5Cl": 0,
+        "Li7PS6": 0
+      },
+      "total_training_frames": 0,
+      "controller_decision": null,
+      "train_stats": null,
+      "weight_agnostic_retention_r": 1.0,
+      "zero_recompiles": true,
+      "chemical_accuracy": {
+        "combined_f_rmse_mev_a": 153.16,
+        "worst_stoich_f_rmse_mev_a": 169.3,
+        "combined_e_rmse_mev_atom": 16.208,
+        "combined_e_rmse_shifted_mev_atom": 12.982,
+        "per_stoich": {
+          "Li5PS4Cl2": {
+            "f_rmse_mev_a": 133.72,
+            "e_rmse_mev_atom": 16.639,
+            "e_rmse_shifted_mev_atom": 8.833,
+            "n_frames": 200
+          },
+          "Li6PS5Cl": {
+            "f_rmse_mev_a": 151.68,
+            "e_rmse_mev_atom": 18.199,
+            "e_rmse_shifted_mev_atom": 16.174,
+            "n_frames": 200
+          },
+          "Li7PS6": {
+            "f_rmse_mev_a": 169.3,
+            "e_rmse_mev_atom": 13.417,
+            "e_rmse_shifted_mev_atom": 12.883,
+            "n_frames": 200
+          }
+        },
+        "n_frames_total": 600
+      },
+      "on_trajectory_sigma_f_md": {
+        "available": false,
+        "mean_mev_a": null,
+        "p95_mev_a": null,
+        "max_stoich_mean_mev_a": null,
+        "per_tag_mev_a": {},
+        "note": "Zero-shot unadapted prior: no fine-tuned domain committee yet."
+      },
+      "md_600k_by_stoich": {
+        "Li5PS4Cl2": {
+          "d_cm2_s": 7.854684675719196e-06,
+          "sigma_ms_cm": 550.22,
+          "sigma_ci95_ms_cm": [
+            475.12,
+            625.31
+          ],
+          "beta_mean": 0.904,
+          "fw_msd_a2": 0.3191,
+          "ms_per_rep_step": 0.01451,
+          "agg_ns_per_day": 5953.8
+        },
+        "Li6PS5Cl": {
+          "d_cm2_s": 1.315011784736695e-05,
+          "sigma_ms_cm": 955.49,
+          "sigma_ci95_ms_cm": [
+            850.05,
+            1060.94
+          ],
+          "beta_mean": 0.984,
+          "fw_msd_a2": 0.2746,
+          "ms_per_rep_step": 0.01436,
+          "agg_ns_per_day": 6017.5
+        },
+        "Li7PS6": {
+          "d_cm2_s": 9.34406129076008e-06,
+          "sigma_ms_cm": 822.28,
+          "sigma_ci95_ms_cm": [
+            752.2,
+            892.35
+          ],
+          "beta_mean": 1.005,
+          "fw_msd_a2": 0.2243,
+          "ms_per_rep_step": 0.01499,
+          "agg_ns_per_day": 5762.6
+        }
+      },
+      "nve_drift_by_stoich": {
+        "Li5PS4Cl2": 6.5e-07,
+        "Li6PS5Cl": 5.3e-07,
+        "Li7PS6": 6.7e-07
+      },
+      "li6ps5cl_arrhenius": {
+        "ea_ev": 0.1626,
+        "d0_cm2_s": 0.0002876046366740427,
+        "r2": 0.9989,
+        "points": [
+          {
+            "temp_k": 400.0,
+            "sigma_ms_cm": 282.75,
+            "d_cm2_s": 2.5942117513827073e-06,
+            "beta": 0.852
+          },
+          {
+            "temp_k": 500.0,
+            "sigma_ms_cm": 554.83,
+            "d_cm2_s": 6.363218280440264e-06,
+            "beta": 0.873
+          },
+          {
+            "temp_k": 600.0,
+            "sigma_ms_cm": 934.65,
+            "d_cm2_s": 1.2863231592623475e-05,
+            "beta": 0.957
+          },
+          {
+            "temp_k": 750.0,
+            "sigma_ms_cm": 1334.3,
+            "d_cm2_s": 2.2954339298507124e-05,
+            "beta": 0.953
+          }
+        ]
+      },
+      "li6ps5cl_300k": {
+        "d_cm2_s": 3.154912483344184e-07,
+        "sigma_ms_cm": 45.85,
+        "sigma_ci95_ms_cm": [
+          37.31,
+          54.39
+        ],
+        "beta_mean": 0.544,
+        "fw_msd_a2": 0.1707,
+        "ms_per_rep_step": 0.01223,
+        "agg_ns_per_day": 7061.7,
+        "horizon_ps": 400
+      },
+      "judge": {
+        "iter": 0,
+        "gates": {
+          "G1_CHEM_ACCURACY": {
+            "passed": false,
+            "reasons": [
+              "combined F-RMSE 153.16 >= 72.0 meV/A",
+              "Li7PS6 F-RMSE 169.3 >= 80.0 meV/A",
+              "cross-stoich E-RMSE 16.208 >= 3.5 meV/at",
+              "E-RMSE(sh) 12.982 >= 3.0 meV/at"
+            ]
+          },
+          "G2_MD_UNCERTAINTY": {
+            "passed": false,
+            "reasons": [
+              "zero-shot prior has no domain-adapted committee bound (unbounded OOD MD)"
+            ]
+          },
+          "G3_THERMO_STABILITY": {
+            "passed": true,
+            "reasons": []
+          },
+          "G4_MACRO_TRANSPORT": {
+            "passed": false,
+            "reasons": [
+              "halide enhancement FAIL (Li5=550.22, Li6=955.49, Li7=822.28 mS/cm; D_Li5/D_Li7=0.84x < 1.20x)",
+              "300 K beta 0.544 < 0.75 (SCI-KILL-001)"
+            ]
+          }
+        },
+        "gates_passed": 1,
+        "gates_total": 4,
+        "all_green": false,
+        "failure_summary": [
+          "G1_CHEM_ACCURACY: combined F-RMSE 153.16 >= 72.0 meV/A; Li7PS6 F-RMSE 169.3 >= 80.0 meV/A; cross-stoich E-RMSE 16.208 >= 3.5 meV/at; E-RMSE(sh) 12.982 >= 3.0 meV/at",
+          "G2_MD_UNCERTAINTY: zero-shot prior has no domain-adapted committee bound (unbounded OOD MD)",
+          "G4_MACRO_TRANSPORT: halide enhancement FAIL (Li5=550.22, Li6=955.49, Li7=822.28 mS/cm; D_Li5/D_Li7=0.84x < 1.20x); 300 K beta 0.544 < 0.75 (SCI-KILL-001)"
+        ]
+      },
+      "iter_wall_s": 75.35
+    },
+    {
+      "iter": 1,
+      "label": "Iter 1 (Scoped Li6PS5Cl-Only Seed)",
+      "selected_frames_by_stoich": {
+        "Li5PS4Cl2": 0,
+        "Li6PS5Cl": 96,
+        "Li7PS6": 0
+      },
+      "total_training_frames": 96,
+      "controller_decision": {
+        "action": "scoped_cold_start_li6ps5cl_seed",
+        "rationale": "Iter 0 zero-shot failed G1/G2. Start with a minimal 96-frame Li6PS5Cl-only seed to test whether single-stoichiometry FT extrapolates to Cl-rich Li5PS4Cl2 and Cl-free Li7PS6.",
+        "add_counts_by_stoich": {
+          "Li5PS4Cl2": 0,
+          "Li6PS5Cl": 96,
+          "Li7PS6": 0
+        },
+        "hparams": {
+          "n_steps": 2000,
+          "lr0": 0.0012,
+          "pe0": 0.02,
+          "pe1": 1.0,
+          "pf0": 1000.0,
+          "pf1": 100.0
+        }
+      },
+      "train_stats": {
+        "engine": "cuda_v22_train",
+        "n_steps": 2000,
+        "hparams": {
+          "n_steps": 2000,
+          "lr0": 0.0012,
+          "pe0": 0.02,
+          "pe1": 1.0,
+          "pf0": 1000.0,
+          "pf1": 100.0
+        },
+        "model_a_setup_s": 0.0069,
+        "model_a_steady_s": 0.295,
+        "model_a_total_s": 0.301,
+        "model_b_total_s": 0.302,
+        "committee_wall_s": 0.604
+      },
+      "weight_agnostic_retention_r": 0.9992,
+      "zero_recompiles": true,
+      "chemical_accuracy": {
+        "combined_f_rmse_mev_a": 85.63,
+        "worst_stoich_f_rmse_mev_a": 87.83,
+        "combined_e_rmse_mev_atom": 4.337,
+        "combined_e_rmse_shifted_mev_atom": 3.556,
+        "per_stoich": {
+          "Li5PS4Cl2": {
+            "f_rmse_mev_a": 87.83,
+            "e_rmse_mev_atom": 4.065,
+            "e_rmse_shifted_mev_atom": 2.963,
+            "n_frames": 200
+          },
+          "Li6PS5Cl": {
+            "f_rmse_mev_a": 86.03,
+            "e_rmse_mev_atom": 3.603,
+            "e_rmse_shifted_mev_atom": 3.37,
+            "n_frames": 200
+          },
+          "Li7PS6": {
+            "f_rmse_mev_a": 83.31,
+            "e_rmse_mev_atom": 5.188,
+            "e_rmse_shifted_mev_atom": 4.218,
+            "n_frames": 200
+          }
+        },
+        "n_frames_total": 600
+      },
+      "on_trajectory_sigma_f_md": {
+        "available": true,
+        "mean_mev_a": 19.35,
+        "p95_mev_a": 25.37,
+        "max_stoich_mean_mev_a": 24.43,
+        "per_tag_mev_a": {
+          "Li5PS4Cl2_600K": {
+            "mean_mev_a": 24.43,
+            "p95_mev_a": 25.65,
+            "max_mev_a": 26.18,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_600K": {
+            "mean_mev_a": 19.03,
+            "p95_mev_a": 22.09,
+            "max_mev_a": 24.34,
+            "n_snapshots": 16
+          },
+          "Li7PS6_600K": {
+            "mean_mev_a": 21.18,
+            "p95_mev_a": 24.65,
+            "max_mev_a": 26.09,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_300K": {
+            "mean_mev_a": 12.77,
+            "p95_mev_a": 13.82,
+            "max_mev_a": 14.5,
+            "n_snapshots": 16
+          }
+        }
+      },
+      "md_600k_by_stoich": {
+        "Li5PS4Cl2": {
+          "d_cm2_s": 1.0184497805047588e-05,
+          "sigma_ms_cm": 713.42,
+          "sigma_ci95_ms_cm": [
+            680.35,
+            746.49
+          ],
+          "beta_mean": 0.971,
+          "fw_msd_a2": 0.4844,
+          "ms_per_rep_step": 0.01443,
+          "agg_ns_per_day": 5987.4
+        },
+        "Li6PS5Cl": {
+          "d_cm2_s": 1.3110646048382202e-05,
+          "sigma_ms_cm": 952.63,
+          "sigma_ci95_ms_cm": [
+            938.37,
+            966.88
+          ],
+          "beta_mean": 0.954,
+          "fw_msd_a2": 0.4055,
+          "ms_per_rep_step": 0.0145,
+          "agg_ns_per_day": 5957.4
+        },
+        "Li7PS6": {
+          "d_cm2_s": 9.019855416769624e-06,
+          "sigma_ms_cm": 793.75,
+          "sigma_ci95_ms_cm": [
+            708.12,
+            879.37
+          ],
+          "beta_mean": 0.952,
+          "fw_msd_a2": 0.3334,
+          "ms_per_rep_step": 0.01487,
+          "agg_ns_per_day": 5809.8
+        }
+      },
+      "nve_drift_by_stoich": {
+        "Li5PS4Cl2": 6.1e-07,
+        "Li6PS5Cl": 6e-07,
+        "Li7PS6": 7.8e-07
+      },
+      "li6ps5cl_arrhenius": {
+        "ea_ev": 0.1421,
+        "d0_cm2_s": 0.00020668843518068482,
+        "r2": 0.9916,
+        "points": [
+          {
+            "temp_k": 400.0,
+            "sigma_ms_cm": 384.91,
+            "d_cm2_s": 3.5315970554865614e-06,
+            "beta": 0.798
+          },
+          {
+            "temp_k": 500.0,
+            "sigma_ms_cm": 630.34,
+            "d_cm2_s": 7.229242563885408e-06,
+            "beta": 0.861
+          },
+          {
+            "temp_k": 600.0,
+            "sigma_ms_cm": 893.93,
+            "d_cm2_s": 1.2302794093929312e-05,
+            "beta": 0.887
+          },
+          {
+            "temp_k": 750.0,
+            "sigma_ms_cm": 1438.78,
+            "d_cm2_s": 2.475183208703453e-05,
+            "beta": 0.95
+          }
+        ]
+      },
+      "li6ps5cl_300k": {
+        "d_cm2_s": 7.116882939930469e-07,
+        "sigma_ms_cm": 103.42,
+        "sigma_ci95_ms_cm": [
+          90.6,
+          116.25
+        ],
+        "beta_mean": 0.753,
+        "fw_msd_a2": 0.2738,
+        "ms_per_rep_step": 0.01224,
+        "agg_ns_per_day": 7059.3,
+        "horizon_ps": 450
+      },
+      "judge": {
+        "iter": 1,
+        "gates": {
+          "G1_CHEM_ACCURACY": {
+            "passed": false,
+            "reasons": [
+              "combined F-RMSE 85.63 >= 72.0 meV/A",
+              "Li5PS4Cl2 F-RMSE 87.83 >= 80.0 meV/A",
+              "cross-stoich E-RMSE 4.337 >= 3.5 meV/at",
+              "E-RMSE(sh) 3.556 >= 3.0 meV/at"
+            ]
+          },
+          "G2_MD_UNCERTAINTY": {
+            "passed": false,
+            "reasons": [
+              "mean sigma_F(MD) 19.35 >= 14.0 meV/A",
+              "Li5PS4Cl2_600K sigma_F(MD) 24.43 >= 18.0 meV/A",
+              "p95 sigma_F(MD) 25.37 >= 24.0 meV/A"
+            ]
+          },
+          "G3_THERMO_STABILITY": {
+            "passed": true,
+            "reasons": []
+          },
+          "G4_MACRO_TRANSPORT": {
+            "passed": false,
+            "reasons": [
+              "halide enhancement FAIL (Li5=713.42, Li6=952.63, Li7=793.75 mS/cm; D_Li5/D_Li7=1.13x < 1.20x)"
+            ]
+          }
+        },
+        "gates_passed": 1,
+        "gates_total": 4,
+        "all_green": false,
+        "failure_summary": [
+          "G1_CHEM_ACCURACY: combined F-RMSE 85.63 >= 72.0 meV/A; Li5PS4Cl2 F-RMSE 87.83 >= 80.0 meV/A; cross-stoich E-RMSE 4.337 >= 3.5 meV/at; E-RMSE(sh) 3.556 >= 3.0 meV/at",
+          "G2_MD_UNCERTAINTY: mean sigma_F(MD) 19.35 >= 14.0 meV/A; Li5PS4Cl2_600K sigma_F(MD) 24.43 >= 18.0 meV/A; p95 sigma_F(MD) 25.37 >= 24.0 meV/A",
+          "G4_MACRO_TRANSPORT: halide enhancement FAIL (Li5=713.42, Li6=952.63, Li7=793.75 mS/cm; D_Li5/D_Li7=1.13x < 1.20x)"
+        ]
+      },
+      "iter_wall_s": 81.07
+    },
+    {
+      "iter": 2,
+      "label": "Iter 2 (MD-Feedback QBC Retrieval)",
+      "selected_frames_by_stoich": {
+        "Li5PS4Cl2": 111,
+        "Li6PS5Cl": 159,
+        "Li7PS6": 96
+      },
+      "total_training_frames": 366,
+      "controller_decision": {
+        "action": "md_feedback_qbc_retrieval_iter2",
+        "rationale": "Live MD sigma_F spiked on Li5PS4Cl2_600K (24.43 meV/A >= 18.0); Cross-stoich E-RMSE=4.337 meV/at -> boosted pref_e_end to 3.0; Worst stoich F-RMSE=87.83 meV/A -> raised steps to 3500, pf1=150.0; Halide enhancement gate failed -> targeting unseen Li5PS4Cl2/Li7PS6 high-sigma_F transition frames",
+        "add_counts_by_stoich": {
+          "Li5PS4Cl2": 111,
+          "Li6PS5Cl": 63,
+          "Li7PS6": 96
+        },
+        "qbc_top_disagreement_mev_a": {
+          "Li5PS4Cl2": 52.71,
+          "Li6PS5Cl": 59.24,
+          "Li7PS6": 54.68
+        },
+        "rt_300k_horizon_ps": 450,
+        "hparams": {
+          "n_steps": 3500,
+          "lr0": 0.0015,
+          "pe0": 0.02,
+          "pe1": 3.0,
+          "pf0": 1000.0,
+          "pf1": 150.0
+        }
+      },
+      "train_stats": {
+        "engine": "cuda_v22_train",
+        "n_steps": 3500,
+        "hparams": {
+          "n_steps": 3500,
+          "lr0": 0.0015,
+          "pe0": 0.02,
+          "pe1": 3.0,
+          "pf0": 1000.0,
+          "pf1": 150.0
+        },
+        "model_a_setup_s": 0.0075,
+        "model_a_steady_s": 0.532,
+        "model_a_total_s": 0.54,
+        "model_b_total_s": 0.542,
+        "committee_wall_s": 1.082
+      },
+      "weight_agnostic_retention_r": 0.9992,
+      "zero_recompiles": true,
+      "chemical_accuracy": {
+        "combined_f_rmse_mev_a": 65.51,
+        "worst_stoich_f_rmse_mev_a": 68.57,
+        "combined_e_rmse_mev_atom": 2.628,
+        "combined_e_rmse_shifted_mev_atom": 2.463,
+        "per_stoich": {
+          "Li5PS4Cl2": {
+            "f_rmse_mev_a": 68.24,
+            "e_rmse_mev_atom": 2.5,
+            "e_rmse_shifted_mev_atom": 2.368,
+            "n_frames": 200
+          },
+          "Li6PS5Cl": {
+            "f_rmse_mev_a": 68.57,
+            "e_rmse_mev_atom": 2.999,
+            "e_rmse_shifted_mev_atom": 2.832,
+            "n_frames": 200
+          },
+          "Li7PS6": {
+            "f_rmse_mev_a": 59.97,
+            "e_rmse_mev_atom": 2.341,
+            "e_rmse_shifted_mev_atom": 2.137,
+            "n_frames": 200
+          }
+        },
+        "n_frames_total": 600
+      },
+      "on_trajectory_sigma_f_md": {
+        "available": true,
+        "mean_mev_a": 12.11,
+        "p95_mev_a": 14.3,
+        "max_stoich_mean_mev_a": 14.05,
+        "per_tag_mev_a": {
+          "Li5PS4Cl2_600K": {
+            "mean_mev_a": 14.05,
+            "p95_mev_a": 14.64,
+            "max_mev_a": 14.67,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_600K": {
+            "mean_mev_a": 12.39,
+            "p95_mev_a": 12.93,
+            "max_mev_a": 13.2,
+            "n_snapshots": 16
+          },
+          "Li7PS6_600K": {
+            "mean_mev_a": 11.78,
+            "p95_mev_a": 12.44,
+            "max_mev_a": 12.55,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_300K": {
+            "mean_mev_a": 10.23,
+            "p95_mev_a": 10.64,
+            "max_mev_a": 10.92,
+            "n_snapshots": 16
+          }
+        }
+      },
+      "md_600k_by_stoich": {
+        "Li5PS4Cl2": {
+          "d_cm2_s": 1.0025775994790513e-05,
+          "sigma_ms_cm": 702.3,
+          "sigma_ci95_ms_cm": [
+            608.63,
+            795.98
+          ],
+          "beta_mean": 0.962,
+          "fw_msd_a2": 0.5225,
+          "ms_per_rep_step": 0.01436,
+          "agg_ns_per_day": 6016.6
+        },
+        "Li6PS5Cl": {
+          "d_cm2_s": 1.2387847873779956e-05,
+          "sigma_ms_cm": 900.11,
+          "sigma_ci95_ms_cm": [
+            833.24,
+            966.97
+          ],
+          "beta_mean": 0.966,
+          "fw_msd_a2": 0.3822,
+          "ms_per_rep_step": 0.01433,
+          "agg_ns_per_day": 6031.1
+        },
+        "Li7PS6": {
+          "d_cm2_s": 7.227749663072234e-06,
+          "sigma_ms_cm": 636.04,
+          "sigma_ci95_ms_cm": [
+            567.58,
+            704.51
+          ],
+          "beta_mean": 0.92,
+          "fw_msd_a2": 0.3049,
+          "ms_per_rep_step": 0.01497,
+          "agg_ns_per_day": 5770.6
+        }
+      },
+      "nve_drift_by_stoich": {
+        "Li5PS4Cl2": 6.6e-07,
+        "Li6PS5Cl": 8e-07,
+        "Li7PS6": 5.6e-07
+      },
+      "li6ps5cl_arrhenius": {
+        "ea_ev": 0.1407,
+        "d0_cm2_s": 0.00018226828729881242,
+        "r2": 0.9967,
+        "points": [
+          {
+            "temp_k": 400.0,
+            "sigma_ms_cm": 347.12,
+            "d_cm2_s": 3.1848605701565483e-06,
+            "beta": 0.858
+          },
+          {
+            "temp_k": 500.0,
+            "sigma_ms_cm": 582.67,
+            "d_cm2_s": 6.682521630016807e-06,
+            "beta": 0.874
+          },
+          {
+            "temp_k": 600.0,
+            "sigma_ms_cm": 837.23,
+            "d_cm2_s": 1.152241938632291e-05,
+            "beta": 0.887
+          },
+          {
+            "temp_k": 750.0,
+            "sigma_ms_cm": 1257.93,
+            "d_cm2_s": 2.1640541843936835e-05,
+            "beta": 0.935
+          }
+        ]
+      },
+      "li6ps5cl_300k": {
+        "d_cm2_s": 6.256268354218306e-07,
+        "sigma_ms_cm": 90.92,
+        "sigma_ci95_ms_cm": [
+          83.98,
+          97.85
+        ],
+        "beta_mean": 0.806,
+        "fw_msd_a2": 0.2678,
+        "ms_per_rep_step": 0.01224,
+        "agg_ns_per_day": 7058.8,
+        "horizon_ps": 450
+      },
+      "judge": {
+        "iter": 2,
+        "gates": {
+          "G1_CHEM_ACCURACY": {
+            "passed": true,
+            "reasons": []
+          },
+          "G2_MD_UNCERTAINTY": {
+            "passed": true,
+            "reasons": []
+          },
+          "G3_THERMO_STABILITY": {
+            "passed": true,
+            "reasons": []
+          },
+          "G4_MACRO_TRANSPORT": {
+            "passed": true,
+            "reasons": []
+          }
+        },
+        "gates_passed": 4,
+        "gates_total": 4,
+        "all_green": true,
+        "failure_summary": []
+      },
+      "iter_wall_s": 82.27
+    }
+  ]
+}

@@ -63,17 +63,25 @@ def distill_autoskills_from_observations(
     for obs in store.observations.values():
         low = obs.material_system.lower()
         key = (
-            "interface" if any(k in low for k in ("interface", "heterojunction", "lgps_lyb", "bilayer")) else (
-                "latp" if any(k in low for k in ("latp", "liti2", "ti1.", "oxide_phosphate")) else (
-                    "qbc" if any(k in low for k in ("qbc", "active_learning", "committee")) else (
-                        "antiperovskite" if any(k in low for k in ("li3ocl", "antiperovskite", "pm-3m", "schottky")) else (
-                            "lyc" if any(k in low for k in ("li3ycl6", "li3ybr6", "halide_catholyte", "p-3m1", "lyc", "polymorph")) else (
-                                "na3ps4" if any(k in low for k in ("na3ps4", "i-43m", "sulfide_sodium", "na2.5ps")) else (
-                                    "nasicon" if any(k in low for k in ("nasicon", "na3zr2", "r-3c", "sodium")) else (
-                                        "llzo" if any(k in low for k in ("llzo", "llzto", "la3zr2", "garnet", "ia-3d")) else (
-                                            "lgps" if any(k in low for k in ("lgps", "li10ge", "p4_2")) else (
-                                                "electrolyte" if any(k in low for k in ("li6", "li5", "li7", "argyrodite", "electrolyte")) else (
-                                                    "alloy" if any(k in low for k in ("agpd", "alloy")) else "general"
+            "water_hbond" if any(k in low for k in ("h2o", "water", "pbe0ts", "hydrogen_bond")) else (
+                "iter_md_conv" if any(k in low for k in ("iterative_md_convergence", "cross_stoich_convergence", "md_feedback_loop")) else (
+                    "cathode_interface" if any(k in low for k in ("licoo2", "lco_lic", "cathode_interface", "cathode_electrolyte")) else (
+                        "halide_m3" if any(k in low for k in ("li3incl6", "li3sccl6", "halide_m3", "ionic_radius_law")) else (
+                            "interface" if any(k in low for k in ("interface", "heterojunction", "lgps_lyb", "bilayer")) else (
+                                "latp" if any(k in low for k in ("latp", "liti2", "ti1.", "oxide_phosphate")) else (
+                                    "qbc" if any(k in low for k in ("qbc", "active_learning", "committee")) else (
+                                        "antiperovskite" if any(k in low for k in ("li3ocl", "antiperovskite", "pm-3m", "schottky")) else (
+                                            "lyc" if any(k in low for k in ("li3ycl6", "li3ybr6", "halide_catholyte", "p-3m1", "lyc", "polymorph")) else (
+                                                "na3ps4" if any(k in low for k in ("na3ps4", "i-43m", "sulfide_sodium", "na2.5ps")) else (
+                                                    "nasicon" if any(k in low for k in ("nasicon", "na3zr2", "r-3c", "sodium")) else (
+                                                        "llzo" if any(k in low for k in ("llzo", "llzto", "la3zr2", "garnet", "ia-3d")) else (
+                                                            "lgps" if any(k in low for k in ("lgps", "li10ge", "p4_2")) else (
+                                                                "electrolyte" if any(k in low for k in ("li6", "li5", "li7", "argyrodite", "electrolyte")) else (
+                                                                    "alloy" if any(k in low for k in ("agpd", "alloy")) else "general"
+                                                                )
+                                                            )
+                                                        )
+                                                    )
                                                 )
                                             )
                                         )
@@ -379,6 +387,111 @@ def distill_autoskills_from_observations(
                     "BOTH sulfide (Ge-P-S) and halide (Y-Br) host sublattices remain crystalline (< 2.5 A^2) with zero anion intermixing",
                     "Cross-interface Li+ ion percolation directly measured across the z-boundary (>= 30% mobile Li+ crossing)",
                     "Interfacial thermal degradation ceiling (<= 480 K per SCI-KILL-007) strictly enforced by PhysicsRubric",
+                ],
+                status="approved" if auto_approve else "proposed",
+                created_at_utc=now,
+            )
+        elif dom == "halide_m3":
+            hm_negs = list(negs) + [
+                n for n in neg_by_domain.get("electrolyte", [])
+                if n.obs_id in ("SCI-KILL-004",) and n not in negs
+            ]
+            prop = AutoSkillProposal(
+                skill_name="science-halide-m3-periodic-table",
+                description="Verified zero-shot 118-element M3+ ionic-radius transport law across commercial C2/m ccp-Li3MCl6 halide catholytes (M in {Sc, In, Y}; unseen In Z=49 & Sc Z=21, 0 recompiles).",
+                material_domain="halide_catholyte_m3_periodic_table",
+                source_obs_ids=[o.obs_id for o in obs_list],
+                negative_lesson_ids=[n.obs_id for n in hm_negs],
+                workflow_steps=[
+                    "Construct exact charge-neutral 320-atom 4x4x3 ccp rocksalt-ordered Li3MCl6 supercells (M=Sc a=5.163 A, M=In a=5.197 A, M=Y a=5.420 A; farthest-point M3+ ordering avoiding M-M dimers, global min_dist >= 2.50 A, min_half_box >= 7.74 A).",
+                    "Verify 4x10 ps NVE conservation (< 1e-3 eV/atom/ps; verified 1.07e-6 on ccp-Li3InCl6 & 8.77e-7 on ccp-Li3ScCl6) with zero kernel recompilations across CUDA v14_batch_md and Ascend 910B4 Pure-ACL.",
+                    "Execute R=20 batched Arrhenius certification (400-800 K x 4 seeds x 250 ps = 5.40 ns per halide) and explicitly flag all low-T caged regimes (beta < 0.75: 400 K in In; 400-600 K in tight-lattice Sc).",
+                    "Quantify the M3+ ionic-radius bottleneck law: r(Sc3+ 0.745 A) < r(In3+ 0.800 A) < r(Y3+ 0.900 A) drives strictly monotonic barrier softening E_a(Sc 0.469 eV) > E_a(In 0.296 eV) > E_a(Y 0.210 eV) and 800 K conductivity boost (+53.7% In vs Sc), while ccp packing enforces 3D isotropy (D_z/D_xy = 0.99-1.10x vs 3.25x 1D in hcp-Li3YCl6).",
+                ],
+                acceptance_rubric=[
+                    "NVE drift < 1e-3 eV/atom/ps (verified 8.77e-7 Sc & 1.07e-6 In on PRO 6000; 2.63e-7 Sc & 2.63e-6 In on Ascend 910B4)",
+                    "Both MCl6 frameworks remain strictly crystalline to 800 K (FW_MSD <= 0.46 A^2 Sc, <= 1.05 A^2 In)",
+                    "3D isotropic transport confirmed (mean D_z/D_xy in [0.95, 1.15]) & sub-diffusive regimes honestly flagged",
+                    "Both ccp-Li3InCl6 (E_a=0.296 eV, R^2=0.9628) and ccp-Li3ScCl6 (E_a=0.469 eV, R^2=1.0000) pass 6/6 PhysicsRubric",
+                ],
+                status="approved" if auto_approve else "proposed",
+                created_at_utc=now,
+            )
+        elif dom == "cathode_interface":
+            ci_negs = list(negs) + [
+                n for n in neg_by_domain.get("interface", [])
+                if n.obs_id in ("SCI-KILL-007",) and n not in negs
+            ]
+            prop = AutoSkillProposal(
+                skill_name="science-cathode-electrolyte-interface",
+                description="Verified zero-shot 5-element all-solid-state cathode-electrolyte epitaxial interface protocol (edge-plane R-3m LiCoO2 | ccp-Li3InCl6; unseen Co Z=27 = 21st element, 0 recompiles) with autonomous thermal-ceiling discovery.",
+                material_domain="solid_state_cathode_electrolyte_interface",
+                source_obs_ids=[o.obs_id for o in obs_list],
+                negative_lesson_ids=[n.obs_id for n in ci_negs],
+                workflow_steps=[
+                    "Orient layered R-3m LiCoO2 as edge-plane (2D Li+ intercalation planes perpendicular to z-interface) and mate to 45-deg rotated ccp-Li3InCl6 (0.46% x-mismatch, +/-2.2% symmetric y-strain, 376 atoms, T_act=5: Li/Co/O/In/Cl, net charge=0, global min_dist=1.876 A).",
+                    "Certify 4x10 ps NVE energy conservation (< 1e-3 eV/atom/ps; verified 1.79e-6 on PRO 6000 & 1.08e-7 on Ascend 910B4 Pure-ACL) with zero recompilations.",
+                    "Enforce SCI-KILL-009 Cathode-Contact Halide Ceiling Guard: even though bulk ccp-Li3InCl6 stays crystalline to 800 K (FW=1.05 A^2), direct contact with oxide cathode LiCoO2 triggers halide interfacial destabilization at >= 550 K (FW_LIC=3.58->14.01 A^2 while FW_LCO stays rock-solid 0.26-0.68 A^2); restrict crystalline cathode-catholyte operation strictly <= 450-480 K.",
+                    "Track slab-resolved FW_MSD(LCO) vs FW_MSD(LIC), cathode-origin vs catholyte-origin D_Li, and direct cross-interface Li+ ion crossings (12.3-14.7% mobile Li+ crossing at 330-450 K with 100% crystalline dual slabs).",
+                ],
+                acceptance_rubric=[
+                    "NVE drift < 1e-3 eV/atom/ps on BOTH NVIDIA Blackwell (1.79e-6) and Huawei Ascend 910B4 (1.08e-7)",
+                    "Layered LiCoO2 oxide host remains rock-solid (FW_LCO <= 0.18 A^2 at <= 450 K) and halide catholyte crystalline (FW_LIC <= 1.84 A^2)",
+                    "Autonomous PhysicsRubric catches R1 interfacial halide degradation (FW_LIC=3.58-14.01 A^2) and self-corrects below 450 K",
+                    "Honest sub-diffusive flagging preserved across low-T crystalline regime (330-450 K) with >= 12% cross-interface Li+ exchange",
+                ],
+                status="approved" if auto_approve else "proposed",
+                created_at_utc=now,
+            )
+        elif dom == "iter_md_conv":
+            conv_negs = list(negs) + [
+                n for n in neg_by_domain.get("electrolyte", [])
+                if n.obs_id in ("SCI-KILL-001", "SCI-KILL-004") and n not in negs
+            ]
+            prop = AutoSkillProposal(
+                skill_name="science-iterative-md-convergence",
+                description="Autonomous closed-loop Iterative Fine-Tuning <-> MD Convergence protocol: diagnoses zero-shot & extrapolation MD failures via an independent 4-gate Judge + on-trajectory Bootstrap Committee sigma_F(MD), retrieves targeted real DFT frames with zero test-label leakage, re-trains in <0.9s on CUDA v22_train, hot-swaps 0-recompile into CUDA v14_batch_md, and auto-early-stops ONLY when ALL MD & chemical gates turn GREEN.",
+                material_domain="closed_loop_iterative_ft_md_convergence",
+                source_obs_ids=[o.obs_id for o in obs_list],
+                negative_lesson_ids=[n.obs_id for n in conv_negs],
+                workflow_steps=[
+                    "Define an explicit quantitative Target MD Rubric before training: (G1) multi-stoichiometry held-out DFT F-RMSE & cross-stoichiometry E-RMSE, (G2) live on-trajectory Bootstrap Committee uncertainty sigma_F(MD), (G3) multi-stoichiometry NVE conservation (<1e-4 eV/at/ps) & crystalline framework integrity (FW_MSD < 0.8 A^2), and (G4) macroscopic transport physics (halide enhancement + Arrhenius R^2 >= 0.96 + 300 K diffusive beta >= 0.75).",
+                    "Run Iter 0 (zero-shot pretrained-dev.pt) through ALL 4 gates to establish honest baseline failures (e.g., inverted halide doping ordering, F-RMSE > 150 meV/A, unbounded epistemic uncertainty).",
+                    "Train a 2-member Bootstrap Deep-Ensemble Committee (75% independent bags + randomized head prior) via sub-second Swarm A CUDA v22_train (< 0.85 s/model) and hot-swap weights into CUDA v14_batch_md with ZERO kernel recompilations (R ~ 1.00).",
+                    "Evaluate on-trajectory committee force disagreement sigma_F(MD) directly on live 300 K & 600 K MD snapshots via CUDA v13, then score the unlabeled real DFT pool strictly via unsupervised QBC sigma_F(x) = RMS(F_A - F_B) (zero test-label leakage!) weighted by each stoichiometry's live MD uncertainty.",
+                    "Adapt training steps, lr0, pref_e/pref_f, and 300 K MD horizon (400 -> 750 ps when SCI-KILL-001 flags beta < 0.75) from exact Judge failures, looping Iter 1 -> Iter k until ALL 4/4 gates turn GREEN and triggering automatic early-stop.",
+                ],
+                acceptance_rubric=[
+                    "Zero synthetic DFT labels & strictly zero test-set label leakage during pool retrieval",
+                    "Iter 0 zero-shot and Iter 1 scoped seed genuinely expose real MD/extrapolation failures before autonomous convergence",
+                    "ALL 4/4 Target MD Rubric gates (G1 Chemical, G2 On-Trajectory sigma_F(MD), G3 NVE+FW, G4 Macro Transport) turn GREEN before auto-early-stop",
+                    "Weight-agnostic MD speedup retention R ~ 1.00 with 0 kernel recompilations across every fine-tuning iteration",
+                ],
+                status="approved" if auto_approve else "proposed",
+                created_at_utc=now,
+            )
+        elif dom == "water_hbond":
+            w_negs = list(negs) + [
+                n for n in neg_by_domain.get("electrolyte", [])
+                if n.obs_id in ("SCI-KILL-004",) and n not in negs
+            ]
+            prop = AutoSkillProposal(
+                skill_name="science-liquid-water-hbond-md",
+                description="Cross-domain closed-loop iterative FT <-> MD convergence protocol for covalent hydrogen-bonded liquid water (Official DeepModeling H2O-PBE0TS-MD real DFT; Element #22 H Z=1, 0 kernel recompilations).",
+                material_domain="molecular_liquid_water_hbond",
+                source_obs_ids=[o.obs_id for o in obs_list],
+                negative_lesson_ids=[n.obs_id for n in w_negs],
+                workflow_steps=[
+                    "Tile 64-H2O periodic liquid box (L=12.445 A) to exact 2x2x2 supercell (1,536 atoms = 512 H2O, L=24.89 A >> 2*r_skin) so BatchedCUDAv14MDSimulator executes with zero minimum-image aliasing and 0 kernel recompilations across unseen H (Z=1).",
+                    "Enforce light-hydrogen timestep discipline (dt = 0.5 fs for m_H = 1.008 amu) with Zero-COM BAOAB NVT & Velocity-Verlet NVE.",
+                    "Run Iter 0 zero-shot baseline -> Iter 1 minimal 12-frame cold-start -> Iter 2..k unsupervised Bootstrap Committee QBC retrieval from the 240-frame real PBE0+TS DFT pool (80-frame data_3 strictly held out) using sub-second CUDA v22_train.",
+                    "Certify ALL 4 Liquid-Water Target MD Gates before auto-early-stop: (W1) held-out F-RMSE < 48 meV/A & E-RMSE(sh) < 2.0 meV/at, (W2) 0.0% O-H covalent bond breaking & 100.0% intact H2O (d_OH in [0.94, 1.03] A), (W3) physical tetrahedral H-bond g_OO(r) (r1 in [2.62, 2.92] A, g1 in [2.1, 3.9], r_min in [3.05, 3.75] A), and (W4) NVE < 1e-4 eV/at/ps + liquid D_H2O + on-trajectory sigma_F(MD) < 35 meV/A.",
+                ],
+                acceptance_rubric=[
+                    "0.0% O-H covalent bond dissociation and 100.0% intact H2O molecules across all 512-molecule 300 K MD trajectories",
+                    "Physical liquid water hydrogen-bond RDF g_OO(r) reproduced (first peak r1 ~ 2.75-2.80 A, g1 ~ 2.6-3.3, first min ~ 3.3-3.5 A)",
+                    "NVE energy conservation < 1e-4 eV/atom/ps at dt=0.5 fs & finite liquid self-diffusion D_H2O",
+                    "On-trajectory committee uncertainty sigma_F(MD) < 35 meV/A with weight-agnostic retention R ~ 1.00 (0 recompilations)",
                 ],
                 status="approved" if auto_approve else "proposed",
                 created_at_utc=now,

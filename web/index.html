@@ -35,7 +35,7 @@
   <main class="container">
     <!-- Dynamic Mode Status Strip -->
     <div class="mode-banner" id="modeBanner">
-      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Dual-Swarm Mode</strong> &middot; <span id="modeDesc"><strong>Swarm B Protagonist</strong> (<strong>219.55 ns</strong> Verified Real MD &middot; <strong>9 Material Classes + 6-Elem Solid-Solid Interface</strong> &middot; <strong>18 Elements</strong> &middot; <strong>Triple Rubric Self-Correction</strong> &middot; <strong>300 K Na&#8314;</strong> &middot; <strong>11 AutoSkills</strong> &middot; 0 Recompiles) powered by <strong>Swarm A</strong> (RTX PRO 6000 <strong>12,215 ns/day = 10,278&times; LAMMPS</strong> &middot; <strong>v21 138.8&times; B=8 / 93.6&times; B=32 / 0.809 s 5k FT</strong> &middot; Ascend 910C/910B4 <strong>13/13 Chem + 11&times; NVE</strong> Pure-ACL &middot; MTT S5000 141.49&times;).</span></div>
+      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Dual-Swarm Mode</strong> &middot; <span id="modeDesc"><strong>Swarm B Protagonist</strong>: <strong>Dual-Domain Closed-Loop Iterative FT&#8644;MD Convergence</strong> (Battery <code>Iter 0 FAIL &rarr; Iter 2 4/4 GREEN</code> + Liquid Water <code>H2O-PBE0TS Iter 0 FAIL &rarr; Iter 4 4/4 GREEN</code>) &amp; <strong>Universal Zero-Shot Atlas</strong> (<strong>293.53 ns</strong> &middot; <strong>11 Classes + 2 Battery Interfaces</strong> &middot; <strong>22 Elements</strong> &middot; <strong>15 AutoSkills</strong>) powered by <strong>Swarm A</strong> (RTX PRO 6000 <code>12,215 ns/day = 10,278&times; LAMMPS</code> &middot; <code>v22 149.3&times; B=8 / 140.6&times; A08 / 0.809 s FT</code> &middot; Ascend 910B4 <code>16/16 + 14&times; NVE</code> &middot; MTT S5000 <code>141.49&times;</code>).</span></div>
       <div class="mono" id="modeTelemetry">Loading evidence bundle...</div>
     </div>
 
@@ -48,26 +48,26 @@
           <div class="eyebrow">Hackbridge &times; neXus 2027 &middot; Track 03 AI for Science</div>
           <h1 class="hero-title">Autonomous<br />material discovery.</h1>
           <p class="subtitle">
-            <strong>Swarm B (Material Science Protagonist)</strong> autonomously formulates hypotheses, discovers superionic Li&#8314;/Na&#8314; electrolytes, alloys &amp; solid-solid battery interfaces across <strong>9 material classes + 6-element heterojunction (219.55 ns real MD &mdash; ~0.22 &micro;s!, 18 elements, QBC 2&times; DFT savings, 300 K Na&#8314;, 2&times;2 Halide Polymorphs, 3-Rd GP-UCB)</strong>, self-corrects <strong>3 times</strong> via an immutable <strong>6-Criterion Physics Rubric</strong> (LLZO horizon + Li&#8323;OCl melting + LGPS|Li&#8323;YBr&#8326; interface &le;480 K), and distills <strong>11 AutoSkills</strong> &mdash; powered underneath by <strong>Swarm A's</strong> cross-chip AI Infra foundation (<code>12,215 ns/day = 10,278&times; LAMMPS</code> &middot; <code>v21 138.8&times; B=8 / 93.6&times; B=32 / 0.809 s</code> 5k FT &middot; <code>Ascend 910C/910B4 13/13 Chem + 11&times; NVE</code> &middot; <code>S5000 141.49&times;</code>).
+            <strong>Swarm B (Material Science Protagonist)</strong> runs a true closed-loop <strong>Hypothesis &rarr; Post-Train &rarr; Real MD Audit &rarr; Failure Diagnosis &rarr; Iterative Convergence</strong> agent until every physics &amp; chemical gate turns <strong>ALL GREEN</strong>: verified across <strong>BOTH</strong> <strong>Solid-State Battery Electrolytes</strong> (<code>Iter 0 1/4 FAIL &rarr; Iter 2 4/4 GREEN Auto-Early-Stop</code> using just <code>6.1%</code> of the 28.1k PBEsol DFT pool!) and <strong>Cross-Domain Liquid Water <code>H2O-PBE0TS-MD</code></strong> (unseen Element #22 <code>H</code>: <code>Iter 0 0/4 FAIL &rarr; Iter 4 4/4 GREEN</code>, <code>0%</code> O&ndash;H breaking, PRL-2018 <code>g<sub>OO</sub>(r)</code>) &mdash; backed by our <strong>293.53 ns Universal Foundation Zero-Shot Generalization Atlas (11 Classes + 2 Battery Interfaces &middot; 22 Elements &middot; 15 AutoSkills &middot; 0 Recompiles)</strong> and <strong>Swarm A's</strong> 4-chip AI Infra foundation.
           </p>
 
           <form class="prompt-bar" id="homePromptForm">
-            <input id="homePromptInput" type="text" placeholder="Ask Swarm B to plan a material science discovery (e.g. LGPS|Li3YBr6 interface vs LATP vs Li3OCl vs Na3PS4)..." />
+            <input id="homePromptInput" type="text" placeholder="Ask Swarm B to run an iterative FT-MD convergence or cross-material study (e.g. Battery cross-stoich vs H2O liquid water vs LATP)..." />
             <button type="submit" class="btn-primary">Ask Swarm B</button>
           </form>
 
           <div class="pill-row">
-            <button class="pill" data-quick-prompt="Inspect Wave 10 (>219 ns!): Class #9 Commercial LATP (18th elem Ti/Al), 6-Element LGPS|Li3YBr6 Heterojunction Interface (Self-Correction #3), 12,215 ns/day & 300 K Na+" data-target-page="laboratory" data-lab-scenario="wave10_latp_interface">
-              <span>&#x1F31F;</span> Wave 10: LATP &middot; 6-Elem Interface &middot; 300K Na&#8314;
+            <button class="pill" data-quick-prompt="Compare Battery Cross-Stoichiometry Iterative FT-MD Convergence: Iter 0 Zero-Shot FAIL vs Iter 2 Converged ALL 4/4 GREEN in 3D Molecular Lab" data-target-page="laboratory" data-lab-scenario="conv_battery" style="border-color:rgba(13,148,136,0.45);background:rgba(13,148,136,0.08);">
+              <span>&#x1F504;</span> Battery Loop: Iter 0 &rarr; Iter 2 (3D)
             </button>
-            <button class="pill" data-quick-prompt="Inspect Wave 8-9: Sub-Second QBC Active Learning (2x DFT savings), 2x2 Halide Polymorphs (ccp vs hcp), and Class #8 Antiperovskite Li3OCl Melting Self-Correction" data-target-page="laboratory" data-lab-scenario="wave89_qbc_poly_ap">
-              <span>&#x1F52C;</span> QBC AL &middot; ccp/hcp &middot; Li&#8323;OCl
+            <button class="pill" data-quick-prompt="Compare Cross-Domain Liquid Water H2O-PBE0TS-MD Iterative Convergence (Element #22 H): Iter 0 0/4 FAIL vs Iter 4 4/4 GREEN in 3D Molecular Lab" data-target-page="laboratory" data-lab-scenario="conv_water" style="border-color:rgba(0,113,227,0.45);background:rgba(0,113,227,0.08);">
+              <span>&#x1F4A7;</span> Liquid Water H&#8322;O: Iter 0 &rarr; Iter 4 (3D)
             </button>
-            <button class="pill" data-quick-prompt="Run full end-to-end dual-swarm solid-state electrolyte discovery (LATP vs LGPS|Li3YBr6 Interface vs LLZO vs Antiperovskite)" data-target-page="research">
-              <span>&#x1F9EA;</span> Live E2E &amp; 3&times; Self-Correction
+            <button class="pill" data-quick-prompt="Inspect Universal Foundation Zero-Shot Atlas Wave 11 (293.5 ns · 22 Elements): Li3InCl6/Sc, Cathode Interface LiCoO2|LIC & +2% Strain Peak" data-target-page="laboratory" data-lab-scenario="wave11_fullcell">
+              <span>&#x1F31F;</span> Zero-Shot Atlas: Wave 11 (22 Elems)
             </button>
-            <button class="pill" data-quick-prompt="Inspect Swarm A cross-chip foundation across S5000, Ascend 910C/910B4 13/13 + 11x NVE, and RTX PRO 6000 v21" data-target-page="evolution">
-              <span>&#x26A1;</span> 4-Chip &middot; v21 &amp; 910B4 13/13
+            <button class="pill" data-quick-prompt="Inspect Swarm A 4-chip foundation: PRO 6000 v22 149.3x / 0.809s FT, Ascend 910B4 16/16 + 14x NVE, and MTT S5000 141.49x" data-target-page="evolution">
+              <span>&#x26A1;</span> 4-Chip &middot; v22 &amp; 910B4 16/16
             </button>
           </div>
         </div>
@@ -79,7 +79,7 @@
             <span class="badge badge-gray">Drag to Orbit &middot; Scroll to Zoom</span>
           </div>
           <div class="canvas-overlay-bottom">
-            <span class="badge badge-emerald" id="heroDpaBadge" style="white-space:nowrap;">118-Elem DPA4C &middot; 0 Recompiles</span>
+            <span class="badge badge-emerald" id="heroDpaBadge" style="white-space:nowrap;">118-Elem DPA4C &middot; 22 Elems &middot; 0 Recompiles</span>
             <span class="mono" style="font-size:11px;color:#6e6e73;white-space:nowrap;" id="heroFrameLabel">t = 0.00 ps</span>
           </div>
         </div>
@@ -88,22 +88,37 @@
       <!-- Key Verified Numbers Strip -->
       <div class="grid-4" id="homeKpiGrid"></div>
 
-      <!-- Dual-RSI Architecture Overview Cards (Swarm B Protagonist FIRST!) -->
-      <div class="grid-2" style="margin-top:20px;">
-        <div class="card" style="border-color:rgba(13,148,136,0.35);">
-          <div class="row-between">
-            <span class="badge badge-emerald">Swarm B &middot; Material Science Protagonist</span>
-            <span class="mono muted">219.55 ns Real MD (~0.22 &micro;s) &middot; 9 Classes + Interface &middot; 11 AutoSkills</span>
+      <!-- ============================================================ -->
+      <!-- PROTAGONIST CENTERPIECE: ITERATIVE FT <-> MD CONVERGENCE     -->
+      <!-- ============================================================ -->
+      <div class="card" id="homeProtagonistConvCard" style="margin-top:20px;border:1.5px solid rgba(13,148,136,0.42);background:linear-gradient(180deg, rgba(13,148,136,0.035) 0%, #ffffff 36%);">
+        <div class="row-between" style="margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div class="eyebrow" style="color:var(--emerald);">Swarm B Core Protagonist Loop &middot; 100% Real DFT &middot; 0 Synthetic Labels &middot; 0 Test Leakage &middot; 0 Recompiles</div>
+            <h2 class="section-title" style="font-size:24px;margin-top:2px;">Closed-Loop Iterative Fine-Tuning &#8644; MD Convergence (Auto-Early-Stop on 4/4 GREEN)</h2>
           </div>
-          <h3 class="card-title" style="margin-top:12px;">Autonomous Discovery: 9-Class + 6-Elem Interface Atlas, QBC AL &amp; Triple Self-Correction</h3>
+          <div class="pill-row" style="margin-top:0;" id="homeConvScenarioTabs">
+            <button class="btn-secondary active" data-conv-scen="battery">&#x1F50B; Scenario #1: Battery Cross-Stoich (Li&#8327;PS&#8326;/Li&#8326;PS&#8325;Cl/Li&#8325;PS&#8324;Cl&#8322;)</button>
+            <button class="btn-secondary" data-conv-scen="water">&#x1F4A7; Scenario #2: Liquid Water H&#8322;O-PBE0TS (Elem #22 H)</button>
+          </div>
+        </div>
+        <div id="homeConvDashboardBox"></div>
+      </div>
+
+      <!-- Supporting Architecture Overview Cards: Universal Zero-Shot Atlas + Swarm A 4-Chip Foundation -->
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card" style="border-color:rgba(88,86,214,0.32);">
+          <div class="row-between">
+            <span class="badge badge-indigo">Universal Foundation Zero-Shot Generalization Atlas (Waves 1&ndash;11)</span>
+            <span class="mono muted">273.38 ns Atlas (293.53 ns Total) &middot; 11 Classes + 2 Interfaces</span>
+          </div>
+          <h3 class="card-title" style="margin-top:12px;">Zero-Shot Generalization Across 10 Crystal Classes + 2 Battery Interfaces &amp; 22 Elements</h3>
           <p class="muted" style="line-height:1.55;">
-            Discovers across <strong>9 material classes + solid-solid heterojunction &amp; 18 elements</strong> with <strong>0 kernel recompilations</strong>:
-            (1) <strong>Class #9 Commercial LATP</strong> (unseen Ti &amp; Al: <code>10.1&times;</code> Al&#179;&#8314; boost, <code>E_a=0.195 eV</code>, <code>FW&le;0.33 &Aring;&sup2; @ 1,000 K</code>),
-            (2) <strong>First 6-Elem <code>LGPS|ccp-Li&#8323;YBr&#8326;</code> Interface</strong> (<strong>Rubric Self-Correction #3</strong> pinned <code>&le;480 K</code> ceiling, <code>51.1% Li&#8314;</code> crossed, <code>6/6 PASS</code>),
-            (3) <strong>First 1.0 ns 300 K Room-Temp Na&#8314; MD</strong> (<code>36.2 mS/cm, &beta;=0.875</code> at <code>27 &deg;C</code>!), plus <strong>QBC 2&times; DFT Savings</strong>, <strong>2&times;2 Halide Polymorphs</strong>, <strong>Li&#8323;OCl</strong>, <strong>3-Rd GP-UCB</strong> &amp; <strong>LLZO</strong>.
+            Before specialized fine-tuning, our unified 118-element DPA4C engine generalizes zero-shot across <strong>22 chemical elements with 0 kernel recompilations</strong>:
+            <strong>Class #10 <code>ccp-Li&#8323;(In,Sc)Cl&#8326;</code></strong> M&#179;&#8314; periodic law, <strong>2 Epitaxial Solid-Solid Interfaces</strong> (<code>LGPS|Li&#8323;YBr&#8326;</code> &amp; <strong>Cathode <code>LiCoO&#8322;|Li&#8323;InCl&#8326;</code></strong>), <strong>300 K +2% Strain Volcano</strong> (<code>178.1 mS/cm = +89.8%</code>), <strong>Class #9 LATP</strong> (<code>10.1&times;</code>), <strong>300 K Na&#8314;</strong> (<code>36.2 mS/cm</code>), <strong>4&times; Autonomous Rubric Self-Corrections</strong> &amp; <strong>15 Science AutoSkills</strong>.
           </p>
           <div class="pill-row" style="margin-top:14px;">
-            <button class="btn-primary" data-nav="research">Open Swarm B Live Walkthrough &rarr;</button>
+            <button class="btn-primary" data-nav="research">Open Live E2E &amp; Zero-Shot Atlas &rarr;</button>
             <button class="btn-secondary" data-nav="laboratory">Open 3D Molecular Lab &rarr;</button>
           </div>
         </div>
@@ -113,12 +128,12 @@
             <span class="badge badge-blue">Swarm A &middot; Cross-Chip AI Infra Foundation</span>
             <span class="mono muted">Humanize2 &times; KDA&sup2; &times; RSIBench &times; EvoKernel</span>
           </div>
-          <h3 class="card-title" style="margin-top:12px;">Weight-Agnostic Compute Multiplier Across 4 Live Chips</h3>
+          <h3 class="card-title" style="margin-top:12px;">Weight-Agnostic Compute Multiplier Across 4 Live Chips (R &asymp; 1.00)</h3>
           <p class="muted" style="line-height:1.55;">
-            Unlocks <strong>219.55 ns</strong> Swarm B &amp; sub-second QBC active learning via <strong>45 EvoKernel KB principles</strong> &amp; <strong>92 MAP-Elites</strong> across <strong>4 live accelerator SKUs</strong>:
-            <strong>NVIDIA RTX PRO 6000</strong> (<code>CUDA v14_batch_md</code> <strong><code>12,215 ns/day</code> = <code>10,278&times;</code> LAMMPS!</strong>; <code>CUDA v21_train</code> unified #1 <strong><code>138.8&times; B=8 / 93.6&times; B=32</code></strong> [0B spill] &amp; <strong><code>0.809 s</code> TOTAL 5k FT</strong>),
-            <strong>Huawei Ascend 910C &amp; 910B4 CANN 9.0.0</strong> (<code>v8_AscendC</code> 913&rarr;2 kernels, pure-ACL zero-<code>torch_npu</code> <strong>13/13 Chemistries across ALL 9 Classes + 6-Elem Interface + 11&times; NVE PASS</strong>), and
-            <strong>MTT S5000</strong> (<code>141.49&times;</code> cloud) &mdash; all weight-agnostic (<code>R &asymp; 1.00</code>).
+            Powers sub-second iterative FT&#8644;MD loops &amp; 293.53 ns MD via <strong>49 EvoKernel KB entries</strong> &amp; <strong>102 MAP-Elites</strong> across <strong>4 live accelerator SKUs</strong>:
+            <strong>NVIDIA RTX PRO 6000</strong> (<code>CUDA v14_batch_md</code> <strong><code>12,215 ns/day = 10,278&times; LAMMPS</code></strong>; <code>CUDA v22_train</code> <strong><code>149.3&times; B=8 / 140.6&times; A08 / 99.5&times; B=32</code></strong> [0B spill] &amp; <strong><code>0.809 s</code> 5k FT</strong>),
+            <strong>Huawei Ascend 910C &amp; 910B4 CANN 9.0.0</strong> (<code>v8_AscendC</code> 913&rarr;2k, pure-ACL zero-<code>torch_npu</code> <strong>16/16 Chemistries [10 Classes + 2 Battery Interfaces, 21 Elems] + 14&times; NVE PASS</strong>), and
+            <strong>MTT S5000</strong> (<code>141.49&times;</code> cloud).
           </p>
           <div style="margin-top:14px;">
             <button class="btn-secondary" data-nav="evolution">Open 4-Chip Evolution Time Machine &rarr;</button>
@@ -142,9 +157,11 @@
       <div class="grid-2">
         <div class="card stack">
           <div>
-            <h3 class="card-title">1. Choose Material System (9 Verified Classes + 6-Elem Interface &middot; 18 Elements &middot; 0 Recompiles)</h3>
+            <h3 class="card-title">1. Choose Material System (2 Iterative FT&#8644;MD Protagonist Loops + 10-Class / 2-Interface Zero-Shot Atlas &middot; 22 Elements)</h3>
             <div class="pill-row" id="cfgMaterial">
-              <button class="btn-secondary active" data-val="li6ps5cl">Li&#8326;PS&#8325;Cl Argyrodite &amp; QBC/GP-UCB (Class #1)</button>
+              <button class="btn-secondary active" data-val="conv_battery">&#x1F504; Battery Iterative FT&#8644;MD Loop (4/4 GREEN)</button>
+              <button class="btn-secondary" data-val="water">&#x1F4A7; Liquid Water H&#8322;O-PBE0TS Loop (Elem #22 H)</button>
+              <button class="btn-secondary" data-val="li6ps5cl">Li&#8326;PS&#8325;Cl Argyrodite &amp; QBC/GP-UCB (Class #1)</button>
               <button class="btn-secondary" data-val="interface">6-Elem Interface LGPS|Li&#8323;YBr&#8326; (Self-Corr #3)</button>
               <button class="btn-secondary" data-val="latp">Oxide Phosphate LATP (Class #9 &middot; Ti/Al)</button>
               <button class="btn-secondary" data-val="li3ocl">Antiperovskite Li&#8323;OCl (Class #8 &middot; R2&rarr;R3)</button>
@@ -423,8 +440,11 @@
           <h2 class="section-title" id="labHeading">Why Do Solid-State Batteries Lose Range in Winter?</h2>
         </div>
         <div class="pill-row" style="margin-top:0;">
-          <button class="btn-secondary active" id="labBtnLi">Li&#8326;PS&#8325;Cl (6-T)</button>
-          <button class="btn-secondary" id="labBtnWave10">Wave 10 (&gt;219 ns!): LATP &middot; 6-Elem Interface &middot; 300K Na&#8314;</button>
+          <button class="btn-secondary active" id="labBtnConvBatt">&#x1F504; Battery: Iter 0 vs Iter 2 (3D)</button>
+          <button class="btn-secondary" id="labBtnConvWater">&#x1F4A7; Water H&#8322;O: Iter 0 vs Iter 4 (3D)</button>
+          <button class="btn-secondary" id="labBtnWave11">Wave 11: Li&#8323;(In,Sc)Cl&#8326; &middot; LCO|LIC &middot; +2% Strain</button>
+          <button class="btn-secondary" id="labBtnWave10">Wave 10: LATP &middot; 6-Elem Interface &middot; 300K Na&#8314;</button>
+          <button class="btn-secondary" id="labBtnLi">Li&#8326;PS&#8325;Cl (6-T)</button>
           <button class="btn-secondary" id="labBtnWave89">Wave 8&ndash;9: QBC AL &middot; ccp-Li&#8323;YBr&#8326; &middot; Li&#8323;OCl</button>
           <button class="btn-secondary" id="labBtnWave7">Class #7 Li&#8323;YCl&#8326; &amp; 32.6 ns</button>
           <button class="btn-secondary" id="labBtnWave6">Class #6 Na&#8323;PS&#8324;-Cl &amp; GP-UCB</button>
@@ -641,16 +661,28 @@
         <div id="pro6000Wave9Box"></div>
       </div>
 
-      <!-- Wave 10 GRAND FINALE: SHATTERED 200 ns (219.55 ns!) & 10,000x LAMMPS (12,215 ns/d = 10,278x!) — Class #9 LATP, 6-Elem Interface & 300 K Na+ -->
+      <!-- Wave 10 GRAND FINALE -->
       <div class="card" style="margin-top:20px;border-color:rgba(88,86,214,0.45);" id="pro6000Wave10Card">
         <div class="row-between" style="margin-bottom:10px;">
           <div>
-            <div class="eyebrow">Wave 10 GRAND FINALE &middot; SHATTERED 200 ns (219.55 ns!) &amp; 10,000&times; LAMMPS (12,215 ns/d = 10,278&times;!) &middot; 72.46 ns in 518 s &middot; Rubric Self-Correction #3</div>
+            <div class="eyebrow">Wave 10 &middot; SHATTERED 200 ns &amp; 10,000&times; LAMMPS (12,215 ns/d = 10,278&times;!) &middot; 72.46 ns in 518 s &middot; Rubric Self-Correction #3</div>
             <h3 class="card-title">Class #9 Commercial LATP (Ti/Al = 18th Elem), First 6-Elem <code>LGPS|Li<sub>3</sub>YBr<sub>6</sub></code> Interface (&le;480 K) &amp; First 300 K Room-Temp Na&#8314; MD!</h3>
           </div>
-          <span class="badge badge-indigo mono" id="pro6000Wave10Badge">72.46 ns &middot; 219.55 ns Total &middot; 6/6 PASS</span>
+          <span class="badge badge-indigo mono" id="pro6000Wave10Badge">72.46 ns &middot; 6/6 PASS</span>
         </div>
         <div id="pro6000Wave10Box"></div>
+      </div>
+
+      <!-- Wave 11 Full-Cell 21-Element Atlas Card -->
+      <div class="card" style="margin-top:20px;border-color:rgba(13,148,136,0.45);" id="pro6000Wave11Card">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div class="eyebrow">Wave 11 &middot; 273.38 ns Zero-Shot Atlas (293.53 ns Total!) &middot; 53.82 ns in 569 s &middot; Live 0.773 s v21 FT &middot; Rubric Self-Correction #4</div>
+            <h3 class="card-title">Class #10 <code>ccp-Li<sub>3</sub>(In,Sc)Cl<sub>6</sub></code> M&#179;&#8314; Periodic Law, Cathode Interface <code>LiCoO<sub>2</sub>|Li<sub>3</sub>InCl<sub>6</sub></code> (Co = 21st Elem) &amp; 300 K +2% Strain Volcano!</h3>
+          </div>
+          <span class="badge badge-emerald mono" id="pro6000Wave11Badge">53.82 ns &middot; 21 Elems &middot; 6/6 PASS</span>
+        </div>
+        <div id="pro6000Wave11Box"></div>
       </div>
     </section>
 
@@ -690,10 +722,10 @@
         <div class="card">
           <div class="row-between" style="margin-bottom:10px;">
             <div>
-              <div class="eyebrow">Blackwell Pure-FP32 Training RSI (v12 &rarr; v18.1 &rarr; v19 &rarr; v20 &rarr; v21 4-Lane RO + 768-Thr PairFiLM + SMEM-PF, 0B Spill) &amp; v14_batch_md</div>
-              <h3 class="card-title">v21 138.8&times; B=8 / 93.6&times; B=32 &middot; 0.809 s TOTAL 5k FT &middot; 12,215 ns/day (10,278&times; LAMMPS!)</h3>
+              <div class="eyebrow">Blackwell Pure-FP32 Training RSI (v12 &rarr; v18.1 &rarr; v19 &rarr; v20 &rarr; v21 &rarr; v22 4-Lane RO-Bwd-Adj &amp; Low-SMEM Edge/Rad, 0B Spill) &amp; v14_batch_md</div>
+              <h3 class="card-title">v22 149.3&times; B=8 / 140.6&times; A08 / 99.5&times; B=32 &middot; 0.809 s 5k FT &middot; 12,215 ns/day (10,278&times; LAMMPS!)</h3>
             </div>
-            <span class="badge badge-emerald mono" id="nvTrainLoopBadge">v21 138.8&times; &middot; 0.809 s FT</span>
+            <span class="badge badge-emerald mono" id="nvTrainLoopBadge">v22 149.3&times; &middot; 0.809 s FT</span>
           </div>
           <div id="nvTrainAndLoopBox"></div>
         </div>

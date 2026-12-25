@@ -23,6 +23,6 @@ Verified zero-shot 118-element aliovalent Al3+ interstitial activation protocol 
 - Arrhenius R^2 >= 0.95 (verified E_a=0.1945 eV, R^2=0.9799) & zero recompilations on Ascend 910B4 + Blackwell
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T10:30:10Z`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T11:59:58Z`.
 - Supporting observations: `OBS-PRO6000-LATP-CLASS9-18ELEM, OBS-LATP-R3C-PROTOCOL`.
 - Embedded negative-lesson guards: `SCI-KILL-004`.

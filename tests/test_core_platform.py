@@ -284,6 +284,7 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
     )
     assert nv_inf_16k is not None and nv_inf_16k.max_atoms >= 16385
     assert nv_trn is not None and nv_trn.engine_id in (
+        "nvidia_v22_train_4lane_robwd_lowsmem_edge",
         "nvidia_v21_train_4lane_ro_pfbwd768_smem_pf",
         "nvidia_v20_train_l2_rbf_zerospill_ro",
         "nvidia_v19_train_12kernel_subsecond_ft",
@@ -316,6 +317,15 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
     assert latp_skill.is_file() and "R-3c" in latp_skill.read_text(encoding="utf-8")
     iface_skill = REPO_ROOT / "skills" / "science-solid-solid-interface" / "SKILL.md"
     assert iface_skill.is_file() and "SCI-KILL-007" in iface_skill.read_text(encoding="utf-8")
+    # Verify AutoSkills #12-#15 (Wave 11 M3+ Periodic Law, Cathode Interface, Iterative MD Convergence & Liquid Water H2O)
+    for sk_name, token in (
+        ("science-halide-m3-periodic-table", "Li3MCl6"),
+        ("science-cathode-electrolyte-interface", "SCI-KILL-009"),
+        ("science-iterative-md-convergence", "Bootstrap"),
+        ("science-liquid-water-hbond-md", "H2O-PBE0TS-MD"),
+    ):
+        sk_p = REPO_ROOT / "skills" / sk_name / "SKILL.md"
+        assert sk_p.is_file() and token in sk_p.read_text(encoding="utf-8"), f"Missing or incomplete AutoSkill {sk_name}"
     # Verify Zero-COM MSD removal eliminates crystal center-of-mass drift identically
     import numpy as np
     from science.analysis.md_metrics import compute_msd_single_seed
@@ -401,11 +411,20 @@ def test_evomatter_demo_cli_json() -> None:
         rc = cli_main(["demo", "--repo", str(REPO_ROOT), "--json"])
     assert rc == 0
     payload = json.loads(buf.getvalue())
-    assert payload["act1_swarm_b_protagonist"]["cumulative_verified_real_md_ns"] > 219.0
-    assert payload["act1_swarm_b_protagonist"]["material_classes_verified"] >= 9
+    a0 = payload["act0_protagonist_iterative_ft_md_convergence"]
+    assert a0["battery_cross_stoich_loop"]["early_stopped_all_green"] is True
+    assert a0["battery_cross_stoich_loop"]["iter0_gates_passed"] < 4
+    assert a0["battery_cross_stoich_loop"]["final_f_rmse_mev_a"] < 72.0
+    assert a0["water_h2o_pbe0ts_loop"]["early_stopped_all_green"] is True
+    assert a0["water_h2o_pbe0ts_loop"]["iter0_gates_passed"] == 0
+    assert a0["water_h2o_pbe0ts_loop"]["final_f_rmse_mev_a"] < 50.0
+    assert a0["water_h2o_pbe0ts_loop"]["final_intact_h2o_pct"] == 100.0
+    assert payload["act1_swarm_b_protagonist"]["cumulative_verified_real_md_ns"] > 290.0
+    assert payload["act1_swarm_b_protagonist"]["material_classes_verified"] >= 11
     assert payload["act1_swarm_b_protagonist"]["includes_solid_solid_interface"] is True
-    assert payload["act1_swarm_b_protagonist"]["chemical_elements_zero_recompile"] >= 18
-    assert len(payload["act1_swarm_b_protagonist"]["autoskills_distilled"]) >= 11
+    assert payload["act1_swarm_b_protagonist"]["solid_solid_interfaces_verified"] >= 2
+    assert payload["act1_swarm_b_protagonist"]["chemical_elements_zero_recompile"] >= 22
+    assert len(payload["act1_swarm_b_protagonist"]["autoskills_distilled"]) >= 15
     w8 = payload["act1_swarm_b_protagonist"]["wave8_qbc_active_learning_and_halide_br"]
     assert w8["qbc_50pct_f_rmse"] < w8["rand_100pct_f_rmse"]
     w9 = payload["act1_swarm_b_protagonist"]["wave9_polymorphs_and_class8_antiperovskite"]
@@ -414,11 +433,13 @@ def test_evomatter_demo_cli_json() -> None:
     assert w10["interface_r3_rubric_passed"] is True
     assert w10["roomtemp_300K_sodium"]["beta_diffusive"] >= 0.75
     assert payload["act2_live_e2e_dual_swarm"]["all_3_stages_exit_zero"] is True
-    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v21_5k_pbesol_ft_total_s"] < 0.85
-    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v21_train_b32_speedup"] > 90.0
+    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v22_train_a08_speedup"] > 140.0
+    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v22_train_b8_speedup"] > 145.0
+    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v22_train_b32_speedup"] > 95.0
+    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v22_5k_pbesol_ft_total_s"] < 0.85
     assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_batch_md_ns_per_day"] > 12200.0
-    assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_13chem_9class_interface_pass"] is True
-    assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_nve_runs_pass"] >= 11
+    assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_16chem_21elem_pass"] is True
+    assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_nve_runs_pass"] >= 14
 
 
 def run_core_platform_tests() -> List[dict]:

@@ -296,6 +296,19 @@ class DecoupledEngineRegistry:
                     retention_r_verified=1.00,
                     artifact_ref="engines/nvidia_cuda/dpa4c_v21_train_engine.py",
                 ),
+                EngineReleaseSpec(
+                    engine_id="nvidia_v22_train_4lane_robwd_lowsmem_edge",
+                    chip="nvidia_cuda",
+                    domain="train",
+                    min_atoms=1,
+                    max_atoms=2048,
+                    max_active_species=118,
+                    precision_class="fp32_4lane_reg_robwd_lowsmem_edge_0b_spill_140p6x_a08_149p3x_b8_99p5x_b32_0p809s_5k_ft",
+                    verified_speedup=149.28,
+                    verified_sol_score=0.9978,
+                    retention_r_verified=1.00,
+                    artifact_ref="engines/nvidia_cuda/dpa4c_v22_train_engine.py",
+                ),
             ]
         )
 

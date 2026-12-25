@@ -1,8 +1,8 @@
 {
   "schema_version": "evomatter.science.observation_graph.v1",
-  "n_observations": 47,
-  "n_edges": 35,
-  "n_negative_lessons": 8,
+  "n_observations": 61,
+  "n_edges": 44,
+  "n_negative_lessons": 12,
   "observations": [
     {
       "obs_id": "OBS-FT-5K",
@@ -1539,6 +1539,452 @@
       "confidence": 0.9,
       "links": [],
       "created_at_utc": "2026-12-25T10:30:10Z"
+    },
+    {
+      "obs_id": "SCI-KILL-009",
+      "title": "Cathode-Contact Halide Ceiling Guard (LiCoO2|ccp-Li3InCl6 destabilizes at >=550 K even though bulk Li3InCl6 holds to 800 K!)",
+      "memory_type": "negative_lesson",
+      "material_system": "cathode_interface_licoo2_li3incl6",
+      "summary": "In Wave 11 Study Z Round-1 (450-750 K), independent PhysicsRubricGrader REJECTED LiCoO2|ccp-Li3InCl6 on P2_FRAMEWORK_INTEGRITY because direct oxide-cathode contact triggered halide sublattice destabilization at 550 K (FW_LIC=3.578 A^2), 650 K (12.576 A^2), and 750 K (14.009 A^2), even though bulk ccp-Li3InCl6 stayed crystalline to 800 K (FW=1.049 A^2) and layered LiCoO2 stayed rock-solid (FW_LCO=0.182-0.681 A^2). Autonomous R2 self-correction (330-450 K) restored 100% crystalline dual slabs (FW_LCO<=0.162, FW_LIC<=1.844 A^2) with 12.3-14.7% Li+ exchange.",
+      "body_md": "Mandatory cathode-catholyte interfacial thermal ceiling guard (<=450-480 K), echoing experimental ASSB co-sintering limits.",
+      "metrics": {
+        "r1_550K_fw_lic_a2": 3.578,
+        "r1_750K_fw_lic_a2": 14.009,
+        "r2_450K_fw_lic_a2": 1.844,
+        "r2_450K_fw_lco_a2": 0.162
+      },
+      "tags": [
+        "cathode_interface",
+        "licoo2",
+        "li3incl6",
+        "rubric_self_correction",
+        "negative_lesson"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "confidence": 0.95,
+      "links": [],
+      "created_at_utc": "2026-12-25T11:20:48Z"
+    },
+    {
+      "obs_id": "SCI-KILL-010",
+      "title": "Room-Temp Tensile Over-Expansion Collapse (+4% linear / +12.5% volume strain collapses Li6PS5Cl sigma 4.4x!)",
+      "memory_type": "negative_lesson",
+      "material_system": "li6ps5cl_argyrodite_strain_volcano",
+      "summary": "In Wave 11 Study AA (32.64 ns @ 300 K, 8 x 1.0 ns seeds per strain), tensile expansion from -3% -> 0% -> +2% boosted room-temp sigma monotonically 16.95 -> 93.86 -> 178.12 mS/cm (elastic DeltaV* ~ +1.48 cm^3/mol), but pushing linear strain to +4.0% (+12.5% volume) collapsed sigma 4.4x down to 40.53 mS/cm (beta 0.953 -> 0.662) as PS4 framework distortion jumped 2.86x (FW 0.452 -> 1.291 A^2). Never extrapolate chemical-pressure tensile expansion beyond ~+2-2.5%!",
+      "body_md": "Empirical 300 K room-temperature strain volcano ceiling guard.",
+      "metrics": {
+        "strain_minus3_sigma": 16.95,
+        "strain_0_sigma": 93.86,
+        "strain_plus2_sigma": 178.12,
+        "strain_plus4_sigma": 40.53,
+        "strain_plus4_fw": 1.291
+      },
+      "tags": [
+        "strain_volcano",
+        "activation_volume",
+        "li6ps5cl",
+        "300K",
+        "negative_lesson"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "confidence": 0.95,
+      "links": [],
+      "created_at_utc": "2026-12-25T11:20:48Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-CLASS10-HALIDE-M3-PERIODIC-LAW",
+      "title": "Material Class #10 Commercial Li3(In,Sc)Cl6 (Unseen In Z=49 & Sc Z=21): Monotonic M3+ Ionic-Radius Law across Li3MCl6!",
+      "memory_type": "finding",
+      "material_system": "halide_m3_li3incl6_li3sccl6_ionic_radius_law",
+      "summary": "Completed the commercial halide catholyte M3+ periodic table (M in {Sc, In, Y}, 0 recompiles!) on RTX PRO 6000 in 78.4 s (10.90 ns total). Pure zero-shot MD revealed a strictly monotonic M3+ ionic-radius bottleneck law: r(Sc3+ 0.745 A) < r(In3+ 0.800 A) < r(Y3+ 0.900 A) => E_a(ccp-Li3ScCl6 0.4693 eV, R^2=1.000, FW=0.459 A^2, sigma800=152.0 mS/cm, NVE=8.77e-7) > E_a(ccp-Li3InCl6 0.2959 eV, R^2=0.9628, FW=1.049 A^2, sigma800=233.6 mS/cm +53.7%, NVE=1.07e-6) > E_a(hcp-Li3YCl6 0.2102 eV), with 3D isotropic ccp transport (Dz/Dxy=0.987x In, 1.103x Sc) and 6/6 PhysicsRubric PASS on BOTH!",
+      "body_md": "Pure zero-shot discovery of the commercial Li3MCl6 (M=Sc, In, Y) M3+ ionic radius & ccp/hcp dimensionality law.",
+      "metrics": {
+        "in_ea_ev": 0.2959,
+        "in_r2": 0.9628,
+        "in_sigma_800K": 233.58,
+        "in_dz_dxy": 0.987,
+        "sc_ea_ev": 0.4693,
+        "sc_r2": 1.0,
+        "sc_sigma_800K": 152.01,
+        "sc_dz_dxy": 1.103
+      },
+      "tags": [
+        "class10",
+        "li3incl6",
+        "li3sccl6",
+        "halide_m3",
+        "ionic_radius_law",
+        "in_z49",
+        "sc_z21"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "confidence": 0.98,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-HALIDE-POLYMORPH-2X2",
+          "relation": "extends",
+          "reason": "Completes commercial Li3MCl6 (M=Sc,In,Y) periodic ionic-radius law",
+          "linked_at_utc": "2026-12-25T11:20:48Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T11:20:48Z"
+    },
+    {
+      "obs_id": "OBS-HALIDE-M3-PERIODIC-PROTOCOL",
+      "title": "Zero-Shot C2/m ccp-Li3MCl6 (M=Sc, In, Y) M3+ Radius Screening & Isotropic Arrhenius Protocol",
+      "memory_type": "protocol",
+      "material_system": "halide_m3_li3incl6_li3sccl6_ionic_radius_law",
+      "summary": "Build exact 320-atom 4x4x3 ccp rocksalt-ordered Li3MCl6 supercells (farthest-point M3+ avoiding M-M dimers, global min_dist >= 2.50 A), pass 4x10 ps NVE (<1e-3), certify R=20 400-800 K x 4 seeds x 250 ps Arrhenius with explicit sub-diffusive flagging (beta < 0.75) and directional Dz/Dxy audit.",
+      "body_md": "Verified protocol distilled into AutoSkill #12 (science-halide-m3-periodic-table).",
+      "metrics": {
+        "natoms": 320,
+        "recompilations": 0
+      },
+      "tags": [
+        "halide_m3",
+        "protocol",
+        "li3incl6",
+        "li3sccl6"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "confidence": 0.98,
+      "links": [],
+      "created_at_utc": "2026-12-25T11:20:48Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-CATHODE-INTERFACE-LCO-LIC-21ELEM",
+      "title": "First All-Solid-State Cathode-Electrolyte Interface (LiCoO2 | ccp-Li3InCl6, Unseen Co Z=27 = 21st Element!) + Rubric Self-Correction #4",
+      "memory_type": "finding",
+      "material_system": "cathode_interface_licoo2_li3incl6",
+      "summary": "Constructed a coherent edge-plane layered R-3m LiCoO2 | 45-deg rotated ccp-Li3InCl6 cathode-electrolyte bilayer (0.46% x-mismatch, 376 atoms, T_act=5: Li/Co/O/In/Cl, unseen Co Z=27 = 21st element, 0 recompiles; NVE=1.79e-6). Independent PhysicsRubricGrader caught R1 halide interfacial destabilization at 550-750 K (FW_LIC=3.58->14.01 A^2 while LCO stayed rock-solid 0.18-0.68 A^2) and autonomously triggered R2 (330-450 K), restoring 100% crystalline dual slabs (FW_LCO<=0.162, FW_LIC<=1.844 A^2) with 12.3-14.7% (12.5-15.0/102) direct cross-interface Li+ ion exchange!",
+      "body_md": "First autonomous full-cell cathode-electrolyte interface study with Rubric Self-Correction #4 (SCI-KILL-009).",
+      "metrics": {
+        "t_act": 5,
+        "natoms": 376,
+        "mismatch_x_pct": 0.46,
+        "nve_drift": 1.79e-06,
+        "r1_550K_fw_lic": 3.578,
+        "r2_450K_fw_lic": 1.844,
+        "r2_450K_pct_crossed": 14.7
+      },
+      "tags": [
+        "cathode_interface",
+        "licoo2",
+        "li3incl6",
+        "co_z27",
+        "21_elements",
+        "rubric_self_correction"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "confidence": 0.96,
+      "links": [
+        {
+          "target_id": "SCI-KILL-009",
+          "relation": "refines",
+          "reason": "Autonomous R2 self-correction strictly enforces <=450 K cathode-contact halide ceiling",
+          "linked_at_utc": "2026-12-25T11:20:48Z"
+        },
+        {
+          "target_id": "OBS-PRO6000-INTERFACE-LGPS-LYB-6ELEM",
+          "relation": "extends",
+          "reason": "Advances from electrolyte|electrolyte to full-cell cathode|catholyte interface (21st element Co)",
+          "linked_at_utc": "2026-12-25T11:20:48Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T11:20:48Z"
+    },
+    {
+      "obs_id": "OBS-CATHODE-INTERFACE-PROTOCOL",
+      "title": "Edge-Plane Cathode | Halide Catholyte Epitaxial Interface & Slab-Resolved Thermal Ceiling Protocol (SCI-KILL-009)",
+      "memory_type": "protocol",
+      "material_system": "cathode_interface_licoo2_li3incl6",
+      "summary": "Orient layered cathode 2D Li+ planes perpendicular to interface, rotate ccp halide 45 deg for <1% x-mismatch, verify 4x10 ps NVE on both Blackwell & Ascend 910B4, monitor slab-resolved FW_MSD independently, and enforce <=450-480 K per SCI-KILL-009.",
+      "body_md": "Verified protocol distilled into AutoSkill #13 (science-cathode-electrolyte-interface).",
+      "metrics": {
+        "natoms": 376,
+        "t_act": 5,
+        "t_ceiling_k": 450
+      },
+      "tags": [
+        "cathode_interface",
+        "protocol",
+        "licoo2",
+        "li3incl6"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "confidence": 0.96,
+      "links": [],
+      "created_at_utc": "2026-12-25T11:20:48Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-273NS-300K-STRAIN-VOLCANO",
+      "title": "Shattered 273.38 ns (>0.27 us!) across 10 Classes + 2 Interfaces & 21 Elements: 300 K Room-Temp Strain Volcano (+2% Peak = 178.1 mS/cm!)",
+      "memory_type": "finding",
+      "material_system": "li6ps5cl_argyrodite_strain_volcano",
+      "summary": "Wave 11 added 53.824 ns of real PRO 6000 MD (273.377 ns cumulative, 0 recompiles across 21 elements!). Study AA ran live 0.773 s CUDA v21 5k PBEsol FT + 32.64 ns @ 300 K (27 C, 4 strains x 8 x 1.0 ns seeds @ 7,086 ns/d), uncovering a sharp room-temp hydrostatic strain volcano: -3% (16.95 mS/cm, beta=0.580) -> 0% (93.86 mS/cm, beta=0.889) -> +2% OPTIMAL PEAK (178.12 mS/cm = +89.8% / 10.5x vs -3%, beta=0.953, FW=0.452 A^2; elastic DeltaV* ~ +1.48 cm^3/mol) -> +4% collapse (40.53 mS/cm, FW=1.291 A^2 per SCI-KILL-010)!",
+      "body_md": "273.377 ns cumulative milestone + direct 300 K room-temperature hydrostatic strain volcano & elastic activation volume.",
+      "metrics": {
+        "cumulative_md_ns": 273.377,
+        "live_v21_5k_ft_s": 0.773,
+        "peak_strain_pct": 2.0,
+        "peak_300K_sigma": 178.12,
+        "elastic_dv_cm3_mol": 1.48
+      },
+      "tags": [
+        "273ns_milestone",
+        "strain_volcano",
+        "activation_volume",
+        "300K",
+        "li6ps5cl"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "confidence": 0.98,
+      "links": [
+        {
+          "target_id": "SCI-KILL-010",
+          "relation": "refines",
+          "reason": "Captures +2% optimal room-temp strain peak and +4% over-expansion framework collapse",
+          "linked_at_utc": "2026-12-25T11:20:48Z"
+        },
+        {
+          "target_id": "OBS-PRO6000-219NS-10278X-ROOMTEMP-NA",
+          "relation": "extends",
+          "reason": "Pushes verified real MD 219.553 -> 273.377 ns across 10 Classes + 2 Interfaces & 21 Elements",
+          "linked_at_utc": "2026-12-25T11:20:48Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T11:20:48Z"
+    },
+    {
+      "obs_id": "OBS-ASCEND-910B4-16CHEM-21ELEM-14NVE",
+      "title": "Huawei Ascend 910B4 CANN 9.0.0 Pure-ACL 16/16 Chemistries (ALL 10 Classes + 2 Battery Interfaces, 21 Elems) + 14x Live NVE MD PASS!",
+      "memory_type": "finding",
+      "material_system": "cross_chip_ascend_910b4_all10_classes_2interfaces_21elem",
+      "summary": "The exact same single compiled native Ascend C binary (libdpa4c_v8_ascendc.so, 0 recompiles, pure libascendcl.so with ZERO torch/torch_npu) passed 16/16 chemistries spanning ALL 10 Material Classes + BOTH Solid-Solid Battery Interfaces (21 elements: ccp-Li3InCl6 0.998 ms FD=1.76e-8 NVE=2.63e-6; ccp-Li3ScCl6 0.993 ms FD=1.84e-8 NVE=2.63e-7; LiCoO2|ccp-Li3InCl6 1.341 ms FD=2.10e-8 NVE=1.08e-7!) plus 14x live 1,000-step Velocity-Verlet NVE MD passes (dw_e0e1=0.0).",
+      "body_md": "Domestic Ascend 910B4 pure-ACL zero-torch universal 16-chemistry / 10-class + 2-interface / 21-element / 14x NVE certification.",
+      "metrics": {
+        "chemistries_passed": 16,
+        "material_classes": 10,
+        "interfaces": 2,
+        "elements": 21,
+        "nve_runs_passed": 14,
+        "lco_lic_nve_drift": 1.08e-07,
+        "recompilations": 0
+      },
+      "tags": [
+        "ascend_910b4",
+        "pure_acl",
+        "zero_recompile",
+        "21_elements",
+        "cathode_interface",
+        "16_chemistries"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/ascend_910b4_v8_16chem_21elem.json",
+      "confidence": 0.99,
+      "links": [
+        {
+          "target_id": "OBS-ASCEND-910B4-13CHEM-9CLASS-INTERFACE",
+          "relation": "extends",
+          "reason": "Expands zero-torch Ascend 910B4 single-binary proof to 16/16 chemistries (21 elements) + 14x NVE",
+          "linked_at_utc": "2026-12-25T11:20:48Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T11:20:48Z"
+    },
+    {
+      "obs_id": "SCI-OBS-056",
+      "title": "Closed-Loop Battery Iterative FT <-> MD Convergence: Iter 0 FAIL -> Iter 1 Extrapolation Trap -> Iter 2 ALL 4/4 GREEN Auto-Early-Stop (6.1% Pool!)",
+      "memory_type": "finding",
+      "material_system": "iterative_md_convergence_battery_li7ps6_li6ps5cl_li5ps4cl2",
+      "summary": "True MD-feedback closed-loop convergence across Li7PS6/Li6PS5Cl/Li5PS4Cl2 (28.1k Zenodo PBEsol real DFT pool, 0 synthetic labels, 0 test leakage, 0 recompiles): Iter 0 zero-shot FAILED 3/4 gates (F-RMSE=153.16 meV/A, E-RMSE=16.208 meV/at, inverted halide physics D_Li5/D_Li7=0.84x, 300K beta=0.544). Iter 1 scoped 96-frame Li6PS5Cl-only FT (CUDA v22 0.301s) exposed unseen Li5PS4Cl2 extrapolation (F=87.83 meV/A, live MD Bootstrap Committee sigma_F=24.43 meV/A). Iter 2 unsupervised QBC retrieved 366 total frames (6.1% of 6k pool, CUDA v22 0.540s, R=0.9992) -> ALL 4/4 GATES GREEN AUTO-EARLY-STOP (F-RMSE=65.51 meV/A, E(sh)=2.463 meV/at, sigma_F(MD)=12.11 meV/A, R^2=0.9967, 300K beta=0.806, 19.47 ns real MD).",
+      "body_md": "Closed-loop battery cross-stoichiometry FT<->MD convergence: Iter 0 (1/4) -> Iter 1 (96f Li6PS5Cl-only, sigma_F=19.35) -> Iter 2 (366f=6.1% pool, CUDA v22 0.54s, R=0.9992) ALL 4/4 GREEN Auto-Early-Stop!",
+      "metrics": {
+        "iter0_f_rmse": 153.16,
+        "iter1_sigma_f_md": 19.35,
+        "iter2_f_rmse": 65.51,
+        "iter2_e_rmse_sh": 2.463,
+        "iter2_sigma_f_md": 12.11,
+        "converged_iter": 2,
+        "frames_used": 366,
+        "pool_fraction_pct": 6.1,
+        "retention_r": 0.9992,
+        "total_md_ns": 19.472
+      },
+      "tags": [
+        "iterative_md_convergence",
+        "protagonist",
+        "qbc",
+        "bootstrap_committee",
+        "cuda_v22",
+        "auto_early_stop"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_iterative_md_convergence_battery.json",
+      "confidence": 0.9,
+      "links": [
+        {
+          "target_id": "SCI-OBS-057",
+          "relation": "generalizes_closed_loop_to_domain",
+          "reason": "Same CUDA v22 + v14 loop generalizes from superionic crystals to covalent liquid water",
+          "linked_at_utc": "2026-12-25T11:59:58Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T11:59:58Z"
+    },
+    {
+      "obs_id": "SCI-OBS-057",
+      "title": "Cross-Domain Liquid Water H2O-PBE0TS-MD Iterative FT <-> MD Convergence: Iter 0 0/4 Catastrophic FAIL -> Iter 4 ALL 4/4 GREEN (Element #22 H, 0 Recompiles!)",
+      "memory_type": "finding",
+      "material_system": "h2o_pbe0ts_md_liquid_water_hbond",
+      "summary": "Cross-domain closed-loop convergence on Official DeepModeling H2O-PBE0TS-MD real liquid water DFT (512 H2O / 1,536 atoms @ 300 K, dt=0.5 fs, unseen Element #22 H Z=1, 0 recompiles): Iter 0 zero-shot FAILED 4/4 gates (F-RMSE=466.88 meV/A, only 81.25% intact H2O, collapsed g_OO r1=2.425 A, glassy D=0.084e-5). Autonomous Bootstrap Committee QBC retrieval across Iter 1->4 (CUDA v22 0.26s..2.80s, R=1.0111) drove ALL 4/4 GATES GREEN AUTO-EARLY-STOP: F-RMSE=42.85 meV/A (10.9x reduction!), E(sh)=0.375 meV/at, 0.0% broken O-H / 100.0% intact H2O (d_OH=0.981 A), textbook PRL-2018 PBE0+TS g_OO(r) (r1=2.725 A, g1=3.021, r_min=3.325 A), NVE=5.96e-06 eV/at/ps, sigma_F(MD)=15.94 meV/A!",
+      "body_md": "Cross-domain official H2O-PBE0TS-MD liquid water convergence (Element #22 H, 512 H2O / 1,536 atoms @ 300K, dt=0.5 fs, 0 recompiles): Iter 0 (0/4, F=466.88, 81.25% intact) -> Iter 4 (4/4 ALL GREEN, F=42.85, E(sh)=0.375, 100.0% intact, PRL g_OO r1=2.725 g1=3.021, sigma_F=15.94, R=1.0111)!",
+      "metrics": {
+        "iter0_f_rmse": 466.88,
+        "iter0_intact_h2o_pct": 81.25,
+        "iter4_f_rmse": 42.85,
+        "iter4_e_rmse_sh": 0.375,
+        "iter4_intact_h2o_pct": 100.0,
+        "iter4_goo_r1_a": 2.725,
+        "iter4_goo_g1": 3.021,
+        "iter4_goo_rmin_a": 3.325,
+        "iter4_sigma_f_md": 15.94,
+        "retention_r": 1.0111
+      },
+      "tags": [
+        "h2o",
+        "water",
+        "pbe0ts",
+        "hydrogen_bond",
+        "cross_domain",
+        "element_22_H",
+        "auto_early_stop"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_iterative_md_convergence_water.json",
+      "confidence": 0.9,
+      "links": [],
+      "created_at_utc": "2026-12-25T11:59:58Z"
+    },
+    {
+      "obs_id": "SCI-KILL-011",
+      "title": "NEVER Train 2-Member QBC Committee on 100% Identical Frames — Use 75% Bootstrap Bags + Head Prior Perturbation for Honest sigma_F(MD)",
+      "memory_type": "negative_lesson",
+      "material_system": "iterative_md_convergence_bootstrap_committee",
+      "summary": "Training two DPA4C fine-tuning committee members from the exact same pretrained checkpoint on 100% identical frames collapses epistemic uncertainty (sigma_F(MD) ~ 3.3 meV/A even when real held-out extrapolation error is 88 meV/A!). Mandatory fix: 75% independent bootstrap bagging + small randomized FitNet head prior perturbation (std=0.04-0.05), which restores faithful on-trajectory OOD detection (Li5PS4Cl2 24.43 -> 14.05 meV/A; H2O 42.71 -> 15.94 meV/A).",
+      "body_md": "75% independent bootstrap bagging + small FitNet head prior (std=0.04) prevents epistemic committee collapse.",
+      "metrics": {
+        "collapsed_identical_sigma_mev": 3.34,
+        "bootstrap_iter1_sigma_mev": 19.35,
+        "bootstrap_iter2_sigma_mev": 12.11
+      },
+      "tags": [
+        "negative_lesson",
+        "bootstrap_committee",
+        "qbc",
+        "epistemic_uncertainty"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_iterative_md_convergence_battery.json",
+      "confidence": 0.9,
+      "links": [
+        {
+          "target_id": "SCI-OBS-056",
+          "relation": "guided_resolution_of",
+          "reason": "75% bootstrap committee restored honest OOD uncertainty detection",
+          "linked_at_utc": "2026-12-25T11:59:58Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T11:59:58Z"
+    },
+    {
+      "obs_id": "SCI-KILL-012",
+      "title": "Liquid Water MD Requires dt=0.5 fs, 2x2x2 Tiling (L=24.89 A >> 2*r_skin), and Voronoi Nearest-O Covalent Assignment",
+      "memory_type": "negative_lesson",
+      "material_system": "h2o_pbe0ts_md_liquid_water_covalent_check",
+      "summary": "Single-cell 64-H2O water (L=12.445 A) violates L/2 > r_skin=6.8 A for BatchedCUDAv14MDSimulator; 2x2x2 tiling (512 H2O = 1,536 atoms, L=24.89 A) + dt=0.5 fs guarantees exact MIC and NVE=5.96e-6 eV/at/ps. Furthermore, naive CN(r<1.25 A)==2 double-counts ultra-short hydrogen bonds (<1.25 A) as fake CN=3 defects; use Voronoi nearest-O assignment (argmin) + d_OH in [0.80, 1.25] A to accurately separate true dissociation (Iter 0: 81.25% intact) from intact H-bonded liquid water (Iter 4: 100.0% intact).",
+      "body_md": "Tile 64-H2O to 2x2x2 (L=24.89 A >> 2*r_skin), run dt=0.5 fs, and audit covalent H2O integrity via Voronoi nearest-O assignment.",
+      "metrics": {
+        "tiled_box_a": 24.89,
+        "dt_fs": 0.5,
+        "nve_drift": 5.96e-06
+      },
+      "tags": [
+        "negative_lesson",
+        "water",
+        "h2o",
+        "mic_tiling",
+        "voronoi_covalent"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_iterative_md_convergence_water.json",
+      "confidence": 0.9,
+      "links": [
+        {
+          "target_id": "SCI-OBS-057",
+          "relation": "guided_resolution_of",
+          "reason": "2x2x2 tiling + dt=0.5fs + Voronoi O-H check enabled 4/4 GREEN water convergence",
+          "linked_at_utc": "2026-12-25T11:59:58Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T11:59:58Z"
+    },
+    {
+      "obs_id": "SCI-OBS-058",
+      "title": "Protocol: Autonomous 4-Gate MD-Feedback QBC Convergence Loop on CUDA v22_train + v14_batch_md",
+      "memory_type": "protocol",
+      "material_system": "iterative_md_convergence_battery_protocol",
+      "summary": "Standard operating protocol for closed-loop iterative FT <-> MD convergence: start from Iter 0 zero-shot baseline, run Iter 1 scoped single-stoichiometry seed with 75% Bootstrap Deep-Ensemble Committee to expose real extrapolation & sigma_F(MD) spikes, then iteratively retrieve top-sigma_F unlabeled real DFT frames weighted by per-stoichiometry live MD uncertainty and adapt hparams + 300 K horizon until ALL 4/4 gates turn GREEN.",
+      "body_md": "Repeatable 4-gate MD-feedback convergence loop protocol.",
+      "metrics": {
+        "cuda_v22_committee_s": 1.08,
+        "zero_recompiles": 1,
+        "retention_r": 0.9992
+      },
+      "tags": [
+        "protocol",
+        "iterative_md_convergence",
+        "qbc",
+        "auto_early_stop"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_iterative_md_convergence_battery.json",
+      "confidence": 0.9,
+      "links": [],
+      "created_at_utc": "2026-12-25T11:59:58Z"
+    },
+    {
+      "obs_id": "SCI-OBS-059",
+      "title": "Protocol: Cross-Domain Liquid Water H2O-PBE0TS-MD (Element #22 H, 512 H2O / 1,536 atoms, dt=0.5 fs) Convergence",
+      "memory_type": "protocol",
+      "material_system": "h2o_pbe0ts_md_liquid_water_protocol",
+      "summary": "Standard operating protocol for molecular liquid water MLIP convergence without kernel recompilation: 2x2x2 tiled 1,536-atom box (24.89 A), dt=0.5 fs Zero-COM BAOAB/NVE, Voronoi nearest-O covalent integrity audit (0% O-H broken, 100% intact H2O), and PRL-2018 PBE0+TS g_OO(r) verification.",
+      "body_md": "Repeatable cross-domain covalent liquid water convergence protocol.",
+      "metrics": {
+        "natoms": 1536,
+        "dt_fs": 0.5,
+        "zero_recompiles": 1,
+        "retention_r": 1.0111
+      },
+      "tags": [
+        "protocol",
+        "water",
+        "h2o",
+        "pbe0ts",
+        "element_22_H"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_iterative_md_convergence_water.json",
+      "confidence": 0.9,
+      "links": [],
+      "created_at_utc": "2026-12-25T11:59:58Z"
     }
   ]
 }

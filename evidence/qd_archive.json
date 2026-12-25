@@ -1,7 +1,7 @@
 {
   "schema_version": "evomatter.qd_archive.v1",
-  "n_niches": 92,
-  "n_total_evaluated": 82,
+  "n_niches": 102,
+  "n_total_evaluated": 100,
   "elites": {
     "A08-S_256:fp32_vec128_parity_apb1:nvidia_pro6000": {
       "entry_id": "cuda-v13-a08s-256",
@@ -51,6 +51,28 @@
       "verified": true,
       "notes": "v18.1: 133.81x vs v0 (0.1361 ms, 1.181x vs v17.2, 14 launches, 128-CTA transpose+zero, exact 1.000000 parity)"
     },
+    "A08_AgPd_B16:fp32_v22_4lane_robwd:nvidia_pro6000": {
+      "entry_id": "cuda-v22-train-a08-b16",
+      "niche_key": "A08_AgPd_B16:fp32_v22_4lane_robwd:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "A08_AgPd_B16_Train",
+      "precision_class": "fp32_v22_4lane_robwd_lowsmem_edge",
+      "primary_score": 140.61,
+      "secondary_metrics": {
+        "cand_ms": 0.1312,
+        "vs_v21": 1.052,
+        "conv_ratio": 1.0
+      },
+      "fingerprint": "v22_train_a08",
+      "parent_id": "cuda-v21-train-a08-b16",
+      "kb_ids_used": [
+        "OPT-CUDA-014"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
+      "verified": true,
+      "notes": "0.1312 ms = 140.61x vs v0 (1.052x vs v21), FIRST >140x on A08!"
+    },
     "AgPd_16385:fp32_vec128_parity_apb8:nvidia_pro6000": {
       "entry_id": "cuda-v13-agpd-16385",
       "niche_key": "AgPd_16385:fp32_vec128_parity_apb8:nvidia_pro6000",
@@ -75,6 +97,29 @@
       "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
       "verified": true,
       "notes": "Sub-300 us (0.2951 ms) for 16,385 atoms / 1.11M directed edges in pure FP32, 0 atomics, 1.885x vs v9"
+    },
+    "Ascend910B4_16Chem_21Elem:pure_acl_14nve:ascend_910b4": {
+      "entry_id": "ascend-910b4-v8-16chem-21elem-14nve",
+      "niche_key": "Ascend910B4_16Chem_21Elem:pure_acl_14nve:ascend_910b4",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910b4",
+      "workload": "16Chem_10Class_2Interfaces_21Elem",
+      "precision_class": "fp32_pure_acl_zero_torch_cann9",
+      "primary_score": 16.0,
+      "secondary_metrics": {
+        "nve_runs_passed": 14,
+        "recompilations": 0,
+        "lco_lic_ms": 1.3405,
+        "lco_lic_nve_drift": 1.08e-07
+      },
+      "fingerprint": "ascend_910b4_16chem",
+      "parent_id": "ascend-910b4-v8-13chem-9class-interface",
+      "kb_ids_used": [
+        "OPT-ASC-015"
+      ],
+      "artifact_ref": "evidence/ascend_910b4_v8_16chem_21elem.json",
+      "verified": true,
+      "notes": "Single Ascend C binary passes 16/16 chemistries (10 Classes + 2 Battery Interfaces, 21 Elems, 0 recompiles) + 14x live 1,000-step NVE!"
     },
     "Ascend910B4_CANN9:pure_acl_native_ascendc:ascend_910": {
       "entry_id": "ascend-910b4-cann9-acl-adam17",
@@ -144,6 +189,77 @@
       "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
       "verified": true,
       "notes": "Live Ascend 910B4 CANN 9.0.0 4-scale v8_AscendC pure-ACL (zero torch_npu, FP64 FD 1.54e-8)"
+    },
+    "Class10_ccpLi3InCl6:halide_m3_in_z49:nvidia_pro6000": {
+      "entry_id": "sci-wave11-class10-li3incl6",
+      "niche_key": "Class10_ccpLi3InCl6:halide_m3_in_z49:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "ccp_Li3InCl6_320_Arrhenius",
+      "precision_class": "zero_shot_118elem_in_z49",
+      "primary_score": 233.58,
+      "secondary_metrics": {
+        "ea_ev": 0.2959,
+        "r2": 0.9628,
+        "dz_dxy": 0.987,
+        "fw_800K": 1.049,
+        "nve": 1.07e-06
+      },
+      "fingerprint": "wave11_in",
+      "parent_id": "sci-wave9-ccp-li3ycl6",
+      "kb_ids_used": [
+        "OPT-CUDA-008"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "Class #10 commercial water-synthesizable ccp-Li3InCl6 (In Z=49, 19th elem): Ea=0.296 eV, 6/6 PASS!"
+    },
+    "Class10_ccpLi3ScCl6:halide_m3_sc_z21:nvidia_pro6000": {
+      "entry_id": "sci-wave11-li3sccl6",
+      "niche_key": "Class10_ccpLi3ScCl6:halide_m3_sc_z21:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "ccp_Li3ScCl6_320_Arrhenius",
+      "precision_class": "zero_shot_118elem_sc_z21",
+      "primary_score": 152.01,
+      "secondary_metrics": {
+        "ea_ev": 0.4693,
+        "r2": 1.0,
+        "dz_dxy": 1.103,
+        "fw_800K": 0.459,
+        "nve": 8.77e-07
+      },
+      "fingerprint": "wave11_sc",
+      "parent_id": "sci-wave11-class10-li3incl6",
+      "kb_ids_used": [
+        "OPT-CUDA-008"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "ccp-Li3ScCl6 (Sc Z=21, 20th elem): ultra-stiff FW=0.459 A^2, Ea=0.469 eV, completes Sc<In<Y radius law, 6/6 PASS!"
+    },
+    "Interface_LiCoO2_Li3InCl6:cathode_5elem_co_z27:nvidia_pro6000": {
+      "entry_id": "sci-wave11-cathode-interface-lco-lic",
+      "niche_key": "Interface_LiCoO2_Li3InCl6:cathode_5elem_co_z27:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "LiCoO2_Li3InCl6_376_Interface",
+      "precision_class": "zero_shot_cathode_interface_tact5",
+      "primary_score": 14.7,
+      "secondary_metrics": {
+        "r2_450K_fw_lco": 0.162,
+        "r2_450K_fw_lic": 1.844,
+        "r1_550K_fw_lic": 3.578,
+        "nve": 1.79e-06
+      },
+      "fingerprint": "wave11_lco_lic",
+      "parent_id": "sci-wave10-interface-lgps-lyb",
+      "kb_ids_used": [
+        "OPT-CUDA-008"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "First all-solid-state cathode|catholyte interface (Co Z=27 = 21st elem), Rubric Self-Correction #4 <=450K, 14.7% Li+ exchange!"
     },
     "LGPS_Li10GeP2S12:zero_shot_118elem_1d_anisotropy:nvidia_pro6000": {
       "entry_id": "sci-lgps-material-class3-aniso",
@@ -834,6 +950,31 @@
       "verified": true,
       "notes": "16.32 ns batched marathon in 148.6 s (9,491 ns/day): 300 K diffusive (beta=0.777) vs 250 K winter cage-correlated (beta=0.588) at 1.0 ns"
     },
+    "Li6PS5Cl_300K_StrainVolcano:plus2pct_peak:nvidia_pro6000": {
+      "entry_id": "sci-wave11-300K-strain-volcano",
+      "niche_key": "Li6PS5Cl_300K_StrainVolcano:plus2pct_peak:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_416_300K_32p64ns_Strain",
+      "precision_class": "pbesol_ft_v21_0p773s_300K_1ns_8seeds",
+      "primary_score": 178.12,
+      "secondary_metrics": {
+        "minus3_sigma": 16.95,
+        "eq_sigma": 93.86,
+        "plus2_sigma": 178.12,
+        "plus4_sigma": 40.53,
+        "beta_plus2": 0.953
+      },
+      "fingerprint": "wave11_strain",
+      "parent_id": "sci-wave10-219ns-300K-na",
+      "kb_ids_used": [
+        "OPT-CUDA-008",
+        "OPT-CUDA-013"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "32.64 ns @ 300 K uncovers hydrostatic strain volcano (+2% tensile peak = 178.1 mS/cm = +89.8%, +4% collapses to 40.5 mS/cm)!"
+    },
     "Li6PS5Cl_3328:fp32_vec128_parity_apb8:nvidia_pro6000": {
       "entry_id": "cuda-v13-li6ps5cl-3328",
       "niche_key": "Li6PS5Cl_3328:fp32_vec128_parity_apb8:nvidia_pro6000",
@@ -904,6 +1045,28 @@
       "verified": true,
       "notes": "0.0304 ms (197.7x vs v0, 1.08x vs v10), NVE MD 0.0373 ms/step (2.32 ns/day = 1,950.0x LAMMPS)"
     },
+    "Li6PS5Cl_B32:fp32_v22_lowsmem_edge:nvidia_pro6000": {
+      "entry_id": "cuda-v22-train-b32",
+      "niche_key": "Li6PS5Cl_B32:fp32_v22_lowsmem_edge:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_nat52_B32_Train",
+      "precision_class": "fp32_v22_4lane_robwd_lowsmem_edge",
+      "primary_score": 99.48,
+      "secondary_metrics": {
+        "cand_ms": 0.2668,
+        "vs_v21": 1.07,
+        "conv_ratio": 0.999988
+      },
+      "fingerprint": "v22_train_b32",
+      "parent_id": "cuda-v21-train-b32",
+      "kb_ids_used": [
+        "OPT-CUDA-014"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
+      "verified": true,
+      "notes": "0.2668 ms = 99.48x vs v0 (1.070x vs v21), 49.8 us low-SMEM contention-free edge_bwd!"
+    },
     "Li6PS5Cl_B8:fp32_14kernel_zero_memset:nvidia_pro6000": {
       "entry_id": "cuda-v18.1-train-li6ps5cl-b8",
       "niche_key": "Li6PS5Cl_B8:fp32_14kernel_zero_memset:nvidia_pro6000",
@@ -926,6 +1089,28 @@
       "artifact_ref": "engines/nvidia_cuda/dpa4c_v18_train_cuda.cu",
       "verified": true,
       "notes": "v18.1: 136.65x vs v0 (0.1673 ms, 14 launches, real 5k PBEsol FT in 1.143s TOTAL = 60.11x vs v12!)"
+    },
+    "Li6PS5Cl_B8:fp32_v22_4lane_robwd:nvidia_pro6000": {
+      "entry_id": "cuda-v22-train-b8",
+      "niche_key": "Li6PS5Cl_B8:fp32_v22_4lane_robwd:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_nat52_B8_Train",
+      "precision_class": "fp32_v22_adaptive_0b_spill",
+      "primary_score": 149.28,
+      "secondary_metrics": {
+        "cand_ms": 0.1598,
+        "conv_ratio": 0.999997,
+        "ft5k_total_s": 0.809
+      },
+      "fingerprint": "v22_train_b8",
+      "parent_id": "cuda-v21-train-b8",
+      "kb_ids_used": [
+        "OPT-CUDA-014"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
+      "verified": true,
+      "notes": "0.1598 ms = 149.28x vs v0, 0.809 s TOTAL 5k PBEsol FT (0.773 s live Wave 11!)"
     },
     "Li6PS5Cl_nat52_B8:fp32_14kernel_zero_memset:nvidia_pro6000": {
       "entry_id": "cuda-v18-train-li6ps5cl-b8",
@@ -2428,6 +2613,51 @@
       "verified": true,
       "notes": "Ascend 910B4 CANN 9.0.0 Pure-ACL 6/6 Material Classes PASS (0 recompiles, T_act=2..5, dw=0.0, FP64 FD 6.0e-9..3.55e-8 eV/A)"
     },
+    "ascend_910b4::all8_classes_11chem_9nve::pure_acl_v8": {
+      "entry_id": "QD-ASC-910B4-11CHEM-9NVE",
+      "niche_key": "ascend_910b4::all8_classes_11chem_9nve::pure_acl_v8",
+      "swarm": "swarm_a_infra",
+      "hardware": "huawei_ascend_910b4",
+      "workload": "all8_classes_11chem_9nve",
+      "precision_class": "fp32_strict",
+      "primary_score": 11.0,
+      "secondary_metrics": {
+        "classes": 8,
+        "nve_runs": 9,
+        "recompiles": 0
+      },
+      "fingerprint": "ascend_910b4_pure_acl_11chem_9nve",
+      "parent_id": "QD-ASC-910B4-7CLASS",
+      "kb_ids_used": [
+        "OPT-ASC-013"
+      ],
+      "artifact_ref": "evidence/ascend_910b4_v8_11chem_8class.json",
+      "verified": true,
+      "notes": "Ascend 910B4 CANN 9.0.0 Pure-ACL (zero torch_npu): 11/11 chemistries across ALL 8 Material Classes + 9x 1,000-step NVE PASS, 0 recompiles"
+    },
+    "ascend_910b4::all9_classes_interface_13chem_11nve::pure_acl_v8": {
+      "entry_id": "qd_910b4_13chem_11nve",
+      "niche_key": "ascend_910b4::all9_classes_interface_13chem_11nve::pure_acl_v8",
+      "swarm": "swarm_a_infra",
+      "hardware": "huawei_ascend_910b4_cann9",
+      "workload": "universal_13chem_9class_interface",
+      "precision_class": "pure_fp32_pure_acl",
+      "primary_score": 13.0,
+      "secondary_metrics": {
+        "elements": 18,
+        "nve_runs_passed": 11,
+        "interface_ms": 1.2007,
+        "recompilations": 0
+      },
+      "fingerprint": "ascend_910b4_v8_13chem_tact6",
+      "parent_id": "ascend_910b4::all8_classes_11chem_9nve::pure_acl_v8",
+      "kb_ids_used": [
+        "OPT-ASC-014"
+      ],
+      "artifact_ref": "evidence/ascend_910b4_v8_13chem_9class_interface.json",
+      "verified": true,
+      "notes": "Ascend 910B4 CANN 9.0.0 Pure-ACL (zero torch_npu): 13/13 chemistries across ALL 9 Classes + T_act=6 6-elem Interface (18 elems) + 11x 1,000-step NVE PASS!"
+    },
     "ascend_910b4|7class_tri_anion_generalization|fp32_pure_acl": {
       "entry_id": "sa_ascend_910b4_v8_7class_zero_recompile",
       "niche_key": "ascend_910b4|7class_tri_anion_generalization|fp32_pure_acl",
@@ -2519,6 +2749,230 @@
       "artifact_ref": "evidence/replay_s5000.json",
       "verified": true,
       "notes": "Official Playground Cloud Attempt #174184: Train 612.1185x, Infer 32.7063x"
+    },
+    "nvidia_pro6000::batch_md_r32::cuda_v14_12215_ns_day": {
+      "entry_id": "qd_v14_12215nsd",
+      "niche_key": "nvidia_pro6000::batch_md_r32::cuda_v14_12215_ns_day",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_rtx_pro_6000_blackwell",
+      "workload": "batch_md_r32_li5ps4cl2",
+      "precision_class": "pure_fp32_zero_com",
+      "primary_score": 10278.0,
+      "secondary_metrics": {
+        "aggregate_ns_per_day": 12214.55,
+        "total_md_ns": 32.64
+      },
+      "fingerprint": "v14_batch_md_r32_10278x",
+      "parent_id": "nvidia_pro6000::batch_md_r32::cuda_v14_zero_com",
+      "kb_ids_used": [
+        "OPT-CUDA-009"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "verified": true,
+      "notes": "SHATTERED 10,000x LAMMPS: 12,214.55 ns/day = 10,278x LAMMPS single-shot 32.64 ns real MD on RTX PRO 6000!"
+    },
+    "nvidia_pro6000::train_li6ps5cl_b32::cuda_v20_l2_rbf_zerospill": {
+      "entry_id": "QD-NV-V20-TRN-B32",
+      "niche_key": "nvidia_pro6000::train_li6ps5cl_b32::cuda_v20_l2_rbf_zerospill",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_rtx_pro_6000",
+      "workload": "train_li6ps5cl_b32",
+      "precision_class": "fp32_strict",
+      "primary_score": 86.49,
+      "secondary_metrics": {
+        "ms_per_step": 0.2949,
+        "ft_5k_s": 0.892,
+        "spill_bytes": 0
+      },
+      "fingerprint": "cuda_v20_l2_rbf_zerospill_ro",
+      "parent_id": "QD-NV-V19-TRN",
+      "kb_ids_used": [
+        "OPT-CUDA-012"
+      ],
+      "artifact_ref": "evidence/swarm_a_nvidia_v20_train.json",
+      "verified": true,
+      "notes": "CUDA v20_train B=32 record 0.2949 ms (86.49x vs v0, -33.2 us L2 RBF cache, 0B spill) & 0.892 s standalone 5k PBEsol FT"
+    },
+    "nvidia_pro6000::train_li6ps5cl_b8::cuda_v21_4lane_smem_pf": {
+      "entry_id": "qd_v21_b8",
+      "niche_key": "nvidia_pro6000::train_li6ps5cl_b8::cuda_v21_4lane_smem_pf",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_rtx_pro_6000_blackwell",
+      "workload": "train_li6ps5cl_b8",
+      "precision_class": "pure_fp32_zero_tf32",
+      "primary_score": 138.83,
+      "secondary_metrics": {
+        "ms_per_step": 0.1597,
+        "b32_ms": 0.2713,
+        "b32_speedup": 93.61,
+        "ft_5k_total_s": 0.809,
+        "spills_bytes": 0
+      },
+      "fingerprint": "v21_4lane_pfbwd768_smem_pf",
+      "parent_id": "nvidia_pro6000::train_li6ps5cl_b32::cuda_v20_l2_rbf_zerospill",
+      "kb_ids_used": [
+        "OPT-CUDA-013"
+      ],
+      "artifact_ref": "evidence/swarm_a_nvidia_v21_train.json",
+      "verified": true,
+      "notes": "CUDA v21_train unified #1: 0.1597 ms B=8 (138.83x vs v0!), 0.1353 ms A08, 0.2713 ms B=32 (93.61x!), 0.809 s TOTAL 5k FT (84.9x vs v12 / 118.9x vs v0!), 0B spills"
+    },
+    "nvidia_pro6000::wave10_class9_latp::zero_shot_ti_al": {
+      "entry_id": "qd_w10_class9_latp",
+      "niche_key": "nvidia_pro6000::wave10_class9_latp::zero_shot_ti_al",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro_6000_blackwell",
+      "workload": "class9_latp_oxide_phosphate",
+      "precision_class": "pure_fp32_zero_shot",
+      "primary_score": 214.63,
+      "secondary_metrics": {
+        "boost_x": 10.1,
+        "ea_ev": 0.1945,
+        "r2": 0.9799,
+        "max_fw_1000K_a2": 0.33
+      },
+      "fingerprint": "latp_r3c_al050_18elem",
+      "parent_id": "nvidia_pro6000::wave5_nasicon_na::zero_shot",
+      "kb_ids_used": [
+        "OPT-CUDA-009"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "verified": true,
+      "notes": "Class #9 Commercial Oxide Phosphate LATP (17th & 18th elems Ti/Al, 0 recompiles): 10.1x Al3+ boost (21.3->214.6 mS/cm), E_a=0.195 eV (R^2=0.980), FW<=0.33 A^2 @ 1,000 K, 6/6 PASS"
+    },
+    "nvidia_pro6000::wave10_heterojunction_lgps_lyb::r1_r3_self_correct": {
+      "entry_id": "qd_w10_interface_lgps_lyb",
+      "niche_key": "nvidia_pro6000::wave10_heterojunction_lgps_lyb::r1_r3_self_correct",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro_6000_blackwell",
+      "workload": "interface_lgps_ccp_li3ybr6_6elem",
+      "precision_class": "pure_fp32_zero_shot",
+      "primary_score": 51.1,
+      "secondary_metrics": {
+        "t_act": 6,
+        "strain_pct": 1.77,
+        "ea_ev": 0.2304,
+        "r2": 0.9825,
+        "t_ceiling_k": 480
+      },
+      "fingerprint": "interface_lgps_lyb_480k_6elem",
+      "parent_id": "nvidia_pro6000::wave9_ccp_halide_polymorphs::2x2_law",
+      "kb_ids_used": [
+        "OPT-CUDA-009"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "verified": true,
+      "notes": "First 6-elem Solid-Solid Interface (LGPS|ccp-Li3YBr6): Rubric Self-Correction #3 pinned exact <=480 K ceiling; 51.1% Li+ crossed boundary, E_a=0.230 eV (R^2=0.983), 6/6 PASS!"
+    },
+    "nvidia_pro6000::wave10_roomtemp_300K_sodium::1ns_8seed": {
+      "entry_id": "qd_w10_300K_na_1ns",
+      "niche_key": "nvidia_pro6000::wave10_roomtemp_300K_sodium::1ns_8seed",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro_6000_blackwell",
+      "workload": "roomtemp_300K_na2p5ps3p5cl0p5",
+      "precision_class": "pure_fp32_zero_shot",
+      "primary_score": 36.19,
+      "secondary_metrics": {
+        "beta_300K": 0.875,
+        "msd_300K_a2": 26.85,
+        "fw_300K_a2": 0.137,
+        "sigma_350K": 74.24
+      },
+      "fingerprint": "na3ps4_cl_300k_1ns_diffusive",
+      "parent_id": "nvidia_pro6000::wave6_class6_na3ps4_cl::zero_shot",
+      "kb_ids_used": [
+        "OPT-CUDA-009"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "verified": true,
+      "notes": "First 1.0 ns x 8 seeds Room-Temp (300 K / 27 C) Na+ Solid Electrolyte MD (16.32 ns): Na2.5PS3.5Cl0.5 sigma_Na=36.19 mS/cm, beta=0.875 (diffusive at 27 C!), FW=0.137 A^2!"
+    },
+    "nvidia_pro6000::wave8_hcp_li3ybr6::zero_shot_br": {
+      "entry_id": "QD-SCI-W8-HCP-LYB",
+      "niche_key": "nvidia_pro6000::wave8_hcp_li3ybr6::zero_shot_br",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro_6000",
+      "workload": "hcp_li3ybr6_arrhenius",
+      "precision_class": "fp32_strict",
+      "primary_score": 0.9647,
+      "secondary_metrics": {
+        "ea_ev": 0.2404,
+        "nve_drift": 3.96e-07
+      },
+      "fingerprint": "wave8_hcp_li3ybr6_p3m1",
+      "parent_id": "QD-SCI-W7-LYC",
+      "kb_ids_used": [
+        "OPT-CUDA-009"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave8_active_learning_halide_br.json",
+      "verified": true,
+      "notes": "Study S: Zero-shot hcp P-3m1 Li3Y(Cl,Br)6 anion sweep (11.51 ns): hcp-Li3YBr6 E_a=0.240 eV (R^2=0.965), NVE=3.96e-7, 6/6 Rubric PASS"
+    },
+    "nvidia_pro6000::wave8_qbc_active_learning::subsecond_ft": {
+      "entry_id": "QD-SCI-W8-QBC-AL",
+      "niche_key": "nvidia_pro6000::wave8_qbc_active_learning::subsecond_ft",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro_6000",
+      "workload": "qbc_active_learning_li6ps5cl",
+      "precision_class": "fp32_strict",
+      "primary_score": 2.0,
+      "secondary_metrics": {
+        "qbc_50pct_f_rmse": 79.93,
+        "rand_100pct_f_rmse": 82.69,
+        "ft_s": 0.437
+      },
+      "fingerprint": "wave8_qbc_subsecond_active_learning",
+      "parent_id": "QD-SCI-W7-32NS",
+      "kb_ids_used": [
+        "OPT-CUDA-011"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave8_active_learning_halide_br.json",
+      "verified": true,
+      "notes": "Study R: Sub-second QBC active learning (0.43 s/model): 50% DFT (79.93 meV/A) beats 100% random (82.69 meV/A) = 2x DFT cost savings, R=0.978"
+    },
+    "nvidia_pro6000::wave9_ccp_halide_polymorphs::2x2_law": {
+      "entry_id": "QD-SCI-W9-CCP-POLY",
+      "niche_key": "nvidia_pro6000::wave9_ccp_halide_polymorphs::2x2_law",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro_6000",
+      "workload": "ccp_halide_polymorphs_2x2",
+      "precision_class": "fp32_strict",
+      "primary_score": 0.9961,
+      "secondary_metrics": {
+        "ccp_br_ea": 0.2985,
+        "ccp_cl_ea": 0.2485,
+        "ccp_br_dz_dxy": 0.862
+      },
+      "fingerprint": "wave9_ccp_halide_2x2_polymorphs",
+      "parent_id": "QD-SCI-W8-HCP-LYB",
+      "kb_ids_used": [
+        "OPT-CUDA-009"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave9_polymorph_antiperovskite.json",
+      "verified": true,
+      "notes": "Study T: 2x2 Polymorph Law (hcp 1D 3.25x/1.74x -> ccp 3D isotropic 1.04x/0.86x): ccp-Li3YBr6 E_a=0.298 eV (R^2=0.9961), ccp-Li3YCl6 E_a=0.249 eV (R^2=0.9949), both 6/6 PASS"
+    },
+    "nvidia_pro6000::wave9_class8_antiperovskite_li3ocl::r2_r3_self_correct": {
+      "entry_id": "QD-SCI-W9-CLASS8-LI3OCL",
+      "niche_key": "nvidia_pro6000::wave9_class8_antiperovskite_li3ocl::r2_r3_self_correct",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro_6000",
+      "workload": "class8_antiperovskite_li3ocl",
+      "precision_class": "fp32_strict",
+      "primary_score": 970.7,
+      "secondary_metrics": {
+        "ea_ev": 0.5709,
+        "max_fw_a2": 1.628,
+        "nve_drift": 1.31e-06
+      },
+      "fingerprint": "wave9_class8_li3ocl_r2_r3_self_correct",
+      "parent_id": "QD-SCI-W9-CCP-POLY",
+      "kb_ids_used": [
+        "OPT-CUDA-009"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave9_polymorph_antiperovskite.json",
+      "verified": true,
+      "notes": "Study U (Class #8 Li3OCl): 971x Schottky activation (0.03->29.12 mS/cm) + autonomous R2->R3 melting self-correction (<=805 K, FW=1.63 A^2, E_a=0.571 eV, 6/6 PASS)"
     },
     "nvidia_pro6000:science:argyrodite_7phase_cl_br_i_volcano": {
       "entry_id": "swarm_b_pro6000_7phase_cl_br_i_volcano",
@@ -2708,274 +3162,48 @@
       "verified": true,
       "notes": "SHATTERED 100 ns (109.16 ns total!): 32.64 ns single-shot R=32 @ 11,511.4 ns/day (9,686x LAMMPS) + live 0.855s v19 5k FT; exact diffusive onset at 275 K (+1.9 C, beta=0.764)!"
     },
-    "nvidia_pro6000::train_li6ps5cl_b32::cuda_v20_l2_rbf_zerospill": {
-      "entry_id": "QD-NV-V20-TRN-B32",
+    "swarm_b:nvidia_pro6000:battery_iter_md_convergence_4of4": {
+      "entry_id": "qd-m11-battery-conv",
+      "niche_key": "swarm_b:nvidia_pro6000:battery_iter_md_convergence_4of4",
+      "swarm": "swarm_b_science",
       "hardware": "nvidia_rtx_pro_6000",
-      "workload": "train_li6ps5cl_b32",
-      "precision_class": "fp32_strict",
-      "swarm": "swarm_a_infra",
-      "primary_score": 86.49,
+      "workload": "Li7PS6_Li6PS5Cl_Li5PS4Cl2_iterative_ft_md_convergence",
+      "precision_class": "fp32_pure_ieee",
+      "primary_score": 4.0,
       "secondary_metrics": {
-        "ms_per_step": 0.2949,
-        "ft_5k_s": 0.892,
-        "spill_bytes": 0
+        "f_rmse_mev_a": 65.51,
+        "sigma_f_md_mev_a": 12.11,
+        "retention_r": 0.9992,
+        "frames": 366
       },
-      "fingerprint": "cuda_v20_l2_rbf_zerospill_ro",
-      "parent_id": "QD-NV-V19-TRN",
-      "kb_ids_used": [
-        "OPT-CUDA-012"
-      ],
-      "artifact_ref": "evidence/swarm_a_nvidia_v20_train.json",
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "evidence/swarm_b_iterative_md_convergence_battery.json",
       "verified": true,
-      "notes": "CUDA v20_train B=32 record 0.2949 ms (86.49x vs v0, -33.2 us L2 RBF cache, 0B spill) & 0.892 s standalone 5k PBEsol FT",
-      "niche_key": "nvidia_pro6000::train_li6ps5cl_b32::cuda_v20_l2_rbf_zerospill"
+      "notes": "Iter 0 (1/4, F=153.2) -> Iter 1 (96f, sigma_F=19.35) -> Iter 2 (366f=6.1% pool, CUDA v22 0.54s, R=0.9992) ALL 4/4 GREEN Auto-Early-Stop!"
     },
-    "ascend_910b4::all8_classes_11chem_9nve::pure_acl_v8": {
-      "entry_id": "QD-ASC-910B4-11CHEM-9NVE",
-      "hardware": "huawei_ascend_910b4",
-      "workload": "all8_classes_11chem_9nve",
-      "precision_class": "fp32_strict",
-      "swarm": "swarm_a_infra",
-      "primary_score": 11.0,
-      "secondary_metrics": {
-        "classes": 8,
-        "nve_runs": 9,
-        "recompiles": 0
-      },
-      "fingerprint": "ascend_910b4_pure_acl_11chem_9nve",
-      "parent_id": "QD-ASC-910B4-7CLASS",
-      "kb_ids_used": [
-        "OPT-ASC-013"
-      ],
-      "artifact_ref": "evidence/ascend_910b4_v8_11chem_8class.json",
-      "verified": true,
-      "notes": "Ascend 910B4 CANN 9.0.0 Pure-ACL (zero torch_npu): 11/11 chemistries across ALL 8 Material Classes + 9x 1,000-step NVE PASS, 0 recompiles",
-      "niche_key": "ascend_910b4::all8_classes_11chem_9nve::pure_acl_v8"
-    },
-    "nvidia_pro6000::wave8_qbc_active_learning::subsecond_ft": {
-      "entry_id": "QD-SCI-W8-QBC-AL",
+    "swarm_b:nvidia_pro6000:water_h2o_pbe0ts_iter_md_convergence_4of4": {
+      "entry_id": "qd-m11-water-conv",
+      "niche_key": "swarm_b:nvidia_pro6000:water_h2o_pbe0ts_iter_md_convergence_4of4",
+      "swarm": "swarm_b_science",
       "hardware": "nvidia_rtx_pro_6000",
-      "workload": "qbc_active_learning_li6ps5cl",
-      "precision_class": "fp32_strict",
-      "swarm": "swarm_b_science",
-      "primary_score": 2.0,
+      "workload": "H2O_PBE0TS_512mol_1536atom_iterative_ft_md_convergence",
+      "precision_class": "fp32_pure_ieee",
+      "primary_score": 4.0,
       "secondary_metrics": {
-        "qbc_50pct_f_rmse": 79.93,
-        "rand_100pct_f_rmse": 82.69,
-        "ft_s": 0.437
+        "f_rmse_mev_a": 42.85,
+        "e_rmse_sh_mev_at": 0.375,
+        "intact_h2o_pct": 100.0,
+        "sigma_f_md_mev_a": 15.94,
+        "retention_r": 1.0111
       },
-      "fingerprint": "wave8_qbc_subsecond_active_learning",
-      "parent_id": "QD-SCI-W7-32NS",
-      "kb_ids_used": [
-        "OPT-CUDA-011"
-      ],
-      "artifact_ref": "evidence/swarm_b_pro6000_wave8_active_learning_halide_br.json",
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "evidence/swarm_b_iterative_md_convergence_water.json",
       "verified": true,
-      "notes": "Study R: Sub-second QBC active learning (0.43 s/model): 50% DFT (79.93 meV/A) beats 100% random (82.69 meV/A) = 2x DFT cost savings, R=0.978",
-      "niche_key": "nvidia_pro6000::wave8_qbc_active_learning::subsecond_ft"
-    },
-    "nvidia_pro6000::wave8_hcp_li3ybr6::zero_shot_br": {
-      "entry_id": "QD-SCI-W8-HCP-LYB",
-      "hardware": "nvidia_rtx_pro_6000",
-      "workload": "hcp_li3ybr6_arrhenius",
-      "precision_class": "fp32_strict",
-      "swarm": "swarm_b_science",
-      "primary_score": 0.9647,
-      "secondary_metrics": {
-        "ea_ev": 0.2404,
-        "nve_drift": 3.96e-07
-      },
-      "fingerprint": "wave8_hcp_li3ybr6_p3m1",
-      "parent_id": "QD-SCI-W7-LYC",
-      "kb_ids_used": [
-        "OPT-CUDA-009"
-      ],
-      "artifact_ref": "evidence/swarm_b_pro6000_wave8_active_learning_halide_br.json",
-      "verified": true,
-      "notes": "Study S: Zero-shot hcp P-3m1 Li3Y(Cl,Br)6 anion sweep (11.51 ns): hcp-Li3YBr6 E_a=0.240 eV (R^2=0.965), NVE=3.96e-7, 6/6 Rubric PASS",
-      "niche_key": "nvidia_pro6000::wave8_hcp_li3ybr6::zero_shot_br"
-    },
-    "nvidia_pro6000::wave9_ccp_halide_polymorphs::2x2_law": {
-      "entry_id": "QD-SCI-W9-CCP-POLY",
-      "hardware": "nvidia_rtx_pro_6000",
-      "workload": "ccp_halide_polymorphs_2x2",
-      "precision_class": "fp32_strict",
-      "swarm": "swarm_b_science",
-      "primary_score": 0.9961,
-      "secondary_metrics": {
-        "ccp_br_ea": 0.2985,
-        "ccp_cl_ea": 0.2485,
-        "ccp_br_dz_dxy": 0.862
-      },
-      "fingerprint": "wave9_ccp_halide_2x2_polymorphs",
-      "parent_id": "QD-SCI-W8-HCP-LYB",
-      "kb_ids_used": [
-        "OPT-CUDA-009"
-      ],
-      "artifact_ref": "evidence/swarm_b_pro6000_wave9_polymorph_antiperovskite.json",
-      "verified": true,
-      "notes": "Study T: 2x2 Polymorph Law (hcp 1D 3.25x/1.74x -> ccp 3D isotropic 1.04x/0.86x): ccp-Li3YBr6 E_a=0.298 eV (R^2=0.9961), ccp-Li3YCl6 E_a=0.249 eV (R^2=0.9949), both 6/6 PASS",
-      "niche_key": "nvidia_pro6000::wave9_ccp_halide_polymorphs::2x2_law"
-    },
-    "nvidia_pro6000::wave9_class8_antiperovskite_li3ocl::r2_r3_self_correct": {
-      "entry_id": "QD-SCI-W9-CLASS8-LI3OCL",
-      "hardware": "nvidia_rtx_pro_6000",
-      "workload": "class8_antiperovskite_li3ocl",
-      "precision_class": "fp32_strict",
-      "swarm": "swarm_b_science",
-      "primary_score": 970.7,
-      "secondary_metrics": {
-        "ea_ev": 0.5709,
-        "max_fw_a2": 1.628,
-        "nve_drift": 1.31e-06
-      },
-      "fingerprint": "wave9_class8_li3ocl_r2_r3_self_correct",
-      "parent_id": "QD-SCI-W9-CCP-POLY",
-      "kb_ids_used": [
-        "OPT-CUDA-009"
-      ],
-      "artifact_ref": "evidence/swarm_b_pro6000_wave9_polymorph_antiperovskite.json",
-      "verified": true,
-      "notes": "Study U (Class #8 Li3OCl): 971x Schottky activation (0.03->29.12 mS/cm) + autonomous R2->R3 melting self-correction (<=805 K, FW=1.63 A^2, E_a=0.571 eV, 6/6 PASS)",
-      "niche_key": "nvidia_pro6000::wave9_class8_antiperovskite_li3ocl::r2_r3_self_correct"
-    },
-    "nvidia_pro6000::train_li6ps5cl_b8::cuda_v21_4lane_smem_pf": {
-      "entry_id": "qd_v21_b8",
-      "niche_key": "nvidia_pro6000::train_li6ps5cl_b8::cuda_v21_4lane_smem_pf",
-      "swarm": "swarm_a_infra",
-      "hardware": "nvidia_rtx_pro_6000_blackwell",
-      "workload": "train_li6ps5cl_b8",
-      "precision_class": "pure_fp32_zero_tf32",
-      "primary_score": 138.83,
-      "secondary_metrics": {
-        "ms_per_step": 0.1597,
-        "b32_ms": 0.2713,
-        "b32_speedup": 93.61,
-        "ft_5k_total_s": 0.809,
-        "spills_bytes": 0
-      },
-      "fingerprint": "v21_4lane_pfbwd768_smem_pf",
-      "parent_id": "nvidia_pro6000::train_li6ps5cl_b32::cuda_v20_l2_rbf_zerospill",
-      "kb_ids_used": [
-        "OPT-CUDA-013"
-      ],
-      "artifact_ref": "evidence/swarm_a_nvidia_v21_train.json",
-      "verified": true,
-      "notes": "CUDA v21_train unified #1: 0.1597 ms B=8 (138.83x vs v0!), 0.1353 ms A08, 0.2713 ms B=32 (93.61x!), 0.809 s TOTAL 5k FT (84.9x vs v12 / 118.9x vs v0!), 0B spills"
-    },
-    "nvidia_pro6000::batch_md_r32::cuda_v14_12215_ns_day": {
-      "entry_id": "qd_v14_12215nsd",
-      "niche_key": "nvidia_pro6000::batch_md_r32::cuda_v14_12215_ns_day",
-      "swarm": "swarm_a_infra",
-      "hardware": "nvidia_rtx_pro_6000_blackwell",
-      "workload": "batch_md_r32_li5ps4cl2",
-      "precision_class": "pure_fp32_zero_com",
-      "primary_score": 10278.0,
-      "secondary_metrics": {
-        "aggregate_ns_per_day": 12214.55,
-        "total_md_ns": 32.64
-      },
-      "fingerprint": "v14_batch_md_r32_10278x",
-      "parent_id": "nvidia_pro6000::batch_md_r32::cuda_v14_zero_com",
-      "kb_ids_used": [
-        "OPT-CUDA-009"
-      ],
-      "artifact_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
-      "verified": true,
-      "notes": "SHATTERED 10,000x LAMMPS: 12,214.55 ns/day = 10,278x LAMMPS single-shot 32.64 ns real MD on RTX PRO 6000!"
-    },
-    "ascend_910b4::all9_classes_interface_13chem_11nve::pure_acl_v8": {
-      "entry_id": "qd_910b4_13chem_11nve",
-      "niche_key": "ascend_910b4::all9_classes_interface_13chem_11nve::pure_acl_v8",
-      "swarm": "swarm_a_infra",
-      "hardware": "huawei_ascend_910b4_cann9",
-      "workload": "universal_13chem_9class_interface",
-      "precision_class": "pure_fp32_pure_acl",
-      "primary_score": 13.0,
-      "secondary_metrics": {
-        "elements": 18,
-        "nve_runs_passed": 11,
-        "interface_ms": 1.2007,
-        "recompilations": 0
-      },
-      "fingerprint": "ascend_910b4_v8_13chem_tact6",
-      "parent_id": "ascend_910b4::all8_classes_11chem_9nve::pure_acl_v8",
-      "kb_ids_used": [
-        "OPT-ASC-014"
-      ],
-      "artifact_ref": "evidence/ascend_910b4_v8_13chem_9class_interface.json",
-      "verified": true,
-      "notes": "Ascend 910B4 CANN 9.0.0 Pure-ACL (zero torch_npu): 13/13 chemistries across ALL 9 Classes + T_act=6 6-elem Interface (18 elems) + 11x 1,000-step NVE PASS!"
-    },
-    "nvidia_pro6000::wave10_class9_latp::zero_shot_ti_al": {
-      "entry_id": "qd_w10_class9_latp",
-      "niche_key": "nvidia_pro6000::wave10_class9_latp::zero_shot_ti_al",
-      "swarm": "swarm_b_science",
-      "hardware": "nvidia_rtx_pro_6000_blackwell",
-      "workload": "class9_latp_oxide_phosphate",
-      "precision_class": "pure_fp32_zero_shot",
-      "primary_score": 214.63,
-      "secondary_metrics": {
-        "boost_x": 10.1,
-        "ea_ev": 0.1945,
-        "r2": 0.9799,
-        "max_fw_1000K_a2": 0.33
-      },
-      "fingerprint": "latp_r3c_al050_18elem",
-      "parent_id": "nvidia_pro6000::wave5_nasicon_na::zero_shot",
-      "kb_ids_used": [
-        "OPT-CUDA-009"
-      ],
-      "artifact_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
-      "verified": true,
-      "notes": "Class #9 Commercial Oxide Phosphate LATP (17th & 18th elems Ti/Al, 0 recompiles): 10.1x Al3+ boost (21.3->214.6 mS/cm), E_a=0.195 eV (R^2=0.980), FW<=0.33 A^2 @ 1,000 K, 6/6 PASS"
-    },
-    "nvidia_pro6000::wave10_heterojunction_lgps_lyb::r1_r3_self_correct": {
-      "entry_id": "qd_w10_interface_lgps_lyb",
-      "niche_key": "nvidia_pro6000::wave10_heterojunction_lgps_lyb::r1_r3_self_correct",
-      "swarm": "swarm_b_science",
-      "hardware": "nvidia_rtx_pro_6000_blackwell",
-      "workload": "interface_lgps_ccp_li3ybr6_6elem",
-      "precision_class": "pure_fp32_zero_shot",
-      "primary_score": 51.1,
-      "secondary_metrics": {
-        "t_act": 6,
-        "strain_pct": 1.77,
-        "ea_ev": 0.2304,
-        "r2": 0.9825,
-        "t_ceiling_k": 480
-      },
-      "fingerprint": "interface_lgps_lyb_480k_6elem",
-      "parent_id": "nvidia_pro6000::wave9_ccp_halide_polymorphs::2x2_law",
-      "kb_ids_used": [
-        "OPT-CUDA-009"
-      ],
-      "artifact_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
-      "verified": true,
-      "notes": "First 6-elem Solid-Solid Interface (LGPS|ccp-Li3YBr6): Rubric Self-Correction #3 pinned exact <=480 K ceiling; 51.1% Li+ crossed boundary, E_a=0.230 eV (R^2=0.983), 6/6 PASS!"
-    },
-    "nvidia_pro6000::wave10_roomtemp_300K_sodium::1ns_8seed": {
-      "entry_id": "qd_w10_300K_na_1ns",
-      "niche_key": "nvidia_pro6000::wave10_roomtemp_300K_sodium::1ns_8seed",
-      "swarm": "swarm_b_science",
-      "hardware": "nvidia_rtx_pro_6000_blackwell",
-      "workload": "roomtemp_300K_na2p5ps3p5cl0p5",
-      "precision_class": "pure_fp32_zero_shot",
-      "primary_score": 36.19,
-      "secondary_metrics": {
-        "beta_300K": 0.875,
-        "msd_300K_a2": 26.85,
-        "fw_300K_a2": 0.137,
-        "sigma_350K": 74.24
-      },
-      "fingerprint": "na3ps4_cl_300k_1ns_diffusive",
-      "parent_id": "nvidia_pro6000::wave6_class6_na3ps4_cl::zero_shot",
-      "kb_ids_used": [
-        "OPT-CUDA-009"
-      ],
-      "artifact_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
-      "verified": true,
-      "notes": "First 1.0 ns x 8 seeds Room-Temp (300 K / 27 C) Na+ Solid Electrolyte MD (16.32 ns): Na2.5PS3.5Cl0.5 sigma_Na=36.19 mS/cm, beta=0.875 (diffusive at 27 C!), FW=0.137 A^2!"
+      "notes": "Element #22 H (0 recompile): Iter 0 (0/4, F=466.9, 81% intact) -> Iter 4 (240f, CUDA v22 2.8s, R=1.0111) ALL 4/4 GREEN (F=42.85, 100% intact, PRL g_OO r1=2.725 g1=3.021)!"
     }
   },
   "history": [
@@ -5994,6 +6222,419 @@
       "artifact_ref": "",
       "verified": true,
       "notes": "Live Huawei Ascend 910B4 Pure-ACL 3/3 Frontier 1,000-step NVE PASS: NASICON Na+ (7.91e-4), Na3PS4-Cl (3.08e-4), Halide Li3YCl6 (1.57e-4 eV/at/ps, dw=0) -> 5/5 total NVE PASS!"
+    },
+    {
+      "entry_id": "cuda-v22-train-a08-b16",
+      "niche_key": "A08_AgPd_B16:fp32_v22_4lane_robwd:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "A08_AgPd_B16_Train",
+      "precision_class": "fp32_v22_4lane_robwd_lowsmem_edge",
+      "primary_score": 140.61,
+      "secondary_metrics": {
+        "cand_ms": 0.1312,
+        "vs_v21": 1.052,
+        "conv_ratio": 1.0
+      },
+      "fingerprint": "v22_train_a08",
+      "parent_id": "cuda-v21-train-a08-b16",
+      "kb_ids_used": [
+        "OPT-CUDA-014"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
+      "verified": true,
+      "notes": "0.1312 ms = 140.61x vs v0 (1.052x vs v21), FIRST >140x on A08!"
+    },
+    {
+      "entry_id": "cuda-v22-train-b8",
+      "niche_key": "Li6PS5Cl_B8:fp32_v22_4lane_robwd:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_nat52_B8_Train",
+      "precision_class": "fp32_v22_adaptive_0b_spill",
+      "primary_score": 149.28,
+      "secondary_metrics": {
+        "cand_ms": 0.1598,
+        "conv_ratio": 0.999997,
+        "ft5k_total_s": 0.809
+      },
+      "fingerprint": "v22_train_b8",
+      "parent_id": "cuda-v21-train-b8",
+      "kb_ids_used": [
+        "OPT-CUDA-014"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
+      "verified": true,
+      "notes": "0.1598 ms = 149.28x vs v0, 0.809 s TOTAL 5k PBEsol FT (0.773 s live Wave 11!)"
+    },
+    {
+      "entry_id": "cuda-v22-train-b32",
+      "niche_key": "Li6PS5Cl_B32:fp32_v22_lowsmem_edge:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_nat52_B32_Train",
+      "precision_class": "fp32_v22_4lane_robwd_lowsmem_edge",
+      "primary_score": 99.48,
+      "secondary_metrics": {
+        "cand_ms": 0.2668,
+        "vs_v21": 1.07,
+        "conv_ratio": 0.999988
+      },
+      "fingerprint": "v22_train_b32",
+      "parent_id": "cuda-v21-train-b32",
+      "kb_ids_used": [
+        "OPT-CUDA-014"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
+      "verified": true,
+      "notes": "0.2668 ms = 99.48x vs v0 (1.070x vs v21), 49.8 us low-SMEM contention-free edge_bwd!"
+    },
+    {
+      "entry_id": "sci-wave11-class10-li3incl6",
+      "niche_key": "Class10_ccpLi3InCl6:halide_m3_in_z49:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "ccp_Li3InCl6_320_Arrhenius",
+      "precision_class": "zero_shot_118elem_in_z49",
+      "primary_score": 233.58,
+      "secondary_metrics": {
+        "ea_ev": 0.2959,
+        "r2": 0.9628,
+        "dz_dxy": 0.987,
+        "fw_800K": 1.049,
+        "nve": 1.07e-06
+      },
+      "fingerprint": "wave11_in",
+      "parent_id": "sci-wave9-ccp-li3ycl6",
+      "kb_ids_used": [
+        "OPT-CUDA-008"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "Class #10 commercial water-synthesizable ccp-Li3InCl6 (In Z=49, 19th elem): Ea=0.296 eV, 6/6 PASS!"
+    },
+    {
+      "entry_id": "sci-wave11-li3sccl6",
+      "niche_key": "Class10_ccpLi3ScCl6:halide_m3_sc_z21:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "ccp_Li3ScCl6_320_Arrhenius",
+      "precision_class": "zero_shot_118elem_sc_z21",
+      "primary_score": 152.01,
+      "secondary_metrics": {
+        "ea_ev": 0.4693,
+        "r2": 1.0,
+        "dz_dxy": 1.103,
+        "fw_800K": 0.459,
+        "nve": 8.77e-07
+      },
+      "fingerprint": "wave11_sc",
+      "parent_id": "sci-wave11-class10-li3incl6",
+      "kb_ids_used": [
+        "OPT-CUDA-008"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "ccp-Li3ScCl6 (Sc Z=21, 20th elem): ultra-stiff FW=0.459 A^2, Ea=0.469 eV, completes Sc<In<Y radius law, 6/6 PASS!"
+    },
+    {
+      "entry_id": "sci-wave11-cathode-interface-lco-lic",
+      "niche_key": "Interface_LiCoO2_Li3InCl6:cathode_5elem_co_z27:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "LiCoO2_Li3InCl6_376_Interface",
+      "precision_class": "zero_shot_cathode_interface_tact5",
+      "primary_score": 14.7,
+      "secondary_metrics": {
+        "r2_450K_fw_lco": 0.162,
+        "r2_450K_fw_lic": 1.844,
+        "r1_550K_fw_lic": 3.578,
+        "nve": 1.79e-06
+      },
+      "fingerprint": "wave11_lco_lic",
+      "parent_id": "sci-wave10-interface-lgps-lyb",
+      "kb_ids_used": [
+        "OPT-CUDA-008"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "First all-solid-state cathode|catholyte interface (Co Z=27 = 21st elem), Rubric Self-Correction #4 <=450K, 14.7% Li+ exchange!"
+    },
+    {
+      "entry_id": "sci-wave11-300K-strain-volcano",
+      "niche_key": "Li6PS5Cl_300K_StrainVolcano:plus2pct_peak:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_416_300K_32p64ns_Strain",
+      "precision_class": "pbesol_ft_v21_0p773s_300K_1ns_8seeds",
+      "primary_score": 178.12,
+      "secondary_metrics": {
+        "minus3_sigma": 16.95,
+        "eq_sigma": 93.86,
+        "plus2_sigma": 178.12,
+        "plus4_sigma": 40.53,
+        "beta_plus2": 0.953
+      },
+      "fingerprint": "wave11_strain",
+      "parent_id": "sci-wave10-219ns-300K-na",
+      "kb_ids_used": [
+        "OPT-CUDA-008",
+        "OPT-CUDA-013"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "32.64 ns @ 300 K uncovers hydrostatic strain volcano (+2% tensile peak = 178.1 mS/cm = +89.8%, +4% collapses to 40.5 mS/cm)!"
+    },
+    {
+      "entry_id": "ascend-910b4-v8-16chem-21elem-14nve",
+      "niche_key": "Ascend910B4_16Chem_21Elem:pure_acl_14nve:ascend_910b4",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910b4",
+      "workload": "16Chem_10Class_2Interfaces_21Elem",
+      "precision_class": "fp32_pure_acl_zero_torch_cann9",
+      "primary_score": 16.0,
+      "secondary_metrics": {
+        "nve_runs_passed": 14,
+        "recompilations": 0,
+        "lco_lic_ms": 1.3405,
+        "lco_lic_nve_drift": 1.08e-07
+      },
+      "fingerprint": "ascend_910b4_16chem",
+      "parent_id": "ascend-910b4-v8-13chem-9class-interface",
+      "kb_ids_used": [
+        "OPT-ASC-015"
+      ],
+      "artifact_ref": "evidence/ascend_910b4_v8_16chem_21elem.json",
+      "verified": true,
+      "notes": "Single Ascend C binary passes 16/16 chemistries (10 Classes + 2 Battery Interfaces, 21 Elems, 0 recompiles) + 14x live 1,000-step NVE!"
+    },
+    {
+      "entry_id": "cuda-v22-train-a08-b16",
+      "niche_key": "A08_AgPd_B16:fp32_v22_4lane_robwd:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "A08_AgPd_B16_Train",
+      "precision_class": "fp32_v22_4lane_robwd_lowsmem_edge",
+      "primary_score": 140.61,
+      "secondary_metrics": {
+        "cand_ms": 0.1312,
+        "vs_v21": 1.052,
+        "conv_ratio": 1.0
+      },
+      "fingerprint": "v22_train_a08",
+      "parent_id": "cuda-v21-train-a08-b16",
+      "kb_ids_used": [
+        "OPT-CUDA-014"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
+      "verified": true,
+      "notes": "0.1312 ms = 140.61x vs v0 (1.052x vs v21), FIRST >140x on A08!"
+    },
+    {
+      "entry_id": "cuda-v22-train-b8",
+      "niche_key": "Li6PS5Cl_B8:fp32_v22_4lane_robwd:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_nat52_B8_Train",
+      "precision_class": "fp32_v22_adaptive_0b_spill",
+      "primary_score": 149.28,
+      "secondary_metrics": {
+        "cand_ms": 0.1598,
+        "conv_ratio": 0.999997,
+        "ft5k_total_s": 0.809
+      },
+      "fingerprint": "v22_train_b8",
+      "parent_id": "cuda-v21-train-b8",
+      "kb_ids_used": [
+        "OPT-CUDA-014"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
+      "verified": true,
+      "notes": "0.1598 ms = 149.28x vs v0, 0.809 s TOTAL 5k PBEsol FT (0.773 s live Wave 11!)"
+    },
+    {
+      "entry_id": "cuda-v22-train-b32",
+      "niche_key": "Li6PS5Cl_B32:fp32_v22_lowsmem_edge:nvidia_pro6000",
+      "swarm": "swarm_a_infra",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_nat52_B32_Train",
+      "precision_class": "fp32_v22_4lane_robwd_lowsmem_edge",
+      "primary_score": 99.48,
+      "secondary_metrics": {
+        "cand_ms": 0.2668,
+        "vs_v21": 1.07,
+        "conv_ratio": 0.999988
+      },
+      "fingerprint": "v22_train_b32",
+      "parent_id": "cuda-v21-train-b32",
+      "kb_ids_used": [
+        "OPT-CUDA-014"
+      ],
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
+      "verified": true,
+      "notes": "0.2668 ms = 99.48x vs v0 (1.070x vs v21), 49.8 us low-SMEM contention-free edge_bwd!"
+    },
+    {
+      "entry_id": "sci-wave11-class10-li3incl6",
+      "niche_key": "Class10_ccpLi3InCl6:halide_m3_in_z49:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "ccp_Li3InCl6_320_Arrhenius",
+      "precision_class": "zero_shot_118elem_in_z49",
+      "primary_score": 233.58,
+      "secondary_metrics": {
+        "ea_ev": 0.2959,
+        "r2": 0.9628,
+        "dz_dxy": 0.987,
+        "fw_800K": 1.049,
+        "nve": 1.07e-06
+      },
+      "fingerprint": "wave11_in",
+      "parent_id": "sci-wave9-ccp-li3ycl6",
+      "kb_ids_used": [
+        "OPT-CUDA-008"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "Class #10 commercial water-synthesizable ccp-Li3InCl6 (In Z=49, 19th elem): Ea=0.296 eV, 6/6 PASS!"
+    },
+    {
+      "entry_id": "sci-wave11-li3sccl6",
+      "niche_key": "Class10_ccpLi3ScCl6:halide_m3_sc_z21:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "ccp_Li3ScCl6_320_Arrhenius",
+      "precision_class": "zero_shot_118elem_sc_z21",
+      "primary_score": 152.01,
+      "secondary_metrics": {
+        "ea_ev": 0.4693,
+        "r2": 1.0,
+        "dz_dxy": 1.103,
+        "fw_800K": 0.459,
+        "nve": 8.77e-07
+      },
+      "fingerprint": "wave11_sc",
+      "parent_id": "sci-wave11-class10-li3incl6",
+      "kb_ids_used": [
+        "OPT-CUDA-008"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "ccp-Li3ScCl6 (Sc Z=21, 20th elem): ultra-stiff FW=0.459 A^2, Ea=0.469 eV, completes Sc<In<Y radius law, 6/6 PASS!"
+    },
+    {
+      "entry_id": "sci-wave11-cathode-interface-lco-lic",
+      "niche_key": "Interface_LiCoO2_Li3InCl6:cathode_5elem_co_z27:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "LiCoO2_Li3InCl6_376_Interface",
+      "precision_class": "zero_shot_cathode_interface_tact5",
+      "primary_score": 14.7,
+      "secondary_metrics": {
+        "r2_450K_fw_lco": 0.162,
+        "r2_450K_fw_lic": 1.844,
+        "r1_550K_fw_lic": 3.578,
+        "nve": 1.79e-06
+      },
+      "fingerprint": "wave11_lco_lic",
+      "parent_id": "sci-wave10-interface-lgps-lyb",
+      "kb_ids_used": [
+        "OPT-CUDA-008"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "First all-solid-state cathode|catholyte interface (Co Z=27 = 21st elem), Rubric Self-Correction #4 <=450K, 14.7% Li+ exchange!"
+    },
+    {
+      "entry_id": "sci-wave11-300K-strain-volcano",
+      "niche_key": "Li6PS5Cl_300K_StrainVolcano:plus2pct_peak:nvidia_pro6000",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_pro6000",
+      "workload": "Li6PS5Cl_416_300K_32p64ns_Strain",
+      "precision_class": "pbesol_ft_v21_0p773s_300K_1ns_8seeds",
+      "primary_score": 178.12,
+      "secondary_metrics": {
+        "minus3_sigma": 16.95,
+        "eq_sigma": 93.86,
+        "plus2_sigma": 178.12,
+        "plus4_sigma": 40.53,
+        "beta_plus2": 0.953
+      },
+      "fingerprint": "wave11_strain",
+      "parent_id": "sci-wave10-219ns-300K-na",
+      "kb_ids_used": [
+        "OPT-CUDA-008",
+        "OPT-CUDA-013"
+      ],
+      "artifact_ref": "evidence/swarm_b_pro6000_wave11_fullcell_21elem_strain.json",
+      "verified": true,
+      "notes": "32.64 ns @ 300 K uncovers hydrostatic strain volcano (+2% tensile peak = 178.1 mS/cm = +89.8%, +4% collapses to 40.5 mS/cm)!"
+    },
+    {
+      "entry_id": "ascend-910b4-v8-16chem-21elem-14nve",
+      "niche_key": "Ascend910B4_16Chem_21Elem:pure_acl_14nve:ascend_910b4",
+      "swarm": "swarm_a_infra",
+      "hardware": "ascend_910b4",
+      "workload": "16Chem_10Class_2Interfaces_21Elem",
+      "precision_class": "fp32_pure_acl_zero_torch_cann9",
+      "primary_score": 16.0,
+      "secondary_metrics": {
+        "nve_runs_passed": 14,
+        "recompilations": 0,
+        "lco_lic_ms": 1.3405,
+        "lco_lic_nve_drift": 1.08e-07
+      },
+      "fingerprint": "ascend_910b4_16chem",
+      "parent_id": "ascend-910b4-v8-13chem-9class-interface",
+      "kb_ids_used": [
+        "OPT-ASC-015"
+      ],
+      "artifact_ref": "evidence/ascend_910b4_v8_16chem_21elem.json",
+      "verified": true,
+      "notes": "Single Ascend C binary passes 16/16 chemistries (10 Classes + 2 Battery Interfaces, 21 Elems, 0 recompiles) + 14x live 1,000-step NVE!"
+    },
+    {
+      "entry_id": "qd-m11-battery-conv",
+      "niche_key": "swarm_b:nvidia_pro6000:battery_iter_md_convergence_4of4",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro_6000",
+      "workload": "Li7PS6_Li6PS5Cl_Li5PS4Cl2_iterative_ft_md_convergence",
+      "precision_class": "fp32_pure_ieee",
+      "primary_score": 4.0,
+      "secondary_metrics": {
+        "f_rmse_mev_a": 65.51,
+        "sigma_f_md_mev_a": 12.11,
+        "retention_r": 0.9992,
+        "frames": 366
+      },
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "evidence/swarm_b_iterative_md_convergence_battery.json",
+      "verified": true,
+      "notes": "Iter 0 (1/4, F=153.2) -> Iter 1 (96f, sigma_F=19.35) -> Iter 2 (366f=6.1% pool, CUDA v22 0.54s, R=0.9992) ALL 4/4 GREEN Auto-Early-Stop!"
+    },
+    {
+      "entry_id": "qd-m11-water-conv",
+      "niche_key": "swarm_b:nvidia_pro6000:water_h2o_pbe0ts_iter_md_convergence_4of4",
+      "swarm": "swarm_b_science",
+      "hardware": "nvidia_rtx_pro_6000",
+      "workload": "H2O_PBE0TS_512mol_1536atom_iterative_ft_md_convergence",
+      "precision_class": "fp32_pure_ieee",
+      "primary_score": 4.0,
+      "secondary_metrics": {
+        "f_rmse_mev_a": 42.85,
+        "e_rmse_sh_mev_at": 0.375,
+        "intact_h2o_pct": 100.0,
+        "sigma_f_md_mev_a": 15.94,
+        "retention_r": 1.0111
+      },
+      "fingerprint": "",
+      "parent_id": null,
+      "kb_ids_used": [],
+      "artifact_ref": "evidence/swarm_b_iterative_md_convergence_water.json",
+      "verified": true,
+      "notes": "Element #22 H (0 recompile): Iter 0 (0/4, F=466.9, 81% intact) -> Iter 4 (240f, CUDA v22 2.8s, R=1.0111) ALL 4/4 GREEN (F=42.85, 100% intact, PRL g_OO r1=2.725 g1=3.021)!"
     }
   ]
 }
