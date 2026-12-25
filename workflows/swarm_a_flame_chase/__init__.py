@@ -249,7 +249,7 @@ async def swarm_a_flame_chase(
         state["round_logs"] = round_logs
 
     pool_verify_rc: int | None = None
-    fleet = pools["fleet"]
+    fleet = getattr(pools, "fleet", None)
     if fleet is not None:
         async with fleet.acquire(gpu_count=1) as node:
             pool_verify_rc, _, _ = await node.exec(params.verify_command)

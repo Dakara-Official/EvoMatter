@@ -127,7 +127,9 @@ class DualLoopScienceController:
             temps = [float(t) for t in updated["temperatures_k"]]
             if temps:
                 mx = max(temps)
-                updated["temperatures_k"] = [round(t + delta, 1) if t == mx else t for t in temps]
+                # Guard physical temperature floor (>= 250 K); do not blindly cool to cryogenic T!
+                new_t = max(250.0, round(mx + delta, 1))
+                updated["temperatures_k"] = [new_t if t == mx else t for t in temps]
             updated["hypothesis_revision"] = int(updated.get("hypothesis_revision", 0)) + 1
         elif act == "INCREASE_ENSEMBLE_SEEDS":
             updated["n_seeds"] = max(int(updated["n_seeds"]), int(rev.get("min_seeds", 5)))

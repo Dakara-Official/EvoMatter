@@ -121,7 +121,8 @@ async def dual_swarm_root(
     state = ctx.state
     assert state is not None
     workspace = envs["workspace"]
-    shared_pools = {"fleet": pools["fleet"]} if pools["fleet"] is not None else {}
+    fleet = getattr(pools, "fleet", None)
+    shared_pools = {"fleet": fleet} if fleet is not None else {}
 
     # 1. Run decoupled Swarm B
     swarm_b_flow = load("swarm_b_science_discovery")

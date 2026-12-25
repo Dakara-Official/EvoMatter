@@ -1,0 +1,141 @@
+{
+  "experiment": "ascend_910b4_iter2_triage_and_nve_cert",
+  "timestamp_utc": "2026-12-25T14:19:59Z",
+  "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+  "elapsed_s": 9.96,
+  "iter2_triage_regression_fix": {
+    "nasicon_fw_msd_a2": 27.2552,
+    "synthetic_or_untrained_weights": true,
+    "triage_decision": "CALIBRATE_POTENTIAL",
+    "root_causes": [
+      "FRAMEWORK_INSTABILITY_EVEN_AT_LOW_T_NEEDS_CALIBRATION"
+    ],
+    "train_engine_status": "UNCOVERED_TRAIN(ascend_910b4/T=5)",
+    "correctly_avoided_cryogenic_cooling_loop": true
+  },
+  "nve_certification_outcome": {
+    "campaign_id": "ascend_910b4_pure_acl_nve_certification",
+    "converged": true,
+    "final_decision": "CONVERGED_VERIFIED",
+    "outer_rounds_executed": 1,
+    "calibration_runs_triggered": 0,
+    "total_calibration_iters": 0,
+    "final_checkpoint_id": "pretrained-dev.pt",
+    "resolved_engines": {
+      "target_chip": "ascend_910b4",
+      "envelope": {
+        "natoms": 320,
+        "t_act": 3,
+        "n_replicas": 1
+      },
+      "md_engine": {
+        "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+        "chip": "ascend_910b4",
+        "domain": "infer",
+        "min_atoms": 1,
+        "max_atoms": 3328,
+        "max_active_species": 8,
+        "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+        "verified_speedup": 22.64,
+        "verified_sol_score": 0.958,
+        "retention_r_verified": 1.0,
+        "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+        "weight_agnostic": true,
+        "status": "active",
+        "superseded_by": null,
+        "active_successor_artifact": null
+      },
+      "single_replica_engine": {
+        "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+        "chip": "ascend_910b4",
+        "domain": "infer",
+        "min_atoms": 1,
+        "max_atoms": 3328,
+        "max_active_species": 8,
+        "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+        "verified_speedup": 22.64,
+        "verified_sol_score": 0.958,
+        "retention_r_verified": 1.0,
+        "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+        "weight_agnostic": true,
+        "status": "active",
+        "superseded_by": null,
+        "active_successor_artifact": null
+      },
+      "train_engine": {
+        "engine_id": "UNCOVERED_TRAIN(ascend_910b4/T=3)",
+        "verified_sol_score": 0.0,
+        "weight_agnostic": true
+      },
+      "both_resolved": false,
+      "zero_recompile_ready": true
+    },
+    "rounds": [
+      {
+        "outer_round": 1,
+        "checkpoint_id": "pretrained-dev.pt",
+        "experiment_config": {
+          "hypothesis_id": "H1_halide_nve",
+          "candidate_systems": [
+            "ccp-Li3InCl6"
+          ],
+          "temperatures_k": [
+            400.0
+          ],
+          "md_duration_ps": 0.5,
+          "dt_fs": 1.0,
+          "n_seeds": 3,
+          "hypothesis_revision": 0
+        },
+        "verdict": {
+          "campaign_id": "ascend_910b4_pure_acl_nve_certification",
+          "decision": "CONVERGED_VERIFIED",
+          "all_passed": true,
+          "gates_passed": 3,
+          "gates_total": 3,
+          "failed_gates": [],
+          "root_causes": [],
+          "gate_results": [
+            {
+              "gate_id": "A1_PARITY",
+              "category": "chemical_accuracy",
+              "metric_key": "f_rmse_mev_a",
+              "observed": 0.0,
+              "passed": true,
+              "detail": "PASS: f_rmse_mev_a=0 (target < 1.0; FP64 FD force parity < 1 meV/A)",
+              "required": true
+            },
+            {
+              "gate_id": "A2_NVE",
+              "category": "conservation",
+              "metric_key": "nve_drift_ev_per_atom_per_ps",
+              "observed": 7.21881156957524e-10,
+              "passed": true,
+              "detail": "PASS: nve_drift_ev_per_atom_per_ps=7.21881e-10 (target < 0.0001; Ascend NVE drift < 1e-4 eV/at/ps)",
+              "required": true
+            },
+            {
+              "gate_id": "A4_RETENTION",
+              "category": "retention",
+              "metric_key": "speedup_retention_r",
+              "observed": 1.0,
+              "passed": true,
+              "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+              "required": true
+            }
+          ],
+          "calibration_action": null,
+          "experiment_action": null,
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "metrics_sha256": "ffcc23093a5e7145",
+          "summary": "ALL 3/3 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+          "checked_at_utc": "2026-12-25T14:19:59Z",
+          "metrics_path": ".runs/ascend_iter2/nve_cert/round_01/metrics.json"
+        },
+        "calibration_iters_run": []
+      }
+    ],
+    "report_path": ".runs/ascend_iter2/nve_cert/final_report.json"
+  }
+}

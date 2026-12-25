@@ -26,9 +26,12 @@ python -m evomatter sb plan-qbc \
 1. **Zero Test Leakage & Zero Synthetic Labels**:
    - Score unlabeled candidates in the real DFT pool strictly using unsupervised committee disagreement `sigma_F(x) = RMS(F_A(x) - F_B(x))`, weighted by each stoichiometry's live MD uncertainty `per_system_sigma_f_mev_a`.
    - NEVER touch `held_out_test` labels during selection or hyperparameter tuning.
-2. **Prevent Bootstrap Committee Variance Collapse**:
+2. **Prevent Bootstrap Committee Variance Collapse AND Cold-Start Spike**:
    - If both committee members train on 100% identical frames from identical initial weights, `sigma_F(MD)` collapses artificially to ~3 meV/A and loses OOD sensitivity.
-   - **Mandatory recipe**: Train 2 committee members with **75% independent Bootstrap bags** (`bootstrap_bag_fraction = 0.75`) plus a **randomized FitNet head prior** (`head_prior_std = 0.04–0.05`).
+   - Conversely, on cold-start Iter 1, pulling frames from a single pool shard with aggressive `lr0 >= 2.5e-3` leaves committee member B unstable on distorted MD snapshots (`sigma_F > 800 meV/A` observed on live PRO 6000 runs).
+   - **Mandatory empirical recipe**:
+     - Cold-start Iter 1: sample evenly across **all pool shards** (`>= 24` total frames), use gentle `lr0 = 1.4e-3`, `bag_b = 0.85`, `head_prior_std = 0.025`.
+     - Active QBC Iter `>= 2`: switch to **75% independent Bootstrap bags** (`bootstrap_bag_fraction = 0.75`), `head_prior_std = 0.04`, `lr0 = 2.4e-3 -> 1.8e-3`.
 3. **Sub-Second Pure-FP32 Native Fine-Tuning (`CUDA v22`)**:
    - Keep `torch.backends.cuda.matmul.allow_tf32 = False` (pure IEEE FP32).
    - Run **least-squares `out_bias` calibration** before/after fitting so per-element energy offsets never inflate shifted `E-RMSE`.

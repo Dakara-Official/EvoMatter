@@ -1,10 +1,13 @@
 """Swarm B Inner Sub-Loop (`swarm_b_potential_calibration`): Active MLIP Calibration & MD Convergence.
 
-Invoked by the Outer Science Discovery flow whenever 3-way physics triage returns
-`CALIBRATE_POTENTIAL` (or callable standalone for targeted potential calibration).
-Enforces `read_only("./engines")` and `read_only("./src/evomatter/judge")`, injects
-operational `swarm-b-active-calibration` and `swarm-b-physics-triage` SKILL.md handbooks,
-and auto-early-stops strictly when potential reliability / physics gates turn GREEN.
+Built natively on Humanize (`hmz>=0.4.5`):
+  - Exposes `ReflectiveTool`s directly on `Calibrator` & `PhysicsJudge` (`sb_plan_qbc`,
+    `sb_run_silicon_calibrate`, `sb_check_physics`, `sb_verify_artifacts`).
+  - Packs flow-local `skills/` (`swarm-b-active-calibration`, `swarm-b-physics-triage`) AND
+    injects them on `SessionStart` so both real `hmz` CLI harnesses and SDK runners see the
+    exact same operational protocol.
+  - Enforces physical `read_only("./engines")` and `read_only("./src/evomatter/judge")`,
+    and auto-early-stops strictly when deterministic physics triage exits `CALIBRATE_POTENTIAL`.
 """
 
 from __future__ import annotations
@@ -32,7 +35,10 @@ from hmz.flows import (
 )
 from pydantic import BaseModel, ConfigDict, Field
 
+from evomatter.swarm_b.hmz_tools import build_hmz_swarm_b_tools
 from evomatter.swarm_b.tools import tool_load_role_skill, tool_resolve_engines
+
+_HMZ_TOOLS = build_hmz_swarm_b_tools()
 
 CALIBRATION_FENCE = Permission(
     preset="workspace-write",
@@ -48,10 +54,14 @@ CALIBRATION_FENCE = Permission(
 
 class Calibrator(Agent):
     permission = CALIBRATION_FENCE
+    skills = ("swarm-b-active-calibration",)
+    tools = _HMZ_TOOLS["calibrator"]
 
 
 class PhysicsJudge(Agent):
     permission = Permission(preset="read-only", network=False)
+    skills = ("swarm-b-physics-triage",)
+    tools = _HMZ_TOOLS["critic"]
 
 
 class Agents(AgentCollection):
@@ -75,6 +85,7 @@ class CalibrationParams(FlowParams):
     max_iters: int = Field(default=4, ge=1, le=10)
     pool_size: int = Field(default=600, ge=1)
     run_dir: str = ".runs/swarm_b"
+    round_tag: str = "round_01"
     initial_checkpoint: str = "pretrained-dev.pt"
     turn_seconds: float = Field(default=600.0, gt=0.0)
 
@@ -152,20 +163,22 @@ async def swarm_b_potential_calibration(
     for iter_idx in range(len(history) + 1, params.max_iters + 1):
         step_out = await calibrator.run(
             f"Calibration Iter {iter_idx}/{params.max_iters} for `{params.domain}` "
-            f"(active checkpoint=`{checkpoint_id}`, train_engine=`{tr_id}`, md_engine=`{md_id}`, "
-            f"pool_size={params.pool_size}, run_dir=`{params.run_dir}`).\n"
+            f"(round={params.round_tag}, active checkpoint=`{checkpoint_id}`, "
+            f"train_engine=`{tr_id}`, md_engine=`{md_id}`, pool_size={params.pool_size}, "
+            f"run_dir=`{params.run_dir}`).\n"
             f"Diagnosis to fix:\n{last_feedback}\n\n"
-            "Execute:\n"
-            "1. `evomatter sb plan-qbc` (unsupervised Bootstrap QBC, 75% independent bags, randomized head prior, 0 test leakage).\n"
-            "2. Pure-FP32 fine-tuning on resolved train engine with least-squares `out_bias` calibration.\n"
-            "3. Zero-recompile hot-swap into resolved MD engine, verify retention R >= 0.85, write `metrics.json`, and run `evomatter sb check-physics`.",
+            "Use your native tools (`sb_plan_qbc`, `sb_run_silicon_calibrate`, `sb_check_physics`) to:\n"
+            "1. Select unlabeled DFT frames strictly via unsupervised Bootstrap QBC (75% bags, randomized head prior, 0 test leakage).\n"
+            "2. Fine-tune pure-FP32 on the resolved Swarm A train engine with least-squares `out_bias` calibration.\n"
+            "3. Zero-recompile hot-swap into the resolved MD engine, verify retention R >= 0.85, write `metrics.json`, and run `sb_check_physics`.",
             session=cal_sess,
             env=workspace,
             budget=turn_budget,
         )
 
         verdict = await judge.run(
-            f"Verify Calibration Iter {iter_idx} deterministic `verdict.json` & physics gates:\n{step_out}",
+            f"Call `sb_check_physics` / `sb_verify_artifacts` for Calibration Iter {iter_idx} "
+            f"(run_dir=`{params.run_dir}`, round=`{params.round_tag}`) and return CalibrationVerdict:\n{step_out}",
             session=await judge.spawn(),
             env=workspace,
             output_schema=CalibrationVerdict,

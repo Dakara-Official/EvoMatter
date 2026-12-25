@@ -180,6 +180,7 @@ def triage_round(
     current_cal_iter: int = 0,
     current_training_frames: int = 0,
     pool_size: int = 600,
+    prev_metrics: Optional[Dict[str, Any]] = None,
 ) -> TriageVerdict:
     """Classify simulation results into the exact 3-way Option-C scientific decision."""
     results = evaluate_gates(spec, metrics)
@@ -212,21 +213,36 @@ def triage_round(
     acc_failed = "chemical_accuracy" in failed_cats
     unc_failed = "uncertainty" in failed_cats
     bond_or_rdf_failed = bool(failed_keys & {"intact_h2o_pct", "goo_r1_a", "goo_g1", "broken_bond_pct"})
-    # Framework melting can be high-T physics (hypothesis/T too hot) if accuracy & sigma_F are already clean!
+    # Framework melting can be high-T physics (T >= T_m) OR unphysical/untrained weights!
     fw_melted = "max_framework_msd_a2" in failed_keys
     nve_failed = "conservation" in failed_cats
     beta_caged = any("beta" in k for k in failed_keys)
     retention_failed = "retention" in failed_cats
     transport_failed = "transport" in failed_cats
 
+    # Distinguish real high-T melting from unphysical/untrained potential:
+    # 1. If weights are explicitly flagged untrained/synthetic, OR
+    # 2. If framework ALREADY melts below 350 K (or kept melting despite cooling from a previous round),
+    # then cooling further is physically nonsensical -> classify as POTENTIAL/WEIGHTS UNCALIBRATED!
+    cur_temp = float(metrics.get("temperature_k", 600.0) or 600.0)
+    untrained_weights = bool(metrics.get("synthetic_or_untrained_weights", False))
+    prev_fw_melted = bool(
+        prev_metrics is not None
+        and float(prev_metrics.get("max_framework_msd_a2", 0.0) or 0.0) >= 0.8
+        and float(prev_metrics.get("temperature_k", 9999.0) or 9999.0) > cur_temp
+    )
+    fw_requires_calibration = fw_melted and (untrained_weights or cur_temp <= 350.0 or prev_fw_melted)
+
     # Priority 1: Potential reliability is broken -> MUST calibrate MLIP in Inner Sub-Loop!
-    if acc_failed or unc_failed or bond_or_rdf_failed:
+    if acc_failed or unc_failed or bond_or_rdf_failed or fw_requires_calibration:
         if acc_failed:
             root_causes.append("POTENTIAL_ACCURACY_INSUFFICIENT")
         if unc_failed:
             root_causes.append("ON_TRAJECTORY_UNCERTAINTY_HIGH")
         if bond_or_rdf_failed:
             root_causes.append("COVALENT_BOND_OR_STRUCTURE_COLLAPSE")
+        if fw_requires_calibration:
+            root_causes.append("FRAMEWORK_INSTABILITY_EVEN_AT_LOW_T_NEEDS_CALIBRATION")
 
         # Determine targeted systems with worst live uncertainty / error if reported
         per_sys = metrics.get("per_system_sigma_f_mev_a") or {}
@@ -240,13 +256,15 @@ def triage_round(
             k for k, _v in sorted(per_sys.items(), key=lambda kv: -_sig_val(kv[1]))[:2]
         ] if isinstance(per_sys, dict) and per_sys else []
 
-        # Adaptive QBC frame increment + hyperparameter adjustment
+        # Adaptive QBC frame increment + hyperparameter adjustment (empirical PRO 6000 tuning):
+        # Cold-start needs >=24 balanced frames (16 caused 888 meV/A committee spike on Iter 1);
+        # subsequent QBC rounds add 25-35% of remaining unlabeled pool with smoothly scaled steps.
         if current_training_frames <= 0:
-            add_frames = max(12, min(96, int(pool_size * 0.05)))
+            add_frames = max(24, min(96, int(pool_size * 0.12)))
         else:
-            add_frames = max(48, min(270, int(max(pool_size - current_training_frames, 0) * 0.25) or 60))
+            add_frames = max(48, min(270, int(max(pool_size - current_training_frames, 0) * 0.30) or 60))
 
-        train_steps = 5000 if current_cal_iter == 0 else min(12000, 6000 + 2000 * current_cal_iter)
+        train_steps = 4000 if current_cal_iter == 0 else min(12000, 6000 + 2500 * current_cal_iter)
         pref_f_scale = 2.0 if bond_or_rdf_failed else (1.5 if acc_failed else 1.0)
         pref_e_scale = 1.5 if ("e_rmse_shifted_mev_atom" in failed_keys) else 1.0
 
@@ -256,7 +274,7 @@ def triage_round(
             pref_f_scale=pref_f_scale,
             pref_e_scale=pref_e_scale,
             bootstrap_bag_fraction=0.75,
-            head_prior_std=0.05,
+            head_prior_std=0.04,
             calibrate_out_bias=True,
             focus_systems=focus_systems,
             reason=(

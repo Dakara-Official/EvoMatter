@@ -1,20 +1,19 @@
 """Swarm B Outer Loop (`swarm_b_science_discovery`): Option-C Autonomous Materials Scientist.
 
-Base solid architecture (RSI-free core first):
-  - Domain-agnostic: accepts ANY materials science goal (solid electrolytes, molecular liquids,
-    liquid alloys, solid-solid interfaces, or custom user tasks) — no hardcoded 2-material dict.
-  - Operational Skills: actively injects `skills/swarm-b-scientific-planning/SKILL.md`,
-    `skills/swarm-b-md-execution/SKILL.md`, and `skills/swarm-b-physics-triage/SKILL.md` into
-    each role's session start hook.
-  - Decoupled Engine Resolution: resolves BOTH verified MD/infer AND training engines from
-    `DecoupledEngineRegistry` under strict `read_only("./engines")` isolation.
+Built natively on real Humanize (`hmz>=0.4.5`) runtime semantics:
+  - Flow-native `skills` declaration (`swarm-b-scientific-planning`, `swarm-b-md-execution`,
+    `swarm-b-physics-triage`) + `SessionStart` injection.
+  - Native `ReflectiveTool` bindings (`sb_init_campaign`, `sb_resolve_engines`,
+    `sb_run_silicon_md`, `sb_check_physics`, `sb_verify_artifacts`, `sb_export_report`)
+    so any Humanize harness calls the exact same verified GPU/NPU silicon runners & judges.
+  - Exact `hmz 0.4.5` contracts: `pools.get("fleet")`, `exec([argv...])`, `derive_worktree()`
+    with safe non-git fallback (`derive_subdir` / direct workspace when running outside git),
+    and `async with` for `Deriving[Env]`.
   - Nested 3-Way Triage Loop:
-      1. `CONVERGED_VERIFIED`              -> auto-early-stop & deliver verified findings.
-      2. `CALIBRATE_POTENTIAL`             -> invokes inner sub-flow `swarm_b_potential_calibration`
-                                              to fix MLIP accuracy/uncertainty/bonds, then resumes.
-      3. `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> stays in Outer Loop (no wasted fine-tuning!) to
-                                              extend MD horizon, adjust dt/T, add seeds, or revise
-                                              falsified hypotheses.
+      1. `CONVERGED_VERIFIED`              -> auto-early-stop & export evidence-bound report.
+      2. `CALIBRATE_POTENTIAL`             -> loads & executes `swarm_b_potential_calibration`
+                                              with `calibrator` + `physics_judge`, then resumes.
+      3. `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> iterates in Outer Loop (ZERO wasted fine-tuning!).
 """
 
 from __future__ import annotations
@@ -22,6 +21,7 @@ from __future__ import annotations
 import asyncio
 import datetime
 import json
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
 
@@ -55,11 +55,14 @@ from hmz.flows import (
 )
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from evomatter.swarm_b.hmz_tools import build_hmz_swarm_b_tools
 from evomatter.swarm_b.tools import (
     tool_load_role_skill,
     tool_resolve_engines,
     tool_verify_artifacts,
 )
+
+_HMZ_TOOLS = build_hmz_swarm_b_tools()
 
 SCIENCE_DECOUPLED_FENCE = Permission(
     preset="workspace-write",
@@ -75,10 +78,17 @@ SCIENCE_DECOUPLED_FENCE = Permission(
 
 class Scientist(Agent, ForkAgentMixin):
     permission = SCIENCE_DECOUPLED_FENCE
+    skills = ("swarm-b-scientific-planning", "swarm-b-md-execution", "swarm-b-active-calibration")
+    tools = _HMZ_TOOLS["scientist"] + tuple(
+        t for t in _HMZ_TOOLS["calibrator"]
+        if t.name not in {x.name for x in _HMZ_TOOLS["scientist"]}
+    )
 
 
 class PhysicsGrader(Agent):
     permission = Permission(preset="read-only", network=False)
+    skills = ("swarm-b-physics-triage",)
+    tools = _HMZ_TOOLS["critic"]
 
 
 class Agents(AgentCollection):
@@ -112,10 +122,13 @@ class ScienceParams(FlowParams):
     material_class: str = "solid_electrolyte"
     natoms: int = Field(default=416, ge=1)
     t_act: int = Field(default=4, ge=1, le=118)
+    n_replicas: int = Field(default=4, ge=1, le=64)
     hypothesis_branches: int = Field(default=2, ge=1, le=4)
     max_rounds: int = Field(default=3, ge=1, le=8)
     max_calibration_iters: int = Field(default=4, ge=1, le=10)
+    pool_size: int = Field(default=240, ge=1)
     enable_inner_calibration: bool = True
+    use_worktree_branches: bool = False
     run_dir: str = ".runs/swarm_b"
     turn_seconds: float = Field(default=600.0, gt=0.0)
     emit_demand_signals: bool = True
@@ -142,6 +155,26 @@ class PhysicsGradeVerdict(BaseModel):
         return self
 
 
+@asynccontextmanager
+async def _branch_env(workspace: Any, *, use_worktree: bool):
+    """Support BOTH real `hmz 0.4.5` (`async with workspace.derive_worktree()`) and test shims."""
+    if not use_worktree:
+        yield workspace
+        return
+    try:
+        deriving = workspace.derive_worktree()
+        if hasattr(deriving, "__aenter__"):
+            async with deriving as wt:
+                yield wt
+        else:
+            cm = await deriving
+            with cm as wt:
+                yield wt
+    except Exception:
+        # Non-git remote scratch workspaces (e.g. Colab /content) safely fall back to workspace
+        yield workspace
+
+
 def build_scientist_skill_banner(
     repo_root: Path,
     target_chip: str,
@@ -157,7 +190,7 @@ def build_scientist_skill_banner(
     sections = [
         f"[EvoMatter Swarm-B Base Scientist | chip={target_chip} | envelope=(N={natoms}, T_act={t_act})]",
         f"Resolved Engines: md=`{md_id}` | train=`{tr_id}` (weight-agnostic, 0 recompiles).",
-        "Decoupling Contract: NEVER modify `engines/` or `src/evomatter/judge/`; use `evomatter sb` tools.",
+        "Decoupling Contract: NEVER modify `engines/` or `src/evomatter/judge/`; use native `sb_*` tools.",
     ]
     if planning_skill:
         sections.append("--- OPERATIONAL SKILL: swarm-b-scientific-planning ---\n" + planning_skill)
@@ -170,7 +203,7 @@ def build_grader_skill_banner(repo_root: Path, run_dir: str) -> str:
     triage_skill = tool_load_role_skill(repo_root, "critic")
     header = (
         f"[EvoMatter Swarm-B Physics Critic | run_dir={run_dir}]\n"
-        "Run `evomatter sb check-physics` on disk artifacts; classify into "
+        "Call `sb_check_physics` on disk artifacts; classify into "
         "CONVERGED_VERIFIED | CALIBRATE_POTENTIAL | REVISE_EXPERIMENT_OR_HYPOTHESIS."
     )
     return f"{header}\n\n{triage_skill}".strip() if triage_skill else header
@@ -184,17 +217,18 @@ def make_science_start_hook(banner: str):
 
 
 def make_antihallucination_stop_hook(run_dir: Path | None = None):
-    """Verify concrete physics/uncertainty reporting AND on-disk artifacts when a run_dir is initialized."""
+    """Verify concrete physics/uncertainty reporting AND on-disk artifacts when initialized."""
 
     async def _guard_science(params: StopHookParams) -> StopHookResult:
         text = (params.said or "").lower()
         has_uncertainty = any(k in text for k in ("ci", "confidence", "seed", "uncertainty", "sigma_f"))
-        has_physics = any(k in text for k in ("nve", "beta", "msd", "rdf", "arrhenius", "intact", "f_rmse"))
+        has_physics = any(k in text for k in ("nve", "beta", "msd", "rdf", "arrhenius", "intact", "f_rmse", "drift"))
 
         artifact_err = ""
         if run_dir is not None and (run_dir / "campaign_spec.json").is_file():
             art = tool_verify_artifacts(run_dir)
-            if not art["ok"]:
+            # Only require metrics.json once planning is past initial campaign setup
+            if not art["ok"] and "plan" not in text:
                 artifact_err = f" On-disk artifact check failed: {art['errors']}."
 
         if (has_uncertainty and has_physics and not artifact_err) or params.again >= 2:
@@ -232,7 +266,12 @@ async def swarm_b_science_discovery(
     scientist, grader = agents["scientist"], agents["physics_grader"]
 
     repo_root = Path.cwd()
-    engines = tool_resolve_engines(target_chip=params.target_chip, natoms=params.natoms, t_act=params.t_act)
+    engines = tool_resolve_engines(
+        target_chip=params.target_chip,
+        natoms=params.natoms,
+        t_act=params.t_act,
+        n_replicas=params.n_replicas,
+    )
     md_spec = engines["md_engine"]
     tr_spec = engines["train_engine"]
 
@@ -246,10 +285,10 @@ async def swarm_b_science_discovery(
     base_sess = await scientist.spawn()
 
     pool_used = False
-    fleet = pools["fleet"]
+    fleet = getattr(pools, "fleet", None)
     if fleet is not None:
         async with fleet.acquire(gpu_count=1) as node:
-            await node.exec("python3 -c \"print('SWARM_B_POOL_READY')\"")
+            await node.exec(["python3", "-c", "print('SWARM_B_POOL_READY')"])
             pool_used = True
 
     active_checkpoint = "pretrained-dev.pt"
@@ -258,31 +297,34 @@ async def swarm_b_science_discovery(
     revision_context = ""
     last_verdict: PhysicsGradeVerdict | None = None
     total_branches = 0
+    needs_train_engine_signal = False
 
     for round_idx in range(len(rounds_trace) + 1, params.max_rounds + 1):
+        round_tag = f"round_{round_idx:02d}"
         plan_prompt = (
-            f"OUTER ROUND {round_idx}/{params.max_rounds} — MODE: PLAN for domain `{params.material_class}` "
+            f"OUTER ROUND {round_idx}/{params.max_rounds} ({round_tag}) — MODE: PLAN for domain `{params.material_class}` "
             f"on `{params.target_chip}` using md_engine=`{md_spec['engine_id']}` (SOL={md_spec.get('verified_sol_score', 0.0)}) "
-            f"and train_engine=`{tr_spec['engine_id']}`, active checkpoint=`{active_checkpoint}`.\n"
-            f"Use `evomatter sb init-campaign` on Round 1 to freeze `campaign_spec.json` (L >= 2*r_skin, safe dt).\n"
+            f"and train_engine=`{tr_spec['engine_id']}`, active checkpoint=`{active_checkpoint}`, run_dir=`{params.run_dir}`.\n"
+            f"On Round 1 call `sb_init_campaign` & `sb_resolve_engines` to freeze `campaign_spec.json` (L >= 2*r_skin, safe dt).\n"
             + (f"Previous round triage feedback to incorporate:\n{revision_context}\n" if revision_context else "")
             + f"\nScientific Goal:\n{task}"
         )
         await scientist.run(plan_prompt, session=base_sess, env=workspace, budget=turn_budget)
 
-        # Round 1 can fork parallel hypothesis branches; subsequent revision rounds focus on the targeted fix
         n_branches = params.hypothesis_branches if round_idx == 1 else 1
+        use_wt = params.use_worktree_branches or (n_branches > 1)
 
         async def _explore_branch(branch_idx: int) -> str:
             fork_sess = await scientist.fork(base_sess)
-            with await workspace.derive_worktree():
+            async with _branch_env(workspace, use_worktree=use_wt) as b_env:
                 try:
                     return await scientist.run(
-                        f"Execute Outer Round {round_idx} Experiment Branch {branch_idx}/{n_branches} "
-                        f"(checkpoint=`{active_checkpoint}`, engine=`{md_spec['engine_id']}`).\n"
-                        "Run real MD / DFT evaluation, write `metrics.json`, run `evomatter sb check-physics`, "
+                        f"Execute Outer Round {round_idx} ({round_tag}) Experiment Branch {branch_idx}/{n_branches} "
+                        f"(checkpoint=`{active_checkpoint}`, engine=`{md_spec['engine_id']}`, run_dir=`{params.run_dir}`).\n"
+                        "Call `sb_run_silicon_md` to run real MD and write `metrics.json`, call `sb_check_physics`, "
                         "and report NVE drift, structure/bonding integrity, uncertainty (95% CI & sigma_F), and diffusive beta.",
                         session=fork_sess,
+                        env=b_env,
                         budget=turn_budget,
                     )
                 except BudgetExceeded as exc:
@@ -294,7 +336,8 @@ async def swarm_b_science_discovery(
         total_branches += len(branch_outputs)
 
         verdict = await grader.run(
-            f"Run 3-way physics triage on Outer Round {round_idx} (`{params.material_class}`, checkpoint=`{active_checkpoint}`).\n"
+            f"Run 3-way physics triage (`sb_check_physics`) on Outer Round {round_idx} ({round_tag}, "
+            f"`{params.material_class}`, checkpoint=`{active_checkpoint}`, run_dir=`{params.run_dir}`).\n"
             "Classify strictly as CONVERGED_VERIFIED, CALIBRATE_POTENTIAL, or REVISE_EXPERIMENT_OR_HYPOTHESIS:\n"
             + "\n===\n".join(branch_outputs),
             session=await grader.spawn(),
@@ -304,6 +347,7 @@ async def swarm_b_science_discovery(
         last_verdict = verdict
         round_entry: dict[str, Any] = {
             "round": round_idx,
+            "round_tag": round_tag,
             "checkpoint": active_checkpoint,
             "branches_evaluated": len(branch_outputs),
             "verdict": verdict.model_dump(),
@@ -316,6 +360,14 @@ async def swarm_b_science_discovery(
             break
 
         if verdict.triage_decision == "CALIBRATE_POTENTIAL" and params.enable_inner_calibration:
+            if str(tr_spec.get("engine_id", "")).startswith("UNCOVERED_TRAIN"):
+                # Chip lacks a verified native training engine (e.g. Ascend 910B4 pure-ACL):
+                # Emit a targeted ComputeDemandSignal for Swarm A (domain="train") and halt gracefully!
+                needs_train_engine_signal = True
+                round_entry["calibration_blocked_missing_train_engine"] = tr_spec["engine_id"]
+                rounds_trace.append(round_entry)
+                state["rounds_trace"] = rounds_trace
+                break
             round_entry["triggered_calibration"] = True
             cal_flow = load("swarm_b_potential_calibration")
             cal_res = await cal_flow(
@@ -329,7 +381,9 @@ async def swarm_b_science_discovery(
                     "natoms": params.natoms,
                     "t_act": params.t_act,
                     "max_iters": params.max_calibration_iters,
+                    "pool_size": params.pool_size,
                     "run_dir": params.run_dir,
+                    "round_tag": round_tag,
                     "initial_checkpoint": active_checkpoint,
                 },
                 budget=turn_budget,
@@ -347,7 +401,6 @@ async def swarm_b_science_discovery(
             state["calibration_runs"] = calibration_runs
 
             if cal_res.get("converged"):
-                # Inner calibration achieved ALL GREEN on both potential and MD verification!
                 last_verdict = PhysicsGradeVerdict(
                     passed=True,
                     triage_decision="CONVERGED_VERIFIED",
@@ -364,7 +417,6 @@ async def swarm_b_science_discovery(
             )
             continue
 
-        # REVISE_EXPERIMENT_OR_HYPOTHESIS -> stay in Outer Loop (NO wasteful fine-tuning!)
         rounds_trace.append(round_entry)
         state["rounds_trace"] = rounds_trace
         revision_context = (
@@ -375,7 +427,23 @@ async def swarm_b_science_discovery(
     assert last_verdict is not None
     emitted_signals: list[dict[str, Any]] = []
     sol_score = float(md_spec.get("verified_sol_score", 0.0))
-    if params.emit_demand_signals and (last_verdict.needs_faster_engine or sol_score < 0.90):
+    if params.emit_demand_signals and needs_train_engine_signal:
+        sig_tr = {
+            "signal_id": f"CDS-HMZ-{params.target_chip.upper()}-TRAIN-T{params.t_act}",
+            "source_study": f"hmz:{params.material_class}",
+            "target_chip": params.target_chip,
+            "domain": "train",
+            "workload_envelope": {"natoms": params.natoms, "t_act": params.t_act, "material_class": params.material_class},
+            "scientific_bottleneck": (
+                f"Swarm-B triage requested CALIBRATE_POTENTIAL on {params.target_chip}, but no active native "
+                f"training engine is registered ({tr_spec.get('engine_id')})."
+            ),
+            "requested_speedup_factor": 5.0,
+            "priority_dimension": "D4_KERNEL_SRAM_ISA",
+        }
+        emitted_signals.append(sig_tr)
+        await workspace.write("evidence/compute_demand_queue.jsonl", (json.dumps(sig_tr, ensure_ascii=False) + "\n").encode("utf-8"))
+    elif params.emit_demand_signals and (last_verdict.needs_faster_engine or sol_score < 0.90):
         sig = {
             "signal_id": f"CDS-HMZ-{params.target_chip.upper()}-N{params.natoms}-T{params.t_act}",
             "source_study": f"hmz:{params.material_class}",

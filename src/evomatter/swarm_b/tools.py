@@ -74,32 +74,50 @@ def tool_resolve_engines(
     target_chip: str,
     natoms: int,
     t_act: int,
+    n_replicas: int = 1,
     train_natoms: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Resolve BOTH verified MD/infer AND training engines from DecoupledEngineRegistry."""
+    """Resolve verified MD/infer (single-replica + batched ensemble) AND training engines."""
     reg = DecoupledEngineRegistry.default_verified_releases()
     md_spec = reg.resolve(chip=target_chip, domain="infer", natoms=natoms, t_act=t_act)
+    batch_spec = None
+    if n_replicas >= 2:
+        # Prefer explicit batched MD engine (domain="infer_batch" or "batch" in engine_id) for multi-seed ensembles!
+        batch_spec = reg.resolve(chip=target_chip, domain="infer_batch", natoms=natoms, t_act=t_act)
+        if batch_spec is None:
+            for r in reg.active_releases():
+                if (
+                    r.chip == target_chip
+                    and r.domain in ("infer", "infer_batch")
+                    and "batch" in r.engine_id.lower()
+                    and r.min_atoms <= natoms <= r.max_atoms
+                    and t_act <= r.max_active_species
+                ):
+                    batch_spec = r
+                    break
     tr_spec = reg.resolve(
         chip=target_chip,
         domain="train",
         natoms=train_natoms if train_natoms is not None else min(natoms, 512),
         t_act=t_act,
     )
+    selected_md = batch_spec if batch_spec is not None else md_spec
     return {
         "target_chip": target_chip,
-        "envelope": {"natoms": natoms, "t_act": t_act},
-        "md_engine": md_spec.to_dict() if md_spec is not None else {
+        "envelope": {"natoms": natoms, "t_act": t_act, "n_replicas": n_replicas},
+        "md_engine": selected_md.to_dict() if selected_md is not None else {
             "engine_id": f"UNCOVERED_MD({target_chip}/N={natoms}/T={t_act})",
             "verified_sol_score": 0.0,
             "weight_agnostic": True,
         },
+        "single_replica_engine": md_spec.to_dict() if md_spec is not None else None,
         "train_engine": tr_spec.to_dict() if tr_spec is not None else {
             "engine_id": f"UNCOVERED_TRAIN({target_chip}/T={t_act})",
             "verified_sol_score": 0.0,
             "weight_agnostic": True,
         },
-        "both_resolved": (md_spec is not None) and (tr_spec is not None),
-        "zero_recompile_ready": bool(md_spec is not None and md_spec.weight_agnostic),
+        "both_resolved": (selected_md is not None) and (tr_spec is not None),
+        "zero_recompile_ready": bool(selected_md is not None and selected_md.weight_agnostic),
     }
 
 
@@ -133,12 +151,22 @@ def tool_check_physics(
         return {"ok": False, "error": f"Missing metrics file: {mpath}"}
 
     metrics = json.loads(mpath.read_text(encoding="utf-8"))
+    # Detect previous round's metrics (if any) so triage can spot non-convergence / melting-despite-cooling
+    prev_metrics: Optional[Dict[str, Any]] = None
+    all_m = sorted(p for p in run_path.rglob("metrics.json") if p.resolve() != mpath.resolve())
+    if all_m:
+        try:
+            prev_metrics = json.loads(all_m[-1].read_text(encoding="utf-8"))
+        except Exception:
+            prev_metrics = None
+
     verdict = triage_round(
         spec,
         metrics,
         current_cal_iter=current_cal_iter,
         current_training_frames=current_training_frames,
         pool_size=pool_size,
+        prev_metrics=prev_metrics,
     )
     vpath = Path(out_verdict_path) if out_verdict_path is not None else (mpath.parent / "verdict.json")
     vpath.parent.mkdir(parents=True, exist_ok=True)

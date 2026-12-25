@@ -480,6 +480,7 @@ def _cmd_sb(args: argparse.Namespace) -> int:
             target_chip=args.chip,
             natoms=args.natoms,
             t_act=args.t_act,
+            n_replicas=args.n_replicas,
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res.get("zero_recompile_ready") else 2
@@ -630,6 +631,7 @@ def build_parser() -> argparse.ArgumentParser:
     sb_eng.add_argument("--chip", required=True)
     sb_eng.add_argument("--natoms", type=int, required=True)
     sb_eng.add_argument("--t-act", type=int, required=True)
+    sb_eng.add_argument("--n-replicas", type=int, default=1)
     sb_eng.set_defaults(func=_cmd_sb)
 
     sb_chk = sb_sub.add_parser("check-physics", help="Deterministically grade metrics.json and emit 3-way verdict.json")

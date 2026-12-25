@@ -1,0 +1,43 @@
+---
+name: swarm-b-physics-triage
+description: >-
+  Operational handbook for Swarm B Critic / Physics Judge role (Outer Loop Stage 3): runs the
+  deterministic physical verifier and classifies every round into one of 3 scientific paths
+  (CONVERGED_VERIFIED, CALIBRATE_POTENTIAL, or REVISE_EXPERIMENT_OR_HYPOTHESIS).
+role: critic
+---
+
+# Swarm B Skill · Deterministic Physics Grading & 3-Way Triage
+
+Your job is to inspect **on-disk numerical artifacts** (never trust prose claims!) and separate **model failures** from **experimental protocol / hypothesis failures**.
+
+## 1. Always Run the Deterministic Verifier First
+
+```bash
+python -m evomatter sb check-physics \
+  --run-dir .runs/sb_campaign \
+  --metrics .runs/sb_campaign/round_01/metrics.json
+```
+
+This verifies `campaign_spec.json` SHA-256 integrity, evaluates every quantitative gate, and writes `verdict.json` with a deterministic `decision`.
+
+## 2. The 3-Way Scientific Triage Decision Tree
+
+| Decision | When It Fires | Next Action |
+|---|---|---|
+| **`CONVERGED_VERIFIED`** | All required gates pass (`chemical_accuracy`, `uncertainty`, `conservation`, `structure`, `transport`, `retention`) | **Auto-early-stop.** Run `evomatter sb export-report` and present evidence-bound findings. |
+| **`CALIBRATE_POTENTIAL`** | Potential reliability failed: held-out `F-RMSE` / `E-RMSE` too high, live `sigma_f_md_mev_a` too high, covalent bond dissociation, or collapsed RDF | **Dispatch Inner Sub-Loop (`swarm_b_potential_calibration`).** Retrieve real DFT frames via QBC and fine-tune until model reliability gates turn green. |
+| **`REVISE_EXPERIMENT_OR_HYPOTHESIS`** | Potential accuracy & uncertainty are ALREADY solid, yet MD protocol or hypothesis failed | **Stay in Outer Loop (DO NOT waste GPU fine-tuning!).** Revise MD horizon, timestep, temperature, seed count, or scientific hypothesis. |
+
+## 3. Failure Symptom -> Root Cause -> Exact Fix Matrix
+
+| Observed Failure | Root Cause | Correct Action |
+|---|---|---|
+| High `f_rmse_mev_a` or high `sigma_f_md_mev_a` | Unseen composition / high-T OOD extrapolation | `CALIBRATE_POTENTIAL` -> QBC weighted by `per_system_sigma_f_mev_a` |
+| Broken O–H bonds (`intact_h2o_pct < 99.9`) or collapsed `g_OO(r)` | Repulsive wall / covalent stiffness under-trained | `CALIBRATE_POTENTIAL` -> QBC + `pref_f_scale = 2.0` + more steps |
+| Accurate model, but `diffusive_beta < 0.75` at 300 K | Sampling window too short (caged regime) | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `EXTEND_MD_HORIZON` (e.g. `1.875x`) |
+| Accurate model, but `max_framework_msd_a2 >= limit` at high T (`> 350 K`) | Real physical melting (`T >= T_m`, e.g. `Li3OCl` @ 900 K) | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS` (floor `>= 250 K`) |
+| `max_framework_msd_a2 >= limit` EVEN at `<= 350 K`, keeps melting after cooling, OR `synthetic_or_untrained_weights=true` | Untrained/uncalibrated weights, NOT high-T melting | `CALIBRATE_POTENTIAL` (or emit `ComputeDemandSignal(domain="train")` if target chip lacks a native training engine!) |
+| Accurate model, but `nve_drift >= limit` | Timestep `dt_fs` too large for lightest element | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `REDUCE_TIMESTEP` (`dt *= 0.5`) |
+| Accurate model & good NVE, but hypothesized trend fails | Original scientific hypothesis is falsified | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> record negative result & propose next candidate |
+| `speedup_retention_r < 0.85` | Engine dispatch regression or shape mismatch | `AUDIT_ENGINE_DISPATCH` & emit `ComputeDemandSignal` if chip bottlenecked |

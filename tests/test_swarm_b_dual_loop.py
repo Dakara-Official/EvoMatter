@@ -266,6 +266,7 @@ def test_option_c_path3_outer_melting_temperature_revision(tmp_path: Path) -> No
         t_max = max(exp_cfg["temperatures_k"])
         max_temps_tested.append(t_max)
         return {
+            "temperature_k": t_max,
             "f_rmse_mev_a": 55.0,
             "sigma_f_md_mev_a": 10.2,
             "max_framework_msd_a2": 4.8 if t_max >= 850.0 else 0.32,
@@ -285,6 +286,42 @@ def test_option_c_path3_outer_melting_temperature_revision(tmp_path: Path) -> No
     assert out.outer_rounds_executed == 2
     assert out.calibration_runs_triggered == 0
     assert max_temps_tested == [900.0, 750.0]
+
+
+def test_iter2_empirical_fixes_batched_resolution_and_untrained_fw_triage(tmp_path: Path) -> None:
+    """Regression tests from Iteration-1 live PRO 6000 & Ascend 910B4 findings."""
+    # 1. Replica-aware engine routing selects batched MD engine (v14_batch_md) when n_replicas >= 2!
+    eng_single = tool_resolve_engines(target_chip="nvidia_cuda", natoms=1536, t_act=2, n_replicas=1)
+    eng_batch = tool_resolve_engines(target_chip="nvidia_cuda", natoms=1536, t_act=2, n_replicas=4)
+    assert "v13" in eng_single["md_engine"]["engine_id"]
+    assert "v14_batch_md" in eng_batch["md_engine"]["engine_id"]
+
+    # 2. Untrained/synthetic weights causing framework collapse must trigger CALIBRATE_POTENTIAL,
+    #    NEVER cryogenic cooling loop (600 -> 450 -> 300 -> 150 K)!
+    spec = preset_battery_electrolyte(campaign_id="ascend_untrained_check", target_chip="ascend_910b4")
+    tool_init_campaign(tmp_path, spec)
+    m_path = tmp_path / "round_01" / "metrics.json"
+    m_path.parent.mkdir(parents=True, exist_ok=True)
+    m_path.write_text(
+        json.dumps({
+            "temperature_k": 600.0,
+            "synthetic_or_untrained_weights": True,
+            "f_rmse_mev_a": 0.01,
+            "e_rmse_shifted_mev_atom": 0.1,
+            "sigma_f_md_mev_a": 0.0,
+            "nve_drift_ev_per_atom_per_ps": 1.9e-7,
+            "max_framework_msd_a2": 27.25,
+            "halide_d_ratio_li5_over_li7": 1.3,
+            "arrhenius_r2": 0.99,
+            "diffusive_beta_300k": 0.85,
+            "speedup_retention_r": 1.0,
+        }),
+        encoding="utf-8",
+    )
+    res = tool_check_physics(run_dir=tmp_path, metrics_path=m_path)
+    assert res["ok"] is True
+    assert res["verdict"]["decision"] == "CALIBRATE_POTENTIAL"
+    assert "FRAMEWORK_INSTABILITY_EVEN_AT_LOW_T_NEEDS_CALIBRATION" in res["verdict"]["root_causes"]
 
 
 def test_operational_skills_and_atomic_cli_e2e(tmp_path: Path) -> None:

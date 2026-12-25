@@ -195,8 +195,11 @@ def _install_hmz_protocol_shim() -> types.ModuleType:
         def __init__(self, items: Dict[str, Any]):
             self._items = dict(items)
 
+        def get(self, key: str, default: Any = None) -> Any:
+            return self._items.get(key, default)
+
         def __getitem__(self, key: str) -> Any:
-            return self._items.get(key)
+            return self._items[key]
 
         def __getattr__(self, key: str) -> Any:
             if key.startswith("_"):
@@ -750,6 +753,33 @@ def _check_hmz_swarm_b_both_flows() -> dict:
     assert res_rev["outer_rounds_executed"] == 2
     assert res_rev["calibration_runs_triggered"] == 0
     assert res_rev["physics_grade"]["passed"] is True
+
+    # Case 4 (Iter-2 Fix): Inference-only chip (`ascend_910b4`, UNCOVERED_TRAIN) needing calibration
+    # must halt gracefully and emit a `ComputeDemandSignal(domain="train")` for Swarm A!
+    sci_b4 = _FakeAgent([
+        "PLAN Round 1: Ascend 910B4 Na-NASICON, 3 seeds 95% CI, NVE, FW MSD",
+        "Round 1: 3 seeds 95% CI, NVE=1.9e-7, FW_MSD=27.25 untrained weights",
+    ])
+    grader_b4 = _FakeAgent([
+        {
+            "passed": False,
+            "triage_decision": "CALIBRATE_POTENTIAL",
+            "failed_criteria": ["A3_FW"],
+            "summary": "Untrained weights caused framework collapse; calibration required.",
+        }
+    ])
+    res_b4 = asyncio.run(
+        m_sb.swarm_b_science_discovery(
+            "Verify Ascend 910B4 calibration demand signal",
+            agents={"scientist": sci_b4, "physics_grader": grader_b4},
+            envs={"workspace": _FakeWorkspace()},
+            pools={"fleet": None},
+            params={"target_chip": "ascend_910b4", "natoms": 444, "t_act": 5, "hypothesis_branches": 1, "max_rounds": 2},
+        )
+    )
+    assert res_b4["calibration_runs_triggered"] == 0
+    assert len(res_b4["emitted_demand_signals"]) == 1
+    assert res_b4["emitted_demand_signals"][0]["domain"] == "train"
 
     m_as = _load_flow_module("swarm_b_autoskill_distill")
     res_as = asyncio.run(

@@ -36,7 +36,8 @@ This verifies `campaign_spec.json` SHA-256 integrity, evaluates every quantitati
 | High `f_rmse_mev_a` or high `sigma_f_md_mev_a` | Unseen composition / high-T OOD extrapolation | `CALIBRATE_POTENTIAL` -> QBC weighted by `per_system_sigma_f_mev_a` |
 | Broken O–H bonds (`intact_h2o_pct < 99.9`) or collapsed `g_OO(r)` | Repulsive wall / covalent stiffness under-trained | `CALIBRATE_POTENTIAL` -> QBC + `pref_f_scale = 2.0` + more steps |
 | Accurate model, but `diffusive_beta < 0.75` at 300 K | Sampling window too short (caged regime) | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `EXTEND_MD_HORIZON` (e.g. `1.875x`) |
-| Accurate model, but `max_framework_msd_a2 >= limit` at high T | Real physical melting (`T >= T_m`, e.g. `Li3OCl` @ 900 K) | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS` |
+| Accurate model, but `max_framework_msd_a2 >= limit` at high T (`> 350 K`) | Real physical melting (`T >= T_m`, e.g. `Li3OCl` @ 900 K) | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `LOWER_TEMPERATURE_OR_REVISE_HYPOTHESIS` (floor `>= 250 K`) |
+| `max_framework_msd_a2 >= limit` EVEN at `<= 350 K`, keeps melting after cooling, OR `synthetic_or_untrained_weights=true` | Untrained/uncalibrated weights, NOT high-T melting | `CALIBRATE_POTENTIAL` (or emit `ComputeDemandSignal(domain="train")` if target chip lacks a native training engine!) |
 | Accurate model, but `nve_drift >= limit` | Timestep `dt_fs` too large for lightest element | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `REDUCE_TIMESTEP` (`dt *= 0.5`) |
 | Accurate model & good NVE, but hypothesized trend fails | Original scientific hypothesis is falsified | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> record negative result & propose next candidate |
 | `speedup_retention_r < 0.85` | Engine dispatch regression or shape mismatch | `AUDIT_ENGINE_DISPATCH` & emit `ComputeDemandSignal` if chip bottlenecked |
