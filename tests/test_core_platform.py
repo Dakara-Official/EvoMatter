@@ -284,6 +284,7 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
     )
     assert nv_inf_16k is not None and nv_inf_16k.max_atoms >= 16385
     assert nv_trn is not None and nv_trn.engine_id in (
+        "nvidia_v21_train_4lane_ro_pfbwd768_smem_pf",
         "nvidia_v20_train_l2_rbf_zerospill_ro",
         "nvidia_v19_train_12kernel_subsecond_ft",
         "nvidia_v18_train_14kernel_zero_memset",
@@ -311,6 +312,10 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
     assert ap_skill.is_file() and "Pm-3m" in ap_skill.read_text(encoding="utf-8") and "SCI-KILL-006" in ap_skill.read_text(encoding="utf-8")
     qbc_skill = REPO_ROOT / "skills" / "science-qbc-active-learning" / "SKILL.md"
     assert qbc_skill.is_file() and "QBC" in qbc_skill.read_text(encoding="utf-8")
+    latp_skill = REPO_ROOT / "skills" / "science-latp-oxide-phosphate" / "SKILL.md"
+    assert latp_skill.is_file() and "R-3c" in latp_skill.read_text(encoding="utf-8")
+    iface_skill = REPO_ROOT / "skills" / "science-solid-solid-interface" / "SKILL.md"
+    assert iface_skill.is_file() and "SCI-KILL-007" in iface_skill.read_text(encoding="utf-8")
     # Verify Zero-COM MSD removal eliminates crystal center-of-mass drift identically
     import numpy as np
     from science.analysis.md_metrics import compute_msd_single_seed
@@ -396,21 +401,24 @@ def test_evomatter_demo_cli_json() -> None:
         rc = cli_main(["demo", "--repo", str(REPO_ROOT), "--json"])
     assert rc == 0
     payload = json.loads(buf.getvalue())
-    assert payload["act1_swarm_b_protagonist"]["cumulative_verified_real_md_ns"] > 145.0
-    assert payload["act1_swarm_b_protagonist"]["material_classes_verified"] >= 8
-    assert payload["act1_swarm_b_protagonist"]["chemical_elements_zero_recompile"] >= 16
-    assert len(payload["act1_swarm_b_protagonist"]["autoskills_distilled"]) >= 9
+    assert payload["act1_swarm_b_protagonist"]["cumulative_verified_real_md_ns"] > 219.0
+    assert payload["act1_swarm_b_protagonist"]["material_classes_verified"] >= 9
+    assert payload["act1_swarm_b_protagonist"]["includes_solid_solid_interface"] is True
+    assert payload["act1_swarm_b_protagonist"]["chemical_elements_zero_recompile"] >= 18
+    assert len(payload["act1_swarm_b_protagonist"]["autoskills_distilled"]) >= 11
     w8 = payload["act1_swarm_b_protagonist"]["wave8_qbc_active_learning_and_halide_br"]
     assert w8["qbc_50pct_f_rmse"] < w8["rand_100pct_f_rmse"]
     w9 = payload["act1_swarm_b_protagonist"]["wave9_polymorphs_and_class8_antiperovskite"]
     assert w9["antiperovskite_r3_rubric_passed"] is True
+    w10 = payload["act1_swarm_b_protagonist"]["wave10_latp_interface_and_200ns"]
+    assert w10["interface_r3_rubric_passed"] is True
+    assert w10["roomtemp_300K_sodium"]["beta_diffusive"] >= 0.75
     assert payload["act2_live_e2e_dual_swarm"]["all_3_stages_exit_zero"] is True
-    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v19_5k_pbesol_ft_total_s"] < 1.0
-    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v20_5k_pbesol_ft_total_s"] < 1.0
-    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v20_train_b32_speedup"] > 85.0
-    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_batch_md_ns_per_day"] > 11500.0
-    assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_11chem_8class_pass"] is True
-    assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_9x_nve_pass"] >= 9
+    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v21_5k_pbesol_ft_total_s"] < 0.85
+    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v21_train_b32_speedup"] > 90.0
+    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_batch_md_ns_per_day"] > 12200.0
+    assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_13chem_9class_interface_pass"] is True
+    assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_nve_runs_pass"] >= 11
 
 
 def run_core_platform_tests() -> List[dict]:

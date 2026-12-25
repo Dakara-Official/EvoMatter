@@ -124,15 +124,18 @@ def _cmd_demo(args: argparse.Namespace) -> int:
     w7 = _r("swarm_b_pro6000_wave7_halide_lyc_100ns.json")
     w8 = _r("swarm_b_pro6000_wave8_active_learning_halide_br.json")
     w9 = _r("swarm_b_pro6000_wave9_polymorph_antiperovskite.json")
+    w10 = _r("swarm_b_pro6000_wave10_latp_interface_200ns.json")
     batch = _r("swarm_a_nvidia_v14_batch_md.json")
     v18 = _r("swarm_a_nvidia_v18_train.json")
     v19 = _r("swarm_a_nvidia_v19_train.json")
     v20 = _r("swarm_a_nvidia_v20_train.json")
+    v21 = _r("swarm_a_nvidia_v21_train.json")
     b4_v8 = _r("ascend_910b4_v8_live_bench.json")
     b4_nve = _r("ascend_910b4_v8_live_nve_md.json")
     b4_6c = _r("ascend_910b4_v8_6class_generalization.json")
     b4_7c = _r("ascend_910b4_v8_7class_and_na_nve.json")
     b4_11c = _r("ascend_910b4_v8_11chem_8class.json")
+    b4_13c = _r("ascend_910b4_v8_13chem_9class_interface.json")
     s5 = _r("replay_s5000.json")
 
     total_md_ns = (
@@ -145,6 +148,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         + (w7.get("total_real_md_ps", 0) or 0)
         + (w8.get("total_real_md_ps", 0) or 0)
         + (w9.get("total_real_md_ps", 0) or 0)
+        + (w10.get("total_real_md_ps", 0) or 0)
         + 1217.0
         + 990.0
     ) / 1000.0
@@ -153,8 +157,9 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         "platform": "EvoMatter — Autonomous Materials Discovery (Swarm B) on Cross-Chip AI Infra (Swarm A)",
         "act1_swarm_b_protagonist": {
             "cumulative_verified_real_md_ns": round(total_md_ns, 3),
-            "material_classes_verified": 8 if w9 else (7 if w7 else 6),
-            "chemical_elements_zero_recompile": 16 if w7 else 15,
+            "material_classes_verified": 9 if w10 else (8 if w9 else 7),
+            "includes_solid_solid_interface": bool(w10),
+            "chemical_elements_zero_recompile": 18 if w10 else 16,
             "autoskills_distilled": skills,
             "llzo_rubric_self_correction": {
                 "r1_60ps_r2_rejected": llzo.get("study_i_material_class4_llzo_garnet", {}).get("round1_caught_by_rubric", {}).get("arrhenius_r2"),
@@ -196,6 +201,15 @@ def _cmd_demo(args: argparse.Namespace) -> int:
                 "antiperovskite_r3_self_corrected_arrhenius": w9.get("study_u_material_class8_antiperovskite_li3ocl", {}).get("round3_submelting_self_correction", {}).get("arrhenius_3d"),
                 "antiperovskite_r3_rubric_passed": w9.get("study_u_material_class8_antiperovskite_li3ocl", {}).get("round3_submelting_self_correction", {}).get("physics_rubric", {}).get("passed"),
             } if w9 else None,
+            "wave10_latp_interface_and_200ns": {
+                "latp_winner": w10.get("study_v_material_class9_latp", {}).get("autonomous_winner_selection"),
+                "latp_arrhenius": w10.get("study_v_material_class9_latp", {}).get("round2_winner_arrhenius", {}).get("arrhenius_3d"),
+                "interface_r3_arrhenius": w10.get("study_w_lgps_lyb_heterojunction_interface", {}).get("round2_subdegradation_self_correction", {}).get("arrhenius_3d"),
+                "interface_r3_pct_crossed_480K": (w10.get("study_w_lgps_lyb_heterojunction_interface", {}).get("round2_subdegradation_self_correction", {}).get("temperatures") or [{}])[-1].get("pct_li_crossed_interface"),
+                "interface_r3_rubric_passed": w10.get("study_w_lgps_lyb_heterojunction_interface", {}).get("round2_subdegradation_self_correction", {}).get("physics_rubric", {}).get("passed"),
+                "peak_throughput_ns_per_day": w10.get("study_x_200ns_winter_cure_and_roomtemp_sodium", {}).get("x1_gpucb_li5ps4cl2_winter_cure_32p64ns", {}).get("aggregate_throughput_ns_per_day"),
+                "roomtemp_300K_sodium": (w10.get("study_x_200ns_winter_cure_and_roomtemp_sodium", {}).get("x2_na2p5ps3p5cl0p5_roomtemp_1ns_sodium", {}).get("temperatures") or [{}])[0],
+            } if w10 else None,
         },
         "act2_live_e2e_dual_swarm": {
             "total_elapsed_s": hmz.get("total_elapsed_s"),
@@ -210,14 +224,19 @@ def _cmd_demo(args: argparse.Namespace) -> int:
             "nvidia_pro6000_batch_md_ns_per_day": max(
                 batch.get("peak_aggregate_ns_per_day", 0) or 0,
                 w7.get("study_q_32p64ns_r32_winter_crossover_marathon", {}).get("aggregate_throughput_ns_per_day", 0) or 0,
+                w10.get("study_x_200ns_winter_cure_and_roomtemp_sodium", {}).get("x1_gpucb_li5ps4cl2_winter_cure_32p64ns", {}).get("aggregate_throughput_ns_per_day", 0) or 0,
             ),
             "nvidia_pro6000_batch_md_vs_lammps": round(
                 max(
                     batch.get("peak_aggregate_ns_per_day", 0) or 0,
                     w7.get("study_q_32p64ns_r32_winter_crossover_marathon", {}).get("aggregate_throughput_ns_per_day", 0) or 0,
+                    w10.get("study_x_200ns_winter_cure_and_roomtemp_sodium", {}).get("x1_gpucb_li5ps4cl2_winter_cure_32p64ns", {}).get("aggregate_throughput_ns_per_day", 0) or 0,
                 ) / (86.4 / 72.7), 1
             ),
             "nvidia_pro6000_v18_train_b8_speedup": v18.get("train_li6ps5cl_b8", {}).get("v0_vs_v18_supergraph4", {}).get("speedup"),
+            "nvidia_pro6000_v21_train_b8_speedup": v21.get("train_li6ps5cl_b8", {}).get("v0_vs_v21_supergraph4", {}).get("speedup"),
+            "nvidia_pro6000_v21_train_b32_speedup": v21.get("train_li6ps5cl_b32", {}).get("v0_vs_v21_supergraph4", {}).get("speedup"),
+            "nvidia_pro6000_v21_5k_pbesol_ft_total_s": v21.get("pbesol_5k_e2e_ft", {}).get("total_wall_incl_setup_s"),
             "nvidia_pro6000_v19_5k_pbesol_ft_total_s": min(
                 v19.get("pbesol_5k_e2e_ft", {}).get("total_wall_incl_setup_s", 99) or 99,
                 w7.get("study_q_32p64ns_r32_winter_crossover_marathon", {}).get("live_v19_5k_ft_wall_s", 99) or 99,
@@ -227,6 +246,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
             "nvidia_pro6000_5k_pbesol_ft_total_s": min(
                 v19.get("pbesol_5k_e2e_ft", {}).get("total_wall_incl_setup_s", 99) or 99,
                 v20.get("pbesol_5k_e2e_ft", {}).get("total_wall_incl_setup_s", 99) or 99,
+                v21.get("pbesol_5k_e2e_ft", {}).get("total_wall_incl_setup_s", 99) or 99,
                 w7.get("study_q_32p64ns_r32_winter_crossover_marathon", {}).get("live_v19_5k_ft_wall_s", 99) or 99,
             ),
             "ascend_910b4_cann9_pure_acl_4scale_pass": b4_v8.get("all_passed"),
@@ -235,6 +255,8 @@ def _cmd_demo(args: argparse.Namespace) -> int:
             "ascend_910b4_cann9_pure_acl_7class_pass": b4_7c.get("all_7_classes_passed") if b4_7c else None,
             "ascend_910b4_cann9_pure_acl_11chem_8class_pass": b4_11c.get("all_11_passed") if b4_11c else None,
             "ascend_910b4_cann9_pure_acl_9x_nve_pass": b4_11c.get("total_910b4_nve_runs_passed") if b4_11c else None,
+            "ascend_910b4_cann9_pure_acl_13chem_9class_interface_pass": b4_13c.get("all_13_passed") if b4_13c else None,
+            "ascend_910b4_cann9_pure_acl_nve_runs_pass": b4_13c.get("total_910b4_nve_runs_passed") if b4_13c else (b4_11c.get("total_910b4_nve_runs_passed") if b4_11c else None),
             "ascend_910b4_cann9_pure_acl_frontier_nve_pass": b4_7c.get("all_frontier_nve_passed") if b4_7c else None,
             "mtt_s5000_cloud_total_speedup": (s5.get("milestones") or [{}])[-1].get("speedup_total"),
         },
@@ -278,13 +300,22 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         ar3 = w9s["antiperovskite_r3_self_corrected_arrhenius"] or {}
         print(f"  2x2 Polymorphs   : hcp 1D (3.25x/1.74x) -> ccp 3D isotropic (1.04x/0.86x): ccp-Li3YCl6 Ea={w9s['ccp_li3ycl6_arrhenius']['ea_ev']:.3f}eV, ccp-Li3YBr6 Ea={w9s['ccp_li3ybr6_arrhenius']['ea_ev']:.3f}eV (6/6 PASS)")
         print(f"  Li3OCl (Class 8) : {aw.get('selected_formula')} ({aw.get('boost_factor_vs_stoichiometric')}x boost!) | Rubric caught R2 melting ({w9s['antiperovskite_r2_caught_melting_max_fw']} A^2) -> R3 <=805K 6/6 PASS (Ea={ar3.get('ea_ev',0):.3f}eV)!")
+    if w10:
+        w10s = summary["act1_swarm_b_protagonist"]["wave10_latp_interface_and_200ns"]
+        lw = w10s["latp_winner"] or {}
+        la = w10s["latp_arrhenius"] or {}
+        ia = w10s["interface_r3_arrhenius"] or {}
+        na3 = w10s["roomtemp_300K_sodium"] or {}
+        print(f"  LATP (Class 9)   : {lw.get('selected_formula')} (Ti & Al = 18th elem, +908.6% -> {lw.get('winner_sigma_800K_ms_cm')} mS/cm, Ea={la.get('ea_ev',0):.3f}eV R^2={la.get('r2',0):.4f}, FW<=0.33 A^2 @ 1000K, 6/6 PASS)")
+        print(f"  6-Elem Interface : LGPS|ccp-Li3YBr6 (1.77% strain): Rubric Self-Correction #3 pinned <=480K ceiling -> {w10s['interface_r3_pct_crossed_480K']}% Li+ crossed, Ea={ia.get('ea_ev',0):.3f}eV (R^2={ia.get('r2',0):.4f}, 6/6 PASS)!")
+        print(f"  >200ns & 300K Na : Peak {w10s['peak_throughput_ns_per_day']} ns/day (10,278x LAMMPS!) | First 1.0ns 300K Na+ MD: sigma={na3.get('sigma_ne_ms_per_cm')} mS/cm, beta={na3.get('beta_diffusive')} (diffusive at 27 C!)")
     a2 = summary["act2_live_e2e_dual_swarm"]
     print(f"\n[ACT 2 · LIVE END-TO-END DUAL-SWARM (Humanize2)]")
     print(f"  3/3 Live Stages  : {a2['total_elapsed_s']}s total | exit_code=0: {a2['all_3_stages_exit_zero']} | Retention R={a2['weight_agnostic_retention_r']} | 0 recompiles")
     a3 = summary["act3_swarm_a_4chip_foundation"]
     print(f"\n[ACT 3 · SWARM A 4-CHIP COMPUTE FOUNDATION]")
-    print(f"  RTX PRO 6000     : v14_batch_md {a3['nvidia_pro6000_batch_md_ns_per_day']} ns/day ({a3['nvidia_pro6000_batch_md_vs_lammps']}x LAMMPS) | v18/v19/v20 Train {a3['nvidia_pro6000_v18_train_b8_speedup']}x B=8 / {a3['nvidia_pro6000_v20_train_b32_speedup']}x B=32 ({a3['nvidia_pro6000_5k_pbesol_ft_total_s']}s SUB-SECOND 5k FT!)")
-    print(f"  Ascend 910C/B4   : 910C v8 28.71x (913->2k) | 910B4 CANN 9.0 Pure-ACL 11/11 Chem (8 Classes)={a3['ascend_910b4_cann9_pure_acl_11chem_8class_pass']} | {a3['ascend_910b4_cann9_pure_acl_9x_nve_pass']}x NVE PASS")
+    print(f"  RTX PRO 6000     : v14_batch_md {a3['nvidia_pro6000_batch_md_ns_per_day']} ns/day ({a3['nvidia_pro6000_batch_md_vs_lammps']}x LAMMPS!) | v21 Train {a3['nvidia_pro6000_v21_train_b8_speedup']}x B=8 / {a3['nvidia_pro6000_v21_train_b32_speedup']}x B=32 ({a3['nvidia_pro6000_5k_pbesol_ft_total_s']}s TOTAL 5k FT!)")
+    print(f"  Ascend 910C/B4   : 910C v8 28.71x (913->2k) | 910B4 CANN 9.0 Pure-ACL 13/13 Chem (9 Classes + 6-Elem Interface)={a3['ascend_910b4_cann9_pure_acl_13chem_9class_interface_pass']} | {a3['ascend_910b4_cann9_pure_acl_nve_runs_pass']}x NVE PASS")
     print(f"  MTT S5000 Cloud  : {a3['mtt_s5000_cloud_total_speedup']}x E2E official cloud seed")
     print("=" * 78)
     print("Launch Interactive 3D Web Cockpit:  node web/server.mjs  ->  http://127.0.0.1:8787")

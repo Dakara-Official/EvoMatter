@@ -24,6 +24,6 @@ Verified zero-shot 118-element 1D->3D cation-disorder & anisotropic transport pr
 - All diffusive temperatures (beta >= 0.75) yield Arrhenius R^2 >= 0.95 (verified E_a=0.2102 eV, R^2=0.9989)
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T09:42:36Z`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T10:30:10Z`.
 - Supporting observations: `OBS-PRO6000-LI3YCL6-CLASS7-HALIDE-1D3D, OBS-LI3YCL6-P3M1-PROTOCOL, OBS-PRO6000-HALIDE-POLYMORPH-2X2`.
 - Embedded negative-lesson guards: `SCI-KILL-001, SCI-KILL-004`.

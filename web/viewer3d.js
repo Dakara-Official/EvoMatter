@@ -18,6 +18,7 @@ const ATOM_STYLE = {
   I:  { r: 1.04, color: '#6d28d9', hi: '#ddd6fe', trail: '#6d28d9' },
   Ge: { r: 1.00, color: '#0284c7', hi: '#bae6fd', trail: '#0284c7' },
   Zr: { r: 1.06, color: '#0891b2', hi: '#a5f3fc', trail: '#0891b2' },
+  Ti: { r: 1.02, color: '#0ea5e9', hi: '#bae6fd', trail: '#0ea5e9' },
   Y:  { r: 1.12, color: '#e11d48', hi: '#fecdd3', trail: '#e11d48' },
   La: { r: 1.16, color: '#059669', hi: '#a7f3d0', trail: '#059669' },
   Ta: { r: 1.08, color: '#4f46e5', hi: '#c7d2fe', trail: '#4f46e5' },

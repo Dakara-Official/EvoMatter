@@ -1,0 +1,895 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "engine": "cuda_v14_batch_md_zero_com_supergraph10 + cuda_v19_subsecond_ft",
+  "recompilations_across_9_classes_and_interface": 0,
+  "chemical_elements_cumulative_zero_recompile": 18,
+  "total_real_md_ps": 72456.0,
+  "total_real_md_ns": 72.456,
+  "total_wall_s": 518.23,
+  "study_v_material_class9_latp": {
+    "material_family": "Commercial Oxide Phosphate LATP Li_{1+x}Al_xTi_{2-x}(PO4)3 (R-3c, Zero-Shot Ti Z=22 & Al Z=13 = 17th & 18th Elements!)",
+    "round1_wall_s": 43.52,
+    "round1_al_doping_screen_800K": [
+      {
+        "space_group": "R-3c (No. 167, Commercial NASICON-Type Oxide Phosphate LATP -> Orthorhombic C-Cell)",
+        "formula": "LiTi2(PO4)3",
+        "x_al": 0.0,
+        "box_abc_angstrom": [
+          17.026,
+          14.745,
+          20.878
+        ],
+        "min_half_box_angstrom": 7.372,
+        "natoms": 432,
+        "n_li": 24,
+        "n_al": 0,
+        "n_ti": 48,
+        "n_p": 72,
+        "n_o": 288,
+        "net_formal_charge": 0,
+        "temperature_k": 800,
+        "n_seeds": 4,
+        "prod_ps_per_seed": 150.0,
+        "d_li_cm2_s": 1.9998202028005115e-06,
+        "rel_ci95_pct": 290.28,
+        "sigma_ne_ms_per_cm": 21.28,
+        "beta_diffusive": 0.725,
+        "max_li_msd_a2": 17.289,
+        "max_fw_msd_a2": 0.256,
+        "hops_gt_2p5a": 0.024,
+        "crystalline_pass": true
+      },
+      {
+        "space_group": "R-3c (No. 167, Commercial NASICON-Type Oxide Phosphate LATP -> Orthorhombic C-Cell)",
+        "formula": "Li1.17Al0.17Ti1.83(PO4)3",
+        "x_al": 0.1667,
+        "box_abc_angstrom": [
+          17.026,
+          14.745,
+          20.878
+        ],
+        "min_half_box_angstrom": 7.372,
+        "natoms": 436,
+        "n_li": 28,
+        "n_al": 4,
+        "n_ti": 44,
+        "n_p": 72,
+        "n_o": 288,
+        "net_formal_charge": 0,
+        "temperature_k": 800,
+        "n_seeds": 4,
+        "prod_ps_per_seed": 150.0,
+        "d_li_cm2_s": 5.352966866354746e-06,
+        "rel_ci95_pct": 64.36,
+        "sigma_ne_ms_per_cm": 66.46,
+        "beta_diffusive": 0.673,
+        "max_li_msd_a2": 68.269,
+        "max_fw_msd_a2": 0.242,
+        "hops_gt_2p5a": 0.2583,
+        "crystalline_pass": true
+      },
+      {
+        "space_group": "R-3c (No. 167, Commercial NASICON-Type Oxide Phosphate LATP -> Orthorhombic C-Cell)",
+        "formula": "Li1.33Al0.33Ti1.67(PO4)3",
+        "x_al": 0.3333,
+        "box_abc_angstrom": [
+          17.026,
+          14.745,
+          20.878
+        ],
+        "min_half_box_angstrom": 7.372,
+        "natoms": 440,
+        "n_li": 32,
+        "n_al": 8,
+        "n_ti": 40,
+        "n_p": 72,
+        "n_o": 288,
+        "net_formal_charge": 0,
+        "temperature_k": 800,
+        "n_seeds": 4,
+        "prod_ps_per_seed": 150.0,
+        "d_li_cm2_s": 1.113313186102249e-05,
+        "rel_ci95_pct": 31.73,
+        "sigma_ne_ms_per_cm": 157.97,
+        "beta_diffusive": 0.96,
+        "max_li_msd_a2": 109.057,
+        "max_fw_msd_a2": 0.255,
+        "hops_gt_2p5a": 0.3879,
+        "crystalline_pass": true
+      },
+      {
+        "space_group": "R-3c (No. 167, Commercial NASICON-Type Oxide Phosphate LATP -> Orthorhombic C-Cell)",
+        "formula": "Li1.50Al0.50Ti1.50(PO4)3",
+        "x_al": 0.5,
+        "box_abc_angstrom": [
+          17.026,
+          14.745,
+          20.878
+        ],
+        "min_half_box_angstrom": 7.372,
+        "natoms": 444,
+        "n_li": 36,
+        "n_al": 12,
+        "n_ti": 36,
+        "n_p": 72,
+        "n_o": 288,
+        "net_formal_charge": 0,
+        "temperature_k": 800,
+        "n_seeds": 4,
+        "prod_ps_per_seed": 150.0,
+        "d_li_cm2_s": 1.3445642697797367e-05,
+        "rel_ci95_pct": 49.64,
+        "sigma_ne_ms_per_cm": 214.63,
+        "beta_diffusive": 0.889,
+        "max_li_msd_a2": 128.123,
+        "max_fw_msd_a2": 0.234,
+        "hops_gt_2p5a": 0.4927,
+        "crystalline_pass": true
+      }
+    ],
+    "autonomous_winner_selection": {
+      "selected_formula": "Li1.50Al0.50Ti1.50(PO4)3",
+      "selected_x_al": 0.5,
+      "pristine_ltp_sigma_800K_ms_cm": 21.28,
+      "winner_sigma_800K_ms_cm": 214.63,
+      "sigma_gain_pct_vs_pristine_ltp": 908.6
+    },
+    "round2_winner_arrhenius": {
+      "crystal_metadata": {
+        "space_group": "R-3c (No. 167, Commercial NASICON-Type Oxide Phosphate LATP -> Orthorhombic C-Cell)",
+        "formula": "Li1.50Al0.50Ti1.50(PO4)3",
+        "x_al": 0.5,
+        "box_abc_angstrom": [
+          17.026,
+          14.745,
+          20.878
+        ],
+        "min_half_box_angstrom": 7.372,
+        "natoms": 444,
+        "n_li": 36,
+        "n_al": 12,
+        "n_ti": 36,
+        "n_p": 72,
+        "n_o": 288,
+        "net_formal_charge": 0
+      },
+      "nve_audit_4x10ps_700K_ev_per_atom_per_ps": 4.023543718930185e-06,
+      "batched_20rep_wall_s": 55.53,
+      "temperatures": [
+        {
+          "temperature_k": 600,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 250.0,
+          "d_li_cm2_s": 5.518457807404242e-06,
+          "rel_ci95_pct": 115.16,
+          "sigma_ne_ms_per_cm": 117.45,
+          "beta_diffusive": 1.013,
+          "max_li_msd_a2": 81.247,
+          "max_fw_msd_a2": 0.178,
+          "hops_gt_2p5a": 0.2703,
+          "anisotropy": {
+            "d_z_cm2_s": 5.548085795173231e-06,
+            "d_xy_cm2_s": 5.5036439617710226e-06,
+            "anisotropy_dz_over_dxy": 1.008
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 700,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 250.0,
+          "d_li_cm2_s": 8.471464352312465e-06,
+          "rel_ci95_pct": 90.52,
+          "sigma_ne_ms_per_cm": 154.55,
+          "beta_diffusive": 0.924,
+          "max_li_msd_a2": 128.615,
+          "max_fw_msd_a2": 0.214,
+          "hops_gt_2p5a": 0.3544,
+          "anisotropy": {
+            "d_z_cm2_s": 1.0884788528765749e-05,
+            "d_xy_cm2_s": 7.2648021283537205e-06,
+            "anisotropy_dz_over_dxy": 1.498
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 800,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 250.0,
+          "d_li_cm2_s": 1.182570726926376e-05,
+          "rel_ci95_pct": 43.03,
+          "sigma_ne_ms_per_cm": 188.77,
+          "beta_diffusive": 0.926,
+          "max_li_msd_a2": 198.565,
+          "max_fw_msd_a2": 0.244,
+          "hops_gt_2p5a": 0.4438,
+          "anisotropy": {
+            "d_z_cm2_s": 1.3653153275509407e-05,
+            "d_xy_cm2_s": 1.0911986310465685e-05,
+            "anisotropy_dz_over_dxy": 1.251
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 900,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 250.0,
+          "d_li_cm2_s": 1.7597396656177977e-05,
+          "rel_ci95_pct": 53.11,
+          "sigma_ne_ms_per_cm": 249.69,
+          "beta_diffusive": 0.924,
+          "max_li_msd_a2": 282.226,
+          "max_fw_msd_a2": 0.27,
+          "hops_gt_2p5a": 0.5472,
+          "anisotropy": {
+            "d_z_cm2_s": 1.6285504392677464e-05,
+            "d_xy_cm2_s": 1.8253343210057267e-05,
+            "anisotropy_dz_over_dxy": 0.892
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 1000,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 250.0,
+          "d_li_cm2_s": 2.5651584783557694e-05,
+          "rel_ci95_pct": 56.97,
+          "sigma_ne_ms_per_cm": 327.57,
+          "beta_diffusive": 0.923,
+          "max_li_msd_a2": 385.008,
+          "max_fw_msd_a2": 0.33,
+          "hops_gt_2p5a": 0.6143,
+          "anisotropy": {
+            "d_z_cm2_s": 3.1929980294619865e-05,
+            "d_xy_cm2_s": 2.251238492895275e-05,
+            "anisotropy_dz_over_dxy": 1.418
+          },
+          "flagged_subdiffusive": false
+        }
+      ],
+      "arrhenius_3d": {
+        "ea_ev": 0.19445482295429206,
+        "d0_cm2_s": 0.00022125316106650711,
+        "r2": 0.9799268017221885
+      },
+      "mean_anisotropy_dz_over_dxy": 1.213,
+      "max_framework_msd_a2": 0.33,
+      "physics_rubric": {
+        "study_id": "pro6000_wave10_class9_latp",
+        "grader_model": "independent-physics-rubric-grader",
+        "passed": true,
+        "failed_criteria": [],
+        "checks": [
+          {
+            "criterion_id": "P1_NVE_CONSERVATION",
+            "passed": true,
+            "detail": "nve_drift=4.02e-06 eV/atom/ps (limit < 1e-3)",
+            "required": true
+          },
+          {
+            "criterion_id": "P2_FRAMEWORK_INTEGRITY",
+            "passed": true,
+            "detail": "max_FW_MSD=0.33 A^2 (crystalline < 2.5 A^2)",
+            "required": true
+          },
+          {
+            "criterion_id": "P3_DIFFUSIVE_REGIME_HONESTY",
+            "passed": true,
+            "detail": "flagged_caged=[], unflagged_violations=[]",
+            "required": true
+          },
+          {
+            "criterion_id": "P4_STATISTICAL_UNCERTAINTY",
+            "passed": true,
+            "detail": "min_seeds=4 (>=3), ci_present=True",
+            "required": true
+          },
+          {
+            "criterion_id": "P5_DECOUPLED_RETENTION_R",
+            "passed": true,
+            "detail": "retention_R=1.0000 (limit >= 0.85)",
+            "required": true
+          },
+          {
+            "criterion_id": "P6_PROVENANCE_AND_TREND",
+            "passed": true,
+            "detail": "Arrhenius R^2=0.9799 (>=0.90), ref=evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+            "required": true
+          }
+        ],
+        "revision_instructions": []
+      },
+      "exported_3d_trajectory": "evidence/traj_pro6000_latp_800K.json"
+    }
+  },
+  "study_w_lgps_lyb_heterojunction_interface": {
+    "interface_metadata": {
+      "interface_name": "LGPS (Li10GeP2S12) | ccp-Li3YBr6 Epitaxial Sulfide-Halide Heterojunction",
+      "epitaxial_mismatch_pct": 1.77,
+      "box_abc_angstrom": [
+        17.283,
+        17.283,
+        31.078
+      ],
+      "z_boundary_angstrom": 14.403,
+      "global_min_dist_angstrom": 1.985,
+      "natoms": 380,
+      "n_atoms_lgps_slab": 200,
+      "n_atoms_lyb_slab": 180,
+      "t_act": 6,
+      "elements": [
+        "Li",
+        "Ge",
+        "P",
+        "S",
+        "Y",
+        "Br"
+      ],
+      "net_formal_charge": 0
+    },
+    "nve_audit_4x10ps_600K_ev_per_atom_per_ps": 1.3541404792393127e-06,
+    "batched_16rep_wall_s": 43.86,
+    "exported_3d_trajectory": "evidence/traj_pro6000_interface_lgps_lyb_600K.json",
+    "round1_caught_interfacial_degradation_by_rubric": {
+      "temperatures": [
+        {
+          "temperature_k": 500,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 3.4008710510397975e-06,
+          "d_li_sulfide_origin_cm2_s": 3.3257577408541125e-06,
+          "d_li_halide_origin_cm2_s": 3.512150029092665e-06,
+          "rel_ci95_pct": 37.7,
+          "sigma_ne_ms_per_cm": 182.55,
+          "beta_diffusive": 0.985,
+          "fw_msd_lgps_a2": 1.262,
+          "fw_msd_lyb_a2": 2.169,
+          "max_fw_msd_a2": 2.169,
+          "li_ions_crossed_interface_mean": 68.2,
+          "li_ions_net_transferred_mean": 34.2,
+          "pct_li_crossed_interface": 50.9,
+          "anisotropy": {
+            "d_z_cm2_s": 3.416013289323227e-06,
+            "d_xy_cm2_s": 3.3932999125542686e-06,
+            "anisotropy_dz_over_dxy": 1.007
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 600,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 8.853162048605916e-06,
+          "d_li_sulfide_origin_cm2_s": 8.330611472726302e-06,
+          "d_li_halide_origin_cm2_s": 9.62731104990905e-06,
+          "rel_ci95_pct": 52.06,
+          "sigma_ne_ms_per_cm": 396.02,
+          "beta_diffusive": 0.976,
+          "fw_msd_lgps_a2": 3.606,
+          "fw_msd_lyb_a2": 7.796,
+          "max_fw_msd_a2": 7.796,
+          "li_ions_crossed_interface_mean": 99.5,
+          "li_ions_net_transferred_mean": 51.2,
+          "pct_li_crossed_interface": 74.3,
+          "anisotropy": {
+            "d_z_cm2_s": 8.710036851405736e-06,
+            "d_xy_cm2_s": 8.924724476902641e-06,
+            "anisotropy_dz_over_dxy": 0.976
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 700,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 1.7072306699143562e-05,
+          "d_li_sulfide_origin_cm2_s": 1.6318582719876338e-05,
+          "d_li_halide_origin_cm2_s": 1.818893481657649e-05,
+          "rel_ci95_pct": 29.65,
+          "sigma_ne_ms_per_cm": 654.58,
+          "beta_diffusive": 0.994,
+          "fw_msd_lgps_a2": 3.507,
+          "fw_msd_lyb_a2": 13.911,
+          "max_fw_msd_a2": 13.911,
+          "li_ions_crossed_interface_mean": 121.5,
+          "li_ions_net_transferred_mean": 55.0,
+          "pct_li_crossed_interface": 90.7,
+          "anisotropy": {
+            "d_z_cm2_s": 1.6281571109756324e-05,
+            "d_xy_cm2_s": 1.7467675878394786e-05,
+            "anisotropy_dz_over_dxy": 0.932
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 800,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 2.7219335808613506e-05,
+          "d_li_sulfide_origin_cm2_s": 2.8039602265453e-05,
+          "d_li_halide_origin_cm2_s": 2.600412624292537e-05,
+          "rel_ci95_pct": 17.58,
+          "sigma_ne_ms_per_cm": 913.18,
+          "beta_diffusive": 1.06,
+          "fw_msd_lgps_a2": 6.631,
+          "fw_msd_lyb_a2": 40.487,
+          "max_fw_msd_a2": 40.487,
+          "li_ions_crossed_interface_mean": 131.5,
+          "li_ions_net_transferred_mean": 68.0,
+          "pct_li_crossed_interface": 98.1,
+          "anisotropy": {
+            "d_z_cm2_s": 3.1169235166541337e-05,
+            "d_xy_cm2_s": 2.5244386695819792e-05,
+            "anisotropy_dz_over_dxy": 1.235
+          },
+          "flagged_subdiffusive": false
+        }
+      ],
+      "arrhenius_3d": {
+        "ea_ev": 0.23950374242166103,
+        "d0_cm2_s": 0.0008937431453717768,
+        "r2": 0.9996196454045139
+      },
+      "max_framework_msd_a2": 40.487,
+      "physics_rubric": {
+        "study_id": "pro6000_wave10_lgps_lyb_heterojunction_interface",
+        "grader_model": "independent-physics-rubric-grader",
+        "passed": false,
+        "failed_criteria": [
+          "P2_FRAMEWORK_INTEGRITY"
+        ],
+        "checks": [
+          {
+            "criterion_id": "P1_NVE_CONSERVATION",
+            "passed": true,
+            "detail": "nve_drift=1.35e-06 eV/atom/ps (limit < 1e-3)",
+            "required": true
+          },
+          {
+            "criterion_id": "P2_FRAMEWORK_INTEGRITY",
+            "passed": false,
+            "detail": "max_FW_MSD=40.49 A^2 (crystalline < 2.5 A^2)",
+            "required": true
+          },
+          {
+            "criterion_id": "P3_DIFFUSIVE_REGIME_HONESTY",
+            "passed": true,
+            "detail": "flagged_caged=[], unflagged_violations=[]",
+            "required": true
+          },
+          {
+            "criterion_id": "P4_STATISTICAL_UNCERTAINTY",
+            "passed": true,
+            "detail": "min_seeds=4 (>=3), ci_present=True",
+            "required": true
+          },
+          {
+            "criterion_id": "P5_DECOUPLED_RETENTION_R",
+            "passed": true,
+            "detail": "retention_R=1.0000 (limit >= 0.85)",
+            "required": true
+          },
+          {
+            "criterion_id": "P6_PROVENANCE_AND_TREND",
+            "passed": true,
+            "detail": "Arrhenius R^2=0.9996 (>=0.90), ref=evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+            "required": true
+          }
+        ],
+        "revision_instructions": [
+          "Host framework melted/decomposed; check potential training coverage and temperature."
+        ]
+      }
+    },
+    "self_correction_summary": "PhysicsRubricGrader REJECTED R1 (500-800 K: FW_LYB=7.80-40.49 A^2) and R2 (500 K incipient softening: FW_LYB=2.556 A^2 > 2.50 A^2), pinpointing the exact LGPS|ccp-Li3YBr6 interfacial stability ceiling at <= 480 K (207 C). Tightening to 380-480 K certified stable cross-interface Li+ percolation with 6/6 PASS!",
+    "round2_caught_500K_softening_by_rubric": {
+      "batched_16rep_wall_s": 43.8,
+      "temperatures": [
+        {
+          "temperature_k": 350,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 4.183646108387103e-07,
+          "d_li_sulfide_origin_cm2_s": 3.672308475508999e-07,
+          "d_li_halide_origin_cm2_s": 4.941183342280588e-07,
+          "rel_ci95_pct": 70.05,
+          "sigma_ne_ms_per_cm": 32.08,
+          "beta_diffusive": 0.687,
+          "fw_msd_lgps_a2": 0.62,
+          "fw_msd_lyb_a2": 1.063,
+          "max_fw_msd_a2": 1.063,
+          "li_ions_crossed_interface_mean": 30.8,
+          "pct_li_crossed_interface": 23.0,
+          "anisotropy": {
+            "d_z_cm2_s": 4.531314234425671e-07,
+            "d_xy_cm2_s": 4.009811847265798e-07,
+            "anisotropy_dz_over_dxy": 1.13
+          },
+          "flagged_subdiffusive": true
+        },
+        {
+          "temperature_k": 400,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 1.1038422194455248e-06,
+          "d_li_sulfide_origin_cm2_s": 8.697737615840264e-07,
+          "d_li_halide_origin_cm2_s": 1.4506103051662638e-06,
+          "rel_ci95_pct": 27.07,
+          "sigma_ne_ms_per_cm": 74.07,
+          "beta_diffusive": 0.781,
+          "fw_msd_lgps_a2": 1.153,
+          "fw_msd_lyb_a2": 1.542,
+          "max_fw_msd_a2": 1.542,
+          "li_ions_crossed_interface_mean": 47.2,
+          "pct_li_crossed_interface": 35.2,
+          "anisotropy": {
+            "d_z_cm2_s": 1.2894216831502595e-06,
+            "d_xy_cm2_s": 1.0110523687490757e-06,
+            "anisotropy_dz_over_dxy": 1.275
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 450,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 1.8473073057372471e-06,
+          "d_li_sulfide_origin_cm2_s": 1.6650445833257733e-06,
+          "d_li_halide_origin_cm2_s": 2.1173261537542468e-06,
+          "rel_ci95_pct": 36.15,
+          "sigma_ne_ms_per_cm": 110.18,
+          "beta_diffusive": 0.88,
+          "fw_msd_lgps_a2": 1.076,
+          "fw_msd_lyb_a2": 1.571,
+          "max_fw_msd_a2": 1.571,
+          "li_ions_crossed_interface_mean": 58.8,
+          "pct_li_crossed_interface": 43.9,
+          "anisotropy": {
+            "d_z_cm2_s": 1.924183116923347e-06,
+            "d_xy_cm2_s": 1.8088693444655597e-06,
+            "anisotropy_dz_over_dxy": 1.064
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 500,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 3.355455105009449e-06,
+          "d_li_sulfide_origin_cm2_s": 2.663097395588948e-06,
+          "d_li_halide_origin_cm2_s": 4.381170230076858e-06,
+          "rel_ci95_pct": 19.94,
+          "sigma_ne_ms_per_cm": 180.12,
+          "beta_diffusive": 0.888,
+          "fw_msd_lgps_a2": 1.711,
+          "fw_msd_lyb_a2": 2.556,
+          "max_fw_msd_a2": 2.556,
+          "li_ions_crossed_interface_mean": 70.2,
+          "pct_li_crossed_interface": 52.4,
+          "anisotropy": {
+            "d_z_cm2_s": 3.587109437302725e-06,
+            "d_xy_cm2_s": 3.2396277965044004e-06,
+            "anisotropy_dz_over_dxy": 1.107
+          },
+          "flagged_subdiffusive": false
+        }
+      ],
+      "arrhenius_3d": {
+        "ea_ev": 0.19030725609233437,
+        "d0_cm2_s": 0.0002676134175859579,
+        "r2": 0.9886834908874281
+      },
+      "max_framework_msd_a2": 2.556,
+      "physics_rubric": {
+        "study_id": "pro6000_wave10_lgps_lyb_interface_r2_subdegradation",
+        "grader_model": "independent-physics-rubric-grader",
+        "passed": false,
+        "failed_criteria": [
+          "P2_FRAMEWORK_INTEGRITY"
+        ],
+        "checks": [
+          {
+            "criterion_id": "P1_NVE_CONSERVATION",
+            "passed": true,
+            "detail": "nve_drift=1.35e-06 eV/atom/ps (limit < 1e-3)",
+            "required": true
+          },
+          {
+            "criterion_id": "P2_FRAMEWORK_INTEGRITY",
+            "passed": false,
+            "detail": "max_FW_MSD=2.56 A^2 (crystalline < 2.5 A^2)",
+            "required": true
+          },
+          {
+            "criterion_id": "P3_DIFFUSIVE_REGIME_HONESTY",
+            "passed": true,
+            "detail": "flagged_caged=['350K'], unflagged_violations=[]",
+            "required": true
+          },
+          {
+            "criterion_id": "P4_STATISTICAL_UNCERTAINTY",
+            "passed": true,
+            "detail": "min_seeds=4 (>=3), ci_present=True",
+            "required": true
+          },
+          {
+            "criterion_id": "P5_DECOUPLED_RETENTION_R",
+            "passed": true,
+            "detail": "retention_R=1.0000 (limit >= 0.85)",
+            "required": true
+          },
+          {
+            "criterion_id": "P6_PROVENANCE_AND_TREND",
+            "passed": true,
+            "detail": "Arrhenius R^2=0.9887 (>=0.90), ref=evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+            "required": true
+          }
+        ],
+        "revision_instructions": [
+          "Host framework melted/decomposed; check potential training coverage and temperature."
+        ]
+      },
+      "exported_3d_trajectory": "evidence/traj_pro6000_interface_lgps_lyb_450K.json"
+    },
+    "round2_subdegradation_self_correction": {
+      "batched_16rep_wall_s": 43.77,
+      "temperatures": [
+        {
+          "temperature_k": 380,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 6.414193600473838e-07,
+          "d_li_sulfide_origin_cm2_s": 6.183048233755985e-07,
+          "d_li_halide_origin_cm2_s": 6.756631180796584e-07,
+          "rel_ci95_pct": 42.71,
+          "sigma_ne_ms_per_cm": 45.3,
+          "beta_diffusive": 0.801,
+          "fw_msd_lgps_a2": 0.626,
+          "fw_msd_lyb_a2": 1.102,
+          "max_fw_msd_a2": 1.102,
+          "li_ions_crossed_interface_mean": 34.8,
+          "pct_li_crossed_interface": 26.0,
+          "anisotropy": {
+            "d_z_cm2_s": 6.969485514370567e-07,
+            "d_xy_cm2_s": 6.136548425721759e-07,
+            "anisotropy_dz_over_dxy": 1.136
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 415,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 1.2945292320053598e-06,
+          "d_li_sulfide_origin_cm2_s": 1.3622033935034999e-06,
+          "d_li_halide_origin_cm2_s": 1.194271214971078e-06,
+          "rel_ci95_pct": 60.61,
+          "sigma_ne_ms_per_cm": 83.72,
+          "beta_diffusive": 0.759,
+          "fw_msd_lgps_a2": 1.076,
+          "fw_msd_lyb_a2": 1.743,
+          "max_fw_msd_a2": 1.743,
+          "li_ions_crossed_interface_mean": 52.2,
+          "pct_li_crossed_interface": 39.0,
+          "anisotropy": {
+            "d_z_cm2_s": 1.6998140948168721e-06,
+            "d_xy_cm2_s": 1.091886800747887e-06,
+            "anisotropy_dz_over_dxy": 1.557
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 450,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 1.761399294583175e-06,
+          "d_li_sulfide_origin_cm2_s": 1.7377501460019083e-06,
+          "d_li_halide_origin_cm2_s": 1.7964350702591252e-06,
+          "rel_ci95_pct": 24.38,
+          "sigma_ne_ms_per_cm": 105.05,
+          "beta_diffusive": 0.808,
+          "fw_msd_lgps_a2": 1.036,
+          "fw_msd_lyb_a2": 1.428,
+          "max_fw_msd_a2": 1.428,
+          "li_ions_crossed_interface_mean": 54.2,
+          "pct_li_crossed_interface": 40.4,
+          "anisotropy": {
+            "d_z_cm2_s": 2.071610149883416e-06,
+            "d_xy_cm2_s": 1.6062938257247662e-06,
+            "anisotropy_dz_over_dxy": 1.29
+          },
+          "flagged_subdiffusive": false
+        },
+        {
+          "temperature_k": 480,
+          "n_seeds": 4,
+          "prod_ps_per_seed": 300.0,
+          "d_li_total_cm2_s": 2.9773319522523135e-06,
+          "d_li_sulfide_origin_cm2_s": 2.9025991509164664e-06,
+          "d_li_halide_origin_cm2_s": 3.0880472134906057e-06,
+          "rel_ci95_pct": 47.86,
+          "sigma_ne_ms_per_cm": 166.48,
+          "beta_diffusive": 0.841,
+          "fw_msd_lgps_a2": 1.44,
+          "fw_msd_lyb_a2": 2.491,
+          "max_fw_msd_a2": 2.491,
+          "li_ions_crossed_interface_mean": 68.5,
+          "pct_li_crossed_interface": 51.1,
+          "anisotropy": {
+            "d_z_cm2_s": 3.7130213802404603e-06,
+            "d_xy_cm2_s": 2.6094873522226435e-06,
+            "anisotropy_dz_over_dxy": 1.423
+          },
+          "flagged_subdiffusive": false
+        }
+      ],
+      "arrhenius_3d": {
+        "ea_ev": 0.23037976918313116,
+        "d0_cm2_s": 0.000746075348398306,
+        "r2": 0.9825306857030099
+      },
+      "max_framework_msd_a2": 2.491,
+      "physics_rubric": {
+        "study_id": "pro6000_wave10_lgps_lyb_interface_r2_subdegradation",
+        "grader_model": "independent-physics-rubric-grader",
+        "passed": true,
+        "failed_criteria": [],
+        "checks": [
+          {
+            "criterion_id": "P1_NVE_CONSERVATION",
+            "passed": true,
+            "detail": "nve_drift=1.35e-06 eV/atom/ps (limit < 1e-3)",
+            "required": true
+          },
+          {
+            "criterion_id": "P2_FRAMEWORK_INTEGRITY",
+            "passed": true,
+            "detail": "max_FW_MSD=2.49 A^2 (crystalline < 2.5 A^2)",
+            "required": true
+          },
+          {
+            "criterion_id": "P3_DIFFUSIVE_REGIME_HONESTY",
+            "passed": true,
+            "detail": "flagged_caged=[], unflagged_violations=[]",
+            "required": true
+          },
+          {
+            "criterion_id": "P4_STATISTICAL_UNCERTAINTY",
+            "passed": true,
+            "detail": "min_seeds=4 (>=3), ci_present=True",
+            "required": true
+          },
+          {
+            "criterion_id": "P5_DECOUPLED_RETENTION_R",
+            "passed": true,
+            "detail": "retention_R=1.0000 (limit >= 0.85)",
+            "required": true
+          },
+          {
+            "criterion_id": "P6_PROVENANCE_AND_TREND",
+            "passed": true,
+            "detail": "Arrhenius R^2=0.9825 (>=0.90), ref=evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+            "required": true
+          }
+        ],
+        "revision_instructions": []
+      },
+      "exported_3d_trajectory": "evidence/traj_pro6000_interface_lgps_lyb_450K.json"
+    }
+  },
+  "study_x_200ns_winter_cure_and_roomtemp_sodium": {
+    "x1_gpucb_li5ps4cl2_winter_cure_32p64ns": {
+      "live_v19_5k_ft_wall_s": 0.856,
+      "total_md_ns": 32.64,
+      "wall_s": 230.88,
+      "aggregate_throughput_ns_per_day": 12214.55,
+      "temperatures": [
+        {
+          "temperature_k": 250,
+          "celsius": -23.1,
+          "n_seeds": 8,
+          "prod_ps_per_seed": 1000.0,
+          "d_li_cm2_s": 2.1747315427299401e-07,
+          "rel_ci95_pct": 167.37,
+          "sigma_ne_ms_per_cm": 31.99,
+          "beta_diffusive": 0.338,
+          "diffusive_crossed": false,
+          "max_li_msd_a2": 19.987,
+          "max_fw_msd_a2": 0.409,
+          "hops_gt_2p5a": 0.0221,
+          "li6ps5cl_ref_sigma_ms_cm": 27.2,
+          "li6ps5cl_ref_beta": 0.629,
+          "sigma_gain_pct_vs_li6ps5cl": 17.6
+        },
+        {
+          "temperature_k": 275,
+          "celsius": 1.9,
+          "n_seeds": 8,
+          "prod_ps_per_seed": 1000.0,
+          "d_li_cm2_s": 4.5657570818769633e-07,
+          "rel_ci95_pct": 167.76,
+          "sigma_ne_ms_per_cm": 61.05,
+          "beta_diffusive": 0.426,
+          "diffusive_crossed": false,
+          "max_li_msd_a2": 38.923,
+          "max_fw_msd_a2": 0.427,
+          "hops_gt_2p5a": 0.0258,
+          "li6ps5cl_ref_sigma_ms_cm": 49.3,
+          "li6ps5cl_ref_beta": 0.764,
+          "sigma_gain_pct_vs_li6ps5cl": 23.8
+        },
+        {
+          "temperature_k": 300,
+          "celsius": 26.9,
+          "n_seeds": 8,
+          "prod_ps_per_seed": 1000.0,
+          "d_li_cm2_s": 6.487077214804764e-07,
+          "rel_ci95_pct": 208.67,
+          "sigma_ne_ms_per_cm": 79.51,
+          "beta_diffusive": 0.335,
+          "diffusive_crossed": false,
+          "max_li_msd_a2": 59.077,
+          "max_fw_msd_a2": 0.497,
+          "hops_gt_2p5a": 0.0935,
+          "li6ps5cl_ref_sigma_ms_cm": 84.0,
+          "li6ps5cl_ref_beta": 0.855,
+          "sigma_gain_pct_vs_li6ps5cl": -5.3
+        },
+        {
+          "temperature_k": 350,
+          "celsius": 76.9,
+          "n_seeds": 8,
+          "prod_ps_per_seed": 1000.0,
+          "d_li_cm2_s": 4.17528159687568e-06,
+          "rel_ci95_pct": 21.14,
+          "sigma_ne_ms_per_cm": 438.64,
+          "beta_diffusive": 0.985,
+          "diffusive_crossed": true,
+          "max_li_msd_a2": 244.116,
+          "max_fw_msd_a2": 0.512,
+          "hops_gt_2p5a": 0.1698,
+          "li6ps5cl_ref_sigma_ms_cm": 197.4,
+          "li6ps5cl_ref_beta": 0.888,
+          "sigma_gain_pct_vs_li6ps5cl": 122.2
+        }
+      ],
+      "exported_3d_trajectory": "evidence/traj_pro6000_li5ps4cl2_250K_1ns.json"
+    },
+    "x2_na2p5ps3p5cl0p5_roomtemp_1ns_sodium": {
+      "total_md_ns": 16.32,
+      "wall_s": 138.9,
+      "aggregate_throughput_ns_per_day": 10151.53,
+      "temperatures": [
+        {
+          "temperature_k": 300,
+          "celsius": 26.9,
+          "n_seeds": 8,
+          "prod_ps_per_seed": 1000.0,
+          "d_na_cm2_s": 4.023842541687991e-07,
+          "rel_ci95_pct": 28.54,
+          "sigma_ne_ms_per_cm": 36.19,
+          "beta_diffusive": 0.875,
+          "diffusive_crossed": true,
+          "max_na_msd_a2": 26.85,
+          "max_fw_msd_a2": 0.137,
+          "hops_gt_2p5a": 0.037
+        },
+        {
+          "temperature_k": 350,
+          "celsius": 76.9,
+          "n_seeds": 8,
+          "prod_ps_per_seed": 1000.0,
+          "d_na_cm2_s": 9.630332424345823e-07,
+          "rel_ci95_pct": 33.4,
+          "sigma_ne_ms_per_cm": 74.24,
+          "beta_diffusive": 0.998,
+          "diffusive_crossed": true,
+          "max_na_msd_a2": 57.638,
+          "max_fw_msd_a2": 0.157,
+          "hops_gt_2p5a": 0.067
+        }
+      ]
+    }
+  },
+  "base_w10_md_ps": 62216.0
+}

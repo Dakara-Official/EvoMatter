@@ -1,8 +1,8 @@
 {
   "schema_version": "evomatter.science.observation_graph.v1",
-  "n_observations": 39,
-  "n_edges": 31,
-  "n_negative_lessons": 6,
+  "n_observations": 47,
+  "n_edges": 35,
+  "n_negative_lessons": 8,
   "observations": [
     {
       "obs_id": "OBS-FT-5K",
@@ -1298,6 +1298,247 @@
       "confidence": 0.9,
       "links": [],
       "created_at_utc": "2026-12-25T09:42:36Z"
+    },
+    {
+      "obs_id": "SCI-KILL-007",
+      "title": "Solid-Solid Interface Thermal Degradation Ceiling (LGPS|ccp-Li3YBr6 softens above 480 K; >300 K below bulk!)",
+      "memory_type": "negative_lesson",
+      "material_system": "interface_lgps_lyb_heterojunction",
+      "summary": "In Wave 10 Study W (LGPS | ccp-Li3YBr6, 380 atoms, 1.77% strain, T_act=6), independent PhysicsRubricGrader REJECTED Round-1 (500-800 K: FW_LYB=7.80->13.91->40.49 A^2 S2-/Br- interfacial anion intermixing & halide amorphization!) AND REJECTED Round-2 (500 K incipient boundary softening FW_LYB=2.556 A^2 > 2.50 A^2!). Even though bulk ccp-Li3YBr6 stays crystalline to 800 K (FW=0.36 A^2), the solid-solid interface has a sharp <= 480 K (207 C) stability ceiling.",
+      "body_md": "### Kill Guard SCI-KILL-007 (Autonomous Rubric Self-Correction #3)\n- R1 (500-800 K): `FW_LYB = 7.80 -> 13.91 -> 40.49 A^2` (REJECTED on `P2_FRAMEWORK_INTEGRITY`).\n- R2 (350-500 K): `500 K FW_LYB = 2.556 A^2 > 2.50 A^2` (REJECTED on `P2_FRAMEWORK_INTEGRITY`).\n- R3 (380-480 K x 4 seeds x 300 ps): **6/6 PhysicsRubric PASS** (`FW_LGPS=1.440, FW_LYB=2.491 A^2`, `51.1%` Li+ crossed interface, `E_a=0.2304 eV`, `R^2=0.9825`, `NVE=1.35e-6`).",
+      "metrics": {
+        "r1_800K_fw_lyb_a2": 40.487,
+        "r2_500K_fw_lyb_a2": 2.556,
+        "r3_480K_fw_lyb_a2": 2.491,
+        "safe_ceiling_k": 480
+      },
+      "tags": [
+        "interface",
+        "heterojunction",
+        "lgps_lyb",
+        "rubric_self_correction",
+        "negative_lesson"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "confidence": 0.9,
+      "links": [],
+      "created_at_utc": "2026-12-25T10:30:10Z"
+    },
+    {
+      "obs_id": "SCI-KILL-008",
+      "title": "Low-T Electrostatic Vacancy-Cluster Trapping in Halogen-Rich Li5PS4Cl2 Below 325 K (Kraft 2018 / Zhou 2019 JACS)",
+      "memory_type": "negative_lesson",
+      "material_system": "argyrodite_li5ps4cl2_winter_trapping",
+      "summary": "In Wave 10 Study X1 (32.64 ns single-shot R=32 @ 12,214.55 ns/day = 10,278x LAMMPS, live 0.856 s FT), GP-UCB champion Li5PS4Cl2 crushed Li6PS5Cl by +122.2% at 350 K (438.6 vs 197.4 mS/cm, beta=0.985), but honestly revealed low-T electrostatic Cl-–V_Li' vacancy-cluster trapping at 250-300 K (beta=0.335-0.426 vs Li6PS5Cl beta=0.764-0.855). Never extrapolate high-T vacancy-doped conductivity directly to winter <300 K without 1 ns direct MD!",
+      "body_md": "Honest temperature-dependent dopant trade-off discovered via 32.64 ns direct low-T MD.",
+      "metrics": {
+        "sigma_350K_gain_pct": 122.2,
+        "beta_350K": 0.985,
+        "beta_300K_li5ps4cl2": 0.335,
+        "beta_300K_li6ps5cl": 0.855
+      },
+      "tags": [
+        "argyrodite",
+        "winter",
+        "trapping",
+        "negative_lesson",
+        "honesty"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "confidence": 0.9,
+      "links": [],
+      "created_at_utc": "2026-12-25T10:30:10Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-LATP-CLASS9-18ELEM",
+      "title": "Material Class #9 Commercial Oxide Phosphate LATP Li_{1+x}Al_xTi_{2-x}(PO4)3 (Unseen Ti Z=22 & Al Z=13 = 18 Elems, 10.1x Boost!)",
+      "memory_type": "finding",
+      "material_system": "latp_oxide_phosphate_r3c",
+      "summary": "Pure zero-shot 118-element DPA4C on exact R-3c LATP (432-444 atoms, P-O=1.501 A, Ti-O=1.912 A, 0 recompiles across 17th & 18th elements Ti & Al) boosted conductivity 10.1x (+908.6%) from pristine LiTi2(PO4)3 (21.28 mS/cm @ 800 K, hops=2.4%) to Li1.50Al0.50Ti1.50(PO4)3 (214.63 mS/cm, hops=49.3%, FW=0.234 A^2). Round-2 R=20 Arrhenius (600-1,000 K x 4 seeds x 250 ps) achieved 6/6 PhysicsRubric PASS: E_a=0.1945 eV (R^2=0.9799), 3D D_z/D_xy=1.213x, NVE=4.02e-6, and ultra-rigid TiO6/PO4 lattice FW_MSD <= 0.330 A^2 even at 1,000 K.",
+      "body_md": "Commercial solid-state electrolyte Class #9 LATP zero-shot discovery on RTX PRO 6000 (0 recompiles).",
+      "metrics": {
+        "pristine_sigma_800K": 21.28,
+        "winner_sigma_800K": 214.63,
+        "boost_pct": 908.6,
+        "ea_ev": 0.1945,
+        "r2": 0.9799,
+        "max_fw_1000K_a2": 0.33,
+        "nve": 4.02e-06
+      },
+      "tags": [
+        "latp",
+        "oxide_phosphate",
+        "class9",
+        "ti_al",
+        "zero_shot",
+        "pro6000"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "confidence": 0.9,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-NASICON-NA-CLASS5",
+          "relation": "supports",
+          "reason": "Extends R-3c NASICON oxide chemistry from Na3Zr2Si2PO12 to commercial Li+ LATP (Ti/Al)",
+          "linked_at_utc": "2026-12-25T10:30:10Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T10:30:10Z"
+    },
+    {
+      "obs_id": "OBS-LATP-R3C-PROTOCOL",
+      "title": "Exact R-3c NASICON-Type Orthorhombic C-Cell & Aliovalent Al3+/M2-Li+ Interstitial Protocol for LATP",
+      "memory_type": "protocol",
+      "material_system": "latp_oxide_phosphate_r3c",
+      "summary": "Build exact R-3c LATP in orthorhombic C-centered 2x1x1 supercell (min_half_box=7.372 A, zero clashes), substitute Al3+ on Ti4+ octahedral sites paired with M2 interstitial Li+ (x in [0, 0.50]), verify NVE (<1e-5 eV/at/ps), and run R=20 600-1,000 K x 4 seeds x 250 ps batched Arrhenius.",
+      "body_md": "Verified LATP zero-shot protocol across Ti (Z=22) and Al (Z=13).",
+      "metrics": {
+        "natoms_winner": 444,
+        "x_al_optimal": 0.5,
+        "recompilations": 0
+      },
+      "tags": [
+        "latp",
+        "oxide_phosphate",
+        "protocol"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "confidence": 0.9,
+      "links": [],
+      "created_at_utc": "2026-12-25T10:30:10Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-INTERFACE-LGPS-LYB-6ELEM",
+      "title": "First All-Solid-State Epitaxial Heterojunction Interface (LGPS | ccp-Li3YBr6, 6 Elements, R1->R2->R3 Rubric Self-Correction #3!)",
+      "memory_type": "finding",
+      "material_system": "interface_lgps_lyb_heterojunction",
+      "summary": "Constructed a 1.77%-strain epitaxial solid-solid heterojunction (LGPS | ccp-Li3YBr6, 380 atoms, T_act=6: Li/Ge/P/S/Y/Br, 0 recompiles). Independent PhysicsRubricGrader caught interfacial anion intermixing in R1 (600-800 K, FW_LYB=40.49 A^2) and 500 K incipient softening in R2 (FW_LYB=2.556 A^2), pinpointing the exact interfacial thermal ceiling at 480 K (207 C). R3 (380-480 K x 4 seeds x 300 ps) passed 6/6 PhysicsRubric: 51.1% (68.5/134) Li+ physically crossed the solid-solid interface, E_a=0.2304 eV (R^2=0.9825, intermediate between LGPS 0.145 & ccp-Li3YBr6 0.298!), FW<=2.491 A^2, NVE=1.35e-6.",
+      "body_md": "First autonomous 6-element solid-solid battery heterojunction discovery & Rubric Self-Correction #3.",
+      "metrics": {
+        "strain_pct": 1.77,
+        "t_act": 6,
+        "pct_li_crossed_480K": 51.1,
+        "ea_ev": 0.2304,
+        "r2": 0.9825,
+        "r3_max_fw_a2": 2.491,
+        "nve": 1.35e-06
+      },
+      "tags": [
+        "interface",
+        "heterojunction",
+        "lgps_lyb",
+        "6_elements",
+        "rubric_self_correction",
+        "pro6000"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "confidence": 0.9,
+      "links": [
+        {
+          "target_id": "SCI-KILL-007",
+          "relation": "refines",
+          "reason": "R1/R2 interfacial softening caught by PhysicsRubric motivated R3 <=480K self-correction",
+          "linked_at_utc": "2026-12-25T10:30:10Z"
+        },
+        {
+          "target_id": "OBS-PRO6000-HALIDE-POLYMORPH-2X2",
+          "relation": "supports",
+          "reason": "Couples ccp-Li3YBr6 with LGPS in coherent 1.77%-strain heterojunction",
+          "linked_at_utc": "2026-12-25T10:30:10Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T10:30:10Z"
+    },
+    {
+      "obs_id": "OBS-INTERFACE-HETEROJUNCTION-PROTOCOL",
+      "title": "Zero-Strain Slab-Cleaved Epitaxial Heterojunction & Cross-Boundary Percolation Protocol (SCI-KILL-007 Guarded)",
+      "memory_type": "protocol",
+      "material_system": "interface_lgps_lyb_heterojunction",
+      "summary": "Match lateral epitaxial strain < 2%, preserve charge-neutral slabs with >= 1.9 A vdW contact gap, track slab-resolved FW_MSD independently (< 2.5 A^2 for BOTH slabs), count physical z-boundary Li+ crossings, and strictly enforce <= 480 K per SCI-KILL-007.",
+      "body_md": "Verified 6-element solid-solid battery interface protocol.",
+      "metrics": {
+        "natoms": 380,
+        "t_act": 6,
+        "t_ceiling_k": 480
+      },
+      "tags": [
+        "interface",
+        "heterojunction",
+        "protocol"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "confidence": 0.9,
+      "links": [],
+      "created_at_utc": "2026-12-25T10:30:10Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-219NS-10278X-ROOMTEMP-NA",
+      "title": "Shattered 200 ns (219.55 ns!) & 10,000x LAMMPS (12,215 ns/d = 10,278x!) + First 1.0 ns 300 K Room-Temp Sodium-Ion MD!",
+      "memory_type": "finding",
+      "material_system": "argyrodite_na3ps4_200ns_milestone",
+      "summary": "Wave 10 added 72.456 ns of real PRO 6000 MD, shattering 200 ns (219.553 ns cumulative across 9 Material Classes + 1 Heterojunction Interface & 18 Elements, 0 recompiles!) and setting an all-time throughput record of 12,214.55 ns/day (10,278x LAMMPS!). Study X2 delivered the first direct 1.0 ns x 8 seeds room-temperature (300 K / 27 C) Sodium-ion solid-state electrolyte MD (Na2.5PS3.5Cl0.5, 16.32 ns @ 10,152 ns/day): sigma_Na = 36.19 mS/cm, beta = 0.875 (fully diffusive at room temperature!), MSD = 26.85 A^2, FW = 0.137 A^2.",
+      "body_md": "219.553 ns cumulative milestone + 10,278x LAMMPS throughput + direct 300 K room-temp Na+ diffusion certification.",
+      "metrics": {
+        "cumulative_md_ns": 219.553,
+        "peak_ns_per_day": 12214.55,
+        "peak_vs_lammps": 10278.0,
+        "na_300K_sigma": 36.19,
+        "na_300K_beta": 0.875
+      },
+      "tags": [
+        "200ns_milestone",
+        "10000x_lammps",
+        "sodium_room_temp",
+        "na3ps4",
+        "pro6000"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json",
+      "confidence": 0.9,
+      "links": [
+        {
+          "target_id": "SCI-KILL-008",
+          "relation": "refines",
+          "reason": "Direct 1.0 ns low-T MD reveals honest Cl-V_Li trapping below 325 K despite +122% 350 K gain",
+          "linked_at_utc": "2026-12-25T10:30:10Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T10:30:10Z"
+    },
+    {
+      "obs_id": "OBS-ASCEND-910B4-13CHEM-9CLASS-INTERFACE",
+      "title": "Huawei Ascend 910B4 CANN 9.0.0 Pure-ACL 13/13 Chemistries (ALL 9 Classes + 6-Elem Interface, 18 Elems) + 11x NVE MD PASS!",
+      "memory_type": "finding",
+      "material_system": "cross_chip_ascend_910b4_all9_classes_interface",
+      "summary": "The exact same single compiled native Ascend C binary (libdpa4c_v8_ascendc.so, 0 recompiles, pure libascendcl.so with ZERO torch/torch_npu) passed 13/13 chemistries spanning ALL 9 Material Classes + T_act=6 6-element solid-solid interface (18 elements: LATP 1.494 ms FD=2.29e-8; LGPS|ccp-Li3YBr6 1.201 ms FD=3.34e-8) plus 11x live 1,000-step NVE MD passes (interface drift 1.15e-6 eV/at/ps @ 3.94 ms/step, dw_e0e1=0.0).",
+      "body_md": "Domestic Ascend 910B4 zero-torch pure-ACL universal 13-chemistry / 9-class + 6-element interface / 11x NVE certification.",
+      "metrics": {
+        "chemistries_passed": 13,
+        "material_classes": 9,
+        "elements": 18,
+        "nve_runs_passed": 11,
+        "interface_nve_drift": 1.15e-06,
+        "recompilations": 0
+      },
+      "tags": [
+        "ascend_910b4",
+        "pure_acl",
+        "zero_recompile",
+        "latp",
+        "interface",
+        "18_elements"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/ascend_910b4_v8_13chem_9class_interface.json",
+      "confidence": 0.9,
+      "links": [],
+      "created_at_utc": "2026-12-25T10:30:10Z"
     }
   ]
 }

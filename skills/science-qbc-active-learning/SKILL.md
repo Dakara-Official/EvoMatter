@@ -23,6 +23,6 @@ Sub-second closed-loop Query-by-Committee (QBC) active learning protocol powered
 - Weight-agnostic MD retention R >= 0.85 across all AL generations with 0 recompilations
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-25T09:42:36Z`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T10:30:10Z`.
 - Supporting observations: `OBS-PRO6000-QBC-ACTIVE-LEARNING, OBS-QBC-AL-PROTOCOL`.
 - Embedded negative-lesson guards: `SCI-KILL-001, SCI-KILL-004`.

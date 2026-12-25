@@ -1080,7 +1080,33 @@
       "q_refine": 0.97,
       "principle": "Decoupling native Ascend C .so execution from PyTorch/torch_npu via direct ctypes libascendcl.so enables zero-recompile generalization across 11 chemistries spanning all 8 material classes (T_act=2..5, 16 elements, incl. 5-elem Ta-LLZTO, hcp/ccp-Li3YBr6, and Class #8 Antiperovskite Li3OCl) with dw_e0e1=0.0, FP64 FD 6.0e-9..4.15e-8, and 9x live 1,000-step Velocity-Verlet NVE MD passes.",
       "evidence_ref": "evidence/ascend_910b4_v8_11chem_8class.json"
+    },
+    {
+      "id": "OPT-CUDA-013",
+      "title": "4-Lane Register-Resident Readout + 768-Thr PairFiLM Bwd + Adaptive SMEM-PF Edge/Force-Adj Bwd (CUDA v21_train: 138.8x B=8, 93.6x B=32, 0.809 s 5k FT!)",
+      "category": "warp_subdivision_and_atomic_contention",
+      "transfer_tier": "L1_CHIP_SPECIFIC",
+      "verified_chips": [
+        "nvidia_rtx_pro_6000_blackwell"
+      ],
+      "q_draft": 0.92,
+      "q_refine": 0.99,
+      "principle": "On 188-SM Blackwell (sm_120): (1) mapping 4 lanes per atom (c=lane&3, 8 atoms/CTA) keeps all 4x4 Readout contractions 100% register-resident via 1-cycle __shfl_sync with 0B spills & 4x SM occupancy (52 CTAs B=8 / 208 CTAs B=32); (2) 768-thread PairFiLM backward makes P*48 and 48*16 single-pass with float4 zeroing; (3) CTA-local SMEM accumulation of d_gamma/d_beta with persistent blocks=min(376,...) cuts L2 global atomic contention 6-10x -> unified #1 across ALL shapes (0.1353 ms A08, 0.1597 ms / 138.83x B=8, 0.2713 ms / 93.61x B=32) & 0.809 s TOTAL 5k PBEsol FT (84.9x vs v12 / 118.9x vs v0)!",
+      "evidence_ref": "evidence/swarm_a_nvidia_v21_train.json"
+    },
+    {
+      "id": "OPT-ASC-014",
+      "title": "Ascend 910B4 CANN 9.0.0 Pure-ACL Single-Binary 13/13 Chemistries (ALL 9 Classes + T_act=6 6-Elem Interface, 18 Elems) + 11x Live NVE MD",
+      "category": "cross_chemistry_portability",
+      "transfer_tier": "L2_CROSS_CHIP",
+      "verified_chips": [
+        "huawei_ascend_910b4_cann9"
+      ],
+      "q_draft": 0.95,
+      "q_refine": 0.98,
+      "principle": "Static UB table sizing for T_act <= 8 (64 pair types) inside libdpa4c_v8_ascendc.so executes 6-element solid-solid heterojunctions (LGPS|ccp-Li3YBr6, 1.201 ms, FD 3.34e-8, 1,000-step NVE drift 1.15e-6 eV/at/ps) and 5-element LATP (Ti/Al, 1.494 ms, FD 2.29e-8, NVE 1.32e-4) with 0 recompiles and zero torch_npu across 13/13 chemistries & 18 elements.",
+      "evidence_ref": "evidence/ascend_910b4_v8_13chem_9class_interface.json"
     }
   ],
-  "updated_at_utc": "2026-12-25T09:42:36Z"
+  "updated_at_utc": "2026-12-25T10:30:10Z"
 }
