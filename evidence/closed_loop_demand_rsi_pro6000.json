@@ -1,0 +1,85 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "closed_loop_verified": true,
+  "checkpoint_used": "li6ps5cl_pbesol_ft5k_pro6000.pt",
+  "stage_1_bottleneck": {
+    "natoms": 3328,
+    "n_edges": 173824,
+    "baseline_pytorch_ms_per_step": 3.652,
+    "projected_75ps_study_s": 273.9
+  },
+  "stage_2_demand_and_roi": {
+    "signal": {
+      "signal_id": "sig_pro6000_n3328_finite_size_scaling",
+      "source_study": "study_c_li6ps5cl_finite_size_scaling_n3328",
+      "target_chip": "nvidia_cuda",
+      "domain": "infer",
+      "workload_envelope": {
+        "natoms": 3328,
+        "t_act": 4,
+        "target_steps": 75000
+      },
+      "scientific_bottleneck": "N=3,328 PyTorch MD takes 3.65 ms/step (274s for 75 ps) with O(N^2) Verlet rebuilds",
+      "requested_speedup_factor": 80.0,
+      "priority_dimension": "multi_atom_l2_reuse_and_O_N_verlet",
+      "created_at_utc": "2026-12-25T02:19:15Z"
+    },
+    "roi_profitable": true,
+    "net_saved_s": 225.48,
+    "roi_reason": "ROI POSITIVE: T_opt(45s) + T_md_new(3s) = 48s vs T_md_old(274s), net_saved=+225s"
+  },
+  "stage_3_swarm_a_synthesis_and_oci": {
+    "engine_id": "nvidia_v13_cuda_vec128_parity_cell_list",
+    "max_df_vs_oracle": 1.4066696166992188e-05,
+    "dw_e0e1": 0.0,
+    "edge_count_match": true,
+    "kda_gates_passed": true,
+    "grm_compliant": true,
+    "grm_dimensions": [
+      "D1_MATH_ALGO_SYMMETRY",
+      "D3_MD_PIPELINE_AND_IO",
+      "D4_KERNEL_SRAM_ISA",
+      "D5_PRECISION_CONSERVATION_TRAIN"
+    ],
+    "oci_layer_sha256": "505f4f1f46b98cfb79906db30dcbfd10e180c06af597acbbc99642534b0e6b91",
+    "oci_diff_id_sha256": "be2b76ea83b3fe3ea02a7baf394b7c759bb6a4cd983958a0e8ce580ff2a16b06",
+    "oci_delivered_files": [
+      "engines/nvidia_cuda/build_cuda.sh",
+      "engines/nvidia_cuda/dpa4c_v10_cuda.cu",
+      "engines/nvidia_cuda/dpa4c_v10_cuda_engine.py",
+      "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+      "engines/nvidia_cuda/dpa4c_v13_cuda_engine.py"
+    ],
+    "sol_evaluation": {
+      "task_id": "nvidia_infer_li6ps5cl_3328",
+      "chip": "nvidia_pro6000",
+      "domain": "infer",
+      "performance_score": 24.66,
+      "gates_passed": true,
+      "grm_compliant": true,
+      "reward": 24.66,
+      "sol_ratio": 214.7,
+      "sol_score": 0.965193,
+      "sol_score_valid": 1,
+      "sol_headroom": 0.0348,
+      "sol_formula": "1 / (1 + (1 / speedup - 1 / sol_ratio) / (1 - 1 / sol_ratio))",
+      "bound_regime": "launch_bound",
+      "baseline_ms": 3.6520477249951,
+      "sol_ms_estimate": 0.01701,
+      "reference_digest": "7a4f9d77d574fafb"
+    },
+    "weight_hotswap_ms": 2.431,
+    "recompilations_on_ft_weights": 0
+  },
+  "stage_4_swarm_b_unblocked": {
+    "resolved_engine_id": "nvidia_v13_cuda_vec128_parity_cell_list",
+    "v10_ms_per_step": 0.1481,
+    "realized_e2e_md_speedup": 24.66,
+    "projected_75ps_study_new_s": 11.11,
+    "live_30ps_md_d_li_cm2_s": 1.342265873162341e-05,
+    "live_30ps_md_rel_ci95_pct": 3.2,
+    "live_30ps_md_sigma_ms_per_cm": 975.3,
+    "live_30ps_md_fw_msd_a2": 0.512,
+    "total_loop_wall_s": 4.95
+  }
+}

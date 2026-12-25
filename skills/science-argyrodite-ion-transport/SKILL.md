@@ -2,8 +2,8 @@
 name: science-argyrodite-ion-transport
 description: Verified multi-temperature Arrhenius, Van Hove jump, and halide-doping protocol for argyrodite solid-state electrolytes on DPA4C.
 domain: solid_state_electrolyte
-distilled_from: [OBS-FT-5K, OBS-DECOUPLED-RETENTION, OBS-LI-6T-ARRHENIUS, OBS-HALIDE-DOPING-V8]
-kill_guards: [SCI-KILL-001]
+distilled_from: [OBS-FT-5K, OBS-DECOUPLED-RETENTION, OBS-LI-6T-ARRHENIUS, OBS-HALIDE-DOPING-V8, OBS-PRO6000-2NS-ARRHENIUS, OBS-PRO6000-CLBR-SYNERGY, OBS-PRO6000-FINITE-SIZE-3328, OBS-PRO6000-CLOSED-LOOP-V13]
+kill_guards: [SCI-KILL-001, SCI-KILL-003]
 ---
 
 # science-argyrodite-ion-transport
@@ -24,6 +24,6 @@ Verified multi-temperature Arrhenius, Van Hove jump, and halide-doping protocol 
 - Finetuned engine retains >= 0.85x of pretrained Swarm-A kernel speed
 
 ## Provenance
-- Distilled automatically by Swarm B AutoSkills at `2026-12-23T11:44:37Z`.
-- Supporting observations: `OBS-FT-5K, OBS-DECOUPLED-RETENTION, OBS-LI-6T-ARRHENIUS, OBS-HALIDE-DOPING-V8`.
-- Embedded negative-lesson guards: `SCI-KILL-001`.
+- Distilled automatically by Swarm B AutoSkills at `2026-12-25T02:22:42Z`.
+- Supporting observations: `OBS-FT-5K, OBS-DECOUPLED-RETENTION, OBS-LI-6T-ARRHENIUS, OBS-HALIDE-DOPING-V8, OBS-PRO6000-2NS-ARRHENIUS, OBS-PRO6000-CLBR-SYNERGY, OBS-PRO6000-FINITE-SIZE-3328, OBS-PRO6000-CLOSED-LOOP-V13`.
+- Embedded negative-lesson guards: `SCI-KILL-001, SCI-KILL-003`.

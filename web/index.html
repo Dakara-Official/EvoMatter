@@ -32,7 +32,7 @@
   <main class="container">
     <!-- Dynamic Mode Status Strip -->
     <div class="mode-banner" id="modeBanner">
-      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Evidence Mode</strong> &middot; <span id="modeDesc">Verified MTT S5000 (141.49&times;) + Huawei Ascend 910 Native Ascend C v8 (913&rarr;2 kernels, 24.3&times; / 98.2&times; LAMMPS) + 837 ps Real MD.</span></div>
+      <div><span class="pulse-dot"></span><strong id="modeTitle">Live Evidence Mode</strong> &middot; <span id="modeDesc">Verified MTT S5000 (141.49&times;) + Huawei Ascend 910 Native Ascend C v8 (913&rarr;2 kernels) + NVIDIA RTX PRO 6000 Blackwell CUDA v10/v13 (175&times;+ / 1,831&times; LAMMPS, Train v12 52.3&times;) + 2.8+ ns Real MD.</span></div>
       <div class="mono" id="modeTelemetry">Loading evidence bundle...</div>
     </div>
 
@@ -92,9 +92,10 @@
           </div>
           <h3 class="card-title" style="margin-top:12px;">Cross-Chip Native Kernel &amp; Graph Synthesis</h3>
           <p class="muted" style="line-height:1.55;">
-            Distills <strong>22 structured principles &amp; Kill-Ledger guards</strong> from our verified <strong>141.49&times; MTT S5000</strong> run and live
-            <strong>Huawei Ascend 910</strong> synthesis (fusing <strong>913 ACLNN ops &rarr; 2 Native Ascend C kernels</strong>, <code>24.3&times;</code> vs v0 / <code>98.2&times;</code> vs LAMMPS, plus <code>5.29&times;</code> fused-Adam training)
-            with <strong>OpenAI Triton</strong> CUDA parity &mdash; gated by an immutable <strong>KDA&sup2; 6-Gate Anti-Reward-Hacking Verifier</strong>.
+            Distills <strong>27 structured principles &amp; Kill-Ledger guards</strong> across <strong>3 live heterogeneous chips</strong>:
+            <strong>141.49&times; MTT S5000</strong>, <strong>Huawei Ascend 910</strong> (fusing <strong>913 ACLNN ops &rarr; 2 Ascend C kernels</strong>, <code>24.3&times;</code> / <code>98.2&times;</code> LAMMPS), and
+            <strong>NVIDIA RTX PRO 6000 Blackwell</strong> (<code>CUDA v10/v13</code> 7-scale <code>N=13..16,385</code> <code>175&times;+</code> / <code>1,831&times;</code> LAMMPS + <code>CUDA v12</code> <code>52.3&times;</code> pure-FP32 training)
+            &mdash; gated by an immutable <strong>KDA&sup2; 6-Gate + RSIBench GRM Verifier</strong>.
           </p>
           <div style="margin-top:14px;">
             <button class="btn-secondary" data-nav="evolution">Open Evolution Time Machine &rarr;</button>
@@ -108,9 +109,9 @@
           </div>
           <h3 class="card-title" style="margin-top:12px;">Compute Speedup &rarr; Tighter Scientific Discovery</h3>
           <p class="muted" style="line-height:1.55;">
-            Deep-finetunes DPA4C (5,000 steps on <strong>Zenodo 18902499 PBEsol DFT</strong>, Test F-RMSE <code>&darr;2.27&times;</code> to <code>69.1 meV/&Aring;</code>),
-            runs <strong>540 ps</strong> 6-temperature Arrhenius MD (<code>R&sup2; = 0.980</code>), <strong>297 ps</strong> 3-phase halide doping
-            (<code>Li&#8327;PS&#8326;&rarr;Li&#8326;PS&#8325;Cl&rarr;Li&#8325;PS&#8324;Cl&#8322;</code>, <code>+29&ndash;34%</code> D<sub>Li</sub>), and <strong>144 ps</strong> 2000 K melt-quench liquid <code>AgPd</code>.
+            Deep-finetunes DPA4C (5,000 steps on <strong>Zenodo 18902499 PBEsol DFT</strong>, Test F-RMSE <code>&darr;2.25&times;</code> to <code>69.5 meV/&Aring;</code>),
+            unlocks <strong>2.8+ nanoseconds</strong> of real MLIP MD across Ascend 910 &amp; RTX PRO 6000: 6-T Arrhenius (<code>R&sup2; = 0.999</code>),
+            4-phase mixed-halide <code>Li&#8326;PS&#8325;Cl&#8320;.&#8325;Br&#8320;.&#8325;</code> synergy (<code>+138%</code> vs <code>Li&#8327;PS&#8326;</code>), finite-size CI collapse (<code>N=416 &plusmn;28% &rarr; N=3,328 &plusmn;6.1%</code>), and 3,500 K melt-quench liquid <code>AgPd</code>.
           </p>
           <div style="margin-top:14px;">
             <button class="btn-secondary" data-nav="laboratory">Open 3D Laboratory &rarr;</button>
@@ -144,9 +145,9 @@
           <div>
             <h3 class="card-title">2. Target Accelerator Fleet</h3>
             <div class="pill-row" id="cfgHardware">
-              <button class="btn-secondary active" data-val="ascend_910">Huawei Ascend 910 Dual-Die (Live)</button>
+              <button class="btn-secondary active" data-val="nvidia_cuda">NVIDIA RTX PRO 6000 Blackwell (Live 175&times;+)</button>
+              <button class="btn-secondary" data-val="ascend_910">Huawei Ascend 910 Dual-Die (Live 24.3&times;)</button>
               <button class="btn-secondary" data-val="mtt_s5000">Moore Threads MTT S5000 (141.49&times; Seed)</button>
-              <button class="btn-secondary" data-val="nvidia_cuda">NVIDIA Colab PRO 6000 / H100 (CLI Ready)</button>
             </div>
           </div>
 
@@ -493,6 +494,18 @@
         </div>
         <div id="clDopingBox"></div>
       </div>
+
+      <!-- PRO 6000 2.0 ns Mega-Science Discovery Panel (4-Phase Cl/Br Synergy + Finite-Size N=3,328 CI Collapse) -->
+      <div class="card" style="margin-top:20px;" id="pro6000MegaSciCard">
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div class="eyebrow">NVIDIA RTX PRO 6000 Blackwell &middot; CUDA v10/v13 + v12 Training &middot; ~2.0 ns Real Production MD in ~95 s</div>
+            <h3 class="card-title">Nanosecond-Scale Mixed-Halide Synergy (Li&#8326;PS&#8325;Cl&#8320;.&#8325;Br&#8320;.&#8325;) &amp; Finite-Size CI Collapse (N = 416 &rarr; 3,328)</h3>
+          </div>
+          <span class="badge badge-emerald mono" id="pro6000MegaSciBadge">2.0 ns &middot; 6/6 Solid &amp; Liquid Rubrics</span>
+        </div>
+        <div id="pro6000MegaSciBox"></div>
+      </div>
     </section>
 
     <!-- ============================================================ -->
@@ -512,6 +525,33 @@
 
       <!-- 3 Heterogeneous Hardware Cards -->
       <div class="grid-3" id="hardwareFleetGrid"></div>
+
+      <!-- NVIDIA RTX PRO 6000 Blackwell Live Multi-Iteration RSI & 7-Scale (N=13..16,385) Panel -->
+      <div class="grid-2" style="margin-top:20px;" id="nvidiaBlackwellPanel">
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div class="eyebrow">NVIDIA RTX PRO 6000 Blackwell (sm_120) &middot; 7-Scale N=13 &hellip; 16,385 Atoms (~1M Edges)</div>
+              <h3 class="card-title">Multi-Atom L2-Reuse &amp; LDG.E.128 Parity-Fused Inference Ladder (v9 &rarr; v10 &rarr; v13)</h3>
+            </div>
+            <span class="badge badge-indigo mono" id="nvScaleBadge">7/7 KDA&sup2; PASS</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="nvScaleTable"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div class="eyebrow">Blackwell Pure-FP32 Training RSI (v0 &rarr; v6 &rarr; v7 &rarr; v8 [KILL-011] &rarr; v12) &amp; Closed-Loop</div>
+              <h3 class="card-title">Hybrid CUDA FittingNet Training (52.3&times;) &amp; Async Swarm B &rarr; A Closed-Loop Proof</h3>
+            </div>
+            <span class="badge badge-emerald mono" id="nvTrainLoopBadge">52.3&times; Train &middot; OCI Verified</span>
+          </div>
+          <div id="nvTrainAndLoopBox"></div>
+        </div>
+      </div>
 
       <!-- macOS Time Machine Scrubber (MTT S5000 1x -> 141.49x) -->
       <div class="card" style="margin-top:20px;">

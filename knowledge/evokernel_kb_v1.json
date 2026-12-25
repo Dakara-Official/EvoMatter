@@ -589,6 +589,133 @@
         "ascend_910"
       ],
       "last_reward": -0.5
+    },
+    {
+      "id": "OPT-CUDA-001",
+      "title": "Blackwell APB=4/8 Multi-Atom L2 Weight-Reuse + Native CUDA O(N) Linked-Cell Verlet + 5-Step MD Super-Graph",
+      "domain": "infer",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "v9 K1 reloaded 202 KiB of FittingNet weights per atom and PyTorch O(N^2) Verlet allocated 3.22 GB at N=16,385.",
+      "principle": "Pack APB=4/8 atoms per 96-thread block for 4x-8x L2 weight reuse & APB-way parallel Readout, replace O(N^2) neighbor search with native CUDA O(N) linked-cell CSR (0.29-0.34 ms at N=1,664..16,385), and unroll 5 BAOAB/NVE MD substeps per CUDAGraph replay.",
+      "mathematical_invariant": "Bit-exact dw_e0e1 == 0.0, edge_count_match == True across N=13..16,385, NVE drift 1.64e-6 eV/atom/ps.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: 1.40x-1.53x over v9 at N=1,664..16,385 (0.0942ms at N=3,328, 0.3363ms at N=16,385); 5-step Super-Graph NVE MD 0.0397ms/step (1,831x LAMMPS, 2.18 ns/day).",
+      "accuracy_contract": "All 6 KDA^2 gates PASS across 7 scales (N=13, 256, 416, 1664, 3328, 8192, 16385).",
+      "adaptation_hints": {
+        "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v10_cuda.cu; persist all async ctypes scratch buffers on engine instance.",
+        "mtt_s5000": "Analogous multi-atom FittingNet register blocking & O(N) cell-list Verlet."
+      },
+      "q_draft": 0.96,
+      "q_refine": 0.99,
+      "n_draft": 2,
+      "n_refine": 5,
+      "successes": 5,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": 0.99
+    },
+    {
+      "id": "OPT-CUDA-002",
+      "title": "Hybrid @torch.library.custom_op Native CUDA FittingNet + Zero-cuBLAS Readout + Split-N WGrad Training (v12)",
+      "domain": "train",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "TorchInductor training launched 361 kernels (617 us on A08 B=16), including 49 tiny magma_sgemmEx calls in Readout and 24 SGEMMs + 19 splitK reduces in FittingNet double-backward.",
+      "principle": "Register pure-FP32 APB=2/4 Native CUDA FittingNet (Fwd + Analytic Bwd + SiLU 2nd-Order Bwd + Split-N WGrad) via @torch.library.custom_op for 0 graph breaks, replace 16 tiny 3x4/4x4 Readout matmuls with register broadcast-sums, and delegate [16,E]@[E,48] edge GEMMs to Blackwell cuBLAS + CUDAFusedAdam17 + 4-step Super-Graph.",
+      "mathematical_invariant": "100% pure FP32 (allow_tf32=False): max_grad_rel 1.61e-4..4.35e-4 across all 17 params, 200-step convergence ratio 0.999999..1.000000.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: A08 B=16 52.33x vs v0 (0.4209ms, 1.53x vs v7 Inductor); Li6PS5Cl B=8 36.81x (0.6017ms, 1.26x vs v7); B=32 20.36x (1.2872ms).",
+      "accuracy_contract": "Strict 17-param gradient parity < 5e-4 + 200-step convergence ratio within 1e-3 of FP32 oracle.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Implemented in dpa4c_v11_train_cuda.cu + dpa4c_v12_hybrid_train.py."
+      },
+      "q_draft": 0.95,
+      "q_refine": 0.98,
+      "n_draft": 3,
+      "n_refine": 4,
+      "successes": 4,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": 0.98
+    },
+    {
+      "id": "OPT-CUDA-003",
+      "title": "LDG.E.128 Vectorized Spline/FiLM + 16B-Aligned adj44 + Exact Spherical-Harmonic Parity-Fused K2 (v13)",
+      "domain": "infer",
+      "transfer_tier": "HIGH_MATHEMATICAL",
+      "bottleneck": "v10 K2 issued 32 scalar spline loads + 42 scalar neighbor adj42 gathers + evaluated B[8] & angular tangent projection twice per edge.",
+      "principle": "Repack adj42 -> adj44 (11 x float4, every angular row m is one aligned float4), vectorize spline (8 x float4) and FiLM (4 x float4), and exploit exact parity B(-u) = (-B0..-B2, +B3..+B7) to combine (g_r_ij + g_r_ji), l=1 (gB_ij - gB_ji), and l=2 (gB_ij + gB_ji) into ONE angular/tangent pullback.",
+      "mathematical_invariant": "0-ULP algebraic parity identity; bit-exact dw_e0e1 == 0.0 across all 7 scales N=13..16,385.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: dpa4c_v13_cuda.cu verified across N=13..16,385 with APB=1/2/4/8.",
+      "accuracy_contract": "max|dF| < 1e-5 vs v10, dw_e0e1 == 0.0.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v13_cuda.cu."
+      },
+      "q_draft": 0.94,
+      "q_refine": 0.97,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": 0.97
+    },
+    {
+      "id": "KILL-011",
+      "title": "KILL: Global TF32 on MLIP Training Primal Forward Triggers 150-1008% Force-Residual Gradient Cliff",
+      "domain": "train",
+      "transfer_tier": "NEGATIVE_KILL",
+      "bottleneck": "Enabling torch.backends.cuda.matmul.allow_tf32=True globally truncates primal F_pred mantissa to 10 bits (dF=9.4e-3 eV/A), which 1000*MSE(F_pred-F_lbl) amplifies into 150%-1,008% single-step parameter gradient error.",
+      "principle": "NEVER enable global TF32 on MLIP primal forward/analytic-force GEMMs during training; keep strict FP32 (allow_tf32=False) so single-step gradient parity stays < 5e-4.",
+      "mathematical_invariant": "Prevents silent force-residual precision cliff identical to MTT S5000 G06 accuracy gate failure.",
+      "observed_gain_s5000": "Caught live by KDA^2 Gate 5 in Iter-5 on PRO 6000 (grad_rel=1.50 on A08, 4.48 on Li6PS5Cl B=8, 10.08 on B=32 vs 1.6e-4 in pure FP32).",
+      "accuracy_contract": "MANDATORY NEGATIVE GUARD.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Enforce allow_tf32=False; achieve 52.3x via Hybrid Native CUDA FittingNet + Zero-cuBLAS Readout instead."
+      },
+      "q_draft": 0.02,
+      "q_refine": 0.02,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 0,
+      "failures": 1,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000",
+        "mtt_s5000"
+      ],
+      "last_reward": -1.0
+    },
+    {
+      "id": "KILL-012",
+      "title": "KILL: Per-Thread Shared-Memory atomicAdd on Outer-Product Weight Gradients Serializes 128x (5.4 ms Stall)",
+      "domain": "train",
+      "transfer_tier": "NEGATIVE_KILL",
+      "bottleneck": "Accumulating dW0[16,48] via atomicAdd(&s_dw0[k*48+m], rk*bpm) from 128 threads in a block causes 128-way shared-memory bank serialization across 768 elements (~5.4 ms stall vs 6 us cuBLAS SGEMM!).",
+      "principle": "NEVER accumulate dense outer-product weight gradients via per-thread shared-memory atomics; delegate edge [16,E]@[E,48] wgrads to cuBLAS and atom-level wgrads to zero-contention Split-N thread-per-column reductions.",
+      "mathematical_invariant": "Flame-Chase empirical negative lesson guiding Hybrid v12 training architecture.",
+      "observed_gain_s5000": "Caught live in Iter-5B on PRO 6000 (5.85 ms -> 0.4209 ms = 13.9x speedup after replacing with Hybrid v12!).",
+      "accuracy_contract": "MANDATORY NEGATIVE GUARD.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Use Hybrid v12 (CUDA FittingNet + Split-N WGrad + cuBLAS Edge WGrad)."
+      },
+      "q_draft": 0.04,
+      "q_refine": 0.04,
+      "n_draft": 1,
+      "n_refine": 1,
+      "successes": 0,
+      "failures": 1,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": -1.0
     }
   ]
 }

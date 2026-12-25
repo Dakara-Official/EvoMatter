@@ -1,0 +1,403 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "engine": "CUDAv13Engine (LDG.E.128 float4 + aligned adj44 + parity-fused K2 + APB=1/2/4/8)",
+  "all_scales_passed": true,
+  "scales": [
+    {
+      "name": "OddN_13",
+      "natoms": 13,
+      "n_edges": 122,
+      "best_apb": 1,
+      "v9_vs_v13": {
+        "base_ms": 0.0266,
+        "cand_ms": 0.0246,
+        "speedup": 1.083,
+        "drift_a_pct": 0.0,
+        "drift_b_pct": 0.03
+      },
+      "v10_vs_v13": {
+        "base_ms": 0.0246,
+        "cand_ms": 0.0246,
+        "speedup": 1.0005,
+        "drift_a_pct": 0.01,
+        "drift_b_pct": 0.0
+      },
+      "apb_sweep": {
+        "apb1": {
+          "base_ms": 0.0246,
+          "cand_ms": 0.0246,
+          "speedup": 1.0005,
+          "drift_a_pct": 0.0,
+          "drift_b_pct": 0.0
+        }
+      },
+      "parity": {
+        "max_df_vs_v10": 1.0728836059570312e-06,
+        "max_de_per_atom_vs_v10": 0.0,
+        "max_df_vs_oracle": 3.6954879760742188e-06,
+        "dw_e0e1": 0.0,
+        "gate3_fresh_tensor_err": 0.0,
+        "passed_all_gates": true
+      },
+      "nve_e2e_md": null
+    },
+    {
+      "name": "A08-S_256",
+      "natoms": 256,
+      "n_edges": 17308,
+      "best_apb": 1,
+      "v9_vs_v13": {
+        "base_ms": 0.0328,
+        "cand_ms": 0.0307,
+        "speedup": 1.0666,
+        "drift_a_pct": 0.01,
+        "drift_b_pct": 0.0
+      },
+      "v10_vs_v13": {
+        "base_ms": 0.0308,
+        "cand_ms": 0.0307,
+        "speedup": 1.0026,
+        "drift_a_pct": 0.12,
+        "drift_b_pct": 0.01
+      },
+      "apb_sweep": {
+        "apb1": {
+          "base_ms": 0.0308,
+          "cand_ms": 0.0307,
+          "speedup": 1.0017,
+          "drift_a_pct": 0.13,
+          "drift_b_pct": 0.01
+        },
+        "apb2": {
+          "base_ms": 0.0308,
+          "cand_ms": 0.0328,
+          "speedup": 0.9402,
+          "drift_a_pct": 0.04,
+          "drift_b_pct": 0.0
+        },
+        "apb4": {
+          "base_ms": 0.0308,
+          "cand_ms": 0.0357,
+          "speedup": 0.8627,
+          "drift_a_pct": 0.04,
+          "drift_b_pct": 0.03
+        }
+      },
+      "parity": {
+        "max_df_vs_v10": 2.1457672119140625e-06,
+        "max_de_per_atom_vs_v10": 0.0,
+        "max_df_vs_oracle": 9.5367431640625e-06,
+        "dw_e0e1": 0.0,
+        "gate3_fresh_tensor_err": 0.0,
+        "passed_all_gates": true
+      },
+      "nve_e2e_md": {
+        "ms_per_step_e2e_md": 0.0356,
+        "ns_per_day": 2.43,
+        "speedup_vs_lammps_72p7ms": 2044.3,
+        "nve_drift_ev_per_atom_per_ps": 7.901253610498316e-06,
+        "passed": true
+      }
+    },
+    {
+      "name": "Li6PS5Cl_416",
+      "natoms": 416,
+      "n_edges": 21728,
+      "best_apb": 1,
+      "v9_vs_v13": {
+        "base_ms": 0.0348,
+        "cand_ms": 0.0304,
+        "speedup": 1.1447,
+        "drift_a_pct": 0.02,
+        "drift_b_pct": 0.19
+      },
+      "v10_vs_v13": {
+        "base_ms": 0.0328,
+        "cand_ms": 0.0304,
+        "speedup": 1.0799,
+        "drift_a_pct": 0.04,
+        "drift_b_pct": 0.08
+      },
+      "apb_sweep": {
+        "apb1": {
+          "base_ms": 0.0328,
+          "cand_ms": 0.0304,
+          "speedup": 1.0798,
+          "drift_a_pct": 0.0,
+          "drift_b_pct": 0.02
+        },
+        "apb2": {
+          "base_ms": 0.0328,
+          "cand_ms": 0.0309,
+          "speedup": 1.0595,
+          "drift_a_pct": 0.0,
+          "drift_b_pct": 0.22
+        },
+        "apb4": {
+          "base_ms": 0.0328,
+          "cand_ms": 0.0348,
+          "speedup": 0.9415,
+          "drift_a_pct": 0.04,
+          "drift_b_pct": 0.02
+        }
+      },
+      "parity": {
+        "max_df_vs_v10": 1.5497207641601562e-06,
+        "max_de_per_atom_vs_v10": 0.0,
+        "max_df_vs_oracle": 1.2502074241638184e-05,
+        "dw_e0e1": 0.0,
+        "gate3_fresh_tensor_err": 0.0,
+        "passed_all_gates": true
+      },
+      "nve_e2e_md": {
+        "ms_per_step_e2e_md": 0.0373,
+        "ns_per_day": 2.32,
+        "speedup_vs_lammps_72p7ms": 1950.0,
+        "nve_drift_ev_per_atom_per_ps": 1.699366348562902e-06,
+        "passed": true
+      }
+    },
+    {
+      "name": "Li6PS5Cl_1664",
+      "natoms": 1664,
+      "n_edges": 86912,
+      "best_apb": 4,
+      "v9_vs_v13": {
+        "base_ms": 0.0817,
+        "cand_ms": 0.0492,
+        "speedup": 1.6598,
+        "drift_a_pct": 0.17,
+        "drift_b_pct": 0.03
+      },
+      "v10_vs_v13": {
+        "base_ms": 0.0554,
+        "cand_ms": 0.0492,
+        "speedup": 1.1247,
+        "drift_a_pct": 0.01,
+        "drift_b_pct": 0.03
+      },
+      "apb_sweep": {
+        "apb1": {
+          "base_ms": 0.0554,
+          "cand_ms": 0.0779,
+          "speedup": 0.7111,
+          "drift_a_pct": 0.03,
+          "drift_b_pct": 0.03
+        },
+        "apb2": {
+          "base_ms": 0.0554,
+          "cand_ms": 0.067,
+          "speedup": 0.8264,
+          "drift_a_pct": 0.08,
+          "drift_b_pct": 0.04
+        },
+        "apb4": {
+          "base_ms": 0.0554,
+          "cand_ms": 0.0492,
+          "speedup": 1.125,
+          "drift_a_pct": 0.02,
+          "drift_b_pct": 0.03
+        },
+        "apb8": {
+          "base_ms": 0.0554,
+          "cand_ms": 0.059,
+          "speedup": 0.9383,
+          "drift_a_pct": 0.02,
+          "drift_b_pct": 0.08
+        }
+      },
+      "parity": {
+        "max_df_vs_v10": 1.8477439880371094e-06,
+        "max_de_per_atom_vs_v10": 0.0,
+        "max_df_vs_oracle": 1.4483928680419922e-05,
+        "dw_e0e1": 0.0,
+        "gate3_fresh_tensor_err": 0.0,
+        "passed_all_gates": true
+      },
+      "nve_e2e_md": null
+    },
+    {
+      "name": "Li6PS5Cl_3328",
+      "natoms": 3328,
+      "n_edges": 173824,
+      "best_apb": 8,
+      "v9_vs_v13": {
+        "base_ms": 0.1279,
+        "cand_ms": 0.0841,
+        "speedup": 1.5208,
+        "drift_a_pct": 0.0,
+        "drift_b_pct": 0.08
+      },
+      "v10_vs_v13": {
+        "base_ms": 0.0882,
+        "cand_ms": 0.0841,
+        "speedup": 1.049,
+        "drift_a_pct": 0.03,
+        "drift_b_pct": 0.05
+      },
+      "apb_sweep": {
+        "apb1": {
+          "base_ms": 0.0883,
+          "cand_ms": 0.1321,
+          "speedup": 0.6689,
+          "drift_a_pct": 0.02,
+          "drift_b_pct": 0.03
+        },
+        "apb2": {
+          "base_ms": 0.0882,
+          "cand_ms": 0.1021,
+          "speedup": 0.8642,
+          "drift_a_pct": 0.06,
+          "drift_b_pct": 0.11
+        },
+        "apb4": {
+          "base_ms": 0.0883,
+          "cand_ms": 0.0943,
+          "speedup": 0.9372,
+          "drift_a_pct": 0.01,
+          "drift_b_pct": 0.06
+        },
+        "apb8": {
+          "base_ms": 0.0883,
+          "cand_ms": 0.0841,
+          "speedup": 1.0494,
+          "drift_a_pct": 0.14,
+          "drift_b_pct": 0.07
+        }
+      },
+      "parity": {
+        "max_df_vs_v10": 1.8477439880371094e-06,
+        "max_de_per_atom_vs_v10": 0.0,
+        "max_df_vs_oracle": 1.430511474609375e-05,
+        "dw_e0e1": 0.0,
+        "gate3_fresh_tensor_err": 0.0,
+        "passed_all_gates": true
+      },
+      "nve_e2e_md": {
+        "ms_per_step_e2e_md": 0.1092,
+        "ns_per_day": 0.79,
+        "speedup_vs_lammps_72p7ms": 665.7,
+        "nve_drift_ev_per_atom_per_ps": 2.251500283443e-06,
+        "passed": true
+      }
+    },
+    {
+      "name": "AgPd_8192",
+      "natoms": 8192,
+      "n_edges": 553856,
+      "best_apb": 8,
+      "v9_vs_v13": {
+        "base_ms": 0.296,
+        "cand_ms": 0.1757,
+        "speedup": 1.6841,
+        "drift_a_pct": 0.05,
+        "drift_b_pct": 0.03
+      },
+      "v10_vs_v13": {
+        "base_ms": 0.1983,
+        "cand_ms": 0.1756,
+        "speedup": 1.1289,
+        "drift_a_pct": 0.02,
+        "drift_b_pct": 0.02
+      },
+      "apb_sweep": {
+        "apb1": {
+          "base_ms": 0.2057,
+          "cand_ms": 0.3076,
+          "speedup": 0.6687,
+          "drift_a_pct": 0.07,
+          "drift_b_pct": 0.02
+        },
+        "apb2": {
+          "base_ms": 0.2018,
+          "cand_ms": 0.2222,
+          "speedup": 0.9081,
+          "drift_a_pct": 3.59,
+          "drift_b_pct": 0.18
+        },
+        "apb4": {
+          "base_ms": 0.2013,
+          "cand_ms": 0.1903,
+          "speedup": 1.0575,
+          "drift_a_pct": 3.17,
+          "drift_b_pct": 1.28
+        },
+        "apb8": {
+          "base_ms": 0.1982,
+          "cand_ms": 0.1756,
+          "speedup": 1.1289,
+          "drift_a_pct": 0.14,
+          "drift_b_pct": 0.07
+        }
+      },
+      "parity": {
+        "max_df_vs_v10": 2.384185791015625e-06,
+        "max_de_per_atom_vs_v10": 0.0,
+        "max_df_vs_oracle": null,
+        "dw_e0e1": 0.0,
+        "gate3_fresh_tensor_err": 0.0,
+        "passed_all_gates": true
+      },
+      "nve_e2e_md": null
+    },
+    {
+      "name": "AgPd_16385",
+      "natoms": 16385,
+      "n_edges": 1107844,
+      "best_apb": 8,
+      "v9_vs_v13": {
+        "base_ms": 0.5562,
+        "cand_ms": 0.2951,
+        "speedup": 1.8847,
+        "drift_a_pct": 0.03,
+        "drift_b_pct": 0.04
+      },
+      "v10_vs_v13": {
+        "base_ms": 0.3639,
+        "cand_ms": 0.2951,
+        "speedup": 1.2332,
+        "drift_a_pct": 0.1,
+        "drift_b_pct": 0.05
+      },
+      "apb_sweep": {
+        "apb1": {
+          "base_ms": 0.3783,
+          "cand_ms": 0.5799,
+          "speedup": 0.6523,
+          "drift_a_pct": 0.44,
+          "drift_b_pct": 2.16
+        },
+        "apb2": {
+          "base_ms": 0.3638,
+          "cand_ms": 0.3986,
+          "speedup": 0.9127,
+          "drift_a_pct": 0.05,
+          "drift_b_pct": 0.05
+        },
+        "apb4": {
+          "base_ms": 0.3644,
+          "cand_ms": 0.3354,
+          "speedup": 1.0865,
+          "drift_a_pct": 0.3,
+          "drift_b_pct": 2.56
+        },
+        "apb8": {
+          "base_ms": 0.3639,
+          "cand_ms": 0.2952,
+          "speedup": 1.2328,
+          "drift_a_pct": 0.01,
+          "drift_b_pct": 0.05
+        }
+      },
+      "parity": {
+        "max_df_vs_v10": 3.814697265625e-06,
+        "max_de_per_atom_vs_v10": 0.0,
+        "max_df_vs_oracle": null,
+        "dw_e0e1": 0.0,
+        "gate3_fresh_tensor_err": 0.0,
+        "passed_all_gates": true
+      },
+      "nve_e2e_md": null
+    }
+  ]
+}

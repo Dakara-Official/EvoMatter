@@ -103,6 +103,7 @@ def load_live_measured_speedups(repo_root: Path) -> Dict[str, float]:
             out["s5000_train_gm3"] = float(last["speedup_train"])
 
     nv = _read("swarm_a_nvidia_v3_full.json")
+    nv_base_ms: Dict[str, float] = {}
     for k, target_id in (
         ("a08s_256", "nvidia_infer_a08s_256"),
         ("li6ps5cl_416", "nvidia_infer_li6ps5cl_416"),
@@ -114,8 +115,56 @@ def load_live_measured_speedups(repo_root: Path) -> Dict[str, float]:
             for sub in blk.values():
                 if isinstance(sub, dict) and "speedup" in sub:
                     best_sp = max(best_sp, float(sub["speedup"]))
+                    if "baseline_gm_ms" in sub:
+                        nv_base_ms[target_id] = float(sub["baseline_gm_ms"])
             if best_sp > 0:
                 out[target_id] = round(best_sp, 4)
+
+    # Upgrade NVIDIA inference speedups dynamically from v10 & v13 7-scale benchmarks!
+    scale_map = {
+        "A08-S_256": ("nvidia_infer_a08s_256", 5.9403),
+        "Li6PS5Cl_416": ("nvidia_infer_li6ps5cl_416", 6.0086),
+        "Li6PS5Cl_1664": ("nvidia_infer_li6ps5cl_1664", 5.7113),
+        "Li6PS5Cl_3328": ("nvidia_infer_li6ps5cl_3328", 14.5000),
+        "Li6PS5Cl_16385": ("nvidia_infer_agpd_16385", 78.0000),
+        "AgPd_16385": ("nvidia_infer_agpd_16385", 78.0000),
+    }
+    nv10 = _read("swarm_a_nvidia_v10_scale.json")
+    scales_v10 = nv10.get("scales", {})
+    rows_v10 = (
+        list(scales_v10.values())
+        if isinstance(scales_v10, dict)
+        else (scales_v10 if isinstance(scales_v10, list) else [])
+    )
+    for row in rows_v10:
+        if not isinstance(row, dict):
+            continue
+        name = row.get("name", "")
+        best = row.get("best_v10") or row.get("v9_vs_v10_best") or {}
+        if name in scale_map and isinstance(best, dict) and best.get("passed_6gates", True):
+            tid, def_base = scale_map[name]
+            cand_ms = float(best.get("v10_gm_ms") or best.get("candidate_gm_ms") or 0.0)
+            if cand_ms > 0:
+                sp = round(nv_base_ms.get(tid, def_base) / cand_ms, 4)
+                out[tid] = max(out.get(tid, 0.0), sp)
+
+    nv13 = _read("swarm_a_nvidia_v13_scale.json")
+    scales_v13 = nv13.get("scales", [])
+    rows_v13 = (
+        list(scales_v13.values())
+        if isinstance(scales_v13, dict)
+        else (scales_v13 if isinstance(scales_v13, list) else [])
+    )
+    for row in rows_v13:
+        if not isinstance(row, dict):
+            continue
+        name = row.get("name", "")
+        if name in scale_map and row.get("parity", {}).get("passed_all_gates", False):
+            tid, def_base = scale_map[name]
+            cand_ms = float(row.get("v10_vs_v13", {}).get("cand_ms", 0.0) or 0.0)
+            if cand_ms > 0:
+                sp = round(nv_base_ms.get(tid, def_base) / cand_ms, 4)
+                out[tid] = max(out.get(tid, 0.0), sp)
 
     nv_tr = _read("swarm_a_nvidia_v6_train.json")
     for k, tid in (("train_a08_v6", "nvidia_train_a08_b16"), ("train_li6ps5cl_v6", "nvidia_train_li6ps5cl_b8")):
@@ -126,6 +175,18 @@ def load_live_measured_speedups(repo_root: Path) -> Dict[str, float]:
             if isinstance(v7, dict) and "speedup" in v7 and v7.get("passed_parity"):
                 sp = max(sp, float(v7["speedup"]))
             out[tid] = round(sp, 4)
+
+    nv12 = _read("swarm_a_nvidia_v12_train.json")
+    for k, tid in (
+        ("train_a08_b16", "nvidia_train_a08_b16"),
+        ("train_li6ps5cl_b8", "nvidia_train_li6ps5cl_b8"),
+        ("train_li6ps5cl_b32", "nvidia_train_li6ps5cl_b32"),
+    ):
+        blk = nv12.get(k)
+        if isinstance(blk, dict) and blk.get("parity", {}).get("passed_parity"):
+            sp = float(blk.get("v12_hybrid_supergraph4", {}).get("speedup_vs_v0", 0.0) or 0.0)
+            if sp > 0:
+                out[tid] = max(out.get(tid, 0.0), round(sp, 4))
 
     return out
 
@@ -267,10 +328,12 @@ def run_live_dual_swarm_campaign(
     # 2. Stage isolated KDA Cell & Deliver-Before-Optimize Phase-0 OCI Whitebox Layer
     deliver = deliver_relpaths or (
         [
-            "engines/nvidia_cuda/dpa4c_v9_cuda.cu",
-            "engines/nvidia_cuda/dpa4c_v9_cuda_engine.py",
-            "engines/nvidia_cuda/triton_dpa4c_kernel.py",
-            "engines/nvidia_cuda/swarm_a_nvidia_triton_bench.py",
+            "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
+            "engines/nvidia_cuda/dpa4c_v13_cuda_engine.py",
+            "engines/nvidia_cuda/dpa4c_v10_cuda.cu",
+            "engines/nvidia_cuda/dpa4c_v10_cuda_engine.py",
+            "engines/nvidia_cuda/dpa4c_v12_hybrid_train.py",
+            "engines/nvidia_cuda/dpa4c_v11_train_cuda.cu",
         ]
         if chip == "nvidia_cuda"
         else ["engines/ascend_cann/dpa4c_v8_ascendc.asc", "engines/ascend_cann/dpa4c_v8_bench.py"]

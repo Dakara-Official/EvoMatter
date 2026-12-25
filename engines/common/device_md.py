@@ -205,6 +205,7 @@ class DeviceDPA4CMDSimulator:
                 self._static_forces = F_g
                 self.n_graph_captures += 1
             elif self.ascendc_engine is not None and self.dev.type == "cuda":
+                torch.cuda.synchronize(self.dev)
                 stream = self._graph_stream or torch.cuda.Stream(device=self.dev)
                 self._graph_stream = stream
                 static_c = coords.detach().clone().contiguous()
@@ -274,6 +275,14 @@ class DeviceDPA4CMDSimulator:
             self._static_forces = None
 
     def _rebuild_neighbors(self, coords: torch.Tensor) -> None:
+        if self.ascendc_engine is not None and hasattr(self.ascendc_engine, "rebuild_neighbors_native"):
+            grew, _ = self.ascendc_engine.rebuild_neighbors_native(coords, self.box_np, self.r_skin)
+            self.ref_coords = coords.detach().clone()
+            self.n_rebuilds += 1
+            if self.use_graph and ((self._graph is None) or grew):
+                self._capture_force_graph(coords)
+            return
+
         src, dst, sh = build_periodic_verlet_neighbors_device(coords, self.box, r_skin=self.r_skin)
         pid = self.atype_act[dst] * self.state.t_act + self.atype_act[src]
         E = int(src.shape[0])
@@ -396,7 +405,7 @@ class DeviceDPA4CMDSimulator:
         noise_scale = c2_base * sigma_v
         rng = torch.Generator(device="cpu").manual_seed(int(seed) + 777)
 
-        # Fast-Path: Full Native CUDA Fused BAOAB/NVE CUDAGraph (k4 -> K1 -> K2 -> k5 in ONE replay!)
+        # Fast-Path: Full Native CUDA Fused BAOAB/NVE Multi-Step Super-Graph (M x (k4 -> K1 -> K2 -> k5)!)
         if (
             self.ascendc_engine is not None
             and self.use_graph
@@ -406,14 +415,22 @@ class DeviceDPA4CMDSimulator:
             eng = self.ascendc_engine
             inv_mass_1d = self.inv_mass.reshape(-1).contiguous()
             noise_scale_1d = noise_scale.reshape(-1).contiguous()
-            slab_len = 512
+            substeps = 5 if (
+                n_steps % 5 == 0
+                and equil_steps % 5 == 0
+                and dump_interval % 5 == 0
+                and check_skin_interval % 5 == 0
+            ) else 1
+            slab_len = 500  # divisible by 5 & 1
             noise_slab = torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32).to(self.dev).contiguous()
             step_buf = torch.zeros((4,), dtype=torch.int32, device=self.dev)
             half_dt = 0.5 * dt_fs
             is_nvt = ensemble == "nvt"
             md_stream = torch.cuda.Stream(device=self.dev)
+            has_native_nb = hasattr(eng, "rebuild_neighbors_native")
 
             def _capture_full_md_graph():
+                torch.cuda.synchronize(self.dev)
                 c_bak = coords.clone()
                 v_bak = vel.clone()
                 f_bak = eng.F_out.clone()
@@ -431,10 +448,11 @@ class DeviceDPA4CMDSimulator:
                 eng.F_out.copy_(f_bak)
                 step_buf.copy_(s_bak)
                 with torch.cuda.graph(g, stream=md_stream):
-                    eng.launch_fused_md_step(
-                        coords, vel, inv_mass_1d, noise_scale_1d, noise_slab, step_buf,
-                        half_dt=half_dt, c1=c1, is_nvt=is_nvt, slab_len=slab_len,
-                    )
+                    for _ in range(substeps):
+                        eng.launch_fused_md_step(
+                            coords, vel, inv_mass_1d, noise_scale_1d, noise_slab, step_buf,
+                            half_dt=half_dt, c1=c1, is_nvt=is_nvt, slab_len=slab_len,
+                        )
                 torch.cuda.synchronize(self.dev)
                 coords.copy_(c_bak)
                 vel.copy_(v_bak)
@@ -447,11 +465,14 @@ class DeviceDPA4CMDSimulator:
                 nonlocal md_graph
                 d = coords - self.ref_coords
                 if float((d * d).sum(dim=-1).max().item()) > self.skin_thresh2:
-                    src, dst, sh = build_periodic_verlet_neighbors_device(coords, self.box, r_skin=self.r_skin)
-                    self.src, self.dst, self.sh = src, dst, sh
+                    if has_native_nb:
+                        grew, _ = eng.rebuild_neighbors_native(coords, self.box_np, self.r_skin)
+                    else:
+                        src, dst, sh = build_periodic_verlet_neighbors_device(coords, self.box, r_skin=self.r_skin)
+                        self.src, self.dst, self.sh = src, dst, sh
+                        grew = eng.update_neighbors_from_edges(src, dst, sh)
                     self.ref_coords = coords.detach().clone()
                     self.n_rebuilds += 1
-                    grew = eng.update_neighbors_from_edges(src, dst, sh)
                     if grew:
                         md_graph = _capture_full_md_graph()
 
@@ -461,13 +482,13 @@ class DeviceDPA4CMDSimulator:
             md_graph = _capture_full_md_graph()
 
             slab_used = 0
-            for step in range(equil_steps):
+            for step in range(substeps, equil_steps + 1, substeps):
                 if is_nvt and slab_used >= slab_len:
                     noise_slab.copy_(torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32), non_blocking=True)
                     slab_used = 0
                 md_graph.replay()
-                slab_used += 1
-                if (step + 1) % check_skin_interval == 0:
+                slab_used += substeps
+                if step % check_skin_interval == 0:
                     _maybe_rebuild_fused()
 
             # Production trajectory
@@ -489,12 +510,12 @@ class DeviceDPA4CMDSimulator:
             dev_sync(self.dev)
             t0 = time.perf_counter()
 
-            for step in range(1, n_steps + 1):
+            for step in range(substeps, n_steps + 1, substeps):
                 if is_nvt and slab_used >= slab_len:
                     noise_slab.copy_(torch.randn((slab_len, self.nat, 3), generator=rng, dtype=torch.float32), non_blocking=True)
                     slab_used = 0
                 md_graph.replay()
-                slab_used += 1
+                slab_used += substeps
                 if step % check_skin_interval == 0:
                     _maybe_rebuild_fused()
                 if (step % dump_interval == 0) or (step == n_steps):

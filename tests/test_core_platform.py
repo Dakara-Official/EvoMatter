@@ -275,9 +275,17 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
     assert "nvidia_train_a08_b16" in measured and measured["nvidia_train_a08_b16"] > 20.0
     reg = DecoupledEngineRegistry.default_verified_releases()
     nv_inf = reg.resolve(chip="nvidia_cuda", domain="infer", natoms=416, t_act=4)
+    nv_inf_16k = reg.resolve(chip="nvidia_cuda", domain="infer", natoms=16385, t_act=4)
     nv_trn = reg.resolve(chip="nvidia_cuda", domain="train", natoms=52, t_act=4)
-    assert nv_inf is not None and nv_inf.engine_id == "nvidia_v9_cuda_2kernel_zero_atomic"
-    assert nv_trn is not None and nv_trn.engine_id == "nvidia_v7_train_inductor_cuda_adam17"
+    assert nv_inf is not None and nv_inf.engine_id in (
+        "nvidia_v13_cuda_vec128_parity_cell_list",
+        "nvidia_v10_cuda_apb_cell_list_supergraph",
+        "nvidia_v9_cuda_2kernel_zero_atomic",
+    )
+    assert nv_inf_16k is not None and nv_inf_16k.max_atoms >= 16385
+    assert nv_trn is not None and nv_trn.engine_id == "nvidia_v12_train_hybrid_cuda_fit_adam17"
+    assert measured.get("nvidia_train_a08_b16", 0.0) > 50.0
+    assert measured.get("nvidia_infer_agpd_16385", 0.0) > 200.0
     with tempfile.TemporaryDirectory() as td:
         out_p = Path(td) / "hmz_dry_trace.json"
         rep = run_live_dual_swarm_campaign(

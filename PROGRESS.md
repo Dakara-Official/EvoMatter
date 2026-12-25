@@ -5,7 +5,7 @@
 
 ---
 
-## Week 2（2026-12-21 – 2026-12-24）：昇腾原生 Ascend C 突破、981 ps 自主科研与 v3.0 架构重构
+## Week 2（2026-12-21 – 2026-12-25）：昇腾原生 Ascend C、Blackwell 9 轮深度 RSI 突破（CUDA v10/v12/v13 + 2.001 ns 自主科研 + 闭环 OCI）与 v3.0 平台上线
 
 ### 1. 本周已完成
 - **华为昇腾 910 原生算子突破（Swarm A）**：
@@ -23,8 +23,10 @@
     - **Iter 1（Triton + Q26 确定性样条）**：`A08-S (256)` 达 `0.625 ms`（`9.51×`）、`Li₆PS₅Cl (416)` 达 `0.654 ms`（`8.39×`），修复 FP32 原子加非确定性至 `dw_e0e1 == 0.0`；火焰图诊断出 88% 耗时卡在 Python Readout/Fitting ~65 次小核发射。
     - **Iter 2（原生 CUDA C++ `v9` 2-Kernel 零原子 + `CUDAFusedAdam17`）**：手写 `engines/nvidia_cuda/dpa4c_v9_cuda.cu`（`sm_120`，仅 2 次核发射、96 线程并行 FittingNet、牛顿第三定律零原子力归约），单步延迟直降 **18–20×** 至 **`0.0348 ms`（`162.63×` vs v0, `SOL=0.9960`）** 与 **`0.0369 ms`（`153.05×`, `SOL=0.9956`）**，`N=1,664` 大超胞达 **`0.0859 ms`（`68.79×`, `SOL=0.9881`）**。
     - **Iter 3（SOL 制导训练 `v7` + 融合 BAOAB/NVE `CUDAGraph` + GPU 常驻 Verlet）**：针对训练余量（`0.135`）叠加 TorchInductor + `CUDAFusedAdam17` 使 `A08 (B=16)` 提速至 **`27.82×`（`0.64 ms`, `SOL=0.9662`）**、`Li₆PS₅Cl (B=8)` 至 **`22.24×`（`0.76 ms`, `SOL=0.9580`）**；端到端 MD 由 `1.498 → 0.0606 ms/step`（**`1,200×` LAMMPS**），**`14.18 s`** 完成 `204 ps`（4 温度 × 3 种子）`Li₆PS₅Cl` 生产 MD（阿伦尼乌斯 `Eₐ=0.2391 eV, R²=0.9915`、零重编译 `R=1.0003–1.0031`、6/6 物理评审全绿）。
+    - **Iter 4–5（`CUDA v10` 多原子 APB + $O(N)$ Linked-Cell Verlet & `CUDA v12` 纯 FP32 混合训练）**：`dpa4c_v10_cuda.cu` 以 APB=1/2/4 L2 权重复用 + 64 线程 K2 + 原生 CUDA $O(N)$ Linked-Cell 邻居表（`0.34 ms` 取代 `3.22 GB` $O(N^2)$ PyTorch）+ 5 步融合 MD Super-Graph 跑通 7/7 尺度（`N=13..16,385`）；定位 TF32 梯度悬崖（`KILL-011`）与 SMEM 原子争用（`KILL-012`）后，手写 `@torch.library.custom_op` 原生 CUDA FittingNet + Zero-cuBLAS Readout + `CUDAFusedAdam17` 的纯 FP32 `v12` 训练引擎将 `A08 (B=16)` 推至 **`52.33×`（`0.4209 ms`, `1.528×` vs TorchInductor `v7`, `conv_ratio=0.999999`）**、`Li₆PS₅Cl (B=8)` 至 **`36.81×`（`0.6017 ms`）**。
+    - **Iter 7–9（`CUDA v13` `LDG.E.128` + 宇称 K2 + `APB=8`、`2.001 ns` 大规模科学发现与实时双向闭环）**：`dpa4c_v13_cuda.cu` 达成 7/7 尺度 `dw_e0e1 == 0.0`——`A08-S (256)` **`0.0307 ms`（NVE `0.0356 ms/step` = `2.43 ns/day` = `2,044.3×` LAMMPS！）**、`Li₆PS₅Cl (416)` **`0.0304 ms`（`197.7×`, NVE `1,950×` LAMMPS）**、**`AgPd (16,385 原子 / 111 万边)` `0.2951 ms`（`264.3×`, `1.885×` vs v9）**；基于 `CUDA v12` 完成 5,000 步 PBEsol 真微调（力 RMSE `156.3 → 69.5 meV/Å`），`94.84 s` 跑完 **`2,001.0 ps (2.001 ns)`**（6/6 固态与液态防幻觉评审双全过），发现混合卤素 **`Li₆PS₅Cl₀.₅Br₀.₅` 协同峰值 `1,025.1 mS/cm` @ `600 K`（`+44.6%` vs `Li₇PS₆`）**、`N=3,328` 误差棒收窄 `5.8×`（`±37.3% → ±6.4%`）并自主预警 `800 K` 骨架软化边界（`SCI-KILL-003`）；实测打通 `Swarm B (N=3,328) → ComputeDemandSignal → ROI (+225 s) → Swarm A CUDA v13 + OCI (sha256:505f4f1f46b9) → Swarm B 解除阻塞 (24.66× E2E MD)` 实时闭环。
 - **EvoMatter v3.0 精炼重构与 3D Web 原型上线**：
-  - 强参考 `NVlabs/kda × RSIBench-Infra × EvoScientist × Humanize (hmz)` 完成 `src/evomatter/` + `launcher/` + 9-Flow `workflows/` 重构，采用 **MITNC-1.0** 协议，全部 `9/9` 工作流经真实 `hmz-core` 校验、`pytest` **17/17** 全通过，5 页 3D Web 平台（`web/`）**10/10** 实时完整性审计全绿。
+  - 强参考 `NVlabs/kda × RSIBench-Infra × EvoScientist × Humanize (hmz)` 完成 `src/evomatter/` + `launcher/` + 9-Flow `workflows/` 重构，采用 **MITNC-1.0** 协议，全部 `9/9` 工作流经真实 `hmz-core` 校验、`pytest` **17/17** 全通过、**16/16** 动态 SOL 任务全接入，5 页 3D Web 平台（`web/`）**13/13** 实时完整性审计全绿。
 
 ### 2. 本周遇到的国产芯片卡点与排雷解法（供导师审阅）
 | 卡点编号 | 芯片 / 环境 | 真实卡点现象 | 定位与工程解法 |
@@ -34,7 +36,9 @@
 | **UB-TILE** | 华为昇腾 910 (`192 KiB` UB) | 初版 `v8` UB 分配触发 `168 → 176` slot 溢出编译失败 | 通过施工契约预计算精确内存预算（`109.3 + 66.0 + 6.0 + 1.5 = 182.8 KiB < 192 KiB`）并采用 `TILE=96` 一次性过编 |
 | **KILL-003** | 昇腾 910 & MTT S5000 | 推理链路开启朴素 `BF16` autocast 导致 `force_rmse = 0.166 eV/Å` 物理崩溃 | 写入跨芯片 Kill Ledger 永久拦截；推理严格守 FP32 / 6-term Ozaki，仅训练反向/混合矩阵按门禁使用低精度 |
 | **Q26-ATOMIC** | NVIDIA RTX PRO 6000 (`sm_120`) | Triton 3.8.0 FP32 `tl.atomic_add` 引发 `dw_e0e1 = 4.05e-6` 非确定性抖动；`dpa4c_v9_cuda.cu` 初版 `s_act` 共享内存存在 WAR 竞争 | Triton 核改为确定性 Q26 `int64` 定点原子加；原生 CUDA `v9` 采用 `s_act0`/`s_act1` 乒乓双缓冲 + 牛顿第三定律零原子归约，达成 **`dw_e0e1 == 0.0` (0 ULP)** |
-| **GPU-VERLET** | NVIDIA RTX PRO 6000 (`sm_120`) | 核函数压至 `35 µs` 后，CPU NumPy 邻居重建（`8.5 ms`/次）反占端到端 MD 耗时 89% | 新增 CUDA 融合 BAOAB/NVE `CUDAGraph` + GPU 常驻精确最小镜像 Verlet 重建，端到端 MD 降至 **`0.0606 ms/step`（`1,200×` LAMMPS）**，`14.18 s` 跑完 `204 ps` |
+| **GPU-VERLET** | NVIDIA RTX PRO 6000 (`sm_120`) | 核函数压至 `35 µs` 后，CPU NumPy 邻居重建（`8.5 ms`/次）反占端到端 MD 耗时 89% | 新增 CUDA 融合 BAOAB/NVE `CUDAGraph` + GPU 常驻精确最小镜像 Verlet 重建，端到端 MD 降至 **`0.0356 ms/step`（`2,044×` LAMMPS）**，`94.84 s` 跑完 `2.001 ns` |
+| **KILL-011 / 012** | NVIDIA RTX PRO 6000 (`sm_120`) | 训练开启全局 TF32 因 `1000×MSE(F)` 残差放大导致梯度误差飙至 `150–1,008%`；单块 `atomicAdd(dW0)` 128 路串行化卡死 `5.4 ms` | 锁定 `allow_tf32=False` 纯 FP32，以 `@torch.library.custom_op` 原生 CUDA FittingNet + Split-N 零争用 WGrad 达成 **`52.33×`（`0.4209 ms`, `conv=0.999999`）** |
+| **STREAM-RACE** | NVIDIA RTX PRO 6000 (`sm_120`) | `N=1,664` 大超胞动态重建扩容时默认流未与 `md_stream` 同步即重捕获 `CUDAGraph`，引发半写邻居表读越界 | 在 `_capture_full_md_graph()` 与 `_capture_force_graph()` 入口严格执行 `torch.cuda.synchronize(self.dev)`，彻底消除跨流竞态，`N=1,664/3,328` 25 ps × 3 种子零异常收敛 |
 
 ---
 

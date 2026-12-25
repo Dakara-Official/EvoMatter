@@ -1,0 +1,85 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.1+cu130",
+  "train_a08_b16": {
+    "name": "A08_AgPd_B16",
+    "nat": 16,
+    "batch_size": 16,
+    "edges_per_frame": 168,
+    "v7_inductor_fp32": {
+      "baseline_gm_ms": 18.4503,
+      "candidate_gm_ms": 0.6402,
+      "speedup": 28.8204,
+      "baseline_drift_pct": 0.44,
+      "candidate_drift_pct": 0.01
+    },
+    "v8_dBdvec_tf32_supergraph4": {
+      "baseline_gm_ms": 18.3847,
+      "candidate_gm_ms": 0.597,
+      "speedup": 30.7951,
+      "v8_over_v7": 1.0724,
+      "baseline_drift_pct": 2.37,
+      "candidate_drift_pct": 0.05,
+      "max_param_grad_rel_err": 1.500599746411377,
+      "supergraph_steps": 4,
+      "passed_parity": false,
+      "conv_200step_fp32_loss": 6.032842,
+      "conv_200step_v8_loss": 5.95318,
+      "conv_200step_ratio": 0.9868
+    }
+  },
+  "train_li6ps5cl_b8": {
+    "name": "Li6PS5Cl_nat52_B8",
+    "nat": 52,
+    "batch_size": 8,
+    "edges_per_frame": 2468,
+    "v7_inductor_fp32": {
+      "baseline_gm_ms": 17.2859,
+      "candidate_gm_ms": 0.7588,
+      "speedup": 22.7813,
+      "baseline_drift_pct": 3.94,
+      "candidate_drift_pct": 0.1
+    },
+    "v8_dBdvec_tf32_supergraph4": {
+      "baseline_gm_ms": 16.9713,
+      "candidate_gm_ms": 0.7204,
+      "speedup": 23.5582,
+      "v8_over_v7": 1.0533,
+      "baseline_drift_pct": 0.09,
+      "candidate_drift_pct": 0.01,
+      "max_param_grad_rel_err": 4.477134280023165,
+      "supergraph_steps": 4,
+      "passed_parity": false,
+      "conv_200step_fp32_loss": 5.827138,
+      "conv_200step_v8_loss": 5.813218,
+      "conv_200step_ratio": 0.99761
+    }
+  },
+  "train_li6ps5cl_b32": {
+    "name": "Li6PS5Cl_nat52_B32",
+    "nat": 52,
+    "batch_size": 32,
+    "edges_per_frame": 2470,
+    "v7_inductor_fp32": {
+      "baseline_gm_ms": 20.9954,
+      "candidate_gm_ms": 1.3431,
+      "speedup": 15.6326,
+      "baseline_drift_pct": 0.13,
+      "candidate_drift_pct": 0.05
+    },
+    "v8_dBdvec_tf32_supergraph4": {
+      "baseline_gm_ms": 20.9856,
+      "candidate_gm_ms": 1.2509,
+      "speedup": 16.7764,
+      "v8_over_v7": 1.0737,
+      "baseline_drift_pct": 0.07,
+      "candidate_drift_pct": 0.01,
+      "max_param_grad_rel_err": 10.075284649695396,
+      "supergraph_steps": 4,
+      "passed_parity": false,
+      "conv_200step_fp32_loss": 6.300325,
+      "conv_200step_v8_loss": 6.334511,
+      "conv_200step_ratio": 1.00543
+    }
+  }
+}

@@ -9,8 +9,12 @@ if [ -z "${ARCH}" ]; then
   ARCH="$(python3 -c 'import torch; ma, mi = torch.cuda.get_device_capability(0); print(f"sm_{ma}{mi}")' 2>/dev/null || echo "sm_80")"
 fi
 
-echo "[build_cuda] Compiling dpa4c_v9_cuda.cu for ${ARCH} -> ${OUT_DIR}/libdpa4c_v9_cuda.so"
-nvcc -O3 -std=c++17 -arch="${ARCH}" --shared -Xcompiler -fPIC \
-  "${SCRIPT_DIR}/dpa4c_v9_cuda.cu" \
-  -o "${OUT_DIR}/libdpa4c_v9_cuda.so"
-echo "[build_cuda] Built: $(ls -lh "${OUT_DIR}/libdpa4c_v9_cuda.so")"
+for src in dpa4c_v9_cuda dpa4c_v10_cuda dpa4c_v11_train_cuda dpa4c_v13_cuda; do
+  if [ -f "${SCRIPT_DIR}/${src}.cu" ]; then
+    echo "[build_cuda] Compiling ${src}.cu for ${ARCH} -> ${OUT_DIR}/lib${src}_${ARCH}.so"
+    nvcc -O3 -std=c++17 -arch="${ARCH}" --shared -Xcompiler -fPIC \
+      "${SCRIPT_DIR}/${src}.cu" \
+      -o "${OUT_DIR}/lib${src}_${ARCH}.so"
+    ls -lh "${OUT_DIR}/lib${src}_${ARCH}.so"
+  fi
+done

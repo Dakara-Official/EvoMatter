@@ -1,8 +1,8 @@
 {
   "schema_version": "evomatter.science.observation_graph.v1",
-  "n_observations": 8,
-  "n_edges": 6,
-  "n_negative_lessons": 2,
+  "n_observations": 13,
+  "n_edges": 11,
+  "n_negative_lessons": 3,
   "observations": [
     {
       "obs_id": "OBS-FT-5K",
@@ -259,6 +259,181 @@
         }
       ],
       "created_at_utc": "2026-12-23T11:44:37Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-2NS-ARRHENIUS",
+      "title": "2.001 ns RTX PRO 6000 PBEsol-FT Mega-Science Campaign (6/6 Solid & Liquid Rubrics PASS)",
+      "memory_type": "finding",
+      "material_system": "Li6PS5Cl_argyrodite_electrolyte",
+      "summary": "5,000-step PBEsol fine-tuning on CUDA v12 reduced Test F-RMSE 156.28 -> 69.50 meV/A (2.25x) and shifted E-RMSE 6.21 -> 1.86 meV/atom in 68.7 s, unlocking 2,001.0 ps (2.001 ns) real MD in 94.84 s (2.04 ns/day, 1,750x LAMMPS) with NVE drift 3.28e-6 eV/atom/ps and Arrhenius E_a = 0.132 eV (R^2 = 0.9917).",
+      "body_md": "Verified weight-agnostic decoupling on CUDA v10/v13 across N=416 (R=1.0028) and N=3,328 (R=1.0245) with 0 recompilations and 2.1 ms weight hot-swap.",
+      "metrics": {
+        "total_real_md_ns": 2.001,
+        "total_wall_s": 94.84,
+        "f_rmse_after_mev_a": 69.499,
+        "e_rmse_shifted_mev_atom": 1.855,
+        "ea_ev_400_800K": 0.1321,
+        "arrhenius_r2": 0.9917,
+        "nve_drift_ev_per_atom_per_ps": 3.28e-06,
+        "retention_r_416": 1.0028,
+        "retention_r_3328": 1.0245
+      },
+      "tags": [
+        "pro6000",
+        "pbesol",
+        "arrhenius",
+        "2ns",
+        "li6ps5cl",
+        "retention_r"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_mega_science.json",
+      "confidence": 0.99,
+      "links": [
+        {
+          "target_id": "OBS-LI-6T-ARRHENIUS",
+          "relation": "refines",
+          "reason": "Extends 540 ps Ascend Arrhenius sweep to 2.001 ns on Blackwell with independent 6/6 physics rubric pass.",
+          "linked_at_utc": "2026-12-25T02:20:00Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T02:20:00Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-CLBR-SYNERGY",
+      "title": "Mixed-Halide Cl/Br Disorder Synergy in Li6PS5Cl0.5Br0.5 (1,025 mS/cm @ 600 K)",
+      "memory_type": "finding",
+      "material_system": "Li6PS5Cl0.5Br0.5_mixed_halide_argyrodite",
+      "summary": "Zero-shot 118-element DPA4C screening across Li7PS6, Li6PS5Cl, Li6PS5Cl0.5Br0.5, and Li5PS4Cl2 (30 ps x 3 seeds/T) reveals mixed-halide Li6PS5Cl0.5Br0.5 peaks at D_Li = 1.475e-5 cm^2/s (1,025.1 mS/cm, CI95 +/-13.0%, crystalline FW_MSD = 1.159 A^2) at 600 K: +44.6% over Li7PS6 and +10.0% over Li6PS5Cl.",
+      "body_md": "Anion-site disorder between Cl- and Br- flattens the inter-cage Li+ bottleneck without destabilizing the PS4^3- thiophosphate sublattice.",
+      "metrics": {
+        "d_li_600K_clbr": 1.475e-05,
+        "sigma_600K_clbr_ms_cm": 1025.1,
+        "rel_ci95_pct": 13.0,
+        "fw_msd_600K_a2": 1.159,
+        "gain_vs_li7ps6_pct": 44.6
+      },
+      "tags": [
+        "mixed_halide",
+        "cl_br",
+        "synergy",
+        "argyrodite",
+        "pro6000",
+        "electrolyte"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_mega_science.json",
+      "confidence": 0.96,
+      "links": [
+        {
+          "target_id": "OBS-HALIDE-DOPING-V8",
+          "relation": "refines",
+          "reason": "Extends 3-phase Cl-doping sweep to 4-phase mixed Cl/Br synergy.",
+          "linked_at_utc": "2026-12-25T02:20:00Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T02:20:00Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-FINITE-SIZE-3328",
+      "title": "1/sqrt(N) Finite-Size CI Collapse Across N=416 -> 1,664 -> 3,328 Atoms @ 600 K",
+      "memory_type": "protocol",
+      "material_system": "Li6PS5Cl_argyrodite_electrolyte",
+      "summary": "Scaling Li6PS5Cl supercell from 2x2x2 (N=416) -> 4x4x2 (N=1,664) -> 4x4x4 (N=3,328) collapses 95% CI from +/-37.3% -> +/-20.6% -> +/-6.4% (5.8x tighter) while confirming size-converged D_Li = 1.181e-5 cm^2/s (858 mS/cm) at 0.135 ms/step (0.64 ns/day) via native O(N) Linked-Cell CUDA v10/v13.",
+      "body_md": "Protocol: use N >= 1,664 with native O(N) Linked-Cell Verlet and synchronize streams before CUDAGraph capture whenever edge capacity grows.",
+      "metrics": {
+        "ci95_n416_pct": 37.3,
+        "ci95_n1664_pct": 20.6,
+        "ci95_n3328_pct": 6.4,
+        "d_li_n3328": 1.181e-05,
+        "ms_per_step_n3328": 0.1351
+      },
+      "tags": [
+        "finite_size",
+        "n3328",
+        "linked_cell",
+        "ci_collapse",
+        "protocol",
+        "pro6000"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_mega_science.json",
+      "confidence": 0.98,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-2NS-ARRHENIUS",
+          "relation": "supports",
+          "reason": "Confirms N=416 diffusivity is free of finite-size artifacts.",
+          "linked_at_utc": "2026-12-25T02:20:00Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T02:20:00Z"
+    },
+    {
+      "obs_id": "SCI-KILL-003",
+      "title": "800 K Thermal Framework Softening Boundary in Li6PS5Cl (FW_MSD = 2.82 A^2 > 2.50 A^2)",
+      "memory_type": "negative_lesson",
+      "material_system": "Li6PS5Cl_argyrodite_electrolyte",
+      "summary": "At 800 K over 40 ps, the PS4^3- host framework crosses the 2.50 A^2 crystalline integrity threshold (FW_MSD = 2.817 A^2), whereas 300-700 K stays strictly crystalline (FW_MSD <= 2.331 A^2). PhysicsRubricGrader autonomously flagged this boundary.",
+      "body_md": "Mandatory guard: restrict crystalline solid-state electrolyte Arrhenius fits and rubric claims to <= 700 K; log >= 800 K explicitly as thermal softening / pre-melting onset.",
+      "metrics": {
+        "fw_msd_700K_a2": 2.331,
+        "fw_msd_800K_a2": 2.817,
+        "crystalline_limit_a2": 2.5
+      },
+      "tags": [
+        "kill_lesson",
+        "thermal_softening",
+        "framework_msd",
+        "800K",
+        "electrolyte"
+      ],
+      "source_agent": "independent-physics-rubric-grader",
+      "evidence_ref": "evidence/swarm_b_pro6000_mega_science.json",
+      "confidence": 1.0,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-2NS-ARRHENIUS",
+          "relation": "refines",
+          "reason": "Defines exact upper crystalline temperature limit (700 K) for Li6PS5Cl.",
+          "linked_at_utc": "2026-12-25T02:20:00Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T02:20:00Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-CLOSED-LOOP-V13",
+      "title": "Live Closed-Loop Demand-Driven RSI: Swarm B (N=3,328) -> Swarm A CUDA v13 -> OCI -> Swarm B Unblocked",
+      "memory_type": "protocol",
+      "material_system": "Li6PS5Cl_argyrodite_electrolyte",
+      "summary": "Swarm B emitted ComputeDemandSignal for N=3,328 bottleneck (3.65 ms/step, 274s budget overflow); ROI gate approved (+225s net saved); Swarm A verified CUDA v13 (LDG.E.128 + adj44 + parity-fused K2 + APB=8, dw_e0e1=0.0, GRM PASS, OCI sha256:505f4f1f46b9), unblocking live 30 ps N=3,328 MD at 0.148 ms/step (24.66x E2E MD speedup, D_Li=1.342e-5, sigma=975.3 mS/cm).",
+      "body_md": "Proves true autonomous bidirectional coupling between compute RSI (Swarm A) and scientific discovery (Swarm B) through versioned DecoupledEngineRegistry contracts.",
+      "metrics": {
+        "e2e_md_speedup": 24.66,
+        "ms_per_step_after": 0.1481,
+        "roi_net_saved_s": 225.0,
+        "oci_sha256_prefix": "505f4f1f46b9",
+        "d_li_unblocked": 1.342e-05
+      },
+      "tags": [
+        "closed_loop",
+        "compute_roi",
+        "oci_layer",
+        "cuda_v13",
+        "decoupled_registry"
+      ],
+      "source_agent": "dual-swarm-orchestrator",
+      "evidence_ref": "evidence/closed_loop_demand_rsi_pro6000.json",
+      "confidence": 0.99,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-FINITE-SIZE-3328",
+          "relation": "supports",
+          "reason": "Demonstrates end-to-end automated engine resolution for N=3,328 scaling.",
+          "linked_at_utc": "2026-12-25T02:20:00Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T02:20:00Z"
     }
   ]
 }
