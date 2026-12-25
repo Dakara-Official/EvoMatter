@@ -34,6 +34,7 @@ from evomatter.swarm_b.tools import (
     tool_compare_branches,
     tool_export_report,
     tool_init_campaign,
+    tool_lint_skills,
     tool_plan_qbc_action,
     tool_resolve_engines,
     tool_sync_skills,
@@ -433,6 +434,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
     flows = sorted(p.parent.name for p in (root / "workflows").glob("*/hmz.toml"))
     core_sb_skills = sorted(set(ROLE_SKILL_MAP.values()))
     sb_skills_present = [s for s in core_sb_skills if (root / "skills" / s / "SKILL.md").is_file()]
+    skill_lint = tool_lint_skills(root)
     manifest_ok = (not manifest_check["present"]) or bool(manifest_check["valid"])
     ok_all = (
         len(digests) >= 5
@@ -443,6 +445,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         and "swarm_b_science_discovery" in flows
         and "swarm_b_potential_calibration" in flows
         and len(sb_skills_present) == len(core_sb_skills)
+        and bool(skill_lint["ok"])
         and engines_self_contained
         and manifest_ok
     )
@@ -453,6 +456,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
                 "discovered_tasks": tasks,
                 "hmz_flows": flows,
                 "swarm_b_operational_skills": sb_skills_present,
+                "swarm_b_skill_contract_lint": skill_lint,
                 "registered_engines": len(reg.releases),
                 "active_engines_verified": engine_check,
                 "evidence_measured_tasks": len(measured),
@@ -535,10 +539,94 @@ def _cmd_sb(args: argparse.Namespace) -> int:
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res.get("ok") else 1
 
+    if action == "lint-skills":
+        res = tool_lint_skills(Path(args.repo))
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("ok") else 1
+
     if action == "export-report":
         res = tool_export_report(Path(args.run_dir))
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res.get("ok") else 1
+
+    if action == "run-hmz":
+        import asyncio
+        from evomatter.swarm_b.policy_driver import AutonomousCampaignConfig, run_autonomous_hmz_campaign
+        from evomatter.swarm_b.remote_dispatch import ComputeNodeConfig, RemoteSiliconDispatcher
+
+        repo = Path(args.repo).resolve()
+        nodes: Dict[str, ComputeNodeConfig] = {}
+        if args.ascend_ssh_host:
+            nodes["ascend_910b4"] = ComputeNodeConfig(
+                chip="ascend_910b4",
+                transport="ssh",
+                ssh_host=args.ascend_ssh_host,
+                remote_repo=args.ascend_remote_repo,
+                remote_python=args.ascend_remote_python,
+                remote_so_dir=args.ascend_so_dir,
+                remote_work_dir="/root/evomatter_dispatch",
+            )
+        if args.colab_cfg:
+            nodes["nvidia_cuda"] = ComputeNodeConfig(
+                chip="nvidia_cuda",
+                transport="colab",
+                colab_config=str(args.colab_cfg),
+                colab_session=args.colab_session,
+                colab_adopt_script=str(args.adopt_script) if args.adopt_script else "",
+                remote_repo=args.cuda_remote_repo,
+                remote_python="python3",
+                remote_work_dir="/content/evomatter_dispatch",
+            )
+        if not nodes:
+            print(json.dumps({"ok": False, "error": "Specify at least --ascend-ssh-host or --colab-cfg"}, indent=2))
+            return 2
+
+        domain = PRESETS[args.preset][1](target_chip=args.target_chip).domain
+        disp = RemoteSiliconDispatcher(
+            repo_root=repo,
+            nodes=nodes,
+            local_work_dir=Path(args.run_dir) / "_dispatch",
+            domain=domain,
+            fast_mode=not args.full_horizon,
+        )
+        cfg = AutonomousCampaignConfig(
+            run_dir=Path(args.run_dir),
+            target_chip=args.target_chip,
+            calibration_chip=args.calibration_chip or None,
+            preset=args.preset,
+            initial_checkpoint=args.initial_checkpoint,
+            calibration_initial_checkpoint=args.cal_checkpoint,
+            pool_size=args.pool_size,
+            max_rounds=args.max_rounds,
+            max_calibration_iters=args.max_cal_iters,
+            hypothesis_branches=args.branches,
+            n_replicas=args.n_replicas,
+            enable_inner_calibration=not args.no_calibration,
+            initial_dt_override=args.dt_override,
+            initial_temp_override=args.temp_override,
+            initial_duration_override=args.duration_override,
+        )
+        res = asyncio.run(
+            run_autonomous_hmz_campaign(
+                repo_root=repo,
+                cfg=cfg,
+                session_backend=disp,
+                journal_path=args.journal,
+                resume=bool(args.resume),
+            )
+        )
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        verdict = (res.get("hmz_flow_result") or {}).get("physics_grade") or {}
+        print(json.dumps({
+            "ok": bool(verdict.get("passed")),
+            "triage_decision": verdict.get("triage_decision"),
+            "elapsed_s": res.get("elapsed_s"),
+            "run_dir": str(args.run_dir),
+            "out": str(args.out) if args.out else "",
+        }, indent=2, ensure_ascii=False))
+        return 0 if verdict.get("passed") else 1
 
     return 2
 
@@ -692,9 +780,44 @@ def build_parser() -> argparse.ArgumentParser:
     sb_sync.add_argument("--repo", type=Path, default=Path("."))
     sb_sync.set_defaults(func=_cmd_sb)
 
+    sb_lint = sb_sub.add_parser("lint-skills", help="Verify all SKILL.md tool references match registered hmz ReflectiveTools")
+    sb_lint.add_argument("--repo", type=Path, default=Path("."))
+    sb_lint.set_defaults(func=_cmd_sb)
+
     sb_rep = sb_sub.add_parser("export-report", help="Export deterministic final_report.json and summary.md from disk")
     sb_rep.add_argument("--run-dir", type=Path, required=True)
     sb_rep.set_defaults(func=_cmd_sb)
+
+    sb_hmz = sb_sub.add_parser("run-hmz", help="Run real local Humanize (hmz) Swarm B campaign dispatched to remote GPU/NPU silicon")
+    sb_hmz.add_argument("--repo", type=Path, default=Path("."))
+    sb_hmz.add_argument("--preset", choices=tuple(PRESETS.keys()), default="liquid_water")
+    sb_hmz.add_argument("--target-chip", default="nvidia_cuda")
+    sb_hmz.add_argument("--calibration-chip", default="", help="Optional separate chip for cross-chip QBC calibration")
+    sb_hmz.add_argument("--run-dir", type=Path, required=True)
+    sb_hmz.add_argument("--ascend-ssh-host", default="")
+    sb_hmz.add_argument("--ascend-remote-repo", default="/root/evomatter_repo")
+    sb_hmz.add_argument("--ascend-remote-python", default="/usr/local/python3.11.15/bin/python3.11")
+    sb_hmz.add_argument("--ascend-so-dir", default="/root/evomatter_910b4")
+    sb_hmz.add_argument("--colab-cfg", type=Path, default=None)
+    sb_hmz.add_argument("--colab-session", default="evomatter-gpu")
+    sb_hmz.add_argument("--adopt-script", type=Path, default=None)
+    sb_hmz.add_argument("--cuda-remote-repo", default="/content/evomatter")
+    sb_hmz.add_argument("--initial-checkpoint", default="pretrained-dev.pt")
+    sb_hmz.add_argument("--cal-checkpoint", default="pretrained-dev.pt")
+    sb_hmz.add_argument("--pool-size", type=int, default=240)
+    sb_hmz.add_argument("--max-rounds", type=int, default=3)
+    sb_hmz.add_argument("--max-cal-iters", type=int, default=4)
+    sb_hmz.add_argument("--branches", type=int, default=1)
+    sb_hmz.add_argument("--n-replicas", type=int, default=4)
+    sb_hmz.add_argument("--no-calibration", action="store_true")
+    sb_hmz.add_argument("--full-horizon", action="store_true")
+    sb_hmz.add_argument("--dt-override", type=float, default=None)
+    sb_hmz.add_argument("--temp-override", type=float, default=None)
+    sb_hmz.add_argument("--duration-override", type=float, default=None)
+    sb_hmz.add_argument("--journal", type=Path, default=None, help="Optional hmz crash-recovery journal path")
+    sb_hmz.add_argument("--resume", action="store_true", help="Resume from existing --journal")
+    sb_hmz.add_argument("--out", type=Path, default=None)
+    sb_hmz.set_defaults(func=_cmd_sb)
 
     return ap
 

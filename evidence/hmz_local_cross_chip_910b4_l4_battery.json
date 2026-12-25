@@ -1,0 +1,926 @@
+{
+  "schema_version": "evomatter.hmz_autonomous_campaign.v1",
+  "timestamp_utc": "2026-12-25T16:40:34Z",
+  "control_plane": "local_hmz_0.4.5_autonomous_policy_driver",
+  "campaign_id": "cross_chip_910b4_l4_battery_argyrodite_3stoich",
+  "domain": "solid_electrolyte",
+  "target_chip": "ascend_910b4",
+  "calibration_chip": "nvidia_cuda",
+  "resumed": false,
+  "elapsed_s": 595.22,
+  "skills_attached_by_hmz": [
+    "swarm-b-scientific-planning",
+    "swarm-b-md-execution",
+    "swarm-b-active-calibration"
+  ],
+  "tools_offered_scientist": [
+    "sb_inspect_accelerator",
+    "sb_remote_exec",
+    "sb_init_campaign",
+    "sb_resolve_engines",
+    "sb_run_silicon_md",
+    "sb_check_physics",
+    "sb_compare_branches",
+    "sb_apply_protocol_revision",
+    "sb_verify_artifacts",
+    "sb_export_report",
+    "sb_plan_qbc",
+    "sb_run_silicon_calibrate"
+  ],
+  "accelerator_telemetry": {
+    "ascend_910b4": {
+      "ok": true,
+      "chip": "ascend_910b4",
+      "transport": "ssh",
+      "host": "ascend-910b4-ssh-node",
+      "elapsed_s": 2.69,
+      "telemetry": "aa5ec15239a8\n+------------------------------------------------------------------------------------------------------------------+\n| npu-smi 26.0.rc1                            Version: 26.0.rc1                                                    |\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)   |\n| Chip                      | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)           |\n+===========================+===============+======================================================================+\n| 0     910B4               | Alarm         | 85.1                 30                      0    / 0                |\n| 0                         | 0000:C1:00.0  | 0                    0    / 0                2913 / 32768            |\n+===========================+===============+======================================================================+\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU     Chip              | Process id    | Process name       | Process memory(MB)    | Process id in container |\n+===========================+===============+======================================================================+\n| No running processes found in NPU 0                                                                              |\n+===========================+===============+======================================================================+",
+      "stderr": ""
+    },
+    "nvidia_cuda": {
+      "ok": true,
+      "chip": "nvidia_cuda",
+      "transport": "colab",
+      "session": "evomatter-gpu",
+      "elapsed_s": 7.6,
+      "telemetry": {
+        "gpu_name": "NVIDIA L4",
+        "capability": [
+          8,
+          9
+        ],
+        "smi": "name, memory.total [MiB], memory.free [MiB], utilization.gpu [%], temperature.gpu\nNVIDIA L4, 23034 MiB, 22561 MiB, 0 %, 54"
+      }
+    }
+  },
+  "dispatch_log": [
+    {
+      "action": "inspect_accelerator",
+      "chip": "ascend_910b4",
+      "ok": true,
+      "elapsed_s": 2.69
+    },
+    {
+      "action": "inspect_accelerator",
+      "chip": "nvidia_cuda",
+      "ok": true,
+      "elapsed_s": 7.6
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_001",
+      "chip": "ascend_910b4",
+      "system": "Argyrodite_3Stoich",
+      "wall_s": 18.37
+    },
+    {
+      "action": "run_calibration_step",
+      "job_id": "cal_nvidia_cuda_iter01_002",
+      "chip": "nvidia_cuda",
+      "cal_iter": 1,
+      "wall_s": 297.02
+    },
+    {
+      "action": "run_calibration_step",
+      "job_id": "cal_nvidia_cuda_iter02_003",
+      "chip": "nvidia_cuda",
+      "cal_iter": 2,
+      "wall_s": 232.69
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_004",
+      "chip": "ascend_910b4",
+      "system": "Argyrodite_3Stoich",
+      "wall_s": 21.92
+    }
+  ],
+  "hmz_flow_result": {
+    "flow": "swarm_b_science_discovery",
+    "target_chip": "ascend_910b4",
+    "material_class": "solid_electrolyte",
+    "resolved_engine": "ascend_910b4_v8_pure_acl_cann9",
+    "resolved_train_engine": "UNCOVERED_TRAIN(ascend_910b4/T=4)",
+    "skills_loaded": [
+      "swarm-b-scientific-planning",
+      "swarm-b-md-execution",
+      "swarm-b-physics-triage"
+    ],
+    "outer_rounds_executed": 2,
+    "calibration_runs_triggered": 1,
+    "final_checkpoint": ".runs\\local_hmz_cross_chip_battery\\portable_ckpts\\cal_iter_02.portable.npz",
+    "branches_evaluated": 2,
+    "pool_used": false,
+    "physics_grade": {
+      "passed": true,
+      "triage_decision": "CONVERGED_VERIFIED",
+      "failed_criteria": [],
+      "revision_action": "",
+      "needs_faster_engine": false,
+      "requested_speedup_factor": 1.0,
+      "summary": "ALL 6/6 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+    },
+    "rounds_trace": [
+      {
+        "round": 1,
+        "round_tag": "round_01",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\pretrained-dev.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": false,
+          "triage_decision": "CALIBRATE_POTENTIAL",
+          "failed_criteria": [
+            "B1_F_RMSE",
+            "B1_E_RMSE",
+            "B2_SIGMA_F"
+          ],
+          "revision_action": "",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "Dispatch Inner Potential Calibration: failed ['B1_F_RMSE', 'B1_E_RMSE', 'B2_SIGMA_F']; run unsupervised QBC (+96 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x1.5)."
+        },
+        "triggered_calibration": true,
+        "calibration_chip": "nvidia_cuda",
+        "calibration_summary": {
+          "calibration_chip": "nvidia_cuda",
+          "converged": true,
+          "iters_executed": 2,
+          "calibrated_checkpoint_id": ".runs\\local_hmz_cross_chip_battery\\portable_ckpts\\cal_iter_02.portable.npz",
+          "final_decision": "CONVERGED_VERIFIED"
+        }
+      },
+      {
+        "round": 2,
+        "round_tag": "round_02",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\local_hmz_cross_chip_battery\\portable_ckpts\\cal_iter_02.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": true,
+          "triage_decision": "CONVERGED_VERIFIED",
+          "failed_criteria": [],
+          "revision_action": "",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "ALL 6/6 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+        },
+        "triggered_calibration": false
+      }
+    ],
+    "emitted_demand_signals": [],
+    "usage": {
+      "cost_usd": 0.0,
+      "output_tokens": 10
+    }
+  },
+  "trace": [
+    {
+      "phase": "plan_r1",
+      "init": {
+        "ok": true,
+        "campaign_id": "cross_chip_910b4_l4_battery_argyrodite_3stoich",
+        "frozen_sha256": "a8b7a43be6dd76a470c26e1a6a522b712ea94f1f3e6dc87b0db368f7ddd1e592",
+        "setup_check": {
+          "ok": true,
+          "violations": [],
+          "warnings": []
+        },
+        "spec_path": ".runs\\local_hmz_cross_chip_battery\\campaign_spec.json"
+      },
+      "engines": {
+        "target_chip": "ascend_910b4",
+        "envelope": {
+          "natoms": 416,
+          "t_act": 4,
+          "n_replicas": 8
+        },
+        "md_engine": {
+          "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+          "chip": "ascend_910b4",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 3328,
+          "max_active_species": 8,
+          "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+          "verified_speedup": 22.64,
+          "verified_sol_score": 0.958,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "single_replica_engine": {
+          "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+          "chip": "ascend_910b4",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 3328,
+          "max_active_species": 8,
+          "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+          "verified_speedup": 22.64,
+          "verified_sol_score": 0.958,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "train_engine": {
+          "engine_id": "UNCOVERED_TRAIN(ascend_910b4/T=4)",
+          "verified_sol_score": 0.0,
+          "weight_agnostic": true
+        },
+        "both_resolved": false,
+        "zero_recompile_ready": true
+      },
+      "protocol": {
+        "system_name": "Argyrodite_3Stoich",
+        "candidate_systems": [
+          "Argyrodite_3Stoich"
+        ],
+        "temperature_k": 600.0,
+        "md_duration_ps": 120.0,
+        "dt_fs": 1.0,
+        "n_seeds": 4,
+        "revision_count": 0,
+        "history": []
+      }
+    },
+    {
+      "phase": "outer_round_01",
+      "chip": "ascend_910b4",
+      "protocol": {
+        "system": "Argyrodite_3Stoich",
+        "temperature_k": 600.0,
+        "dt_fs": 1.0,
+        "duration_ps": 120.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "Argyrodite_3Stoich",
+        "stoichiometries": [
+          "Li5PS4Cl2",
+          "Li6PS5Cl",
+          "Li7PS6"
+        ],
+        "temperature_k": 600.0,
+        "dt_fs": 1.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "pretrained-dev.portable.npz",
+        "committee_b_loaded": false,
+        "f_rmse_mev_a": 155.943,
+        "worst_stoich_f_rmse_mev_a": 174.032,
+        "e_rmse_shifted_mev_atom": 13.372,
+        "sigma_f_md_mev_a": 999.0,
+        "per_system_sigma_f_mev_a": {
+          "Li5PS4Cl2": 999.0,
+          "Li6PS5Cl": 999.0,
+          "Li7PS6": 999.0
+        },
+        "nve_drift_ev_per_atom_per_ps": 6.14e-06,
+        "max_framework_msd_a2": 0.125,
+        "speedup_retention_r": 1.0,
+        "per_stoich": {
+          "Li5PS4Cl2": {
+            "f_rmse_mev_a": 135.709,
+            "e_rmse_mev_atom": 220.7,
+            "e_rmse_shifted_mev_atom": 9.31,
+            "test_frames_eval": 24,
+            "nve_drift_ev_per_atom_per_ps": 1.8223793681325999e-06,
+            "max_framework_msd_a2": 0.125,
+            "rebuilds": 43,
+            "ms_per_step_e2e": 3.944,
+            "md_wall_seconds": 1.972
+          },
+          "Li6PS5Cl": {
+            "f_rmse_mev_a": 155.725,
+            "e_rmse_mev_atom": 232.594,
+            "e_rmse_shifted_mev_atom": 14.886,
+            "test_frames_eval": 24,
+            "nve_drift_ev_per_atom_per_ps": 2.006508844346823e-06,
+            "max_framework_msd_a2": 0.0956,
+            "rebuilds": 42,
+            "ms_per_step_e2e": 4.26,
+            "md_wall_seconds": 2.13
+          },
+          "Li7PS6": {
+            "f_rmse_mev_a": 174.032,
+            "e_rmse_mev_atom": 243.968,
+            "e_rmse_shifted_mev_atom": 15.105,
+            "test_frames_eval": 24,
+            "nve_drift_ev_per_atom_per_ps": 6.144987144068843e-06,
+            "max_framework_msd_a2": 0.1036,
+            "rebuilds": 44,
+            "ms_per_step_e2e": 4.971,
+            "md_wall_seconds": 2.486
+          }
+        },
+        "total_worker_wall_s": 8.26,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 18.37
+      },
+      "verdict": {
+        "campaign_id": "cross_chip_910b4_l4_battery_argyrodite_3stoich",
+        "decision": "CALIBRATE_POTENTIAL",
+        "all_passed": false,
+        "gates_passed": 3,
+        "gates_total": 6,
+        "failed_gates": [
+          "B1_F_RMSE",
+          "B1_E_RMSE",
+          "B2_SIGMA_F"
+        ],
+        "root_causes": [
+          "POTENTIAL_ACCURACY_INSUFFICIENT",
+          "ON_TRAJECTORY_UNCERTAINTY_HIGH"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "B1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 155.943,
+            "passed": false,
+            "detail": "FAIL: f_rmse_mev_a=155.943 (target < 75.0; Cross-3-stoich F-RMSE < 75 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "B1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 13.372,
+            "passed": false,
+            "detail": "FAIL: e_rmse_shifted_mev_atom=13.372 (target < 3.5; Cross-3-stoich shifted E-RMSE < 3.5 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "B2_SIGMA_F",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 999.0,
+            "passed": false,
+            "detail": "FAIL: sigma_f_md_mev_a=999 (target < 18.0; Live 2-member committee sigma_F < 18 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "B3_NVE",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 6.14e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=6.14e-06 (target < 0.0001; Max 3-stoich NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "B3_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.125,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.125 (target < 0.8; Max 3-stoich framework MSD < 0.80 A^2)",
+            "required": true
+          },
+          {
+            "gate_id": "B4_RETENTION",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": {
+          "qbc_frames_to_add": 96,
+          "train_steps": 4000,
+          "pref_f_scale": 1.5,
+          "pref_e_scale": 1.5,
+          "lr_scale": 1.0,
+          "bootstrap_bag_fraction": 0.75,
+          "head_prior_std": 0.04,
+          "calibrate_out_bias": true,
+          "focus_systems": [
+            "Li5PS4Cl2",
+            "Li6PS5Cl"
+          ],
+          "reason": "Dispatch Inner Potential Calibration: failed ['B1_F_RMSE', 'B1_E_RMSE', 'B2_SIGMA_F']; run unsupervised QBC (+96 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x1.5)."
+        },
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "f2740fd31ceaa57e",
+        "summary": "Dispatch Inner Potential Calibration: failed ['B1_F_RMSE', 'B1_E_RMSE', 'B2_SIGMA_F']; run unsupervised QBC (+96 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (4000 steps, pref_f x1.5).",
+        "checked_at_utc": "2026-12-25T16:31:08Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_battery\\round_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "cal_iter_1",
+      "chip": "nvidia_cuda",
+      "qbc_plan": {
+        "iter": 1,
+        "selection_method": "unsupervised_bootstrap_committee_qbc",
+        "zero_test_leakage": true,
+        "frames_to_add": 96,
+        "new_total_frames": 96,
+        "pool_coverage_pct": 1.6,
+        "committee_members": 2,
+        "bootstrap_bag_fraction": 0.75,
+        "head_prior_std": 0.04,
+        "calibrate_out_bias": true,
+        "allow_tf32": false,
+        "train_steps": 4000,
+        "lr_scale": 1.0,
+        "pref_f_scale": 1.5,
+        "pref_e_scale": 1.5,
+        "focus_systems": [
+          "Li5PS4Cl2",
+          "Li6PS5Cl"
+        ]
+      },
+      "portable_npz": ".runs\\local_hmz_cross_chip_battery\\portable_ckpts\\cal_iter_01.portable.npz",
+      "metrics": {
+        "hardware": "nvidia_NVIDIA L4",
+        "engine_md": "nvidia_v14_batch_md",
+        "engine_train": "nvidia_v22_train",
+        "zero_recompiles": true,
+        "n_seeds": 4,
+        "rel_ci_pct": 25.0,
+        "md_600k_ps": 50.0,
+        "rt_horizon_ps": 450.0,
+        "f_rmse_mev_a": 86.34,
+        "worst_stoich_f_rmse_mev_a": 88.56,
+        "e_rmse_shifted_mev_atom": 3.794,
+        "sigma_f_md_mev_a": 19.77,
+        "per_system_sigma_f_mev_a": {
+          "Li5PS4Cl2_600K": {
+            "mean_mev_a": 24.71,
+            "p95_mev_a": 26.33,
+            "max_mev_a": 26.37,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_600K": {
+            "mean_mev_a": 19.54,
+            "p95_mev_a": 21.4,
+            "max_mev_a": 23.31,
+            "n_snapshots": 16
+          },
+          "Li7PS6_600K": {
+            "mean_mev_a": 21.79,
+            "p95_mev_a": 23.75,
+            "max_mev_a": 26.39,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_300K": {
+            "mean_mev_a": 13.04,
+            "p95_mev_a": 14.18,
+            "max_mev_a": 15.16,
+            "n_snapshots": 16
+          }
+        },
+        "nve_drift_ev_per_atom_per_ps": 1.57e-06,
+        "max_framework_msd_a2": 0.4744,
+        "halide_d_ratio_li5_over_li7": 1.2146,
+        "arrhenius_r2": 0.9842,
+        "arrhenius_ea_ev": 0.1416,
+        "diffusive_beta_300k": 0.803,
+        "sigma_300k_ms_cm": 97.09,
+        "speedup_retention_r": 1.0,
+        "md_wall_seconds": 189.26,
+        "calibration_iter": 1,
+        "total_training_frames": 96,
+        "selected_by_stoich": {
+          "Li5PS4Cl2": 0,
+          "Li6PS5Cl": 96,
+          "Li7PS6": 0
+        },
+        "qbc_selected_mean_mev_a": null,
+        "ft_committee_wall_s": 1.328,
+        "ft_model_a_total_s": 0.666,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 297.02,
+        "local_portable_npz": ".runs\\local_hmz_cross_chip_battery\\portable_ckpts\\cal_iter_01.portable.npz"
+      },
+      "verdict": {
+        "campaign_id": "cross_chip_910b4_l4_battery_argyrodite_3stoich",
+        "decision": "CALIBRATE_POTENTIAL",
+        "all_passed": false,
+        "gates_passed": 3,
+        "gates_total": 6,
+        "failed_gates": [
+          "B1_F_RMSE",
+          "B1_E_RMSE",
+          "B2_SIGMA_F"
+        ],
+        "root_causes": [
+          "POTENTIAL_ACCURACY_INSUFFICIENT",
+          "ON_TRAJECTORY_UNCERTAINTY_HIGH"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "B1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 86.34,
+            "passed": false,
+            "detail": "FAIL: f_rmse_mev_a=86.34 (target < 75.0; Cross-3-stoich F-RMSE < 75 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "B1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 3.794,
+            "passed": false,
+            "detail": "FAIL: e_rmse_shifted_mev_atom=3.794 (target < 3.5; Cross-3-stoich shifted E-RMSE < 3.5 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "B2_SIGMA_F",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 19.77,
+            "passed": false,
+            "detail": "FAIL: sigma_f_md_mev_a=19.77 (target < 18.0; Live 2-member committee sigma_F < 18 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "B3_NVE",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.57e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.57e-06 (target < 0.0001; Max 3-stoich NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "B3_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.4744,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.4744 (target < 0.8; Max 3-stoich framework MSD < 0.80 A^2)",
+            "required": true
+          },
+          {
+            "gate_id": "B4_RETENTION",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": {
+          "qbc_frames_to_add": 270,
+          "train_steps": 8500,
+          "pref_f_scale": 1.5,
+          "pref_e_scale": 1.5,
+          "lr_scale": 1.0,
+          "bootstrap_bag_fraction": 0.75,
+          "head_prior_std": 0.04,
+          "calibrate_out_bias": true,
+          "focus_systems": [
+            "Li5PS4Cl2_600K",
+            "Li7PS6_600K"
+          ],
+          "reason": "Dispatch Inner Potential Calibration: failed ['B1_F_RMSE', 'B1_E_RMSE', 'B2_SIGMA_F']; run unsupervised QBC (+270 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (8500 steps, pref_f x1.5)."
+        },
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "f84fde0cf633c35c",
+        "summary": "Dispatch Inner Potential Calibration: failed ['B1_F_RMSE', 'B1_E_RMSE', 'B2_SIGMA_F']; run unsupervised QBC (+270 real DFT frames, 0 test leakage) + Bootstrap committee fine-tuning (8500 steps, pref_f x1.5).",
+        "checked_at_utc": "2026-12-25T16:36:12Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_battery\\round_01\\cal_iter_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "cal_iter_2",
+      "chip": "nvidia_cuda",
+      "qbc_plan": {
+        "iter": 2,
+        "selection_method": "unsupervised_bootstrap_committee_qbc",
+        "zero_test_leakage": true,
+        "frames_to_add": 270,
+        "new_total_frames": 366,
+        "pool_coverage_pct": 6.1,
+        "committee_members": 2,
+        "bootstrap_bag_fraction": 0.75,
+        "head_prior_std": 0.04,
+        "calibrate_out_bias": true,
+        "allow_tf32": false,
+        "train_steps": 8500,
+        "lr_scale": 1.0,
+        "pref_f_scale": 1.5,
+        "pref_e_scale": 1.5,
+        "focus_systems": [
+          "Li5PS4Cl2_600K",
+          "Li7PS6_600K"
+        ]
+      },
+      "portable_npz": ".runs\\local_hmz_cross_chip_battery\\portable_ckpts\\cal_iter_02.portable.npz",
+      "metrics": {
+        "hardware": "nvidia_NVIDIA L4",
+        "engine_md": "nvidia_v14_batch_md",
+        "engine_train": "nvidia_v22_train",
+        "zero_recompiles": true,
+        "n_seeds": 4,
+        "rel_ci_pct": 25.0,
+        "md_600k_ps": 50.0,
+        "rt_horizon_ps": 120.0,
+        "f_rmse_mev_a": 64.01,
+        "worst_stoich_f_rmse_mev_a": 67.13,
+        "e_rmse_shifted_mev_atom": 2.303,
+        "sigma_f_md_mev_a": 14.62,
+        "per_system_sigma_f_mev_a": {
+          "Li5PS4Cl2_600K": {
+            "mean_mev_a": 17.22,
+            "p95_mev_a": 18.3,
+            "max_mev_a": 18.48,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_600K": {
+            "mean_mev_a": 15.47,
+            "p95_mev_a": 16.51,
+            "max_mev_a": 16.78,
+            "n_snapshots": 16
+          },
+          "Li7PS6_600K": {
+            "mean_mev_a": 13.42,
+            "p95_mev_a": 13.99,
+            "max_mev_a": 14.17,
+            "n_snapshots": 16
+          },
+          "Li6PS5Cl_300K": {
+            "mean_mev_a": 12.38,
+            "p95_mev_a": 13.2,
+            "max_mev_a": 13.51,
+            "n_snapshots": 16
+          }
+        },
+        "nve_drift_ev_per_atom_per_ps": 1.78e-06,
+        "max_framework_msd_a2": 0.5573,
+        "halide_d_ratio_li5_over_li7": 1.5771,
+        "arrhenius_r2": 0.9976,
+        "arrhenius_ea_ev": 0.1501,
+        "diffusive_beta_300k": 0.601,
+        "sigma_300k_ms_cm": 98.25,
+        "speedup_retention_r": 1.002,
+        "md_wall_seconds": 97.04,
+        "calibration_iter": 2,
+        "total_training_frames": 366,
+        "selected_by_stoich": {
+          "Li5PS4Cl2": 112,
+          "Li6PS5Cl": 156,
+          "Li7PS6": 98
+        },
+        "qbc_selected_mean_mev_a": 57.42,
+        "ft_committee_wall_s": 2.703,
+        "ft_model_a_total_s": 1.355,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 232.69,
+        "local_portable_npz": ".runs\\local_hmz_cross_chip_battery\\portable_ckpts\\cal_iter_02.portable.npz"
+      },
+      "verdict": {
+        "campaign_id": "cross_chip_910b4_l4_battery_argyrodite_3stoich",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 6,
+        "gates_total": 6,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "B1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 64.01,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=64.01 (target < 75.0; Cross-3-stoich F-RMSE < 75 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "B1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 2.303,
+            "passed": true,
+            "detail": "PASS: e_rmse_shifted_mev_atom=2.303 (target < 3.5; Cross-3-stoich shifted E-RMSE < 3.5 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "B2_SIGMA_F",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 14.62,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=14.62 (target < 18.0; Live 2-member committee sigma_F < 18 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "B3_NVE",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 1.78e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=1.78e-06 (target < 0.0001; Max 3-stoich NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "B3_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.5573,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.5573 (target < 0.8; Max 3-stoich framework MSD < 0.80 A^2)",
+            "required": true
+          },
+          {
+            "gate_id": "B4_RETENTION",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.002,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1.002 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "87e5a8bb8b7d86bb",
+        "summary": "ALL 6/6 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T16:40:12Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_battery\\round_01\\cal_iter_02\\metrics.json"
+      }
+    },
+    {
+      "phase": "plan_r2",
+      "hot_swap_checkpoint": ".runs\\local_hmz_cross_chip_battery\\portable_ckpts\\cal_iter_02.portable.npz"
+    },
+    {
+      "phase": "outer_round_02",
+      "chip": "ascend_910b4",
+      "protocol": {
+        "system": "Argyrodite_3Stoich",
+        "temperature_k": 600.0,
+        "dt_fs": 1.0,
+        "duration_ps": 120.0
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "Argyrodite_3Stoich",
+        "stoichiometries": [
+          "Li5PS4Cl2",
+          "Li6PS5Cl",
+          "Li7PS6"
+        ],
+        "temperature_k": 600.0,
+        "dt_fs": 1.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "cal_iter_02.portable.npz",
+        "committee_b_loaded": true,
+        "f_rmse_mev_a": 66.131,
+        "worst_stoich_f_rmse_mev_a": 68.333,
+        "e_rmse_shifted_mev_atom": 2.322,
+        "sigma_f_md_mev_a": 14.058,
+        "per_system_sigma_f_mev_a": {
+          "Li5PS4Cl2": 15.304,
+          "Li6PS5Cl": 14.038,
+          "Li7PS6": 12.831
+        },
+        "nve_drift_ev_per_atom_per_ps": 2.93e-06,
+        "max_framework_msd_a2": 0.112,
+        "speedup_retention_r": 1.0,
+        "per_stoich": {
+          "Li5PS4Cl2": {
+            "f_rmse_mev_a": 65.998,
+            "e_rmse_mev_atom": 2.205,
+            "e_rmse_shifted_mev_atom": 2.176,
+            "test_frames_eval": 24,
+            "sigma_f_test_mev_a": 18.054,
+            "nve_drift_ev_per_atom_per_ps": 1.936960323301302e-06,
+            "max_framework_msd_a2": 0.112,
+            "rebuilds": 42,
+            "ms_per_step_e2e": 3.892,
+            "md_wall_seconds": 1.946,
+            "sigma_f_md_mev_a": 15.304
+          },
+          "Li6PS5Cl": {
+            "f_rmse_mev_a": 68.333,
+            "e_rmse_mev_atom": 2.978,
+            "e_rmse_shifted_mev_atom": 2.956,
+            "test_frames_eval": 24,
+            "sigma_f_test_mev_a": 18.325,
+            "nve_drift_ev_per_atom_per_ps": 9.604857689818323e-07,
+            "max_framework_msd_a2": 0.1006,
+            "rebuilds": 43,
+            "ms_per_step_e2e": 4.23,
+            "md_wall_seconds": 2.115,
+            "sigma_f_md_mev_a": 14.038
+          },
+          "Li7PS6": {
+            "f_rmse_mev_a": 63.991,
+            "e_rmse_mev_atom": 1.648,
+            "e_rmse_shifted_mev_atom": 1.644,
+            "test_frames_eval": 24,
+            "sigma_f_test_mev_a": 17.391,
+            "nve_drift_ev_per_atom_per_ps": 2.9302139503720036e-06,
+            "max_framework_msd_a2": 0.1003,
+            "rebuilds": 45,
+            "ms_per_step_e2e": 5.086,
+            "md_wall_seconds": 2.543,
+            "sigma_f_md_mev_a": 12.831
+          }
+        },
+        "total_worker_wall_s": 8.94,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 21.92
+      },
+      "verdict": {
+        "campaign_id": "cross_chip_910b4_l4_battery_argyrodite_3stoich",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 6,
+        "gates_total": 6,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "B1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 66.131,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=66.131 (target < 75.0; Cross-3-stoich F-RMSE < 75 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "B1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 2.322,
+            "passed": true,
+            "detail": "PASS: e_rmse_shifted_mev_atom=2.322 (target < 3.5; Cross-3-stoich shifted E-RMSE < 3.5 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "B2_SIGMA_F",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 14.058,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=14.058 (target < 18.0; Live 2-member committee sigma_F < 18 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "B3_NVE",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 2.93e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=2.93e-06 (target < 0.0001; Max 3-stoich NVE drift < 1e-4 eV/at/ps)",
+            "required": true
+          },
+          {
+            "gate_id": "B3_FW_MSD",
+            "category": "structure",
+            "metric_key": "max_framework_msd_a2",
+            "observed": 0.112,
+            "passed": true,
+            "detail": "PASS: max_framework_msd_a2=0.112 (target < 0.8; Max 3-stoich framework MSD < 0.80 A^2)",
+            "required": true
+          },
+          {
+            "gate_id": "B4_RETENTION",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Zero-recompile retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "737de5e78d823376",
+        "summary": "ALL 6/6 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T16:40:34Z",
+        "metrics_path": ".runs\\local_hmz_cross_chip_battery\\round_02\\metrics.json"
+      }
+    }
+  ]
+}

@@ -192,11 +192,17 @@ def triage_round(
     total_cnt = len(req_results)
     m_hash = _metrics_hash(metrics)
 
-    # Hard physical sanity check (Iteration 7 empirical catch from live L4 AgPd run):
-    # An exploded MD trajectory (NaN/Inf, MSD > 1e4 A^2, sigma_F > 5000 meV/A, or NVE > 1.0)
+    # Hard physical sanity check (Iterations 7 & 9 empirical catches from live L4 AgPd & Ascend 910B4 H2O):
+    # An exploded MD trajectory (NaN/Inf, MSD > 1e4 A^2, sigma_F > 5000 meV/A, NVE > 1.0, or fast-fail abort)
     # MUST NEVER falsely satisfy a `>=` threshold like `min_liquid_msd_a2 >= 10.0`!
+    # Crucially, distinguish:
+    #   (A) INTEGRATOR_TIMESTEP_BLOWUP: static held-out DFT accuracy PASSED & dt_fs exceeds mass-scaled
+    #       Verlet Nyquist stability limit (e.g. >0.55 fs for H-bearing systems) -> Outer REDUCE_TIMESTEP!
+    #   (B) MD_TRAJECTORY_EXPLOSION_OVERFIT: static accuracy FAILED or dt_fs already safe -> Inner CALIBRATE_POTENTIAL!
     import math
     explosion_reasons: List[str] = []
+    if bool(metrics.get("md_aborted_instability", False)):
+        explosion_reasons.append(f"md_aborted:{metrics.get('md_abort_reason', 'instability')}")
     for k, v in metrics.items():
         if isinstance(v, (int, float)) and not isinstance(v, bool) and not math.isfinite(float(v)):
             explosion_reasons.append(f"{k}=nonfinite")
@@ -210,6 +216,42 @@ def triage_round(
         explosion_reasons.append("nve_drift>1.0")
 
     if explosion_reasons:
+        static_acc_ok = not any(r.category == "chemical_accuracy" for r in failed)
+        sig_test = metrics.get("sigma_f_test_mev_a")
+        static_unc_ok = (sig_test is None) or (float(sig_test) <= 60.0)
+        cur_dt = float(metrics.get("dt_fs", 0.0) or 0.0)
+        sp_list = [str(s) for s in (metrics.get("species_order") or [])]
+        if "H" in sp_list or spec.domain == "molecular_liquid":
+            safe_dt_fs = 0.55
+        elif any(s in {"Li", "Be", "B", "C", "N", "O", "F"} for s in sp_list) or spec.domain == "solid_electrolyte":
+            safe_dt_fs = 1.5
+        else:
+            safe_dt_fs = 2.5
+
+        if static_acc_ok and static_unc_ok and cur_dt > safe_dt_fs:
+            exp_act = ExperimentRevisionAction(
+                action_type="REDUCE_TIMESTEP",
+                dt_multiplier=0.5,
+                reason=(
+                    f"INTEGRATOR_TIMESTEP_BLOWUP ({explosion_reasons}): static DFT accuracy PASSED "
+                    f"(sigma_f_test={sig_test}) while dt_fs={cur_dt:.3g} exceeds mass-scaled Verlet "
+                    f"stability bound ({safe_dt_fs:.2f} fs). Halve dt_fs in Outer Loop with ZERO retraining."
+                ),
+            )
+            return TriageVerdict(
+                campaign_id=spec.campaign_id,
+                decision="REVISE_EXPERIMENT_OR_HYPOTHESIS",
+                all_passed=False,
+                gates_passed=passed_cnt,
+                gates_total=total_cnt,
+                failed_gates=list(dict.fromkeys([r.gate_id for r in failed] + ["INTEGRATOR_TIMESTEP_BLOWUP"])),
+                root_causes=["INTEGRATOR_TIMESTEP_BLOWUP"],
+                gate_results=results,
+                experiment_action=exp_act,
+                metrics_sha256=m_hash,
+                summary=exp_act.reason,
+            )
+
         add_frames = max(24, min(120, int(max(pool_size - current_training_frames, 0) * 0.25) or 32))
         safe_steps = max(1500, min(3500, int(max(1, current_training_frames + add_frames) * 35)))
         cal_act = CalibrationAction(

@@ -294,6 +294,9 @@ def tool_apply_protocol_revision(
 
     exp_act = verdict.get("experiment_action") or {}
     action_type = str(exp_act.get("action_type", ""))
+    verdict_key = f"{vpath.name}:{verdict.get('metrics_sha256', '')}:{action_type}"
+    if any(h.get("verdict_key") == verdict_key for h in pstate.get("history", [])):
+        return {"ok": True, "already_applied": True, "protocol_state_path": str(state_path), "protocol_state": pstate}
     before = {
         "temperature_k": pstate["temperature_k"],
         "md_duration_ps": pstate["md_duration_ps"],
@@ -339,6 +342,7 @@ def tool_apply_protocol_revision(
     pstate["history"].append(
         {
             "applied_at_utc": _utc_now(),
+            "verdict_key": verdict_key,
             "action_type": action_type or "NO_OP",
             "reason": str(exp_act.get("reason", verdict.get("summary", ""))),
             "before": before,
@@ -468,6 +472,56 @@ def tool_sync_skills(repo_root: Path) -> Dict[str, Any]:
                 dst.write_bytes(src_bytes)
                 updated.append(str(dst.relative_to(root)).replace("\\", "/"))
     return {"ok": True, "updated_files": updated}
+
+
+def tool_lint_skills(repo_root: Path) -> Dict[str, Any]:
+    """Verify every `sb_*` tool referenced in canonical `skills/swarm-b-*/SKILL.md` exists in `hmz_tools.py`,
+    and every flow-local skill copy is byte-identical to its canonical source."""
+    import re
+    from evomatter.swarm_b.hmz_tools import build_hmz_swarm_b_tools
+
+    root = Path(repo_root)
+    tools_by_role = build_hmz_swarm_b_tools()
+    known_tools = {t.name for grp in tools_by_role.values() for t in grp}
+    errors: List[str] = []
+    checked_skills: List[str] = []
+    referenced_tools: Dict[str, List[str]] = {}
+
+    for skill_name in sorted(set(ROLE_SKILL_MAP.values())):
+        sp = root / "skills" / skill_name / "SKILL.md"
+        if not sp.is_file():
+            errors.append(f"Missing canonical skill: {sp}")
+            continue
+        checked_skills.append(skill_name)
+        txt = sp.read_text(encoding="utf-8")
+        refs = sorted(set(re.findall(r"`(sb_[a-z][a-z0-9_]*)`", txt)))
+        referenced_tools[skill_name] = refs
+        if known_tools:
+            for r in refs:
+                if r not in known_tools:
+                    errors.append(f"Skill '{skill_name}' references unregistered tool '{r}'")
+
+    # Check flow-local byte parity
+    sync_pairs = [
+        ("skills/swarm-b-scientific-planning/SKILL.md", "workflows/swarm_b_science_discovery/skills/swarm-b-scientific-planning/SKILL.md"),
+        ("skills/swarm-b-md-execution/SKILL.md", "workflows/swarm_b_science_discovery/skills/swarm-b-md-execution/SKILL.md"),
+        ("skills/swarm-b-physics-triage/SKILL.md", "workflows/swarm_b_science_discovery/skills/swarm-b-physics-triage/SKILL.md"),
+        ("skills/swarm-b-active-calibration/SKILL.md", "workflows/swarm_b_science_discovery/skills/swarm-b-active-calibration/SKILL.md"),
+        ("skills/swarm-b-active-calibration/SKILL.md", "workflows/swarm_b_potential_calibration/skills/swarm-b-active-calibration/SKILL.md"),
+        ("skills/swarm-b-physics-triage/SKILL.md", "workflows/swarm_b_potential_calibration/skills/swarm-b-physics-triage/SKILL.md"),
+    ]
+    for srel, drel in sync_pairs:
+        sp, dp = root / srel, root / drel
+        if not dp.is_file() or sp.read_bytes() != dp.read_bytes():
+            errors.append(f"Skill drift: {srel} != {drel}")
+
+    return {
+        "ok": len(errors) == 0,
+        "checked_skills": checked_skills,
+        "known_tools": sorted(known_tools),
+        "referenced_tools": referenced_tools,
+        "errors": errors,
+    }
 
 
 def tool_sanitize_evidence_payload(obj: Any) -> Any:

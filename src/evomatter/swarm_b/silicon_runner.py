@@ -609,13 +609,22 @@ class CudaBatteryElectrolyteSession:
             "md_wall_seconds": round(time.perf_counter() - t_start, 2),
         }
 
-    def run_md(self, checkpoint_id: str, *, dt_fs: float = 1.0, md_duration_ps: float = 400.0) -> Dict[str, Any]:
+    def run_md(
+        self,
+        checkpoint_id: str,
+        *,
+        dt_fs: float = 1.0,
+        md_duration_ps: float = 400.0,
+        md_600k_ps: Optional[float] = None,
+    ) -> Dict[str, Any]:
         pa, pb = self.checkpoints[checkpoint_id]
         if checkpoint_id == "pretrained-dev.pt":
             self._calibrate_bias(
                 self.ds_pool.train_systems, [[], list(range(32)), []], pa, self.state, self.base_bias, self.dev
             )
-        return self._eval_md_and_metrics(pa, pb, dt_fs=dt_fs, rt_horizon_ps=md_duration_ps, seed_offset=0)
+        return self._eval_md_and_metrics(
+            pa, pb, dt_fs=dt_fs, rt_horizon_ps=md_duration_ps, md_600k_ps=md_600k_ps, seed_offset=0
+        )
 
     def run_calibration_step(
         self,
@@ -657,10 +666,11 @@ class CudaBatteryElectrolyteSession:
             self.selected_ids[si].extend(add_idx[si])
             self.unlabeled_ids[si] = [fi for fi in self.unlabeled_ids[si] if fi not in p_set]
 
-        n_steps = 2000 if cal_iter == 1 else min(4500, 3500 + 500 * (cal_iter - 2))
-        lr0 = 1.3e-3 if cal_iter == 1 else 2.2e-3
-        pe1 = 1.5 if cal_iter == 1 else 3.0
-        pf1 = 100.0 if cal_iter == 1 else 150.0
+        # Allow targeted barrier refinement on cal_iter >= 3 (e.g. Iteration-6 BORDERLINE_BARRIER_PRECISION_REFINEMENT!)
+        n_steps = 2000 if cal_iter == 1 else min(6500, 3800 + 1000 * (cal_iter - 2))
+        lr0 = 1.3e-3 if cal_iter == 1 else (2.2e-3 if cal_iter == 2 else 1.6e-3)
+        pe1 = 1.5 if cal_iter == 1 else 3.0 * float(qbc_plan.get("pref_e_scale", 1.0))
+        pf1 = 100.0 if cal_iter == 1 else 150.0 * float(qbc_plan.get("pref_f_scale", 1.0))
 
         self._calibrate_bias(
             self.ds_pool.train_systems, self.selected_ids, self.base_params, self.state, self.base_bias, self.dev

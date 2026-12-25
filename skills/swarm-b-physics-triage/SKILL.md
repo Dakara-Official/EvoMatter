@@ -37,7 +37,8 @@ This verifies `campaign_spec.json` SHA-256 integrity, evaluates every quantitati
 
 | Observed Failure | Root Cause | Correct Action |
 |---|---|---|
-| Non-finite metric, `MSD > 1e4 A^2`, `sigma_F > 5000`, or `NVE > 1.0` | Exploded MD from small-pool overfitting (`MD_TRAJECTORY_EXPLOSION_OVERFIT`) | `CALIBRATE_POTENTIAL` (reject ALL gates, halve `lr_scale=0.5`, cap steps `<= 35 * n_frames`) |
+| Exploded MD (`md_aborted_instability`, `MSD > 1e4`, `NVE > 1.0`, `sigma_F > 5000`) while **static DFT accuracy PASSED** AND `dt_fs >` mass-scaled Verlet bound (`>0.55 fs` for H, `>1.5 fs` for Li/O, `>2.5 fs` for heavy metals) | Integrator Nyquist instability (`INTEGRATOR_TIMESTEP_BLOWUP`), NOT a bad potential! | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `REDUCE_TIMESTEP` (`dt *= 0.5`, ZERO wasted retraining) |
+| Exploded MD (`non-finite`, `MSD > 1e4`, `sigma_F > 5000`, `NVE > 1.0`) when static DFT accuracy FAILED OR `dt_fs` is already safe | Exploded MD from small-pool overfitting (`MD_TRAJECTORY_EXPLOSION_OVERFIT`) | `CALIBRATE_POTENTIAL` (reject ALL gates, halve `lr_scale=0.5`, cap steps `<= 35 * n_frames`) |
 | High `f_rmse_mev_a` or high `sigma_f_md_mev_a` | Unseen composition / high-T OOD extrapolation | `CALIBRATE_POTENTIAL` -> QBC weighted by `per_system_sigma_f_mev_a` |
 | Broken O–H bonds (`intact_h2o_pct < 99.9`) or collapsed `g_OO(r)` | Repulsive wall / covalent stiffness under-trained | `CALIBRATE_POTENTIAL` -> QBC + `pref_f_scale = 2.0` + more steps |
 | Accurate model, but `diffusive_beta < 0.75` at 300 K | Sampling window too short (caged regime) | `REVISE_EXPERIMENT_OR_HYPOTHESIS` -> `EXTEND_MD_HORIZON` (e.g. `1.875x`) |

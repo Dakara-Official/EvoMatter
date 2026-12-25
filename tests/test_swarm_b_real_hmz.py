@@ -407,5 +407,142 @@ def test_superheated_solid_raise_melt_temperature(tmp_path: Path) -> None:
     assert rev["ok"] and rev["protocol_state"]["temperature_k"] == 2400.0
 
 
+@pytest.mark.skipif(not _has_real_hmz(), reason="real hmz>=0.4.5 not installed")
+def test_autonomous_policy_driver_and_hmz_crash_resume(tmp_path: Path) -> None:
+    """Verify SwarmBAutonomousPolicyDriver handles REDUCE_TIMESTEP + real hmz journal crash-resume!"""
+    from evomatter.swarm_b.policy_driver import AutonomousCampaignConfig, run_autonomous_hmz_campaign
+    from evomatter.swarm_b.spec import CampaignSpec, HypothesisSpec, PhysicsGate
+
+    spec = CampaignSpec(
+        campaign_id="test_resume_dt_recovery",
+        scientific_goal="Recover from unsafe dt via REDUCE_TIMESTEP and survive mid-campaign crash.",
+        domain="solid_electrolyte",
+        target_chip="ascend_910b4",
+        natoms=416,
+        t_act=4,
+        lightest_element="Li",
+        min_box_length_a=19.7,
+        hypotheses=[
+            HypothesisSpec("H1", "NVE conserved at safe dt.", ["Li6PS5Cl"], [600.0], md_duration_ps=0.5, dt_fs=1.0, n_seeds=3)
+        ],
+        gates=[
+            PhysicsGate("N1", "nve_drift_ev_per_atom_per_ps", "<", 1e-4, "conservation", "NVE < 1e-4"),
+            PhysicsGate("N2", "speedup_retention_r", ">=", 0.85, "retention", "R >= 0.85"),
+        ],
+        max_science_rounds=4,
+    ).freeze()
+
+    class _CrashOnceBackend:
+        def __init__(self, should_crash_on_call: int) -> None:
+            self.should_crash_on_call = should_crash_on_call
+            self.md_calls: list[float] = []
+            self.dispatch_log: list[dict[str, Any]] = []
+
+        def inspect_accelerator(self, chip: str) -> Dict[str, Any]:
+            return {"ok": True, "chip": chip, "telemetry": "ok"}
+
+        def run_md(self, checkpoint_id: str, *, dt_fs: float = 1.0, **kw: Any) -> Dict[str, Any]:
+            self.md_calls.append(float(dt_fs))
+            if len(self.md_calls) == self.should_crash_on_call:
+                raise RuntimeError("SIMULATED_WORKSTATION_CRASH_BEFORE_ROUND_2")
+            # NVE drift blows up at dt >= 2.0 fs, passes cleanly at dt <= 1.5 fs
+            drift = 5.0e-4 if dt_fs >= 2.0 else 1.2e-5
+            return {
+                "dt_fs": float(dt_fs),
+                "nve_drift_ev_per_atom_per_ps": drift,
+                "speedup_retention_r": 1.0,
+            }
+
+    run_dir = tmp_path / "run_resume"
+    journal = tmp_path / "hmz_journal.jsonl"
+    cfg = AutonomousCampaignConfig(
+        run_dir=run_dir,
+        target_chip="ascend_910b4",
+        custom_spec=spec,
+        max_rounds=4,
+        enable_inner_calibration=False,
+        n_replicas=1,
+        initial_dt_override=2.0,
+    )
+
+    # Attempt 1: Round 1 executes at dt=2.0 (FAIL -> REDUCE_TIMESTEP), then crashes on Round 2!
+    b1 = _CrashOnceBackend(should_crash_on_call=2)
+    with pytest.raises(RuntimeError, match="SIMULATED_WORKSTATION_CRASH"):
+        asyncio.run(run_autonomous_hmz_campaign(repo_root=REPO_ROOT, cfg=cfg, session_backend=b1, journal_path=journal, resume=False))
+    assert b1.md_calls == [2.0, 1.0]
+    assert journal.is_file() and journal.stat().st_size > 0
+
+    # Attempt 2: Resume from exact same `journal`! Round 1 MUST NOT re-run; resumes at Round 2 (dt=1.0) -> PASS!
+    b2 = _CrashOnceBackend(should_crash_on_call=999)
+    res = asyncio.run(run_autonomous_hmz_campaign(repo_root=REPO_ROOT, cfg=cfg, session_backend=b2, journal_path=journal, resume=True))
+    assert res["hmz_flow_result"]["physics_grade"]["triage_decision"] == "CONVERGED_VERIFIED"
+    assert b2.md_calls == [1.0]  # Round 1 (dt=2.0) was replayed from hmz journal, NOT re-executed on silicon!
+
+
+def test_skill_tool_contract_lint() -> None:
+    """Guarantee every `sb_*` tool referenced in SKILL.md exists in `hmz_tools.py` with 0 drift."""
+    from evomatter.swarm_b.tools import tool_lint_skills
+
+    res = tool_lint_skills(REPO_ROOT)
+    assert res["ok"], f"Skill-to-tool contract lint failed: {res['errors']}"
+    assert len(res["checked_skills"]) == 4
+
+
+def test_integrator_timestep_blowup_vs_overfit_explosion() -> None:
+    """Iteration 9: Distinguish Verlet dt blowup (static DFT PASS + unsafe dt) from overfit explosion."""
+    from evomatter.swarm_b.spec import preset_liquid_water
+    from evomatter.swarm_b.triage import triage_round
+
+    spec = preset_liquid_water(target_chip="ascend_910b4")
+
+    # Case A: Calibrated H2O model (static DFT PASS: F=44.35, E=0.43, sigma_test=18.97) blown up by dt=2.0 fs!
+    v_dt = triage_round(
+        spec,
+        {
+            "species_order": ["O", "H"],
+            "dt_fs": 2.0,
+            "f_rmse_mev_a": 44.35,
+            "e_rmse_shifted_mev_atom": 0.431,
+            "sigma_f_test_mev_a": 18.97,
+            "sigma_f_md_mev_a": 9999.0,
+            "nve_drift_ev_per_atom_per_ps": 10.0,
+            "intact_h2o_pct": 0.0,
+            "goo_r1_a": 0.0,
+            "goo_g1": 0.0,
+            "speedup_retention_r": 1.0,
+            "md_aborted_instability": True,
+            "md_abort_reason": "nvt_force_spike_gt_250_ev_a_step4",
+        },
+    )
+    assert v_dt.decision == "REVISE_EXPERIMENT_OR_HYPOTHESIS"
+    assert v_dt.experiment_action is not None
+    assert v_dt.experiment_action.action_type == "REDUCE_TIMESTEP"
+    assert v_dt.experiment_action.dt_multiplier == 0.5
+    assert "INTEGRATOR_TIMESTEP_BLOWUP" in v_dt.root_causes
+
+    # Case B: Same blowup at SAFE dt=0.5 fs -> MUST route to Inner CALIBRATE_POTENTIAL!
+    v_pot = triage_round(
+        spec,
+        {
+            "species_order": ["O", "H"],
+            "dt_fs": 0.5,
+            "f_rmse_mev_a": 44.35,
+            "e_rmse_shifted_mev_atom": 0.431,
+            "sigma_f_md_mev_a": 9999.0,
+            "nve_drift_ev_per_atom_per_ps": 10.0,
+            "intact_h2o_pct": 0.0,
+            "goo_r1_a": 0.0,
+            "goo_g1": 0.0,
+            "speedup_retention_r": 1.0,
+            "md_aborted_instability": True,
+        },
+    )
+    assert v_pot.decision == "CALIBRATE_POTENTIAL"
+    assert "MD_TRAJECTORY_EXPLOSION_OVERFIT" in v_pot.root_causes
+
+
+
+
+
 
 

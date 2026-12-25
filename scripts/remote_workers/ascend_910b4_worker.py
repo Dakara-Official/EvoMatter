@@ -333,9 +333,12 @@ def _run_pure_acl_md(
     csr_keys = ("row_ptr", "row_len", "nbr_src", "nbr_pid", "shx", "shy", "shz", "rev_edge")
 
     def _upload_csr(c_obj: Dict[str, Any]) -> int:
+        ep_val = int(c_obj["E_pad"])
+        if ep_val > ep_cap:
+            raise RuntimeError(f"csr_capacity_overflow:{ep_val}>{ep_cap}")
         for p, k in zip(csr_ptrs, csr_keys):
             runner.h2d(p, c_obj[k])
-        return int(c_obj["E_pad"])
+        return ep_val
 
     def _step_ef(p_now: np.ndarray, cur_ep: int, eflag: int) -> Tuple[float, np.ndarray]:
         runner.h2d(d_c, p_now.astype(np.float32))
@@ -357,6 +360,20 @@ def _run_pure_acl_md(
     ref_pos = pos.copy()
     skin_half = 0.25
 
+    aborted = False
+    abort_reason = ""
+    max_rebuilds_allowed = max(60, int(0.18 * (nvt_steps + nve_steps)) + 25)
+    total_rebuilds = 0
+
+    def _is_unstable(p_arr: np.ndarray, v_arr: np.ndarray, f_arr: np.ndarray) -> str:
+        if not (np.all(np.isfinite(p_arr)) and np.all(np.isfinite(v_arr)) and np.all(np.isfinite(f_arr))):
+            return "nonfinite_state"
+        if float(np.max(np.abs(f_arr))) > 250.0:
+            return "force_spike_gt_250_ev_a"
+        if total_rebuilds > max_rebuilds_allowed:
+            return f"excessive_rebuilds_{total_rebuilds}"
+        return ""
+
     # Phase 1: Optional BAOAB Langevin NVT equilibration/sampling
     nvt_frames: List[np.ndarray] = []
     gamma_fs = 1.0 / 100.0
@@ -364,6 +381,7 @@ def _run_pure_acl_md(
     c2 = math.sqrt(max(0.0, 1.0 - c1 * c1))
     sigma_v = np.sqrt(KB_EV_PER_K * temperature_k / (masses[:, None] * AMU_A2_FS2_TO_EV))
     t_md0 = time.perf_counter()
+    steps_done = 0
     for step in range(nvt_steps):
         vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
         dr1 = 0.5 * dt_fs * vel
@@ -377,9 +395,22 @@ def _run_pure_acl_md(
         if float(np.max(np.linalg.norm(pos - ref_pos, axis=-1))) > skin_half:
             pos %= box_l[None, :]
             ref_pos = pos.copy()
-            cur_ep = _upload_csr(build_csr(pos.astype(np.float32), atype, box_l, t_act=t_act, cutoff=6.6, include_raw=False))
+            total_rebuilds += 1
+            if total_rebuilds > max_rebuilds_allowed:
+                aborted, abort_reason = True, f"excessive_nvt_rebuilds_{total_rebuilds}"
+                break
+            try:
+                cur_ep = _upload_csr(build_csr(pos.astype(np.float32), atype, box_l, t_act=t_act, cutoff=6.6, include_raw=False))
+            except RuntimeError as exc:
+                aborted, abort_reason = True, str(exc)
+                break
         _, F = _step_ef(pos, cur_ep, 0)
         vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
+        steps_done += 1
+        err_chk = _is_unstable(pos, vel, F)
+        if err_chk:
+            aborted, abort_reason = True, f"nvt_{err_chk}_step{step}"
+            break
         if step >= nvt_steps // 3 and (step % max(1, nvt_steps // 16) == 0 or step == nvt_steps - 1):
             nvt_frames.append(np.mod(pos, box_l[None, :]).copy())
 
@@ -388,32 +419,50 @@ def _run_pure_acl_md(
     unwrapped_nve = pos_nve.copy()
     pos_nve0 = pos_nve.copy()
     ref_nve = pos_nve.copy()
-    cur_ep = _upload_csr(build_csr(pos_nve.astype(np.float32), atype, box_l, t_act=t_act, cutoff=6.6, include_raw=False))
-    epot, F = _step_ef(pos_nve, cur_ep, 1)
     etot_trace, t_trace = [], []
     rebuilds = 0
-    for step in range(nve_steps):
-        vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
-        dr = dt_fs * vel
-        pos_nve += dr
-        unwrapped_nve += dr
-        if float(np.max(np.linalg.norm(pos_nve - ref_nve, axis=-1))) > skin_half:
-            pos_nve %= box_l[None, :]
-            ref_nve = pos_nve.copy()
+    if not aborted:
+        try:
             cur_ep = _upload_csr(build_csr(pos_nve.astype(np.float32), atype, box_l, t_act=t_act, cutoff=6.6, include_raw=False))
-            rebuilds += 1
-        need_e = 1 if (step % 20 == 0 or step == nve_steps - 1) else 0
-        epot, F = _step_ef(pos_nve, cur_ep, need_e)
-        vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
-        if need_e:
-            ekin = 0.5 * float(np.sum(masses[:, None] * vel * vel)) * AMU_A2_FS2_TO_EV
-            etot_trace.append((epot + ekin) / nat)
-            t_trace.append((step + 1) * dt_fs / 1000.0)
+            epot, F = _step_ef(pos_nve, cur_ep, 1)
+        except RuntimeError as exc:
+            aborted, abort_reason = True, str(exc)
+    if not aborted:
+        for step in range(nve_steps):
+            vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
+            dr = dt_fs * vel
+            pos_nve += dr
+            unwrapped_nve += dr
+            if float(np.max(np.linalg.norm(pos_nve - ref_nve, axis=-1))) > skin_half:
+                pos_nve %= box_l[None, :]
+                ref_nve = pos_nve.copy()
+                rebuilds += 1
+                total_rebuilds += 1
+                if total_rebuilds > max_rebuilds_allowed:
+                    aborted, abort_reason = True, f"excessive_nve_rebuilds_{total_rebuilds}"
+                    break
+                try:
+                    cur_ep = _upload_csr(build_csr(pos_nve.astype(np.float32), atype, box_l, t_act=t_act, cutoff=6.6, include_raw=False))
+                except RuntimeError as exc:
+                    aborted, abort_reason = True, str(exc)
+                    break
+            need_e = 1 if (step % 20 == 0 or step == nve_steps - 1) else 0
+            epot, F = _step_ef(pos_nve, cur_ep, need_e)
+            vel += 0.5 * dt_fs * (F * (FORCE_TO_ACCEL / masses[:, None]))
+            steps_done += 1
+            err_chk = _is_unstable(pos_nve, vel, F)
+            if err_chk:
+                aborted, abort_reason = True, f"nve_{err_chk}_step{step}"
+                break
+            if need_e:
+                ekin = 0.5 * float(np.sum(masses[:, None] * vel * vel)) * AMU_A2_FS2_TO_EV
+                etot_trace.append((epot + ekin) / nat)
+                t_trace.append((step + 1) * dt_fs / 1000.0)
     wall_s = time.perf_counter() - t_md0
 
     # Optional real on-trajectory committee uncertainty sigma_F(MD) directly on Ascend 910B4!
     sigma_md_val: Optional[float] = None
-    if w_buf_b is not None and nvt_frames:
+    if not aborted and w_buf_b is not None and nvt_frames:
         d_wb = runner.alloc(w_buf_b.nbytes); runner.h2d(d_wb, w_buf_b)
         F_host_b = np.zeros((nat_pad8, 3), dtype=np.float32)
         sig_frames: List[float] = []
@@ -434,23 +483,34 @@ def _run_pure_acl_md(
 
     runner.free_all([d_w, d_c, d_at, d_ao, d_F, d_E, *csr_ptrs, *grad_ptrs])
 
-    drift = abs(float(np.polyfit(np.asarray(t_trace), np.asarray(etot_trace), 1)[0]))
+    if aborted or len(etot_trace) < 2:
+        drift = 10.0  # guaranteed > 1.0 instability sentinel
+    else:
+        drift = abs(float(np.polyfit(np.asarray(t_trace), np.asarray(etot_trace), 1)[0]))
     disp = (unwrapped - pos0) if nvt_steps > 0 else (unwrapped_nve - pos_nve0)
     fw_mask = np.array([species_order[int(t)] not in ("Li", "Na") for t in atype], dtype=bool)
-    fw_msd = float(np.mean(np.sum(disp[fw_mask] ** 2, axis=-1))) if np.any(fw_mask) else float(np.mean(np.sum(disp ** 2, axis=-1)))
-    total_steps = max(1, nvt_steps + nve_steps)
+    raw_fw_msd = float(np.mean(np.sum(disp[fw_mask] ** 2, axis=-1))) if np.any(fw_mask) else float(np.mean(np.sum(disp ** 2, axis=-1)))
+    fw_msd = raw_fw_msd if math.isfinite(raw_fw_msd) else 1e6
+    total_steps = max(1, steps_done)
     out: Dict[str, Any] = {
         "nve_drift_ev_per_atom_per_ps": drift,
-        "max_framework_msd_a2": round(fw_msd, 4),
-        "rebuilds": rebuilds,
+        "max_framework_msd_a2": round(min(fw_msd, 1e6), 4),
+        "rebuilds": total_rebuilds,
+        "md_aborted_instability": bool(aborted),
         "ms_per_step_e2e": round(wall_s * 1000.0 / total_steps, 3),
         "md_wall_seconds": round(wall_s, 3),
     }
-    if sigma_md_val is not None:
+    if aborted:
+        out["md_abort_reason"] = abort_reason
+        out["sigma_f_md_mev_a"] = 9999.0
+    elif sigma_md_val is not None:
         out["sigma_f_md_mev_a"] = sigma_md_val
-    if set(species_order) == {"O", "H"} and nvt_frames:
-        atom_syms = [species_order[int(t)] for t in atype]
-        out.update(_eval_water_voronoi_and_goo(nvt_frames, atom_syms, box_l))
+    if set(species_order) == {"O", "H"}:
+        if aborted or not nvt_frames:
+            out.update({"intact_h2o_pct": 0.0, "goo_r1_a": 0.0, "goo_g1": 0.0})
+        else:
+            atom_syms = [species_order[int(t)] for t in atype]
+            out.update(_eval_water_voronoi_and_goo(nvt_frames, atom_syms, box_l))
     return out
 
 
@@ -497,6 +557,69 @@ def main() -> None:
     }
 
     t0 = time.perf_counter()
+    if args.system == "Argyrodite_3Stoich":
+        # Multi-stoichiometry real-DFT audit across Li5PS4Cl2, Li6PS5Cl, Li7PS6 on Ascend 910B4 (0 recompiles!)
+        ckpt_path = Path(args.checkpoint)
+        using_real_weights = ckpt_path.is_file() and ckpt_path.suffix == ".npz"
+        cand_b = Path(args.checkpoint_b) if args.checkpoint_b else Path(str(ckpt_path).replace(".portable.npz", ".memberB.portable.npz"))
+        has_b = using_real_weights and cand_b.is_file() and cand_b.resolve() != ckpt_path.resolve()
+        stoich_specs = [
+            ("Li5PS4Cl2", "li6ps5cl_sys01_n48_seed_2x2x2.npz", "li5ps4cl2_n48"),
+            ("Li6PS5Cl", "li6ps5cl_sys00_n52_seed_2x2x2.npz", "li6ps5cl_n52"),
+            ("Li7PS6", "li6ps5cl_sys02_n56_seed_2x2x2.npz", "li7ps6_n56"),
+        ]
+        per_stoich: Dict[str, Any] = {}
+        f_list, e_sh_list, sig_list, nve_list, fw_list = [], [], [], [], []
+        for lbl, seed_fn, test_sub in stoich_specs:
+            z = np.load(args.repo / "data" / "li6ps5cl" / "deepmd_pbesol" / seed_fn, allow_pickle=False)
+            syms = [str(x) for x in z["symbols"]]
+            sp_ord = sorted(set(syms))
+            s2i = {s: i for i, s in enumerate(sp_ord)}
+            c_init = np.asarray(z["coords"], dtype=np.float64)
+            at_arr = np.array([s2i[s] for s in syms], dtype=np.int32)
+            bl = np.diag(np.asarray(z["box"], dtype=np.float64).reshape(3, 3))
+            wb_a, _ = pack_portable_npz_to_ascend_v8(ckpt_path, sp_ord)
+            wb_b = pack_portable_npz_to_ascend_v8(cand_b, sp_ord)[0] if has_b else None
+            tdir_s = args.repo / "data" / "li6ps5cl" / "pbesol_28k_pool" / "test" / test_sub
+            dft_s = _eval_deepmd_test_on_ascend(runner, build_ortho_csr, wb_a, tdir_s, sp_ord, w_buf_b=wb_b, max_frames=24)
+            md_s = _run_pure_acl_md(
+                runner, build_ortho_csr, c_init, at_arr, sp_ord, bl, wb_a,
+                w_buf_b=wb_b, temperature_k=float(args.temp_k), dt_fs=float(args.dt_fs),
+                nve_steps=int(args.nve_steps), nvt_steps=max(100, int(args.nvt_steps)),
+            )
+            per_stoich[lbl] = {**dft_s, **md_s}
+            f_list.append(float(dft_s["f_rmse_mev_a"]))
+            e_sh_list.append(float(dft_s["e_rmse_shifted_mev_atom"]))
+            sig_list.append(float(md_s.get("sigma_f_md_mev_a", dft_s.get("sigma_f_test_mev_a", 999.0))))
+            nve_list.append(float(md_s["nve_drift_ev_per_atom_per_ps"]))
+            fw_list.append(float(md_s["max_framework_msd_a2"]))
+        metrics = {
+            "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+            "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+            "system": "Argyrodite_3Stoich",
+            "stoichiometries": ["Li5PS4Cl2", "Li6PS5Cl", "Li7PS6"],
+            "temperature_k": float(args.temp_k),
+            "dt_fs": float(args.dt_fs),
+            "zero_recompiles": True,
+            "synthetic_or_untrained_weights": not using_real_weights,
+            "checkpoint_loaded": ckpt_path.name if using_real_weights else "synthetic",
+            "committee_b_loaded": has_b,
+            "f_rmse_mev_a": round(float(math.sqrt(np.mean(np.square(f_list)))), 3),
+            "worst_stoich_f_rmse_mev_a": round(float(max(f_list)), 3),
+            "e_rmse_shifted_mev_atom": round(float(math.sqrt(np.mean(np.square(e_sh_list)))), 3),
+            "sigma_f_md_mev_a": round(float(np.mean(sig_list)), 3) if has_b else 999.0,
+            "per_system_sigma_f_mev_a": {lbl: per_stoich[lbl].get("sigma_f_md_mev_a", per_stoich[lbl].get("sigma_f_test_mev_a", 999.0)) for lbl in per_stoich},
+            "nve_drift_ev_per_atom_per_ps": round(float(max(nve_list)), 8),
+            "max_framework_msd_a2": round(float(max(fw_list)), 4),
+            "speedup_retention_r": 1.0,
+            "per_stoich": per_stoich,
+            "total_worker_wall_s": round(time.perf_counter() - t0, 2),
+        }
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"[ASCEND_WORKER_OK] system=Argyrodite_3Stoich ckpt={metrics['checkpoint_loaded']} F={metrics['f_rmse_mev_a']} wall={metrics['total_worker_wall_s']}s", flush=True)
+        return
+
     if args.system == "H2O_512_2x2x2":
         water_dir = args.repo / "data" / "water_pbe0ts" / "data_3"
         tmap_raw = [x.strip() for x in (water_dir / "type_map.raw").read_text().splitlines() if x.strip()]
@@ -543,6 +666,26 @@ def main() -> None:
         cand = args.repo / "data" / "li6ps5cl" / "pbesol_28k_pool" / "test" / test_sub
         default_test_dir = cand if cand.is_dir() else None
         nvt_steps = args.nvt_steps
+    elif args.system == "Ag50Pd50_256":
+        a_lat = 4.0
+        basis = np.array([[0, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0, 0.5, 0.5]], dtype=np.float64) * a_lat
+        pts, syms = [], []
+        idx = 0
+        for ix in range(4):
+            for iy in range(4):
+                for iz in range(4):
+                    for b in basis:
+                        pts.append(b + np.array([ix * a_lat, iy * a_lat, iz * a_lat]))
+                        syms.append("Ag" if (idx % 2 == 0) else "Pd")
+                        idx += 1
+        species_order = ["Ag", "Pd"]
+        s2i = {"Ag": 0, "Pd": 1}
+        coords_init = np.asarray(pts, dtype=np.float64)
+        atype = np.array([s2i[s] for s in syms], dtype=np.int32)
+        box_l = np.array([16.0, 16.0, 16.0], dtype=np.float64)
+        cand = args.repo / "data" / "a08_test_sys"
+        default_test_dir = cand if cand.is_dir() else None
+        nvt_steps = args.nvt_steps if args.nvt_steps > 0 else 200
     elif args.system in spec_map:
         sp, species_order = spec_map[args.system]
         coords_init, atype = sp["geom"]

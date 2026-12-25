@@ -1,0 +1,573 @@
+{
+  "schema_version": "evomatter.hmz_autonomous_campaign.v1",
+  "timestamp_utc": "2026-12-25T16:52:11Z",
+  "control_plane": "local_hmz_0.4.5_autonomous_policy_driver",
+  "campaign_id": "liquid_water_hbond_300k",
+  "domain": "molecular_liquid",
+  "target_chip": "ascend_910b4",
+  "calibration_chip": "ascend_910b4",
+  "resumed": false,
+  "elapsed_s": 112.55,
+  "skills_attached_by_hmz": [
+    "swarm-b-scientific-planning",
+    "swarm-b-md-execution",
+    "swarm-b-active-calibration"
+  ],
+  "tools_offered_scientist": [
+    "sb_inspect_accelerator",
+    "sb_remote_exec",
+    "sb_init_campaign",
+    "sb_resolve_engines",
+    "sb_run_silicon_md",
+    "sb_check_physics",
+    "sb_compare_branches",
+    "sb_apply_protocol_revision",
+    "sb_verify_artifacts",
+    "sb_export_report",
+    "sb_plan_qbc",
+    "sb_run_silicon_calibrate"
+  ],
+  "accelerator_telemetry": {
+    "ascend_910b4": {
+      "ok": true,
+      "chip": "ascend_910b4",
+      "transport": "ssh",
+      "host": "ascend-910b4-ssh-node",
+      "elapsed_s": 2.71,
+      "telemetry": "aa5ec15239a8\n+------------------------------------------------------------------------------------------------------------------+\n| npu-smi 26.0.rc1                            Version: 26.0.rc1                                                    |\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)   |\n| Chip                      | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)           |\n+===========================+===============+======================================================================+\n| 0     910B4               | Alarm         | 85.6                 32                      0    / 0                |\n| 0                         | 0000:C1:00.0  | 0                    0    / 0                2913 / 32768            |\n+===========================+===============+======================================================================+\n+---------------------------+---------------+----------------------------------------------------------------------+\n| NPU     Chip              | Process id    | Process name       | Process memory(MB)    | Process id in container |\n+===========================+===============+======================================================================+\n| No running processes found in NPU 0                                                                              |\n+===========================+===============+======================================================================+",
+      "stderr": ""
+    }
+  },
+  "dispatch_log": [
+    {
+      "action": "inspect_accelerator",
+      "chip": "ascend_910b4",
+      "ok": true,
+      "elapsed_s": 2.71
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_001",
+      "chip": "ascend_910b4",
+      "system": "H2O_512_2x2x2",
+      "wall_s": 28.11
+    },
+    {
+      "action": "run_md",
+      "job_id": "md_ascend_910b4_002",
+      "chip": "ascend_910b4",
+      "system": "H2O_512_2x2x2",
+      "wall_s": 81.34
+    }
+  ],
+  "hmz_flow_result": {
+    "flow": "swarm_b_science_discovery",
+    "target_chip": "ascend_910b4",
+    "material_class": "molecular_liquid",
+    "resolved_engine": "ascend_910b4_v8_pure_acl_cann9",
+    "resolved_train_engine": "UNCOVERED_TRAIN(ascend_910b4/T=2)",
+    "skills_loaded": [
+      "swarm-b-scientific-planning",
+      "swarm-b-md-execution",
+      "swarm-b-physics-triage"
+    ],
+    "outer_rounds_executed": 2,
+    "calibration_runs_triggered": 0,
+    "final_checkpoint": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter03.portable.npz",
+    "branches_evaluated": 2,
+    "pool_used": false,
+    "physics_grade": {
+      "passed": true,
+      "triage_decision": "CONVERGED_VERIFIED",
+      "failed_criteria": [],
+      "revision_action": "",
+      "needs_faster_engine": false,
+      "requested_speedup_factor": 1.0,
+      "summary": "ALL 8/8 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+    },
+    "rounds_trace": [
+      {
+        "round": 1,
+        "round_tag": "round_01",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter03.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": false,
+          "triage_decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+          "failed_criteria": [
+            "W2_INTACT_H2O",
+            "W3_GOO_R1",
+            "W3_GOO_G1",
+            "W4_NVE_DRIFT",
+            "W4_SIGMA_F_MD",
+            "INTEGRATOR_TIMESTEP_BLOWUP"
+          ],
+          "revision_action": "REDUCE_TIMESTEP",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "INTEGRATOR_TIMESTEP_BLOWUP (['md_aborted:nvt_force_spike_gt_250_ev_a_step39', 'sigma_f>5000_meV_A', 'nve_drift>1.0']): static DFT accuracy PASSED (sigma_f_test=18.97) while dt_fs=2 exceeds mass-scaled Verlet stability bound (0.55 fs). Halve dt_fs in Outer Loop with ZERO retraining."
+        },
+        "triggered_calibration": false
+      },
+      {
+        "round": 2,
+        "round_tag": "round_02",
+        "target_chip": "ascend_910b4",
+        "checkpoint": ".runs\\local_hmz_cross_chip_water_clean\\portable_ckpts\\water_l4_iter03.portable.npz",
+        "branches_evaluated": 1,
+        "verdict": {
+          "passed": true,
+          "triage_decision": "CONVERGED_VERIFIED",
+          "failed_criteria": [],
+          "revision_action": "",
+          "needs_faster_engine": false,
+          "requested_speedup_factor": 1.0,
+          "summary": "ALL 8/8 physics & accuracy gates GREEN; ready to auto-early-stop and deliver."
+        },
+        "triggered_calibration": false
+      }
+    ],
+    "emitted_demand_signals": [],
+    "usage": {
+      "cost_usd": 0.0,
+      "output_tokens": 6
+    }
+  },
+  "trace": [
+    {
+      "phase": "plan_r1",
+      "init": {
+        "ok": true,
+        "campaign_id": "liquid_water_hbond_300k",
+        "frozen_sha256": "d779132a5dd376a3735afdaa885cc327c85df13535b77434a950d207bf1572c7",
+        "setup_check": {
+          "ok": true,
+          "violations": [],
+          "warnings": []
+        },
+        "spec_path": ".runs\\local_hmz_ascend_water_dt\\campaign_spec.json"
+      },
+      "engines": {
+        "target_chip": "ascend_910b4",
+        "envelope": {
+          "natoms": 1536,
+          "t_act": 2,
+          "n_replicas": 1
+        },
+        "md_engine": {
+          "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+          "chip": "ascend_910b4",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 3328,
+          "max_active_species": 8,
+          "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+          "verified_speedup": 22.64,
+          "verified_sol_score": 0.958,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "single_replica_engine": {
+          "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+          "chip": "ascend_910b4",
+          "domain": "infer",
+          "min_atoms": 1,
+          "max_atoms": 3328,
+          "max_active_species": 8,
+          "precision_class": "fp32_pure_acl_zero_torch_npu_cann9",
+          "verified_speedup": 22.64,
+          "verified_sol_score": 0.958,
+          "retention_r_verified": 1.0,
+          "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py",
+          "weight_agnostic": true,
+          "status": "active",
+          "superseded_by": null,
+          "active_successor_artifact": null
+        },
+        "train_engine": {
+          "engine_id": "UNCOVERED_TRAIN(ascend_910b4/T=2)",
+          "verified_sol_score": 0.0,
+          "weight_agnostic": true
+        },
+        "both_resolved": false,
+        "zero_recompile_ready": true
+      },
+      "protocol": {
+        "system_name": "H2O_512_2x2x2",
+        "candidate_systems": [
+          "H2O_512_2x2x2"
+        ],
+        "temperature_k": 300.0,
+        "md_duration_ps": 1.2,
+        "dt_fs": 2.0,
+        "n_seeds": 3,
+        "revision_count": 0,
+        "history": []
+      }
+    },
+    {
+      "phase": "outer_round_01",
+      "chip": "ascend_910b4",
+      "protocol": {
+        "system": "H2O_512_2x2x2",
+        "temperature_k": 300.0,
+        "dt_fs": 2.0,
+        "duration_ps": 1.2
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "H2O_512_2x2x2",
+        "species_order": [
+          "O",
+          "H"
+        ],
+        "natoms": 1536,
+        "t_act": 2,
+        "temperature_k": 300.0,
+        "dt_fs": 2.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "water_l4_iter03.portable.npz",
+        "committee_b_loaded": true,
+        "weight_meta": {
+          "domain": "molecular_liquid",
+          "cal_iter": 3,
+          "checkpoint_id": "water_cuda_v22_iter3.pt",
+          "member": "A",
+          "trained_on_gpu": "NVIDIA L4",
+          "total_training_frames": 240,
+          "f_rmse_mev_a": 44.88,
+          "species_order": [
+            "O",
+            "H"
+          ],
+          "t_act": 2,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 9999.0,
+        "f_rmse_mev_a": 44.349,
+        "e_rmse_mev_atom": 0.432,
+        "e_rmse_shifted_mev_atom": 0.431,
+        "test_frames_eval": 24,
+        "sigma_f_test_mev_a": 18.97,
+        "nve_drift_ev_per_atom_per_ps": 10.0,
+        "max_framework_msd_a2": 0.3909,
+        "rebuilds": 28,
+        "md_aborted_instability": true,
+        "ms_per_step_e2e": 270.331,
+        "md_wall_seconds": 10.813,
+        "md_abort_reason": "nvt_force_spike_gt_250_ev_a_step39",
+        "intact_h2o_pct": 0.0,
+        "goo_r1_a": 0.0,
+        "goo_g1": 0.0,
+        "total_worker_wall_s": 15.07,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 28.11
+      },
+      "verdict": {
+        "campaign_id": "liquid_water_hbond_300k",
+        "decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+        "all_passed": false,
+        "gates_passed": 3,
+        "gates_total": 8,
+        "failed_gates": [
+          "W2_INTACT_H2O",
+          "W3_GOO_R1",
+          "W3_GOO_G1",
+          "W4_NVE_DRIFT",
+          "W4_SIGMA_F_MD",
+          "INTEGRATOR_TIMESTEP_BLOWUP"
+        ],
+        "root_causes": [
+          "INTEGRATOR_TIMESTEP_BLOWUP"
+        ],
+        "gate_results": [
+          {
+            "gate_id": "W1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 44.349,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=44.349 (target < 48.0; Held-out F-RMSE < 48 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 0.431,
+            "passed": true,
+            "detail": "PASS: e_rmse_shifted_mev_atom=0.431 (target < 2.0; Shifted E-RMSE < 2.0 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "W2_INTACT_H2O",
+            "category": "structure",
+            "metric_key": "intact_h2o_pct",
+            "observed": 0.0,
+            "passed": false,
+            "detail": "FAIL: intact_h2o_pct=0 (target >= 99.9; Intact H2O >= 99.9% (0 broken O-H bonds))",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_R1",
+            "category": "structure",
+            "metric_key": "goo_r1_a",
+            "observed": 0.0,
+            "passed": false,
+            "detail": "FAIL: goo_r1_a=0 (target in [2.62, 2.92]; g_OO(r) first peak r1 in [2.62, 2.92] A)",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_G1",
+            "category": "structure",
+            "metric_key": "goo_g1",
+            "observed": 0.0,
+            "passed": false,
+            "detail": "FAIL: goo_g1=0 (target in [2.1, 3.9]; g_OO(r) peak height g1 in [2.1, 3.9])",
+            "required": true
+          },
+          {
+            "gate_id": "W4_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 10.0,
+            "passed": false,
+            "detail": "FAIL: nve_drift_ev_per_atom_per_ps=10 (target < 0.0001; NVE drift < 1e-4 eV/at/ps at dt=0.5 fs)",
+            "required": true
+          },
+          {
+            "gate_id": "W4_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 9999.0,
+            "passed": false,
+            "detail": "FAIL: sigma_f_md_mev_a=9999 (target < 32.0; On-trajectory sigma_F < 32 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": {
+          "action_type": "REDUCE_TIMESTEP",
+          "md_duration_multiplier": 1.0,
+          "dt_multiplier": 0.5,
+          "temperature_delta_k": 0.0,
+          "min_seeds": 3,
+          "reason": "INTEGRATOR_TIMESTEP_BLOWUP (['md_aborted:nvt_force_spike_gt_250_ev_a_step39', 'sigma_f>5000_meV_A', 'nve_drift>1.0']): static DFT accuracy PASSED (sigma_f_test=18.97) while dt_fs=2 exceeds mass-scaled Verlet stability bound (0.55 fs). Halve dt_fs in Outer Loop with ZERO retraining."
+        },
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "b45d7d7e44cd6c4f",
+        "summary": "INTEGRATOR_TIMESTEP_BLOWUP (['md_aborted:nvt_force_spike_gt_250_ev_a_step39', 'sigma_f>5000_meV_A', 'nve_drift>1.0']): static DFT accuracy PASSED (sigma_f_test=18.97) while dt_fs=2 exceeds mass-scaled Verlet stability bound (0.55 fs). Halve dt_fs in Outer Loop with ZERO retraining.",
+        "checked_at_utc": "2026-12-25T16:50:49Z",
+        "metrics_path": ".runs\\local_hmz_ascend_water_dt\\round_01\\metrics.json"
+      }
+    },
+    {
+      "phase": "plan_r2",
+      "protocol_revision": {
+        "ok": true,
+        "protocol_state_path": ".runs\\local_hmz_ascend_water_dt\\protocol_state.json",
+        "protocol_state": {
+          "system_name": "H2O_512_2x2x2",
+          "candidate_systems": [
+            "H2O_512_2x2x2"
+          ],
+          "temperature_k": 300.0,
+          "md_duration_ps": 1.2,
+          "dt_fs": 1.0,
+          "n_seeds": 3,
+          "revision_count": 1,
+          "history": [
+            {
+              "applied_at_utc": "2026-12-25T16:50:49Z",
+              "verdict_key": "verdict.json:b45d7d7e44cd6c4f:REDUCE_TIMESTEP",
+              "action_type": "REDUCE_TIMESTEP",
+              "reason": "INTEGRATOR_TIMESTEP_BLOWUP (['md_aborted:nvt_force_spike_gt_250_ev_a_step39', 'sigma_f>5000_meV_A', 'nve_drift>1.0']): static DFT accuracy PASSED (sigma_f_test=18.97) while dt_fs=2 exceeds mass-scaled Verlet stability bound (0.55 fs). Halve dt_fs in Outer Loop with ZERO retraining.",
+              "before": {
+                "temperature_k": 300.0,
+                "md_duration_ps": 1.2,
+                "dt_fs": 2.0,
+                "n_seeds": 3
+              },
+              "after": {
+                "temperature_k": 300.0,
+                "md_duration_ps": 1.2,
+                "dt_fs": 1.0,
+                "n_seeds": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "phase": "outer_round_02",
+      "chip": "ascend_910b4",
+      "protocol": {
+        "system": "H2O_512_2x2x2",
+        "temperature_k": 300.0,
+        "dt_fs": 1.0,
+        "duration_ps": 1.2
+      },
+      "metrics": {
+        "hardware": "huawei_ascend_910b4_cann9_pure_acl",
+        "engine_md": "ascend_910b4_v8_pure_acl_cann9",
+        "system": "H2O_512_2x2x2",
+        "species_order": [
+          "O",
+          "H"
+        ],
+        "natoms": 1536,
+        "t_act": 2,
+        "temperature_k": 300.0,
+        "dt_fs": 1.0,
+        "zero_recompiles": true,
+        "synthetic_or_untrained_weights": false,
+        "checkpoint_loaded": "water_l4_iter03.portable.npz",
+        "committee_b_loaded": true,
+        "weight_meta": {
+          "domain": "molecular_liquid",
+          "cal_iter": 3,
+          "checkpoint_id": "water_cuda_v22_iter3.pt",
+          "member": "A",
+          "trained_on_gpu": "NVIDIA L4",
+          "total_training_frames": 240,
+          "f_rmse_mev_a": 44.88,
+          "species_order": [
+            "O",
+            "H"
+          ],
+          "t_act": 2,
+          "w_gm_total": 53336
+        },
+        "speedup_retention_r": 1.0,
+        "sigma_f_md_mev_a": 18.643,
+        "f_rmse_mev_a": 44.349,
+        "e_rmse_mev_atom": 0.432,
+        "e_rmse_shifted_mev_atom": 0.431,
+        "test_frames_eval": 24,
+        "sigma_f_test_mev_a": 18.97,
+        "nve_drift_ev_per_atom_per_ps": 7.127204663436409e-06,
+        "max_framework_msd_a2": 0.5879,
+        "rebuilds": 148,
+        "md_aborted_instability": false,
+        "ms_per_step_e2e": 91.516,
+        "md_wall_seconds": 64.061,
+        "intact_h2o_pct": 100.0,
+        "goo_r1_a": 2.725,
+        "goo_g1": 3.0779,
+        "total_worker_wall_s": 72.22,
+        "dispatched_from_local_hmz": true,
+        "remote_dispatch_wall_s": 81.34
+      },
+      "verdict": {
+        "campaign_id": "liquid_water_hbond_300k",
+        "decision": "CONVERGED_VERIFIED",
+        "all_passed": true,
+        "gates_passed": 8,
+        "gates_total": 8,
+        "failed_gates": [],
+        "root_causes": [],
+        "gate_results": [
+          {
+            "gate_id": "W1_F_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "f_rmse_mev_a",
+            "observed": 44.349,
+            "passed": true,
+            "detail": "PASS: f_rmse_mev_a=44.349 (target < 48.0; Held-out F-RMSE < 48 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W1_E_RMSE",
+            "category": "chemical_accuracy",
+            "metric_key": "e_rmse_shifted_mev_atom",
+            "observed": 0.431,
+            "passed": true,
+            "detail": "PASS: e_rmse_shifted_mev_atom=0.431 (target < 2.0; Shifted E-RMSE < 2.0 meV/atom)",
+            "required": true
+          },
+          {
+            "gate_id": "W2_INTACT_H2O",
+            "category": "structure",
+            "metric_key": "intact_h2o_pct",
+            "observed": 100.0,
+            "passed": true,
+            "detail": "PASS: intact_h2o_pct=100 (target >= 99.9; Intact H2O >= 99.9% (0 broken O-H bonds))",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_R1",
+            "category": "structure",
+            "metric_key": "goo_r1_a",
+            "observed": 2.725,
+            "passed": true,
+            "detail": "PASS: goo_r1_a=2.725 (target in [2.62, 2.92]; g_OO(r) first peak r1 in [2.62, 2.92] A)",
+            "required": true
+          },
+          {
+            "gate_id": "W3_GOO_G1",
+            "category": "structure",
+            "metric_key": "goo_g1",
+            "observed": 3.0779,
+            "passed": true,
+            "detail": "PASS: goo_g1=3.0779 (target in [2.1, 3.9]; g_OO(r) peak height g1 in [2.1, 3.9])",
+            "required": true
+          },
+          {
+            "gate_id": "W4_NVE_DRIFT",
+            "category": "conservation",
+            "metric_key": "nve_drift_ev_per_atom_per_ps",
+            "observed": 7.127204663436409e-06,
+            "passed": true,
+            "detail": "PASS: nve_drift_ev_per_atom_per_ps=7.1272e-06 (target < 0.0001; NVE drift < 1e-4 eV/at/ps at dt=0.5 fs)",
+            "required": true
+          },
+          {
+            "gate_id": "W4_SIGMA_F_MD",
+            "category": "uncertainty",
+            "metric_key": "sigma_f_md_mev_a",
+            "observed": 18.643,
+            "passed": true,
+            "detail": "PASS: sigma_f_md_mev_a=18.643 (target < 32.0; On-trajectory sigma_F < 32 meV/A)",
+            "required": true
+          },
+          {
+            "gate_id": "W5_RETENTION_R",
+            "category": "retention",
+            "metric_key": "speedup_retention_r",
+            "observed": 1.0,
+            "passed": true,
+            "detail": "PASS: speedup_retention_r=1 (target >= 0.85; Weight-agnostic retention R >= 0.85)",
+            "required": true
+          }
+        ],
+        "calibration_action": null,
+        "experiment_action": null,
+        "needs_faster_engine": false,
+        "requested_speedup_factor": 1.0,
+        "metrics_sha256": "aa20da62b9513a3c",
+        "summary": "ALL 8/8 physics & accuracy gates GREEN; ready to auto-early-stop and deliver.",
+        "checked_at_utc": "2026-12-25T16:52:11Z",
+        "metrics_path": ".runs\\local_hmz_ascend_water_dt\\round_02\\metrics.json"
+      }
+    }
+  ]
+}

@@ -707,11 +707,95 @@ async def run_l4_alloy_agpd_dual_loop(
     }
 
 
+def _make_cross_chip_battery_spec(target_chip: str = "ascend_910b4"):
+    from evomatter.swarm_b.spec import CampaignSpec, HypothesisSpec, PhysicsGate
+
+    return CampaignSpec(
+        campaign_id="cross_chip_910b4_l4_battery_argyrodite_3stoich",
+        scientific_goal=(
+            "Verify cross-stoichiometry argyrodite accuracy, live 2-member committee sigma_F(MD), "
+            "NVE conservation, and framework stability across Li5PS4Cl2/Li6PS5Cl/Li7PS6 on Huawei Ascend 910B4 "
+            "via NVIDIA L4 QBC calibration and 0-recompile portable weight hot-swap."
+        ),
+        domain="solid_electrolyte",
+        target_chip=target_chip,
+        natoms=416,
+        t_act=4,
+        lightest_element="Li",
+        min_box_length_a=19.7,
+        r_skin_a=6.35,
+        dataset_ref="zenodo:18902499:pbesol_argyrodite",
+        hypotheses=[
+            HypothesisSpec(
+                hypothesis_id="H1_argyrodite_3stoich_cross_chip",
+                statement="L4-calibrated DPA4C hot-swapped onto Ascend 910B4 (0 recompiles) satisfies F<75, E<3.5, sigF<18, NVE<1e-4, FW<0.8 across all 3 stoichiometries.",
+                candidate_systems=["Argyrodite_3Stoich"],
+                temperatures_k=[600.0],
+                md_duration_ps=120.0,
+                dt_fs=1.0,
+                n_seeds=4,
+            )
+        ],
+        gates=[
+            PhysicsGate("B1_F_RMSE", "f_rmse_mev_a", "<", 75.0, "chemical_accuracy", "Cross-3-stoich F-RMSE < 75 meV/A"),
+            PhysicsGate("B1_E_RMSE", "e_rmse_shifted_mev_atom", "<", 3.5, "chemical_accuracy", "Cross-3-stoich shifted E-RMSE < 3.5 meV/atom"),
+            PhysicsGate("B2_SIGMA_F", "sigma_f_md_mev_a", "<", 18.0, "uncertainty", "Live 2-member committee sigma_F < 18 meV/A"),
+            PhysicsGate("B3_NVE", "nve_drift_ev_per_atom_per_ps", "<", 1e-4, "conservation", "Max 3-stoich NVE drift < 1e-4 eV/at/ps"),
+            PhysicsGate("B3_FW_MSD", "max_framework_msd_a2", "<", 0.80, "structure", "Max 3-stoich framework MSD < 0.80 A^2"),
+            PhysicsGate("B4_RETENTION", "speedup_retention_r", ">=", 0.85, "retention", "Zero-recompile retention R >= 0.85"),
+        ],
+        max_science_rounds=3,
+        max_calibration_iters=4,
+    ).freeze()
+
+
+def _make_ascend_dt_stress_spec():
+    from evomatter.swarm_b.spec import CampaignSpec, HypothesisSpec, PhysicsGate
+
+    return CampaignSpec(
+        campaign_id="ascend_910b4_outer_reduce_timestep_self_correction",
+        scientific_goal=(
+            "Verify Outer Loop REDUCE_TIMESTEP protocol self-correction on Huawei Ascend 910B4: "
+            "recover from excessive NVE drift without wasteful retraining via protocol_state.json."
+        ),
+        domain="solid_electrolyte",
+        target_chip="ascend_910b4",
+        natoms=416,
+        t_act=4,
+        lightest_element="Li",
+        min_box_length_a=19.7,
+        hypotheses=[
+            HypothesisSpec(
+                hypothesis_id="H1_nve_dt_recovery",
+                statement="Real-weight Li6PS5Cl on Ascend 910B4 achieves NVE drift < 1e-4 eV/at/ps once dt_fs is self-corrected.",
+                candidate_systems=["Li6PS5Cl"],
+                temperatures_k=[600.0],
+                md_duration_ps=0.5,
+                dt_fs=1.0,  # spec contract passes pre-flight; stress override launches Round 1 at dt=5.0 fs!
+                n_seeds=3,
+            )
+        ],
+        gates=[
+            PhysicsGate("D1_NVE", "nve_drift_ev_per_atom_per_ps", "<", 1e-4, "conservation", "Ascend NVE drift < 1e-4 eV/at/ps"),
+            PhysicsGate("D2_FW", "max_framework_msd_a2", "<", 0.80, "structure", "Host framework stays crystalline"),
+            PhysicsGate("D3_RETENTION", "speedup_retention_r", ">=", 0.85, "retention", "Zero-recompile retention R >= 0.85"),
+        ],
+        max_science_rounds=4,
+    ).freeze()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Local-HMZ -> Remote GPU/NPU Silicon Experiment Orchestrator")
     ap.add_argument(
         "--exp",
-        choices=("cross_chip_water_910b4_l4", "ascend_multibranch_910b4", "l4_alloy_agpd"),
+        choices=(
+            "cross_chip_water_910b4_l4",
+            "cross_chip_battery_910b4_l4",
+            "ascend_multibranch_910b4",
+            "ascend_dt_self_correct",
+            "ascend_water_dt_self_correct",
+            "l4_alloy_agpd",
+        ),
         required=True,
     )
     ap.add_argument("--repo", type=Path, default=REPO_ROOT)
@@ -726,6 +810,67 @@ def main() -> None:
     nodes = _build_nodes(args.colab_cfg, args.adopt_script, args.ascend_ssh_host)
     if args.exp == "cross_chip_water_910b4_l4":
         res = asyncio.run(run_cross_chip_water_910b4_l4(args.repo, args.run_dir, nodes, args.pretrained_npz))
+    elif args.exp == "cross_chip_battery_910b4_l4":
+        from evomatter.swarm_b.policy_driver import AutonomousCampaignConfig, run_autonomous_hmz_campaign
+        from evomatter.swarm_b.remote_dispatch import RemoteSiliconDispatcher
+
+        disp = RemoteSiliconDispatcher(
+            repo_root=args.repo, nodes=nodes, local_work_dir=args.run_dir / "_dispatch",
+            domain="solid_electrolyte", fast_mode=True,
+        )
+        cfg = AutonomousCampaignConfig(
+            run_dir=args.run_dir,
+            target_chip="ascend_910b4",
+            calibration_chip="nvidia_cuda",
+            custom_spec=_make_cross_chip_battery_spec("ascend_910b4"),
+            initial_checkpoint=str(args.pretrained_npz),
+            calibration_initial_checkpoint="pretrained-dev.pt",
+            pool_size=6000,
+            max_rounds=3,
+            max_calibration_iters=4,
+            n_replicas=8,
+            outer_system_override="Argyrodite_3Stoich",
+        )
+        res = asyncio.run(run_autonomous_hmz_campaign(repo_root=args.repo, cfg=cfg, session_backend=disp))
+    elif args.exp == "ascend_dt_self_correct":
+        from evomatter.swarm_b.policy_driver import AutonomousCampaignConfig, run_autonomous_hmz_campaign
+        from evomatter.swarm_b.remote_dispatch import RemoteSiliconDispatcher
+
+        disp = RemoteSiliconDispatcher(
+            repo_root=args.repo, nodes=nodes, local_work_dir=args.run_dir / "_dispatch",
+            domain="solid_electrolyte", fast_mode=True,
+        )
+        cfg = AutonomousCampaignConfig(
+            run_dir=args.run_dir,
+            target_chip="ascend_910b4",
+            custom_spec=_make_ascend_dt_stress_spec(),
+            initial_checkpoint=str(args.pretrained_npz),
+            max_rounds=4,
+            enable_inner_calibration=False,
+            n_replicas=1,
+            initial_dt_override=5.0,  # Intentional unsafe dt=5.0 fs -> real NVE blows up -> Outer halves dt!
+        )
+        res = asyncio.run(run_autonomous_hmz_campaign(repo_root=args.repo, cfg=cfg, session_backend=disp))
+    elif args.exp == "ascend_water_dt_self_correct":
+        from evomatter.swarm_b.policy_driver import AutonomousCampaignConfig, run_autonomous_hmz_campaign
+        from evomatter.swarm_b.remote_dispatch import RemoteSiliconDispatcher
+
+        disp = RemoteSiliconDispatcher(
+            repo_root=args.repo, nodes=nodes, local_work_dir=args.run_dir / "_dispatch",
+            domain="molecular_liquid", fast_mode=True,
+        )
+        cfg = AutonomousCampaignConfig(
+            run_dir=args.run_dir,
+            target_chip="ascend_910b4",
+            preset="liquid_water",
+            initial_checkpoint=str(args.pretrained_npz),
+            max_rounds=4,
+            enable_inner_calibration=False,
+            n_replicas=1,
+            initial_dt_override=2.0,  # Unsafe dt=2.0 fs for light H (1 amu) -> real NVE blows up -> halves to 1.0 -> 0.5 fs!
+            initial_duration_override=1.2,
+        )
+        res = asyncio.run(run_autonomous_hmz_campaign(repo_root=args.repo, cfg=cfg, session_backend=disp))
     elif args.exp == "ascend_multibranch_910b4":
         res = asyncio.run(run_ascend_multibranch_910b4(args.repo, args.run_dir, nodes, args.pretrained_npz))
     else:

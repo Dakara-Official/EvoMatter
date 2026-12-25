@@ -362,7 +362,9 @@ def main() -> None:
 
     if args.action == "md":
         if args.domain == "solid_electrolyte":
-            metrics = sess.run_md(args.checkpoint, dt_fs=args.dt_fs, md_duration_ps=args.duration_ps)
+            # When duration_ps >= 500, also expand 600 K halide sampling to 100 ps for tight statistical CI!
+            md_600_ps = 100.0 if args.duration_ps >= 500.0 else (80.0 if args.duration_ps >= 400.0 else None)
+            metrics = sess.run_md(args.checkpoint, dt_fs=args.dt_fs, md_duration_ps=args.duration_ps, md_600k_ps=md_600_ps)
         elif args.domain == "liquid_alloy":
             metrics = sess.run_md(args.checkpoint, temperature_k=args.temp_k, dt_fs=args.dt_fs, md_duration_ps=args.duration_ps)
         else:
