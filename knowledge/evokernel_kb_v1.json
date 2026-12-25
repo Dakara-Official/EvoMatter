@@ -969,6 +969,58 @@
         "ascend_910b4"
       ],
       "last_reward": 0.992
+    },
+    {
+      "id": "OPT-CUDA-010",
+      "title": "Wave-Quantized 12/14-Kernel Double-Backward + Zero-Copy Device-Scheduled Multi-System CUDAGraph (CUDA v19_train: 0.898 s SUB-SECOND Real 5,000-Step PBEsol FT = 76.5x vs v12 / 107.1x vs v0!)",
+      "domain": "train",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "v18.1_train still paid ~0.31 s of Python .copy_()/.fill_() host loop overhead across 5,000 multi-stoichiometry PBEsol fine-tuning steps (1.143 s total vs 0.84 s pure GPU compute), and small-N workloads (N<=376) paid 2 extra launches for split Readout/FitNet double-backward.",
+      "principle": "Pack each training system's pre-padded batches into one 16B-aligned contiguous float/int32 slab pool, launch a 22-reg 0B-spill device-indexed float4 loader + on-GPU exp/linear LR & prefactor scheduler (k_load_batch_and_sched_v19) INSIDE a multi-system CUDAGraph (ZERO Python calls/step!), and dispatch wave-quantized 12-kernel fused k_ro_fit_double_bwd_v19<1> (0B spills, 1 wave) for N<=376 vs 14-kernel 32-lane SIMD Readout + Early-Fork DAG for N>376.",
+      "mathematical_invariant": "100% pure IEEE FP32 (allow_tf32=False): A08 max_grad_rel=1.43e-4 (conv=1.000000), B8 max_grad_rel=6.86e-4 (conv=1.000000), B32 max_grad_rel=7.03e-4 (conv=1.000001), verified_gpu_steps=5000, held-out Test F-RMSE 156.3 -> 74.8 meV/A.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: FIRST SUB-SECOND REAL 5,000-STEP DFT FINE-TUNING — 0.898 s TOTAL (0.017 s setup + 0.881 s steady = 0.1762 ms/step, 76.51x vs v12 68.7s, 107.14x vs v0 96.2s!); A08 B=16 0.1353 ms (12 launches, beats v18.1!).",
+      "accuracy_contract": "Strict 17-param gradient parity < 1e-3 + 200-step Adam ratio = 1.000000 + 240-frame held-out PBEsol F-RMSE/E-RMSE audit.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v19_train_cuda.cu + dpa4c_v19_train_engine.py.",
+        "ascend_910": "Device-indexed slab pool + on-device LR/prefactor schedule directly eliminates CANN host-loop overhead during NPU fine-tuning."
+      },
+      "q_draft": 0.99,
+      "q_refine": 0.999,
+      "n_draft": 2,
+      "n_refine": 3,
+      "successes": 3,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": 0.999
+    },
+    {
+      "id": "OPT-ASC-011",
+      "title": "Single Compiled Ascend 910B4 Pure-ACL Binary (Zero torch_npu) Certified Across ALL 6 Material Classes (0 Recompiles, T_act=2..5, FP64 FD 6.0e-9..3.55e-8 eV/A)",
+      "domain": "infer",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "Proving true cross-chemistry weight-agnostic portability of native Ascend C kernels (bisheng dav-2201) across 6 diverse crystal/liquid classes including 5-element beyond-Lithium NASICON on CANN 9.0.0 without PyTorch/torch_npu.",
+      "principle": "Leverage v8_AscendC's static 8-species / 64-pair UB table (OFF_TYPE_EMB=[8,8], OFF_GAMMA=[64,8]) via pure libascendcl.so ctypes across Argyrodite (T=4), AgPd (T=2), LGPS (T=4), LLZO (T=4), NASICON Na+ (T=5), and Na2.5PS3.5Cl0.5 (T=4) using ONE unchanged .so binary (0 recompiles).",
+      "mathematical_invariant": "6/6 classes PASS: dw_e0e1 == 0.0 bit-exact, Newton-3rd |sumF| = 1.78e-8..6.00e-8, FP64 E_rel = 8.30e-9..5.20e-8, FP64 central-FD max|dF| = 6.01e-9..3.55e-8 eV/A.",
+      "observed_gain_s5000": "Live Huawei Ascend 910B4 (32 GB HBM, CANN 9.0.0): AgPd 0.872ms, LGPS 1.262ms, Na2.5PS3.5Cl0.5 1.324ms, LLZO 1.366ms, Li6PS5Cl 1.380ms, 5-element NASICON Na+ 1.600ms (0 recompiles, sha256: 0c6155e10c17).",
+      "accuracy_contract": "FP64 FD force err < 1e-6 eV/A, dw_e0e1 == 0.0, 0 recompilations across 6 material classes.",
+      "adaptation_hints": {
+        "ascend_910": "Implemented in scripts/run_ascend_910b4_v8_6class_generalization.py; evidence/ascend_910b4_v8_6class_generalization.json."
+      },
+      "q_draft": 0.98,
+      "q_refine": 0.996,
+      "n_draft": 1,
+      "n_refine": 2,
+      "successes": 2,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "ascend_910",
+        "ascend_910b4"
+      ],
+      "last_reward": 0.996
     }
   ]
 }

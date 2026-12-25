@@ -1,7 +1,7 @@
 {
   "schema_version": "evomatter.science.observation_graph.v1",
-  "n_observations": 26,
-  "n_edges": 22,
+  "n_observations": 29,
+  "n_edges": 25,
   "n_negative_lessons": 5,
   "observations": [
     {
@@ -890,6 +890,121 @@
         }
       ],
       "created_at_utc": "2026-12-25T05:40:04Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-NA3PS4-CLASS6-CL-ACTIVATION",
+      "title": "Material Class #6 (Sulfide Na+): Cubic I-43m Na3PS4 Cl-Vacancy Activation (>3,620x Boost to 362 mS/cm, E_a=0.145 eV, R^2=0.9912, 6/6 PASS)",
+      "memory_type": "finding",
+      "material_system": "Na3PS4_Cl_cubic_sulfide_sodium_i-43m",
+      "summary": "Pure zero-shot 118-element DPA4C-Nano MD on Material Class #6 cubic I-43m Na_{3-x}PS_{4-x}Cl_x (432->405 atoms, 0 recompilations on CUDA v14_batch_md) reproduces textbook Chu et al. (Nature Comm 2016) vacancy activation: pristine Na3PS4 (100% filled 6b Na sites) is frozen (0.04 mS/cm, beta=-0.001, 0% hops), while charge-balanced Cl-/V_Na' doping surges conductivity monotonically (103.8 -> 202.2 -> 261.9 -> 362.0 mS/cm at x*=0.50 Na2.5PS3.5Cl0.5, >3,620x activation!). Round-2 Arrhenius (400-800 K x 4 seeds x 250 ps, NVE 6.58e-7 eV/atom/ps) certifies E_a(Na+)=0.1447 eV (R^2=0.9912), 3D cubic isotropy D_z/D_xy=0.968x, crystalline PS43- framework (FW_MSD<=0.345 A^2), and 6/6 PhysicsRubric PASS — completing the universal 2x2 Ion (Li+/Na+) x Anion (Sulfide/Oxide) law!",
+      "body_md": "Completes the 2x2 Ion x Anion physics matrix pure zero-shot: soft S2- frameworks have lower E_a than stiff O2- frameworks for BOTH Li+ (0.130 vs 0.234 eV) and Na+ (0.145 vs 0.181 eV).",
+      "metrics": {
+        "mobile_ion": "Na+",
+        "anion_chemistry": "sulfide",
+        "pristine_sigma_600K": 0.04,
+        "winner_formula": "Na2.5PS3.5Cl0.5",
+        "winner_sigma_600K": 362.04,
+        "activation_factor_floor0p1": 3620.4,
+        "nve_drift": 6.577e-07,
+        "ea_ev": 0.1447,
+        "arrhenius_r2": 0.9912,
+        "mean_dz_dxy": 0.968,
+        "max_fw_msd_a2": 0.345
+      },
+      "tags": [
+        "na3ps4",
+        "sodium",
+        "sulfide",
+        "vacancy_activation",
+        "material_class_6",
+        "i-43m",
+        "zero_shot_118"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave6_na3ps4_gpucb.json",
+      "confidence": 0.99,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-NASICON-NA-CLASS5",
+          "relation": "extends",
+          "reason": "Completes 2x2 Ion x Anion matrix: Sulfide Na+ (0.145 eV) beats Oxide NASICON Na+ (0.181 eV), mirroring Li+.",
+          "linked_at_utc": "2026-12-25T08:13:48Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T08:13:48Z"
+    },
+    {
+      "obs_id": "OBS-NA3PS4-I43M-PROTOCOL",
+      "title": "Cubic I-43m Na3PS4 Aliovalent Cl-Vacancy Activation & 3D Isotropic Batched MD Protocol",
+      "memory_type": "protocol",
+      "material_system": "Na3PS4_Cl_cubic_sulfide_sodium_i-43m",
+      "summary": "Build exact I-43m (No. 217, a=6.9965 A, u_S=0.170) 3x3x3 Na3PS4 supercell (432 atoms, P-S=2.060 A), verify pristine 6b-filled state is insulating (beta~0), apply charge-balanced S2-+Na+ -> Cl-+V_Na' substitution (max 1 Cl/PS4 + farthest-point Na vacancies) across x in [0, 0.5], pass 4x10 ps NVE (<1e-3), and certify R=20 batched Arrhenius (400-800 K x 4 seeds x 250 ps) with Zero-COM projection.",
+      "body_md": "Mandatory protocol for cubic sulfide Na+ superionic discovery without recompile.",
+      "metrics": {
+        "space_group_no": 217,
+        "global_min_dist_a": 2.06,
+        "nve_drift": 6.577e-07
+      },
+      "tags": [
+        "na3ps4",
+        "protocol",
+        "i-43m",
+        "sodium",
+        "sulfide"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave6_na3ps4_gpucb.json",
+      "confidence": 0.99,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-NA3PS4-CLASS6-CL-ACTIVATION",
+          "relation": "supports",
+          "reason": "Cubic I-43m Cl-vacancy protocol certified 3,620x activation & E_a=0.1447 eV (R^2=0.9912, 6/6 PASS).",
+          "linked_at_utc": "2026-12-25T08:13:48Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T08:13:48Z"
+    },
+    {
+      "obs_id": "OBS-PRO6000-GPUCB-3ROUND-2D-CODOPING",
+      "title": "True 3-Round Closed-Loop Adaptive GP-UCB Bayesian Co-Doping on 2D Argyrodite Space (Li5PS4Cl2: 1,874.5 mS/cm = +62.3%, 48% Grid Sampled, R^2=0.9998)",
+      "memory_type": "finding",
+      "material_system": "Li6PS5Cl_argyrodite_2d_gp_ucb_codoping",
+      "summary": "Exact NumPy RBF Gaussian Process + Kriging-Believer Batch UCB explored the 25-point 2D argyrodite space Li_{6-x}PS_{5-x}(Cl_{1-y}Br_y)_{1+x} in 3 adaptive rounds (R1 5 corners+center -> R2 4 Explore kappa=1.5 -> R3 3 Exploit kappa=0.6) in 196.0 s on RTX PRO 6000, evaluating only 12/25 points (48% sampling efficiency, 52% compute saved). GP predictions matched unobserved mixed-halide MD to <1% error (Li5.25PS4.25Cl1.312Br0.438: pred 1,469 vs meas 1,467.4 mS/cm). Certified champion Li5PS4Cl2 (1,874.5 mS/cm = +62.3% vs Li6PS5Cl, NVE 9.48e-7, E_a=0.1304 eV, R^2=0.9998, 6/6 Rubric PASS) and low-strain mixed-halide runner-up Li5PS4Cl1.5Br0.5 (1,851.2 mS/cm, FW=0.633 vs 0.737 A^2).",
+      "body_md": "Demonstrates genuine closed-loop Bayesian active-learning materials design on top of Swarm A's 11,095 ns/day batched engine.",
+      "metrics": {
+        "n_grid_points": 25,
+        "n_evaluated": 12,
+        "sampling_efficiency_pct": 48.0,
+        "champion_formula": "Li5PS4Cl2",
+        "champion_sigma_600K": 1874.52,
+        "sigma_gain_pct_vs_li6ps5cl": 62.29,
+        "runnerup_formula": "Li5PS4Cl1.5Br0.5",
+        "runnerup_sigma_600K": 1851.22,
+        "ea_ev": 0.1304,
+        "arrhenius_r2": 0.9998,
+        "nve_drift": 9.481e-07
+      },
+      "tags": [
+        "gp_ucb",
+        "bayesian_optimization",
+        "argyrodite",
+        "electrolyte",
+        "co_doping",
+        "active_learning"
+      ],
+      "source_agent": "swarm-b-scientist",
+      "evidence_ref": "evidence/swarm_b_pro6000_wave6_na3ps4_gpucb.json",
+      "confidence": 0.99,
+      "links": [
+        {
+          "target_id": "OBS-PRO6000-VACANCY-HIGHENTROPY",
+          "relation": "refines",
+          "reason": "Upgrades 1D sweeps to true 3-round closed-loop GP-UCB Bayesian optimization over 25-point 2D (x_vac, y_Br) space.",
+          "linked_at_utc": "2026-12-25T08:13:48Z"
+        }
+      ],
+      "created_at_utc": "2026-12-25T08:13:48Z"
     }
   ]
 }

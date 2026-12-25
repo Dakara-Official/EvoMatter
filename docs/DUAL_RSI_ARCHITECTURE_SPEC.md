@@ -120,19 +120,19 @@ Unlike loosely stacked pipelines, Swarm B directly steers Swarm A's optimization
 
 ---
 
-## 5. Multi-Chip Empirical Verification Matrix (Real Measured Silicon Results)
+## 5. Multi-Chip Empirical Verification Matrix (4 Live Verified Accelerator SKUs)
 
-EvoMatter is explicitly architected for **cross-vendor hardware portability** — transferring algorithmic principles (`EvoKernel KB`) across radically different accelerators while synthesizing chip-native kernels for each target:
+EvoMatter is explicitly architected for **cross-vendor hardware portability** — transferring algorithmic principles (`EvoKernel KB`, 37+ active principles) across radically different accelerators while synthesizing chip-native kernels for each target:
 
-| Dimension | Chip 1: Moore Threads MTT S5000 (`MUSA`) | Chip 2: Huawei Ascend 910 (`Ascend910_9382`, CANN 9.2.0) | Chip 3: NVIDIA CUDA (`H100 / PRO 6000 / A100`) |
-|---|---|---|---|
-| **Role in Dual-RSI** | **Origin KB Seed** (14 KB rules & 6 Kill lessons distilled from official competition) | **Live Primary Dual-RSI Silicon** (2× 64 GB dies: `npu:0` Swarm A, `npu:1` Swarm B) | **Third-Architecture Generalization Target** (Custom OpenAI Triton + `CUDAGraph`) |
-| **Native Kernel Stack** | Native MUSA C++ (`.mu`/`.mubin`, C11 Driver API, `TCE_WMMA` FP16×6) | **Native Ascend C** (`bisheng --npu-arch=dav-2201`, 48 AIV cores, `192 KiB` UB) | **Custom OpenAI Triton** (`_dpa4c_edge_fwd/bwd_kernel`, `allow_tf32=False`) + `CUDAGraph` |
-| **Measured Inference Speedup** | **`141.4925×` official cloud** (`Attempt #174184`, `T=624.6×`, `I=32.04×`) | **`v8_AscendC` Live Measured**: `OddN_13`: **`0.128 ms` (`141.6×` vs v0)**; `Li6PS5Cl_52`: **`0.288 ms` (`61.1×`)**; `A08-S_256`: **`0.740 ms` (`24.3×` vs v0, `98.2×` vs LAMMPS)**; `Li6PS5Cl_416`: **`1.084 ms` (`17.9×` vs v0, `67.1×` vs LAMMPS)**; `3,328`: **`7.89 ms` (`5.37×`)** | Ready in `engines/nvidia_cuda/triton_dpa4c_kernel.py` + `scripts/run_colab_h100.mjs` (deferred politely while sibling Colab session `infini-g4` completes; zero code gaps) |
-| **Measured Kernel Launch Reduction** | `~90+ → 2–3` MUSA launches | **Real CANN Profiler**: **`913.0 → 2.0` launches/step (`456.5×` reduction!)** | `~85 → ~8` launches (2 Triton edge kernels + FittingNet inside `CUDAGraph`) |
-| **Measured Training Speedup** | `T=624.6×` official cloud (Double-Backward + BF16/TF32) | **`v6_train`**: `A08 (B=16)`: `50.40 → 9.53 ms` (**`5.29×`**); `Li₆PS₅Cl (B=8)`: `49.86 → 18.99 ms` (**`2.63×`**) with Native Ascend C All-17 Adam (`2.38e-7` 5-step parity!) | Automated in `scripts/run_colab_h100.mjs` (`v0 → v2_analytic → v3_cudagraph`) |
-| **KDA² 6-Gate & Physics Status** | `eligible=true`, `app=95.30`, `dw_e0e1=0` | **6/6 Systems PASS**: `dE <= 4.8e-7`, `max|dF| < 1e-5`, `dw_e0e1 == 0.0`, `Gate-3 < 1.03e-5`, NVE drift **`1.31e-5 eV/atom/ps`** | Automated 6-gate harness embedded in `scripts/run_colab_h100.mjs` |
-| **Chip-Specific Kill Lessons Discovered** | `KILL-001` (spin barriers), `KILL-002` (fp16x3), `KILL-003` (naive BF16), `KILL-006` (register spill) | **`KILL-003` cross-confirmed live**; **`KILL-007`** (CANN `NonZero` int64 alias); **`KILL-008`** (`dav-2201` raw `vrec`/`vrsqrt` 10-bit `4e-3` err → must use `Div+Sqrt`) | Verified `allow_tf32=False` guard in Triton `tl.dot` (prevents `TF32` inference parity violation!) |
+| Dimension | Chip 1: Moore Threads MTT S5000 (`MUSA`) | Chip 2: Huawei Ascend 910C (`Ascend910_9382`, CANN 9.2.0) | Chip 3: Huawei Ascend 910B4 (`dav-2201`, CANN 9.0.0) | Chip 4: NVIDIA RTX PRO 6000 Blackwell (`sm_120`, CUDA 13.0) |
+|---|---|---|---|---|
+| **Role in Dual-RSI** | **Origin KB Seed** (`14` KB rules & `6` Kill lessons distilled from official cloud competition) | **Live Domestic Dual-Die Silicon** (2× 64 GB dies: `npu:0` Swarm A, `npu:1` Swarm B) | **Live Zero-`torch_npu` Pure-ACL Domestic Validation** (32 GB HBM, `bisheng` CANN 9.0.0) | **Live Flagship Frontier RSI & Nanosecond Science Engine** (95.6 GB VRAM, 188 SMs, real `hmz-core`) |
+| **Native Kernel Stack** | Native MUSA C++ (`.mu`/`.mubin`, C11 Driver API, `TCE_WMMA` FP16×6 Ozaki) | **Native Ascend C** (`bisheng --npu-arch=dav-2201`, 48 AIV cores, `192 KiB` UB, `TILE=96`) | **Pure `libascendcl.so` + `libdpa4c_v8_ascendc.so` & `libadam_fused17.so`** (0 `torch_npu` dependency!) | **Native CUDA C++ `v9→v13` + `v14_batch_md`** (`LDG.E.128`, `APB=1..8`, `O(N)` Linked-Cell, 0-COM BAOAB) + **`v12→v18.1` 100%-Native Pure-FP32 Train** |
+| **Measured Inference / MD Speedup** | **`141.4925×` official cloud** (`Attempt #174184`, `T=624.6×`, `I=32.04×`) | `OddN_13`: **`0.128 ms` (`157.3×`)**; `A08-S_256`: **`0.736 ms` (`28.71×` / `98.8×` LAMMPS)**; `Li416`: **`1.085 ms` (`18.97×` / `67.0×` LAMMPS)**; `3,328`: `7.44 ms` (`v6`) | 4-Scale Pure-ACL: `A08-S`: **`0.934 ms`**, `Li416`: **`1.424 ms`**, `1404`: **`4.513 ms`**, `3328`: **`10.490 ms`** (`FP64 FD 1.54e-8`) | **`v13`**: `A08-S 0.0307 ms` (`193.5×`, NVE `2,044×` LAMMPS), `N=16,385` `0.2951 ms` (`264.3×`); **`v14_batch_md` (`R=32`, 13,312 atoms)**: **`11,095.3 ns/day` (`9,336.0×` LAMMPS!)** |
+| **Measured Kernel Launch Reduction** | `~90+ → 2–3` MUSA launches | **Real CANN Profiler**: **`913.0 → 2.0` launches/step (`456.5×` reduction!)** | `2` native Ascend C launches via direct `ctypes` ACL | Infer: `~85 → 2` CUDA kernels; Train: **`361 → 14` (v18.1) / `12` (v19) native CUDA launches** (0 memsets/Triton/cuBLAS/JIT!) |
+| **Measured Training Speedup** | `T=624.6×` official cloud (Double-Backward + BF16/TF32) | **`v6_train`**: `A08 (B=16)`: **`5.29×`** (`9.53 ms`); `Li₆PS₅Cl (B=8)`: **`2.63×`** (`18.99 ms`) + Native Ascend C All-17 Adam (`2.38e-7`) | Pure-ACL Native Ascend C All-17 Adam: **`19.3 µs/step`** (`1.70e-8` err vs FP64) | **`v18.1_train` Pure IEEE FP32 (`allow_tf32=False`)**: `Li6PS5Cl B=8` **`136.65×`** (`0.1673 ms`), `A08 B=16` **`133.81×`** (`0.1361 ms`, `conv=1.000000`), Real 5,000-step PBEsol FT in **`1.143 s` TOTAL (`60.1×` vs v12!)** |
+| **KDA² 6-Gate & Live NVE Physics** | `eligible=true`, `app=95.30`, `dw_e0e1=0` | **6/6 Scales PASS**: `dw_e0e1 == 0.0`, 1,000-step NVE drift **`1.31e-5 eV/atom/ps`** | **4/4 Scales + 2/2 Live 1,000-step NVE PASS**: `A08-S 1.49e-7`, `Li416 3.12e-7 eV/atom/ps`, `dw_e0e1 == 0.0` | **7/7 Scales + Batched `R=1..32` PASS**: `dw_e0e1 == 0.0`, cross-replica isolation `6.08e-6`, 8-rep NVE `8.97e-6`, 0-COM `2.59e-6 Å`; **`> 47 ns` verified MD across 5+ classes!** |
+| **Chip-Specific Kill Lessons Discovered** | `KILL-001` (spin barriers), `KILL-002` (fp16x3), `KILL-003` (naive BF16), `KILL-006` (register spill) | **`KILL-003`**, **`KILL-007`** (CANN `NonZero` alias), **`KILL-008`** (`dav-2201` 10-bit `vrec`/`vrsqrt` → `Div+Sqrt`) | Verified `libascendcl.so` pure-ACL bypass when `torch_npu` lacks CANN 9.0 wheel | **`KILL-011`** (TF32 `1000×MSE(F)` grad cliff), **`KILL-012/014`** (SMEM atomic serialization & 192B local stack), **`SCI-KILL-004`** (Zero-COM Langevin $P=I-uu^T$), **`SCI-KILL-005`** (Oxide short-horizon R1→R2 escalation) |
 
 ---
 
@@ -163,14 +163,14 @@ Directly addressing the 2025–2026 RSI alignment literature (*DGM*, *ADAS*, *AI
 
 ---
 
-## 8. Next Milestones (CP2 & Finals)
+## 8. Verified Frontier Milestones & Roadmap
 
-1. **Multi-Chip Completion (CP2)**:
-   - Execute `scripts/run_colab_h100.mjs` on NVIDIA GPU (Chip 3: H100 / PRO 6000) to populate live Triton + `CUDAGraph` numbers alongside our verified MTT S5000 (`141.49×`) and Ascend 910 (`28.71×` / `98.75×` vs LAMMPS) baselines.
-   - Explore `v9_HybridCubeAIV` (AI Cube GEMM + Ascend C Edge Kernel) to push `N = 3,328` supercells below `4 ms/step`.
-2. **Autonomous Scientific Frontier (CP3 / Finals)**:
-   - Extend Swarm B's autonomous discovery queue (`S4_large_supercell_100ps_and_br_cl_codoping`) to mixed-halide `Br/Cl` co-doping at `N = 3,328` atoms and active-learning DFT relabeling via `v6_train`.
-   - Record end-to-end live Humanize Flowverse + 3D Web Laboratory demonstrations (`1 min` CP2 / `3 min` CP3).
+1. **4-Chip Real-Silicon Compute Foundation (COMPLETED)**:
+   - **NVIDIA RTX PRO 6000 Blackwell (`sm_120`)**: 18 RSI iterations from Triton Q26 (`9.5×`) → Native CUDA `v13` (`197.7×` / `0.295 ms @ 16,385 atoms`) → Multi-Replica `v14_batch_md` (**`11,095.3 ns/day` = `9,336.0×` LAMMPS**) → 14-kernel Zero-Memset `v18.1_train` (**`136.65×` B8 / `133.81×` A08 / `1.143 s` real 5k PBEsol FT**) → 12-kernel Fused Double-Backward `v19_train`!
+   - **Huawei Ascend 910C + 910B4 (CANN 9.2.0 & 9.0.0)**: `v8_AscendC` (`913 → 2` kernels, `28.71×` on 910C) + live 4-scale & 1,000-step NVE MD (`1.49e-7 eV/atom/ps`) via pure `libascendcl.so` (zero `torch_npu`) on 910B4!
+   - **Moore Threads MTT S5000**: Official cloud `141.4925×` (`Attempt #174184`).
+2. **Autonomous Scientific Discovery Protagonist — Swarm B (`47+ ns` → `68+ ns`, 5–6 Material Classes, Beyond Lithium, 0 Recompiles)**:
+   - Completed **Li⁺ Sulfide Argyrodite** (`16.32 ns` 250 K vs 300 K marathon, 7-phase Cl/Br/I volcano, vacancy doping), **Liquid AgPd Alloys**, **Tetragonal LGPS 1D** (`D_z/D_xy = 2.49–3.24×`), **Cubic Oxide Garnet LLZO & Autonomous Ta⁵⁺-LLZTO** (PhysicsRubric R1→R2 self-correction `R² 0.685 → 0.9955`; autonomous `x*=0.75` `+43.75% σ`), **Beyond-Lithium Sodium-Ion NASICON `Na₃Zr₂Si₂PO₁₂`** (`Eₐ(Na⁺) = 0.181 eV, R² = 0.9818`), plus **Wave 6 Cubic Sulfide `Na₃PS₄` Cl-vacancy activation** & **3-Round Closed-Loop GP-UCB 2D Co-Doping Optimization** — all backed by turnkey `evomatter demo` CLI & **5-Act Interactive Web Studio** (`http://127.0.0.1:8787`, `20/20` Live Audits Green).
 
 ---
 

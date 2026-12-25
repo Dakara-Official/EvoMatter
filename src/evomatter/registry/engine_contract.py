@@ -257,6 +257,19 @@ class DecoupledEngineRegistry:
                     retention_r_verified=1.00,
                     artifact_ref="engines/nvidia_cuda/dpa4c_v18_train_engine.py",
                 ),
+                EngineReleaseSpec(
+                    engine_id="nvidia_v19_train_12kernel_subsecond_ft",
+                    chip="nvidia_cuda",
+                    domain="train",
+                    min_atoms=1,
+                    max_atoms=2048,
+                    max_active_species=118,
+                    precision_class="fp32_wave_quantized_12_14kernel_zero_copy_device_sched_0p898s_5k_ft",
+                    verified_speedup=137.43,
+                    verified_sol_score=0.9968,
+                    retention_r_verified=1.00,
+                    artifact_ref="engines/nvidia_cuda/dpa4c_v19_train_engine.py",
+                ),
             ]
         )
 

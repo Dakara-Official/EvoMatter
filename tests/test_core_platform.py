@@ -283,7 +283,10 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
         "nvidia_v9_cuda_2kernel_zero_atomic",
     )
     assert nv_inf_16k is not None and nv_inf_16k.max_atoms >= 16385
-    assert nv_trn is not None and nv_trn.engine_id == "nvidia_v18_train_14kernel_zero_memset"
+    assert nv_trn is not None and nv_trn.engine_id in (
+        "nvidia_v19_train_12kernel_subsecond_ft",
+        "nvidia_v18_train_14kernel_zero_memset",
+    )
     nv_batch = reg.resolve(chip="nvidia_cuda", domain="infer_batch", natoms=416, t_act=4)
     assert nv_batch is not None and nv_batch.engine_id == "nvidia_v14_batch_md_zero_com_ensemble"
     asc_b4 = reg.resolve(chip="ascend_910b4", domain="infer", natoms=416, t_act=4)
@@ -292,13 +295,15 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
     assert measured.get("nvidia_train_li6ps5cl_b8", 0.0) > 135.0
     assert measured.get("nvidia_train_li6ps5cl_b32", 0.0) > 80.0
     assert measured.get("nvidia_infer_agpd_16385", 0.0) > 200.0
-    # Verify AutoSkill #3 (LGPS), #4 (Cubic Oxide Garnet LLZO), and #5 (Beyond-Lithium NASICON Na+)
+    # Verify AutoSkills #3 (LGPS), #4 (Cubic Oxide Garnet LLZO), #5 (NASICON Na+), and #6 (Cubic Na3PS4-Cl)
     lgps_skill = REPO_ROOT / "skills" / "science-lgps-anisotropic-channels" / "SKILL.md"
     assert lgps_skill.is_file() and "D_z" in lgps_skill.read_text(encoding="utf-8")
     llzo_skill = REPO_ROOT / "skills" / "science-garnet-oxide-electrolyte" / "SKILL.md"
     assert llzo_skill.is_file() and "Ia-3d" in llzo_skill.read_text(encoding="utf-8")
     nasicon_skill = REPO_ROOT / "skills" / "science-nasicon-sodium-electrolyte" / "SKILL.md"
     assert nasicon_skill.is_file() and "R-3c" in nasicon_skill.read_text(encoding="utf-8")
+    na3ps4_skill = REPO_ROOT / "skills" / "science-sulfide-sodium-electrolyte" / "SKILL.md"
+    assert na3ps4_skill.is_file() and "I-43m" in na3ps4_skill.read_text(encoding="utf-8")
     # Verify Zero-COM MSD removal eliminates crystal center-of-mass drift identically
     import numpy as np
     from science.analysis.md_metrics import compute_msd_single_seed
@@ -384,10 +389,12 @@ def test_evomatter_demo_cli_json() -> None:
         rc = cli_main(["demo", "--repo", str(REPO_ROOT), "--json"])
     assert rc == 0
     payload = json.loads(buf.getvalue())
-    assert payload["act1_swarm_b_protagonist"]["cumulative_verified_real_md_ns"] > 45.0
-    assert payload["act1_swarm_b_protagonist"]["material_classes_verified"] >= 5
+    assert payload["act1_swarm_b_protagonist"]["cumulative_verified_real_md_ns"] > 65.0
+    assert payload["act1_swarm_b_protagonist"]["material_classes_verified"] >= 6
     assert payload["act2_live_e2e_dual_swarm"]["all_3_stages_exit_zero"] is True
+    assert payload["act3_swarm_a_4chip_foundation"]["nvidia_pro6000_v19_5k_pbesol_ft_total_s"] < 1.0
     assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_nve_pass"] is True
+    assert payload["act3_swarm_a_4chip_foundation"]["ascend_910b4_cann9_pure_acl_6class_pass"] is True
 
 
 def run_core_platform_tests() -> List[dict]:
