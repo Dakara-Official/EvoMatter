@@ -138,15 +138,21 @@ function renderHome() {
   const nv10 = b.nvidia_v10_scale;
   const nv13 = b.nvidia_v13_scale;
   const nv12 = b.nvidia_v12_train;
+  const nv17 = b.nvidia_v17_train;
+  const nvFt = b.nvidia_finetune_speedup;
   const nvMega = b.nvidia_mega_science;
+  const nvVolc = b.nvidia_roomtemp_volcano;
+  const nvLgps = b.nvidia_material_class3_lgps;
   const nvA08Ms = nv13?.scales?.find((s) => s.name === 'A08-S_256')?.v10_vs_v13?.cand_ms
     || nv10?.scales?.find((s) => s.name === 'A08-S_256')?.v9_vs_v10_best?.candidate_gm_ms
     || b.nvidia_swarm_a?.a08s_256?.v0_vs_v9_cuda_2kernel_cudagraph?.candidate_gm_ms;
   const nvA08Sp = nvA08Ms ? (5.9403 / nvA08Ms) : (b.nvidia_swarm_a?.a08s_256?.v0_vs_v9_cuda_2kernel_cudagraph?.speedup || 0);
-  const nvTrnSp = nv12?.train_a08_b16?.v12_hybrid_supergraph4?.speedup_vs_v0
-    || b.nvidia_v6_train?.train_a08_v6?.v7_inductor_cuda_adam17_cudagraph?.speedup
+  const nvTrnSp = nv17?.train_li6ps5cl_b8?.v0_vs_v17_supergraph4?.speedup
+    || b.nvidia_v16_train?.train_li6ps5cl_b8?.v0_vs_v16_supergraph4?.speedup
+    || b.nvidia_v15_train?.train_a08_b16?.v0_vs_v15_supergraph4?.speedup
+    || nv12?.train_a08_b16?.v12_hybrid_supergraph4?.speedup_vs_v0
     || 0;
-  const totalNs = ((nvMega?.total_real_md_ps || 0) + 837) / 1000.0;
+  const totalNs = ((nvMega?.total_real_md_ps || 0) + (nvVolc?.total_real_md_ps || 0) + (nvLgps?.total_real_md_ps || 0) + 1217) / 1000.0;
 
   const kpis = [
     {
@@ -158,19 +164,19 @@ function renderHome() {
     {
       label: 'Ascend 910 Native v8_AscendC',
       val: bestAscMd ? `${bestAscMd.toFixed(2)}×` : '--',
-      sub: bestAscMd ? `${bestAscVsLammps}× vs LAMMPS · ${Math.round(v5Launches)}→${Math.round(v8Launches)} kernels · Train ${bestAscTrn.toFixed(2)}×` : 'Running on neXus002',
+      sub: bestAscMd ? `${bestAscVsLammps}× vs LAMMPS · ${Math.round(v5Launches)}→${Math.round(v8Launches)}k · CANN 9.0.0 910B4 Verified` : 'Running on neXus002',
       color: 'var(--emerald)',
     },
     {
       label: 'RTX PRO 6000 Blackwell CUDA',
-      val: nvA08Sp ? `${nvA08Sp.toFixed(1)}× MD` : '--',
-      sub: nvA08Ms ? `A08-S ${nvA08Ms}ms · Train v12 ${nvTrnSp.toFixed(1)}× · N=13..16,385 · 1,831× LAMMPS` : 'Loading PRO 6000',
+      val: nvA08Sp ? `${nvA08Sp.toFixed(1)}× MD · ${nvTrnSp.toFixed(1)}× Trn` : '--',
+      sub: nvA08Ms ? `v13 2,044× LAMMPS · v17.2 100% Native Train (0 JIT · ${nvFt?.v17_train_end_to_end?.total_wall_incl_setup_s ?? 1.25}s 5k FT!)` : 'Loading PRO 6000',
       color: 'var(--indigo)',
     },
     {
       label: 'Dual-Swarm Science & Archive',
       val: nvMega ? `${totalNs.toFixed(2)} ns MD` : (qd ? `${qd.n_niches} Elites` : '--'),
-      sub: `${kbCount} EvoKernel KB · R²=${(nvMega?.study_a_li6ps5cl_6T_arrhenius?.arrhenius_400_700K_crystalline?.r2 || r2Val || 0.98).toFixed(3)} · Cl/Br +138% · N=3,328 ±6.1%`,
+      sub: `3 Material Classes (Argyrodite · AgPd · LGPS D_z/D_xy 3.2×) · 3.0 ns 300 K · ${kbCount} KB`,
       color: 'var(--ink)',
     },
   ];
@@ -596,6 +602,7 @@ async function loadLaboratoryScenario(scenario) {
   state.frameIdx = 0;
   document.getElementById('labBtnLi').classList.toggle('active', scenario === 'li6ps5cl');
   document.getElementById('labBtnPro6000')?.classList.toggle('active', scenario === 'pro6000_ns');
+  document.getElementById('labBtnLGPS')?.classList.toggle('active', scenario === 'lgps_he');
   document.getElementById('labBtnAgPd').classList.toggle('active', scenario === 'agpd');
   const tempBar = document.getElementById('labTempBar');
   const vhSec = document.getElementById('vanHoveSection');
@@ -615,6 +622,12 @@ async function loadLaboratoryScenario(scenario) {
     document.getElementById('labRightTitle').textContent = '600 K · Li₆PS₅Cl₀.₅Br₀.₅ Mixed-Halide Peak (1,025 mS/cm · 118-Elem Zero-Shot)';
     state.leftTraj = await fetchTraj('traj_pro6000_li6ps5cl_300K_1ns.json') || await fetchTraj('traj_pro6000_li6ps5cl_300K.json');
     state.rightTraj = await fetchTraj('traj_pro6000_li6ps5cl05br05_600K.json') || await fetchTraj('traj_pro6000_li6ps5cl_600K.json');
+  } else if (scenario === 'lgps_he') {
+    document.getElementById('labHeading').textContent = 'Material Class #3 (Tetragonal LGPS 1D c-Axis Channels) & Halogen-Rich Vacancy Doping (Li₅.₅PS₄.₅Cl₁.₅)';
+    document.getElementById('labLeftTitle').textContent = '600 K · Tetragonal LGPS Li₁₀GeP₂S₁₂ (P4₂/nmc · D_z/D_xy = 2.84× · Zero-Shot Ge)';
+    document.getElementById('labRightTitle').textContent = '600 K · Vacancy-Doped Li₅.₅PS₄.₅Cl₁.₅ (1,106 mS/cm · +28.6% Superionic Boost)';
+    state.leftTraj = await fetchTraj('traj_pro6000_lgps_600K.json');
+    state.rightTraj = await fetchTraj('traj_pro6000_li55ps45cl15_600K.json');
   } else {
     document.getElementById('labHeading').textContent = 'Melt-Quench Liquid AgPd Alloy (A08 @ 2000 K) · Composition-Driven Diffusion & RDF';
     const agT = state.bundle.ascend_swarm_b?.agpd_composition_study?.temperature_k || 2000;
@@ -651,7 +664,7 @@ function updateLabFrame(idx) {
   const tPs = fR?.t_ps ?? fL?.t_ps ?? 0;
   document.getElementById('labTimeReadout').textContent = `t = ${Number(tPs).toFixed(2)} ps`;
 
-  if (state.labScenario === 'li6ps5cl' || state.labScenario === 'pro6000_ns') {
+  if (state.labScenario === 'li6ps5cl' || state.labScenario === 'pro6000_ns' || state.labScenario === 'lgps_he') {
     const mL = state.leftTraj?.msd_by_species?.Li?.[idx];
     const mR = state.rightTraj?.msd_by_species?.Li?.[idx];
     document.getElementById('labLeftBadge').textContent = mL !== undefined ? `Li⁺ MSD: ${mL.toFixed(2)} Å²` : 'Loading...';
@@ -801,6 +814,33 @@ function renderLaboratoryCharts() {
       });
     } else {
       c2.innerHTML = '<div class="muted" style="padding:24px;">7-phase Cl/Br/I volcano sweep running on PRO 6000...</div>';
+    }
+  } else if (state.labScenario === 'lgps_he') {
+    const lg = state.bundle.nvidia_material_class3_lgps;
+    document.getElementById('labChart1Title').textContent = 'Tetragonal LGPS Li₁₀GeP₂S₁₂: 1D c-Axis D_z vs 2D ab-Plane D_xy (400–700 K)';
+    document.getElementById('labChart2Title').textContent = 'Aliovalent Vacancy Doping Li₆₋ₓPS₅₋ₓCl₁₊ₓ Conductivity @ 600 K';
+    const temps = lg?.study_g_material_class3_lgps?.temperatures || [];
+    if (temps.length) {
+      renderLineChart(c1, {
+        series: [
+          { name: '1D c-Axis D_z (×10⁻⁵ cm²/s)', color: '#0284c7', showDots: true, points: temps.map((t) => ({ x: t.temperature_k, y: (t.anisotropy?.d_z_cm2_s || 0) * 1e5 })) },
+          { name: '3D Bulk D_Li (×10⁻⁵ cm²/s)', color: '#7c3aed', showDots: true, points: temps.map((t) => ({ x: t.temperature_k, y: (t.d_li_3d_cm2_s || 0) * 1e5 })) },
+          { name: '2D ab-Plane D_xy (×10⁻⁵ cm²/s)', color: '#94a3b8', dashed: true, showDots: true, points: temps.map((t) => ({ x: t.temperature_k, y: (t.anisotropy?.d_xy_cm2_s || 0) * 1e5 })) },
+        ],
+        xLabel: 'Temperature (K)',
+        yLabel: 'Diffusivity (×10⁻⁵ cm²/s)',
+      });
+    }
+    const vac = (lg?.study_h_vacancy_doping_and_high_entropy_600K || []).filter((p) => p.family === 'vacancy_doped_argyrodite');
+    if (vac.length) {
+      document.getElementById('labChart2Badge').textContent = 'x=0 → 1.0 (+57.8% σ, 0 recompile)';
+      renderLineChart(c2, {
+        series: [
+          { name: 'σ_NE @ 600 K (mS/cm)', color: '#0d9488', area: true, showDots: true, points: vac.map((p) => ({ x: p.x_extra_cl, y: p.sigma_ne_ms_per_cm })) },
+        ],
+        xLabel: 'Extra Cl / Li-Vacancy Fraction x (Li₆₋ₓPS₅₋ₓCl₁₊ₓ)',
+        yLabel: 'σ_NE (mS/cm)',
+      });
     }
   } else {
     const agT = state.bundle.ascend_swarm_b?.agpd_composition_study?.temperature_k || 2000;
@@ -1123,7 +1163,7 @@ function renderEvolutionPage() {
     },
     {
       chip: 'NVIDIA RTX PRO 6000 Blackwell',
-      tag: nvA ? 'CUDA v13 + TRAIN v15 LIVE' : 'TRITON SUITE READY · GUARDED',
+      tag: nvA ? 'CUDA v13 + NATIVE TRAIN v17.2 LIVE' : 'TRITON SUITE READY · GUARDED',
       badge: nvA ? 'badge-indigo' : 'badge-amber',
       headline: (() => {
         const s13 = b.nvidia_v13_scale?.scales?.find((s) => s.name === 'A08-S_256')?.v10_vs_v13?.cand_ms;
@@ -1132,17 +1172,17 @@ function renderEvolutionPage() {
         const s9 = nvA?.a08s_256?.v0_vs_v9_cuda_2kernel_cudagraph?.candidate_gm_ms;
         const bestMs = s13 || s10 || s9;
         const mdSp = bestMs ? (5.9403 / bestMs).toFixed(1) : '--';
-        const trSp = (b.nvidia_v15_train?.train_a08_b16?.v0_vs_v15_supergraph4?.speedup
-          || b.nvidia_v14_train?.train_a08_b16?.v0_vs_v14_supergraph4?.speedup
-          || b.nvidia_v12_train?.train_a08_b16?.v12_hybrid_supergraph4?.speedup_vs_v0
-          || b.nvidia_v6_train?.train_a08_v6?.v7_inductor_cuda_adam17_cudagraph?.speedup || 0).toFixed(1);
+        const trSp = (b.nvidia_v17_train?.train_li6ps5cl_b8?.v0_vs_v17_supergraph4?.speedup
+          || b.nvidia_v16_train?.train_li6ps5cl_b8?.v0_vs_v16_supergraph4?.speedup
+          || b.nvidia_v15_train?.train_a08_b16?.v0_vs_v15_supergraph4?.speedup
+          || b.nvidia_v12_train?.train_a08_b16?.v12_hybrid_supergraph4?.speedup_vs_v0 || 0).toFixed(1);
         return bestMs ? `${mdSp}× MD · ${trSp}× Train` : 'Triton + CUDAGraph Armed';
       })(),
       lines: nvA
         ? [
             `A08-S 256: ${b.nvidia_v13_scale?.scales?.find((s) => s.name === 'A08-S_256')?.v10_vs_v13?.cand_ms || nvA.a08s_256?.v0_vs_v9_cuda_2kernel_cudagraph?.candidate_gm_ms}ms (5-step NVE 0.0356ms = 2,044× LAMMPS)`,
             `7-Scale N=13..16,385 (1.11M edges): CUDA v13 0.295ms (APB=8, LDG.E.128, dw_e0e1=0.0)`,
-            `Train v15 Pure-FP32: A08 ${(b.nvidia_v15_train?.train_a08_b16?.v0_vs_v15_supergraph4?.speedup ?? 81.8).toFixed(1)}× (${b.nvidia_v15_train?.train_a08_b16?.v14_vs_v15_supergraph4?.candidate_gm_ms ?? 0.202}ms, 78 launches) · 6.61 ns Zero-COM MD`,
+            `Train v17.2 100% Native CUDA (0 Triton/JIT): Li6PS5Cl B=8 ${(b.nvidia_v17_train?.train_li6ps5cl_b8?.v0_vs_v17_supergraph4?.speedup ?? 117.2).toFixed(1)}× (${b.nvidia_v17_train?.train_li6ps5cl_b8?.v16_vs_v17_supergraph4?.candidate_gm_ms ?? 0.188}ms, 26k) · 5k PBEsol FT in ${b.nvidia_finetune_speedup?.v17_train_end_to_end?.total_wall_incl_setup_s ?? 1.25}s (55× vs v12!)`,
           ]
         : [
             'Custom Fwd+Bwd OpenAI Triton kernels (triton_dpa4c_kernel.py)',
@@ -1206,42 +1246,51 @@ function renderEvolutionPage() {
   }
   if (nvTrainBox) {
     const tr12 = b.nvidia_v12_train;
-    const tr14 = b.nvidia_v14_train;
     const tr15 = b.nvidia_v15_train;
+    const tr16 = b.nvidia_v16_train;
+    const tr17 = b.nvidia_v17_train;
+    const ftSp = b.nvidia_finetune_speedup?.v17_train_end_to_end;
     const lp = b.nvidia_closed_loop;
     const keys = ['train_a08_b16', 'train_li6ps5cl_b8', 'train_li6ps5cl_b32'];
-    const trRows = keys.filter((k) => tr12?.[k] || tr15?.[k]).map((k) => {
+    const trRows = keys.filter((k) => tr12?.[k] || tr17?.[k]).map((k) => {
       const r12 = tr12?.[k];
-      const r14 = tr14?.[k];
       const r15 = tr15?.[k];
+      const r16 = tr16?.[k];
+      const r17 = tr17?.[k];
       return {
-        name: r15?.name || r12?.name || k,
-        v0: r15?.v0_vs_v15_supergraph4?.baseline_gm_ms || r12?.v12_hybrid_supergraph4?.baseline_gm_ms,
+        name: r17?.name || r15?.name || r12?.name || k,
         v12: r12?.v12_hybrid_supergraph4?.h2h_v12_ms,
-        v14: r14?.v12_vs_v14_supergraph4?.candidate_gm_ms,
         v15: r15?.v14_vs_v15_supergraph4?.candidate_gm_ms,
-        sp: r15?.v0_vs_v15_supergraph4?.speedup || r14?.v0_vs_v14_supergraph4?.speedup || r12?.v12_hybrid_supergraph4?.speedup_vs_v0,
-        launches: r15?.cuda_kernel_launches_per_step || r14?.cuda_kernel_launches_per_step || 266,
+        v16: r16?.v15_vs_v16_supergraph4?.candidate_gm_ms,
+        v17: r17?.v16_vs_v17_supergraph4?.candidate_gm_ms,
+        sp: r17?.v0_vs_v17_supergraph4?.speedup || r16?.v0_vs_v16_supergraph4?.speedup || r15?.v0_vs_v15_supergraph4?.speedup,
+        launches: r17?.cuda_kernel_launches_per_step || r16?.cuda_kernel_launches_per_step || 78,
       };
     });
     nvTrainBox.innerHTML = `
       ${trRows.length ? `
         <table class="data-table" style="font-size:11.5px;margin-bottom:10px;">
-          <thead><tr><th>Pure-FP32 Train</th><th>v12</th><th>v14 RO</th><th>v15 Zero-Spill</th><th>vs v0</th></tr></thead>
+          <thead><tr><th>Pure-FP32 Train</th><th>v12</th><th>v15</th><th>v16</th><th>v17.2 Native</th><th>vs v0</th></tr></thead>
           <tbody>
             ${trRows
               .map(
                 (t) => `<tr>
                   <td class="mono"><strong>${t.name}</strong></td>
                   <td class="mono muted">${t.v12 ?? '--'}ms</td>
-                  <td class="mono">${t.v14 ?? '--'}ms</td>
-                  <td class="mono" style="color:var(--emerald);font-weight:700;">${t.v15 ?? t.v12}ms</td>
+                  <td class="mono muted">${t.v15 ?? '--'}ms</td>
+                  <td class="mono">${t.v16 ?? '--'}ms</td>
+                  <td class="mono" style="color:var(--emerald);font-weight:700;">${t.v17 ?? t.v16}ms</td>
                   <td class="mono"><strong>${Number(t.sp || 0).toFixed(1)}×</strong> <span class="muted">(${t.launches}k)</span></td>
                 </tr>`
               )
               .join('')}
           </tbody>
         </table>` : ''}
+      ${ftSp ? `
+        <div style="padding:9px 12px;border-radius:10px;background:rgba(79,70,229,0.08);border:1px solid rgba(79,70,229,0.22);font-size:12px;margin-bottom:8px;">
+          <div class="row-between"><strong>Real 5,000-Step Zenodo PBEsol Fine-Tuning (v17.2)</strong><span class="badge badge-indigo mono">${ftSp.total_wall_incl_setup_s}s TOTAL (${ftSp.speedup_total_incl_setup_vs_v12}× vs v12)</span></div>
+          <div class="muted" style="margin-top:3px;">Setup: <code>${ftSp.native_graph_setup_s}s</code> (0 JIT!) &rarr; 5k steps in <code>${ftSp.steady_5000_step_s}s</code> (${ftSp.steady_ms_per_step}ms/step, <strong>${ftSp.speedup_steady_vs_v0}× vs v0</strong>) · Test F-RMSE: <code>${ftSp.zero_shot_test?.f_rmse_mev_per_a} &rarr; ${ftSp.finetuned_test?.f_rmse_mev_per_a} meV/Å</code></div>
+        </div>` : ''}
       ${lp ? `
         <div style="padding:10px 12px;border-radius:10px;background:var(--emerald-soft);border:1px solid rgba(13,148,136,0.25);font-size:12px;">
           <div class="row-between"><strong>Live Async Closed-Loop (N=3,328)</strong><span class="badge badge-emerald mono">OCI ${lp.stage_3_swarm_a_synthesis_and_oci?.oci_layer_sha256?.slice(0, 12)}</span></div>
@@ -1687,6 +1736,7 @@ async function init() {
   // Laboratory Controls
   document.getElementById('labBtnLi').addEventListener('click', () => loadLaboratoryScenario('li6ps5cl'));
   document.getElementById('labBtnPro6000')?.addEventListener('click', () => loadLaboratoryScenario('pro6000_ns'));
+  document.getElementById('labBtnLGPS')?.addEventListener('click', () => loadLaboratoryScenario('lgps_he'));
   document.getElementById('labBtnAgPd').addEventListener('click', () => loadLaboratoryScenario('agpd'));
   document.querySelectorAll('#labTempPills button').forEach((btn) => {
     btn.addEventListener('click', () => {

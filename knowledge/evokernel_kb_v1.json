@@ -792,6 +792,81 @@
         "nvidia_pro6000"
       ],
       "last_reward": -0.8
+    },
+    {
+      "id": "OPT-CUDA-006",
+      "title": "Zero-cuBLAS 3-Stage H_TILE=8 LDS.128 Register-Tiled Outer-Product RadMLP WGrad + Split-N 16x32 FitNet (v16.2_train)",
+      "domain": "train",
+      "transfer_tier": "HIGH_MATHEMATICAL",
+      "bottleneck": "v15_train still relied on 16 tiny cuBLAS/CUTLASS SGEMMs + 4 splitKreduce launches inside the 16->48->24->8 Radial SwiGLU MLP forward/force/double-backward, and scalar 1-FMA/2-LDS warp transposes hit SMEM bandwidth limits (104 us on B=32).",
+      "principle": "Tile 8 hidden neurons per stage (h0=0,8,16 -> only 3 __syncwarp barriers) using float4 LDS.128 loads (5.33 FMAs/LDS, 0 bank conflicts) into 30 explicit scalar float& registers passed to a __forceinline__ stage helper (guaranteeing 0B stack frame & 0B spills) + Split-N 16x32 warp-coalesced FitNet WGrad.",
+      "mathematical_invariant": "100% pure IEEE FP32 (allow_tf32=False): RadMLP random-tensor 2nd-order autograd worst_rel = 2.36e-7 (rad=0.00e+00 bit-exact), 0B stack frame / 0B spills across all 5 kernels, conv_ratio = 0.999999.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: eliminated ALL cuBLAS SGEMMs (78 -> 62 launches); Li6PS5Cl B=8 103.25x vs v0 (0.230ms, first >100x pure-FP32 training!); A08 B=16 91.82x (0.180ms); Li6PS5Cl B=32 63.78x (0.413ms, 1.47x vs v15).",
+      "accuracy_contract": "Strict 17-param gradient parity < 3e-4 + 200-step Adam parity = 0.999999.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v16_train_cuda.cu + dpa4c_v16_train_engine.py."
+      },
+      "q_draft": 0.98,
+      "q_refine": 0.996,
+      "n_draft": 2,
+      "n_refine": 3,
+      "successes": 3,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": 0.996
+    },
+    {
+      "id": "OPT-CUDA-007",
+      "title": "100% Native CUDA Zero-Triton/Zero-Autograd/Zero-JIT Training + Sorted-dst Hillis-Steele Scatter + Warp-Ballot PairFiLM + CUDAGraph DAG Fork-Join (v17.2_train)",
+      "domain": "train",
+      "transfer_tier": "HIGH_SYSTEMS",
+      "bottleneck": "v16.2_train still executed 50+ TorchInductor/Triton edge/RBF/loss kernels (>150 us on B=32), paid ~60 s Inductor cold-start JIT across multi-stoichiometry pools, and serialized FitNet WGrad with Edge-Bwd.",
+      "principle": "Replace every remaining PyTorch/Triton op with 8 zero-spill native CUDA kernels (25-26 total launches, 0.003 s cold-start): sorted-dst Hillis-Steele warp-segmented scatter (30x fewer atomics), 1-register linearity trick in force-fwd, single-sincosf caching (sin = rbf*r), __ballot_sync warp reduction for low-cardinality PairFiLM gradients (eliminating SMEM atomic contention), 512-thr SMEM-cached output-stationary PairFiLM backward, and CUDAGraph multi-stream DAG fork-join overlapping FitNet WGrad 100% concurrently with Edge-Bwd.",
+      "mathematical_invariant": "100% pure IEEE FP32 (allow_tf32=False): dE=1.14e-5..4.58e-5, dF=3.25e-6..1.12e-5, exact-zero edge padding rel_dGrad=8.18e-7 (dE=0.00e+00), 200-step convergence ratio = 0.999999..1.000002.",
+      "observed_gain_s5000": "PRO 6000 Blackwell sm_120 live: Li6PS5Cl B=8 117.22x vs v0 (0.188ms); A08 B=16 104.68x (0.165ms); Li6PS5Cl B=32 83.58x (0.302ms, 51 us real DAG overlap!). Real 5,000-step Zenodo 18902499 PBEsol multi-stoichiometry fine-tuning compressed 96.2s (v0) / 68.7s (v12) -> 1.25 SECONDS total incl. 0.003s setup (77x vs v0, 55x vs v12!) with Test F-RMSE 156.3 -> 74.8 meV/A & E-RMSE 6.21 -> 1.94 meV/atom.",
+      "accuracy_contract": "Strict 17-param gradient parity < 7e-4 + real 5,000-step held-out Test F-RMSE/E-RMSE audit.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Implemented in engines/nvidia_cuda/dpa4c_v17_train_cuda.cu + dpa4c_v17_train_engine.py + scripts/run_swarm_a_b_finetune_speedup_proof.py."
+      },
+      "q_draft": 0.99,
+      "q_refine": 0.998,
+      "n_draft": 2,
+      "n_refine": 3,
+      "successes": 3,
+      "failures": 0,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": 0.998
+    },
+    {
+      "id": "KILL-014",
+      "title": "KILL: Low-Cardinality SMEM atomicAdd Serialization (pid/PairFiLM) & Unrolled-Free Local Array Indexing (192B Stack Frame)",
+      "domain": "train",
+      "transfer_tier": "NEGATIVE_KILL",
+      "bottleneck": "Two Blackwell sm_120 microarchitectural traps caught live in v16.1 and v17.0: (1) indexing r_dw0[24] inside an unrolled-free loop forces a 192B local stack frame (-14% latency); (2) atomicAdd(&s_dg[pid*8+c]) or PairFiLM s_dw0[k*96+c] across 128 threads hitting <=16 addresses causes 128-way SMEM atomic serialization (3,379 us -> 4 us when replaced by output-stationary writes & __ballot_sync warp reduction!).",
+      "principle": "Pass scalar float& accumulators through compile-time unrolled stage helpers (0B stack frame verified via --ptxas-options=-v) and NEVER use SMEM atomicAdd on low-cardinality tables (P<=64); use __ballot_sync + __shfl_down_sync warp reduction or output-stationary threads instead.",
+      "mathematical_invariant": "Empirical Blackwell sm_120 SMEM-atomic & local-stack guard.",
+      "observed_gain_s5000": "Fixing both turned v17.0 (3.33 ms) -> v17.2 (0.188 ms = 17.7x speedup, 117.22x vs v0!).",
+      "accuracy_contract": "MANDATORY NEGATIVE GUARD.",
+      "adaptation_hints": {
+        "nvidia_cuda": "Check --ptxas-options=-v for stack frame > 0B and profile SMEM atomic hotspots immediately."
+      },
+      "q_draft": 0.05,
+      "q_refine": 0.05,
+      "n_draft": 2,
+      "n_refine": 2,
+      "successes": 0,
+      "failures": 2,
+      "pruned": false,
+      "verified_chips": [
+        "nvidia_pro6000"
+      ],
+      "last_reward": -0.9
     }
   ]
 }

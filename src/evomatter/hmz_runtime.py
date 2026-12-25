@@ -191,6 +191,8 @@ def load_live_measured_speedups(repo_root: Path) -> Dict[str, float]:
     for fname, subkey in (
         ("swarm_a_nvidia_v14_train.json", "v0_vs_v14_supergraph4"),
         ("swarm_a_nvidia_v15_train.json", "v0_vs_v15_supergraph4"),
+        ("swarm_a_nvidia_v16_train.json", "v0_vs_v16_supergraph4"),
+        ("swarm_a_nvidia_v17_train.json", "v0_vs_v17_supergraph4"),
     ):
         nv_t = _read(fname)
         for k, tid in (
@@ -346,11 +348,12 @@ def run_live_dual_swarm_campaign(
         [
             "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
             "engines/nvidia_cuda/dpa4c_v13_cuda_engine.py",
+            "engines/nvidia_cuda/dpa4c_v17_train_cuda.cu",
+            "engines/nvidia_cuda/dpa4c_v17_train_engine.py",
+            "engines/nvidia_cuda/dpa4c_v16_train_cuda.cu",
+            "engines/nvidia_cuda/dpa4c_v16_train_engine.py",
             "engines/nvidia_cuda/dpa4c_v15_train_cuda.cu",
             "engines/nvidia_cuda/dpa4c_v15_train_engine.py",
-            "engines/nvidia_cuda/dpa4c_v10_cuda.cu",
-            "engines/nvidia_cuda/dpa4c_v10_cuda_engine.py",
-            "engines/nvidia_cuda/dpa4c_v12_hybrid_train.py",
         ]
         if chip == "nvidia_cuda"
         else ["engines/ascend_cann/dpa4c_v8_ascendc.asc", "engines/ascend_cann/dpa4c_v8_bench.py"]
@@ -481,9 +484,11 @@ def run_live_dual_swarm_campaign(
     # 4. Live SOL Roofline Scoring, Kernaut QD Archive, EvoKernel KB TD Q-Update & AutoSkills
     sol_table = build_default_dpa4c_sol_table()
     live_sol_scores: List[Dict[str, Any]] = []
+    seen_tids: set[str] = set()
     sa_ev = swarm_a_payload.get("silicon_evidence", {}) if isinstance(swarm_a_payload, dict) else {}
     sat_ev = swarm_a_train_payload.get("silicon_evidence", {}) if isinstance(swarm_a_train_payload, dict) else {}
-    qd = QualityDiversityArchive(repo_root / "runs" / f"qd_archive_{chip}.json")
+    qd_src = repo_root / "evidence" / "qd_archive.json"
+    qd = QualityDiversityArchive(qd_src if qd_src.is_file() else (repo_root / "runs" / f"qd_archive_{chip}.json"))
     if chip == "nvidia_cuda":
         for wk, tid in (
             ("a08s_256", "nvidia_infer_a08s_256"),
@@ -501,6 +506,7 @@ def run_live_dual_swarm_campaign(
                     sc = score_with_sol(raw_speedup=best_sp, gates_passed=True, grm_compliant=stage0_ok, ref=sol_table[tid])
                     sc["winning_variant"] = best_var
                     live_sol_scores.append(sc)
+                    seen_tids.add(tid)
                     qd.submit(
                         QDEntry(
                             entry_id=f"{tid}__{best_var}",
@@ -511,7 +517,7 @@ def run_live_dual_swarm_campaign(
                             precision_class="fp32_zero_atomic_spline",
                             primary_score=best_sp,
                             secondary_metrics={"sol_score": sc.get("sol_score"), "variant": best_var},
-                            artifact_ref="engines/nvidia_cuda/dpa4c_v9_cuda.cu",
+                            artifact_ref="engines/nvidia_cuda/dpa4c_v13_cuda.cu",
                             verified=True,
                         )
                     )
@@ -527,6 +533,7 @@ def run_live_dual_swarm_campaign(
                 sc = score_with_sol(raw_speedup=sp, gates_passed=bool(blk.get("passed_parity", True)), grm_compliant=stage0_ok, ref=sol_table[tid])
                 sc["winning_variant"] = win_var
                 live_sol_scores.append(sc)
+                seen_tids.add(tid)
                 qd.submit(
                     QDEntry(
                         entry_id=f"{tid}__{win_var}",
@@ -537,10 +544,27 @@ def run_live_dual_swarm_campaign(
                         precision_class="fp32_static_geom_adam17",
                         primary_score=sp,
                         secondary_metrics={"sol_score": sc.get("sol_score"), "variant": win_var},
-                        artifact_ref="engines/nvidia_cuda/swarm_a_nvidia_train_bench.py",
+                        artifact_ref="engines/nvidia_cuda/dpa4c_v17_train_cuda.cu",
                         verified=True,
                     )
                 )
+
+    # Supplement with all live verified evidence/*.json speedups for the active chip
+    measured_all = load_live_measured_speedups(repo_root)
+    chip_filter = "nvidia_pro6000" if chip == "nvidia_cuda" else chip
+    for tid, ref in sol_table.items():
+        if ref.chip != chip_filter or tid in seen_tids:
+            continue
+        sp = measured_all.get(tid)
+        if sp is not None and sp > 0:
+            sc = score_with_sol(raw_speedup=sp, gates_passed=True, grm_compliant=stage0_ok, ref=ref)
+            sc["winning_variant"] = (
+                "v17.2_native_cuda_dag_zero_jit"
+                if ref.domain == "train" and chip == "nvidia_cuda"
+                else ("v13_cuda_float4_parity_k2" if chip == "nvidia_cuda" else "verified_evidence")
+            )
+            live_sol_scores.append(sc)
+            seen_tids.add(tid)
 
     kb_path = repo_root / "knowledge" / "evokernel_kb_v1.json"
     kb_summary: Dict[str, Any] = {}

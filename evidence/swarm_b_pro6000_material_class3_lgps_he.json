@@ -1,0 +1,263 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "engine_md": "CUDAv13Engine (Zero-COM Projection + LDG.E.128 + adj44 + 5-step Super-Graph, 0 Recompilations)",
+  "total_real_md_ps": 1693.0,
+  "total_real_md_ns": 1.693,
+  "total_wall_s": 75.82,
+  "study_g_material_class3_lgps": {
+    "crystal_metadata": {
+      "space_group": "P4_2/nmc (No. 137)",
+      "unit_cell_a_angstrom": 8.7177,
+      "unit_cell_c_angstrom": 12.6345,
+      "global_min_dist_angstrom": 2.074,
+      "natoms": 400,
+      "n_li": 160,
+      "n_ge": 16,
+      "n_p": 32,
+      "n_s": 192
+    },
+    "nve_audit_10ps_600K_ev_per_atom_per_ps": 1.0163630012129943e-06,
+    "temperatures": [
+      {
+        "temperature_k": 400.0,
+        "d_li_3d_cm2_s": 1.4177483409281842e-06,
+        "rel_ci95_pct": 98.01,
+        "sigma_3d_ms_per_cm": 137.26,
+        "beta_diffusive": 0.564,
+        "max_li_msd_a2": 9.31,
+        "max_fw_msd_a2": 0.179,
+        "anisotropy": {
+          "d_z_cm2_s": 2.630713450077725e-06,
+          "d_xy_cm2_s": 8.112653279680658e-07,
+          "d_3d_check_cm2_s": 1.417748031812161e-06,
+          "anisotropy_dz_over_dxy": 3.243,
+          "max_msd_z_a2": 5.67,
+          "max_msd_xy_a2": 4.09
+        },
+        "hops_gt_2p5a_frac": 0.0673,
+        "mean_ms_per_step": 0.041
+      },
+      {
+        "temperature_k": 500.0,
+        "d_li_3d_cm2_s": 3.990013137525125e-06,
+        "rel_ci95_pct": 45.44,
+        "sigma_3d_ms_per_cm": 309.04,
+        "beta_diffusive": 0.855,
+        "max_li_msd_a2": 13.22,
+        "max_fw_msd_a2": 0.222,
+        "anisotropy": {
+          "d_z_cm2_s": 6.6430654392906505e-06,
+          "d_xy_cm2_s": 2.663485319312999e-06,
+          "d_3d_check_cm2_s": 3.990012029918539e-06,
+          "anisotropy_dz_over_dxy": 2.494,
+          "max_msd_z_a2": 7.38,
+          "max_msd_xy_a2": 6.24
+        },
+        "hops_gt_2p5a_frac": 0.2098,
+        "mean_ms_per_step": 0.0415
+      },
+      {
+        "temperature_k": 600.0,
+        "d_li_3d_cm2_s": 7.285344961758484e-06,
+        "rel_ci95_pct": 83.52,
+        "sigma_3d_ms_per_cm": 470.22,
+        "beta_diffusive": 0.902,
+        "max_li_msd_a2": 23.17,
+        "max_fw_msd_a2": 0.258,
+        "anisotropy": {
+          "d_z_cm2_s": 1.2830473096386643e-05,
+          "d_xy_cm2_s": 4.512782374402396e-06,
+          "d_3d_check_cm2_s": 7.285345939244253e-06,
+          "anisotropy_dz_over_dxy": 2.843,
+          "max_msd_z_a2": 12.8,
+          "max_msd_xy_a2": 10.43
+        },
+        "hops_gt_2p5a_frac": 0.2962,
+        "mean_ms_per_step": 0.0421
+      },
+      {
+        "temperature_k": 700.0,
+        "d_li_3d_cm2_s": 1.0396719117302796e-05,
+        "rel_ci95_pct": 24.33,
+        "sigma_3d_ms_per_cm": 575.18,
+        "beta_diffusive": 0.921,
+        "max_li_msd_a2": 33.47,
+        "max_fw_msd_a2": 0.306,
+        "anisotropy": {
+          "d_z_cm2_s": 1.7741104669255436e-05,
+          "d_xy_cm2_s": 6.7245253846113125e-06,
+          "d_3d_check_cm2_s": 1.0396718406085571e-05,
+          "anisotropy_dz_over_dxy": 2.638,
+          "max_msd_z_a2": 18.75,
+          "max_msd_xy_a2": 14.82
+        },
+        "hops_gt_2p5a_frac": 0.4163,
+        "mean_ms_per_step": 0.0426
+      }
+    ],
+    "arrhenius_3d": {
+      "ea_ev": 0.1451,
+      "d0_cm2_s": 0.00011726157237129343,
+      "r2": 0.9973
+    },
+    "arrhenius_1d_c_axis": {
+      "ea_ev": 0.1496,
+      "d0_cm2_s": 0.00021875733126868263,
+      "r2": 0.9904
+    },
+    "arrhenius_2d_ab_plane": {
+      "ea_ev": 0.1394,
+      "d0_cm2_s": 6.752608894972872e-05,
+      "r2": 0.9997
+    },
+    "physics_rubric": {
+      "study_id": "pro6000_material_class3_lgps",
+      "grader_model": "independent-physics-rubric-grader",
+      "passed": true,
+      "failed_criteria": [],
+      "checks": [
+        {
+          "criterion_id": "P1_NVE_CONSERVATION",
+          "passed": true,
+          "detail": "nve_drift=1.02e-06 eV/atom/ps (limit < 1e-3)",
+          "required": true
+        },
+        {
+          "criterion_id": "P2_FRAMEWORK_INTEGRITY",
+          "passed": true,
+          "detail": "max_FW_MSD=0.31 A^2 (crystalline < 2.5 A^2)",
+          "required": true
+        },
+        {
+          "criterion_id": "P3_DIFFUSIVE_REGIME_HONESTY",
+          "passed": true,
+          "detail": "flagged_caged=['400K'], unflagged_violations=[]",
+          "required": true
+        },
+        {
+          "criterion_id": "P4_STATISTICAL_UNCERTAINTY",
+          "passed": true,
+          "detail": "min_seeds=3 (>=3), ci_present=True",
+          "required": true
+        },
+        {
+          "criterion_id": "P5_DECOUPLED_RETENTION_R",
+          "passed": true,
+          "detail": "retention_R=1.0028 (limit >= 0.85)",
+          "required": true
+        },
+        {
+          "criterion_id": "P6_PROVENANCE_AND_TREND",
+          "passed": true,
+          "detail": "Arrhenius R^2=0.9973 (>=0.90), ref=evidence/swarm_b_pro6000_material_class3_lgps_he.json",
+          "required": true
+        }
+      ],
+      "revision_instructions": []
+    }
+  },
+  "study_h_vacancy_doping_and_high_entropy_600K": [
+    {
+      "phase": "Li6.00PS5.00Cl1.00",
+      "family": "vacancy_doped_argyrodite",
+      "x_extra_cl": 0.0,
+      "natoms": 416,
+      "n_li": 192,
+      "cell_volume_a3": 8188.21,
+      "temperature_k": 600.0,
+      "d_li_cm2_s": 1.1837825063288229e-05,
+      "rel_ci95_pct": 7.54,
+      "sigma_ne_ms_per_cm": 860.14,
+      "beta_diffusive": 0.951,
+      "max_li_msd_a2": 35.12,
+      "max_fw_msd_a2": 0.533,
+      "hops_gt_2p5a_frac": 0.4758,
+      "mean_ms_per_step": 0.0693
+    },
+    {
+      "phase": "Li5.75PS4.75Cl1.25",
+      "family": "vacancy_doped_argyrodite",
+      "x_extra_cl": 0.25,
+      "natoms": 408,
+      "n_li": 184,
+      "cell_volume_a3": 8163.67,
+      "temperature_k": 600.0,
+      "d_li_cm2_s": 1.2443421913635723e-05,
+      "rel_ci95_pct": 22.74,
+      "sigma_ne_ms_per_cm": 869.08,
+      "beta_diffusive": 0.852,
+      "max_li_msd_a2": 41.1,
+      "max_fw_msd_a2": 0.522,
+      "hops_gt_2p5a_frac": 0.5029,
+      "mean_ms_per_step": 0.0431
+    },
+    {
+      "phase": "Li5.50PS4.50Cl1.50",
+      "family": "vacancy_doped_argyrodite",
+      "x_extra_cl": 0.5,
+      "natoms": 400,
+      "n_li": 176,
+      "cell_volume_a3": 8139.18,
+      "temperature_k": 600.0,
+      "d_li_cm2_s": 1.650791233240417e-05,
+      "rel_ci95_pct": 28.98,
+      "sigma_ne_ms_per_cm": 1106.14,
+      "beta_diffusive": 0.996,
+      "max_li_msd_a2": 48.06,
+      "max_fw_msd_a2": 0.613,
+      "hops_gt_2p5a_frac": 0.5777,
+      "mean_ms_per_step": 0.0421
+    },
+    {
+      "phase": "Li5.25PS4.25Cl1.75",
+      "family": "vacancy_doped_argyrodite",
+      "x_extra_cl": 0.75,
+      "natoms": 392,
+      "n_li": 168,
+      "cell_volume_a3": 8114.74,
+      "temperature_k": 600.0,
+      "d_li_cm2_s": 1.9457774074554357e-05,
+      "rel_ci95_pct": 24.05,
+      "sigma_ne_ms_per_cm": 1248.29,
+      "beta_diffusive": 0.982,
+      "max_li_msd_a2": 57.73,
+      "max_fw_msd_a2": 0.697,
+      "hops_gt_2p5a_frac": 0.6346,
+      "mean_ms_per_step": 0.0418
+    },
+    {
+      "phase": "Li5.00PS4.00Cl2.00",
+      "family": "vacancy_doped_argyrodite",
+      "x_extra_cl": 1.0,
+      "natoms": 384,
+      "n_li": 160,
+      "cell_volume_a3": 8090.34,
+      "temperature_k": 600.0,
+      "d_li_cm2_s": 2.2152193081985798e-05,
+      "rel_ci95_pct": 39.52,
+      "sigma_ne_ms_per_cm": 1357.55,
+      "beta_diffusive": 0.979,
+      "max_li_msd_a2": 63.52,
+      "max_fw_msd_a2": 0.811,
+      "hops_gt_2p5a_frac": 0.666,
+      "mean_ms_per_step": 0.042
+    },
+    {
+      "phase": "Li6PS5(Cl1/3Br1/3I1/3)",
+      "family": "high_entropy_halide",
+      "x_extra_cl": 0.0,
+      "natoms": 416,
+      "n_li": 192,
+      "cell_volume_a3": 8621.42,
+      "temperature_k": 600.0,
+      "d_li_cm2_s": 1.0457035711213222e-05,
+      "rel_ci95_pct": 13.22,
+      "sigma_ne_ms_per_cm": 721.63,
+      "beta_diffusive": 0.786,
+      "max_li_msd_a2": 35.88,
+      "max_fw_msd_a2": 0.55,
+      "hops_gt_2p5a_frac": 0.5024,
+      "mean_ms_per_step": 0.0424
+    }
+  ]
+}

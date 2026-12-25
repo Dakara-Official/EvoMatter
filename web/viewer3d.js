@@ -11,6 +11,9 @@ const ATOM_STYLE = {
   P:  { r: 0.92, color: '#ea580c', hi: '#fed7aa', trail: '#ea580c' },
   S:  { r: 0.88, color: '#ca8a04', hi: '#fef08a', trail: '#ca8a04' },
   Cl: { r: 0.90, color: '#0d9488', hi: '#99f6e4', trail: '#0d9488' },
+  Br: { r: 0.96, color: '#b45309', hi: '#fde68a', trail: '#b45309' },
+  I:  { r: 1.04, color: '#6d28d9', hi: '#ddd6fe', trail: '#6d28d9' },
+  Ge: { r: 1.00, color: '#0284c7', hi: '#bae6fd', trail: '#0284c7' },
   Ag: { r: 1.08, color: '#64748b', hi: '#e2e8f0', trail: '#0071e3' },
   Pd: { r: 1.04, color: '#2563eb', hi: '#bfdbfe', trail: '#2563eb' },
 };

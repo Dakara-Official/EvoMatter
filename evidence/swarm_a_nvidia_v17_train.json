@@ -1,0 +1,368 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.1+cu130",
+  "precision": "pure_fp32_zero_tf32",
+  "engine": "v17_train_100pct_native_cuda_zero_triton_zero_autograd_zero_cublas_zero_jit_supergraph4",
+  "train_a08_b16": {
+    "name": "A08_AgPd_B16",
+    "nat": 16,
+    "batch_size": 16,
+    "edges_per_frame": 384,
+    "parity": {
+      "dE_max": 1.1444091796875e-05,
+      "dF_max": 3.248453140258789e-06,
+      "dLoss_rel": 1.4476645732230552e-07,
+      "max_param_grad_rel_err": 0.0006034789948256808,
+      "passed_parity": true,
+      "conv_200step_v0_loss": 6.465991,
+      "conv_200step_v17_loss": 6.465989,
+      "conv_200step_ratio": 1.0
+    },
+    "v0_vs_v17_supergraph4": {
+      "baseline_gm_ms": 17.2546,
+      "candidate_gm_ms": 0.1648,
+      "speedup": 104.6844,
+      "baseline_drift_pct": 9.68,
+      "candidate_drift_pct": 0.13
+    },
+    "v16_vs_v17_supergraph4": {
+      "baseline_gm_ms": 0.1832,
+      "candidate_gm_ms": 0.165,
+      "speedup": 1.1103,
+      "baseline_drift_pct": 0.02,
+      "candidate_drift_pct": 0.04
+    },
+    "cuda_kernel_launches_per_step": 25,
+    "profiled_cuda_us": 174.0,
+    "top_kernels": [
+      {
+        "key": "(anonymous namespace)::k_edge_bwd_v17(float const*, float const*, float ",
+        "us": 21.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_force_bwd_rad_v17(float const*, float const*, f",
+        "us": 20.6,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
+        "us": 20.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_edge_fwd_v17(float const*, float const*, float ",
+        "us": 14.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 12.5,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_force_bwd_adj_v17(float const*, float const*, f",
+        "us": 12.1,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_fwd_bwd_v15<2>(float const*, float con",
+        "us": 12.0,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<2>(float const*, float ",
+        "us": 11.8,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_adj_v15(float const*, float const*, floa",
+        "us": 10.6,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_edge_force_fwd_v17(float const*, float const*, ",
+        "us": 10.5,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_pair_film_bwd_v17(float const*, float const*, f",
+        "us": 6.8,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_v15(float const*, float const*, float co",
+        "us": 5.8,
+        "count": 1
+      },
+      {
+        "key": "Memset (Unknown)",
+        "us": 3.5,
+        "count": 7
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_v15(float const*, float const*, float co",
+        "us": 3.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_pair_film_fwd_v17(float const*, long const*, fl",
+        "us": 2.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_adam_fused17_direct_v15((anonymous namespace)::",
+        "us": 2.2,
+        "count": 1
+      },
+      {
+        "key": "memset32",
+        "us": 2.0,
+        "count": 2
+      },
+      {
+        "key": "(anonymous namespace)::k_loss_and_grad_v17(float const*, float const*, l",
+        "us": 1.8,
+        "count": 1
+      }
+    ]
+  },
+  "train_li6ps5cl_b8": {
+    "name": "Li6PS5Cl_nat52_B8",
+    "nat": 52,
+    "batch_size": 8,
+    "edges_per_frame": 2248,
+    "parity": {
+      "dE_max": 4.57763671875e-05,
+      "dF_max": 1.1205673217773438e-05,
+      "dLoss_rel": 5.109087409697792e-07,
+      "max_param_grad_rel_err": 0.00022884605111796077,
+      "passed_parity": true,
+      "conv_200step_v0_loss": 6.088955,
+      "conv_200step_v17_loss": 6.088966,
+      "conv_200step_ratio": 1.000002
+    },
+    "v0_vs_v17_supergraph4": {
+      "baseline_gm_ms": 21.9706,
+      "candidate_gm_ms": 0.1874,
+      "speedup": 117.2234,
+      "baseline_drift_pct": 0.07,
+      "candidate_drift_pct": 0.04
+    },
+    "v16_vs_v17_supergraph4": {
+      "baseline_gm_ms": 0.2256,
+      "candidate_gm_ms": 0.1875,
+      "speedup": 1.2032,
+      "baseline_drift_pct": 0.03,
+      "candidate_drift_pct": 0.01
+    },
+    "cuda_kernel_launches_per_step": 26,
+    "profiled_cuda_us": 194.6,
+    "top_kernels": [
+      {
+        "key": "(anonymous namespace)::k_edge_bwd_v17(float const*, float const*, float ",
+        "us": 24.2,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_force_bwd_rad_v17(float const*, float const*, f",
+        "us": 22.9,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
+        "us": 16.2,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_force_bwd_adj_v17(float const*, float const*, f",
+        "us": 16.0,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 14.9,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_edge_fwd_v17(float const*, float const*, float ",
+        "us": 14.6,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_fwd_bwd_v15<2>(float const*, float con",
+        "us": 13.9,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<2>(float const*, float ",
+        "us": 13.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_pair_film_bwd_v17(float const*, float const*, f",
+        "us": 12.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_edge_force_fwd_v17(float const*, float const*, ",
+        "us": 11.5,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_adj_v15(float const*, float const*, floa",
+        "us": 10.7,
+        "count": 1
+      },
+      {
+        "key": "Memset (Device)",
+        "us": 7.1,
+        "count": 10
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_v15(float const*, float const*, float co",
+        "us": 5.7,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_pair_film_fwd_v17(float const*, long const*, fl",
+        "us": 3.6,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_v15(float const*, float const*, float co",
+        "us": 3.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_adam_fused17_direct_v15((anonymous namespace)::",
+        "us": 2.2,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_loss_and_grad_v17(float const*, float const*, l",
+        "us": 1.8,
+        "count": 1
+      }
+    ]
+  },
+  "train_li6ps5cl_b32": {
+    "name": "Li6PS5Cl_nat52_B32",
+    "nat": 52,
+    "batch_size": 32,
+    "edges_per_frame": 2254,
+    "parity": {
+      "dE_max": 4.57763671875e-05,
+      "dF_max": 1.0520219802856445e-05,
+      "dLoss_rel": 5.37157114388912e-07,
+      "max_param_grad_rel_err": 0.00034923387666291425,
+      "passed_parity": true,
+      "conv_200step_v0_loss": 6.089205,
+      "conv_200step_v17_loss": 6.0892,
+      "conv_200step_ratio": 0.999999
+    },
+    "v0_vs_v17_supergraph4": {
+      "baseline_gm_ms": 25.2129,
+      "candidate_gm_ms": 0.3017,
+      "speedup": 83.5764,
+      "baseline_drift_pct": 0.55,
+      "candidate_drift_pct": 0.07
+    },
+    "v16_vs_v17_supergraph4": {
+      "baseline_gm_ms": 0.404,
+      "candidate_gm_ms": 0.3017,
+      "speedup": 1.3392,
+      "baseline_drift_pct": 0.04,
+      "candidate_drift_pct": 0.01
+    },
+    "cuda_kernel_launches_per_step": 26,
+    "profiled_cuda_us": 352.8,
+    "top_kernels": [
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
+        "us": 64.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_edge_bwd_v17(float const*, float const*, float ",
+        "us": 54.6,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_force_bwd_rad_v17(float const*, float const*, f",
+        "us": 47.8,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_force_bwd_adj_v17(float const*, float const*, f",
+        "us": 42.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_edge_fwd_v17(float const*, float const*, float ",
+        "us": 21.8,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_fwd_bwd_v15<4>(float const*, float con",
+        "us": 20.5,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<4>(float const*, float ",
+        "us": 19.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_edge_force_fwd_v17(float const*, float const*, ",
+        "us": 19.2,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 14.9,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_pair_film_bwd_v17(float const*, float const*, f",
+        "us": 13.2,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_adj_v15(float const*, float const*, floa",
+        "us": 10.7,
+        "count": 1
+      },
+      {
+        "key": "Memset (Device)",
+        "us": 7.1,
+        "count": 10
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_v15(float const*, float const*, float co",
+        "us": 5.9,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_pair_film_fwd_v17(float const*, long const*, fl",
+        "us": 3.6,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_v15(float const*, float const*, float co",
+        "us": 3.5,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_adam_fused17_direct_v15((anonymous namespace)::",
+        "us": 2.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_loss_and_grad_v17(float const*, float const*, l",
+        "us": 1.8,
+        "count": 1
+      }
+    ]
+  }
+}

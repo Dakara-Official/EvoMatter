@@ -1,0 +1,88 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "dataset": "Zenodo 18902499 PBEsol Multi-Stoichiometry (Li6PS5Cl + Li5PS4Cl2 + Li7PS6)",
+  "engine": "v17_train_100pct_native_cuda_zero_triton_zero_autograd_zero_cublas_zero_jit",
+  "steps": 5000,
+  "batch_size": 8,
+  "exact_zero_padding_audit": {
+    "dE": 0.0,
+    "dF": 2.9802322387695312e-06,
+    "rel_dGrad": 8.179165436809863e-07,
+    "sys_epads": [
+      23168,
+      18560,
+      24192
+    ]
+  },
+  "v0_autograd_baseline": {
+    "measured_ms_per_step": 19.246,
+    "projected_5000_step_s": 96.23
+  },
+  "v12_reference_previous": {
+    "measured_5000_step_wall_s": 68.7,
+    "test_f_rmse_mev_per_a": 68.5,
+    "test_e_rmse_shifted_mev_per_atom": 1.84
+  },
+  "v17_train_end_to_end": {
+    "prep_s": 0.11,
+    "native_graph_setup_s": 0.003,
+    "steady_5000_step_s": 1.246,
+    "total_wall_incl_setup_s": 1.25,
+    "steady_ms_per_step": 0.2493,
+    "speedup_steady_vs_v0": 77.21,
+    "speedup_total_incl_setup_vs_v0": 76.99,
+    "speedup_total_incl_setup_vs_v12": 54.97,
+    "zero_shot_val": {
+      "e_rmse_mev_per_atom": 26.442,
+      "e_rmse_shifted_mev_per_atom": 16.451,
+      "f_rmse_mev_per_a": 143.378,
+      "n_frames_eval": 180
+    },
+    "zero_shot_test": {
+      "e_rmse_mev_per_atom": 20.76,
+      "e_rmse_shifted_mev_per_atom": 6.206,
+      "f_rmse_mev_per_a": 156.283,
+      "n_frames_eval": 240
+    },
+    "finetuned_val": {
+      "e_rmse_mev_per_atom": 2.696,
+      "e_rmse_shifted_mev_per_atom": 2.126,
+      "f_rmse_mev_per_a": 68.041,
+      "n_frames_eval": 180
+    },
+    "finetuned_test": {
+      "e_rmse_mev_per_atom": 2.986,
+      "e_rmse_shifted_mev_per_atom": 1.938,
+      "f_rmse_mev_per_a": 74.82,
+      "n_frames_eval": 240
+    },
+    "f_rmse_reduction_factor": 2.089,
+    "loss_curve": [
+      {
+        "step": 1,
+        "loss": 25.6776,
+        "lr": 0.0015
+      },
+      {
+        "step": 251,
+        "loss": 8.7456,
+        "lr": 0.001277
+      },
+      {
+        "step": 1001,
+        "loss": 3.7444,
+        "lr": 0.000788
+      },
+      {
+        "step": 2501,
+        "loss": 2.9101,
+        "lr": 0.0003
+      },
+      {
+        "step": 5000,
+        "loss": 0.4305,
+        "lr": 6e-05
+      }
+    ]
+  }
+}

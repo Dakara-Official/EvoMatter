@@ -1,0 +1,405 @@
+{
+  "hardware": "nvidia_NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.1+cu130",
+  "precision": "pure_fp32_zero_tf32",
+  "engine": "v16_train_zero_cublas_radmlp_split_fitnet_zerospill_ro_direct_adam17_supergraph4",
+  "train_a08_b16": {
+    "name": "A08_AgPd_B16",
+    "nat": 16,
+    "batch_size": 16,
+    "edges_per_frame": 168,
+    "parity": {
+      "dE_max": 1.52587890625e-05,
+      "dF_max": 7.3909759521484375e-06,
+      "max_param_grad_rel_err": 0.00016094418242573738,
+      "passed_parity": true,
+      "conv_200step_v0_loss": 5.724431,
+      "conv_200step_v16_loss": 5.724422,
+      "conv_200step_ratio": 0.999999
+    },
+    "v0_vs_v16_supergraph4": {
+      "baseline_gm_ms": 16.5454,
+      "candidate_gm_ms": 0.1802,
+      "speedup": 91.8169,
+      "baseline_drift_pct": 0.08,
+      "candidate_drift_pct": 0.0
+    },
+    "v15_vs_v16_supergraph4": {
+      "baseline_gm_ms": 0.2036,
+      "candidate_gm_ms": 0.1802,
+      "speedup": 1.1299,
+      "baseline_drift_pct": 0.01,
+      "candidate_drift_pct": 0.02
+    },
+    "cuda_kernel_launches_per_step": 62,
+    "profiled_cuda_us": 167.6,
+    "top_kernels": [
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_force_bwd_v16(float const*, float const",
+        "us": 14.6,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 13.8,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_fwd_bwd_v15<2>(float const*, float con",
+        "us": 12.0,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<2>(float const*, float ",
+        "us": 11.8,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_bwd_v16(float const*, float const*, flo",
+        "us": 11.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_adj_v15(float const*, float const*, floa",
+        "us": 10.8,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_tiled_v15(float const*, float const*,",
+        "us": 10.5,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_force_fwd_v16(float const*, float const",
+        "us": 6.8,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_fwd_v16(float const*, float const*, flo",
+        "us": 6.0,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_v15(float const*, float const*, float co",
+        "us": 5.7,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_cuda_rad_mlp_bwd_v16_expand_index_add_index_select_",
+        "us": 3.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_v15(float const*, float const*, float co",
+        "us": 3.4,
+        "count": 1
+      },
+      {
+        "key": "triton_red_fused_add_cos_expand_mul_neg_sin_squeeze_sum_unsqueeze_view_2",
+        "us": 3.1,
+        "count": 1
+      },
+      {
+        "key": "Memset (Unknown)",
+        "us": 2.8,
+        "count": 3
+      },
+      {
+        "key": "triton_per_fused_cos_mul_sin_sub_sum_unsqueeze_view_18",
+        "us": 2.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_adam_fused17_direct_v15((anonymous namespace)::",
+        "us": 2.2,
+        "count": 1
+      },
+      {
+        "key": "triton_per_fused_mul_silu_slice_sum_unsqueeze_4",
+        "us": 1.9,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_expand_index_add_mul_new_zeros_slice_slice_backward",
+        "us": 1.8,
+        "count": 1
+      },
+      {
+        "key": "triton_per_fused_expand_index_select_mul_slice_squeeze_sum_unsqueeze_vie",
+        "us": 1.7,
+        "count": 1
+      },
+      {
+        "key": "triton_per_fused_add_cat_index_select_mul_slice_sum_unsqueeze_view_15",
+        "us": 1.5,
+        "count": 1
+      }
+    ]
+  },
+  "train_li6ps5cl_b8": {
+    "name": "Li6PS5Cl_nat52_B8",
+    "nat": 52,
+    "batch_size": 8,
+    "edges_per_frame": 2248,
+    "parity": {
+      "dE_max": 1.52587890625e-05,
+      "dF_max": 1.1473894119262695e-05,
+      "max_param_grad_rel_err": 0.00011511488235794441,
+      "passed_parity": true,
+      "conv_200step_v0_loss": 6.545094,
+      "conv_200step_v16_loss": 6.545082,
+      "conv_200step_ratio": 0.999998
+    },
+    "v0_vs_v16_supergraph4": {
+      "baseline_gm_ms": 23.7366,
+      "candidate_gm_ms": 0.2299,
+      "speedup": 103.2475,
+      "baseline_drift_pct": 0.6,
+      "candidate_drift_pct": 0.02
+    },
+    "v15_vs_v16_supergraph4": {
+      "baseline_gm_ms": 0.2784,
+      "candidate_gm_ms": 0.2301,
+      "speedup": 1.2099,
+      "baseline_drift_pct": 0.36,
+      "candidate_drift_pct": 0.03
+    },
+    "cuda_kernel_launches_per_step": 63,
+    "profiled_cuda_us": 214.3,
+    "top_kernels": [
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_force_bwd_v16(float const*, float const",
+        "us": 18.2,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_bwd_v16(float const*, float const*, flo",
+        "us": 15.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 14.9,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_cuda_rad_mlp_bwd_v16_expand_index_add_index_select_",
+        "us": 14.5,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_fwd_bwd_v15<2>(float const*, float con",
+        "us": 13.1,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<2>(float const*, float ",
+        "us": 12.8,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_adj_v15(float const*, float const*, floa",
+        "us": 10.8,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
+        "us": 10.2,
+        "count": 1
+      },
+      {
+        "key": "triton_red_fused_add_cos_expand_mul_neg_sin_squeeze_sum_unsqueeze_view_2",
+        "us": 8.2,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_force_fwd_v16(float const*, float const",
+        "us": 7.3,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_fwd_v16(float const*, float const*, flo",
+        "us": 6.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_v15(float const*, float const*, float co",
+        "us": 5.8,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_expand_index_add_mul_new_zeros_slice_slice_backward",
+        "us": 5.2,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_div_expand_index_select_mul_neg_view_0",
+        "us": 3.7,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_index_add_zeros_12",
+        "us": 3.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_v15(float const*, float const*, float co",
+        "us": 3.4,
+        "count": 1
+      },
+      {
+        "key": "Memset (Device)",
+        "us": 3.2,
+        "count": 4
+      },
+      {
+        "key": "triton_per_fused_add_index_add_index_select_mul_select_sum_unsqueeze_zer",
+        "us": 2.7,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_cos_cuda_rad_mlp_force_bwd_v16_expand_mul_sin_squeeze_s",
+        "us": 2.6,
+        "count": 1
+      },
+      {
+        "key": "triton_red_fused_add_mean_mul_pow_sub_view_21",
+        "us": 2.5,
+        "count": 1
+      }
+    ]
+  },
+  "train_li6ps5cl_b32": {
+    "name": "Li6PS5Cl_nat52_B32",
+    "nat": 52,
+    "batch_size": 32,
+    "edges_per_frame": 2254,
+    "parity": {
+      "dE_max": 3.0517578125e-05,
+      "dF_max": 1.2278556823730469e-05,
+      "max_param_grad_rel_err": 0.0002714180993175591,
+      "passed_parity": true,
+      "conv_200step_v0_loss": 6.516201,
+      "conv_200step_v16_loss": 6.516198,
+      "conv_200step_ratio": 0.999999
+    },
+    "v0_vs_v16_supergraph4": {
+      "baseline_gm_ms": 26.3739,
+      "candidate_gm_ms": 0.4135,
+      "speedup": 63.7821,
+      "baseline_drift_pct": 0.1,
+      "candidate_drift_pct": 0.19
+    },
+    "v15_vs_v16_supergraph4": {
+      "baseline_gm_ms": 0.607,
+      "candidate_gm_ms": 0.4132,
+      "speedup": 1.469,
+      "baseline_drift_pct": 0.35,
+      "candidate_drift_pct": 0.1
+    },
+    "cuda_kernel_launches_per_step": 63,
+    "profiled_cuda_us": 399.5,
+    "top_kernels": [
+      {
+        "key": "triton_poi_fused_add_cuda_rad_mlp_bwd_v16_expand_index_add_index_select_",
+        "us": 57.0,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_force_bwd_v16(float const*, float const",
+        "us": 37.9,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_bwd_v16(float const*, float const*, flo",
+        "us": 30.0,
+        "count": 1
+      },
+      {
+        "key": "triton_red_fused_add_cos_expand_mul_neg_sin_squeeze_sum_unsqueeze_view_2",
+        "us": 28.9,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_fit_wgrad_split_v16(float const*, float const*,",
+        "us": 28.9,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_fwd_bwd_v15<4>(float const*, float con",
+        "us": 19.7,
+        "count": 1
+      },
+      {
+        "key": "void (anonymous namespace)::k_fit_double_bwd_v15<4>(float const*, float ",
+        "us": 19.0,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_adj_v15(float const*, float const*, floa",
+        "us": 14.5,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_force_fwd_v16(float const*, float const",
+        "us": 13.0,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_expand_index_add_mul_new_zeros_slice_slice_backward",
+        "us": 12.8,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_rad_mlp_fwd_v16(float const*, float const*, flo",
+        "us": 12.8,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_bwd_adj_v15(float const*, float const*, floa",
+        "us": 11.2,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_index_add_zeros_12",
+        "us": 8.4,
+        "count": 1
+      },
+      {
+        "key": "(anonymous namespace)::k_ro_fwd_v15(float const*, float const*, float co",
+        "us": 6.4,
+        "count": 1
+      },
+      {
+        "key": "triton_per_fused_add_index_add_index_select_mul_select_sum_unsqueeze_zer",
+        "us": 5.8,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_div_expand_index_select_mul_neg_view_0",
+        "us": 5.2,
+        "count": 1
+      },
+      {
+        "key": "triton_red_fused_add_mean_mul_pow_sub_view_21",
+        "us": 5.1,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_add_expand_index_select_mul_slice_squeeze_sum_unsqueeze",
+        "us": 5.0,
+        "count": 1
+      },
+      {
+        "key": "triton_poi_fused_cat_mul_slice_unsqueeze_view_11",
+        "us": 4.3,
+        "count": 1
+      },
+      {
+        "key": "Memset (Device)",
+        "us": 4.0,
+        "count": 4
+      }
+    ]
+  }
+}

@@ -192,6 +192,32 @@ class DecoupledEngineRegistry:
                     retention_r_verified=1.00,
                     artifact_ref="engines/nvidia_cuda/dpa4c_v15_train_engine.py",
                 ),
+                EngineReleaseSpec(
+                    engine_id="nvidia_v16_train_zero_cublas_radmlp_split_fitnet",
+                    chip="nvidia_cuda",
+                    domain="train",
+                    min_atoms=1,
+                    max_atoms=2048,
+                    max_active_species=118,
+                    precision_class="fp32_zero_cublas_lds128_radmlp_split_fitnet_direct_adam17",
+                    verified_speedup=103.25,
+                    verified_sol_score=0.9936,
+                    retention_r_verified=1.00,
+                    artifact_ref="engines/nvidia_cuda/dpa4c_v16_train_engine.py",
+                ),
+                EngineReleaseSpec(
+                    engine_id="nvidia_v17_train_native_cuda_dag_zero_jit",
+                    chip="nvidia_cuda",
+                    domain="train",
+                    min_atoms=1,
+                    max_atoms=2048,
+                    max_active_species=118,
+                    precision_class="fp32_100pct_native_cuda_zero_triton_zero_autograd_dag_fork_join",
+                    verified_speedup=117.22,
+                    verified_sol_score=0.9955,
+                    retention_r_verified=1.00,
+                    artifact_ref="engines/nvidia_cuda/dpa4c_v17_train_engine.py",
+                ),
             ]
         )
 

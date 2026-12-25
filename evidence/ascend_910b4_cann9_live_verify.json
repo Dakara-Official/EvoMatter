@@ -1,0 +1,27 @@
+{
+  "verified_at_utc": "2026-12-25T03:57:30Z",
+  "hardware": "Huawei Ascend 910B4 (dav-2201, 32 GB HBM)",
+  "npu_smi_version": "26.0.rc1",
+  "cann_version": "CANN 9.0.0 (bisheng clang 15.0.5, aarch64-unknown-linux-gnu)",
+  "native_ascendc_artifacts": {
+    "libdpa4c_v8_ascendc.so": {
+      "size_bytes": 629760,
+      "sha256": "0c6155e10c1747837933195de5e4e5817a5b4c2394ef6f30dfb6c503e79bbe4b",
+      "compiled_cleanly": true
+    },
+    "libadam_fused17.so": {
+      "size_bytes": 521216,
+      "sha256": "2f50df7e6d52985a5e0a0ad325c8b1b66be3ca8e076f88092242bfcb0eb0adc0",
+      "compiled_cleanly": true
+    }
+  },
+  "live_pure_acl_execution_audit": {
+    "driver": "libascendcl.so (zero torch_npu dependency)",
+    "kernel": "launch_adam_all17_fused (17 DPA4C parameter tensors = 29,489 FP32 elements)",
+    "max_abs_err_vs_fp64_reference": 1.6982347750271742e-08,
+    "fused_zero_grad_max_residual": 0.0,
+    "device_step_counter_after_1_step": 1,
+    "latency_us_per_step_500_iters": 19.3,
+    "passed": true
+  }
+}

@@ -283,10 +283,14 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
         "nvidia_v9_cuda_2kernel_zero_atomic",
     )
     assert nv_inf_16k is not None and nv_inf_16k.max_atoms >= 16385
-    assert nv_trn is not None and nv_trn.engine_id == "nvidia_v15_train_zerospill_ro_tiled_fitnet_direct_adam17"
-    assert measured.get("nvidia_train_a08_b16", 0.0) > 80.0
-    assert measured.get("nvidia_train_li6ps5cl_b8", 0.0) > 75.0
+    assert nv_trn is not None and nv_trn.engine_id == "nvidia_v17_train_native_cuda_dag_zero_jit"
+    assert measured.get("nvidia_train_a08_b16", 0.0) > 100.0
+    assert measured.get("nvidia_train_li6ps5cl_b8", 0.0) > 110.0
+    assert measured.get("nvidia_train_li6ps5cl_b32", 0.0) > 80.0
     assert measured.get("nvidia_infer_agpd_16385", 0.0) > 200.0
+    # Verify AutoSkill #3 (Material Class #3: LGPS P4_2/nmc 1D c-axis anisotropic channels)
+    lgps_skill = REPO_ROOT / "skills" / "science-lgps-anisotropic-channels" / "SKILL.md"
+    assert lgps_skill.is_file() and "D_z" in lgps_skill.read_text(encoding="utf-8")
     # Verify Zero-COM MSD removal eliminates crystal center-of-mass drift identically
     import numpy as np
     from science.analysis.md_metrics import compute_msd_single_seed
