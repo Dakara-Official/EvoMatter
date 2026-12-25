@@ -1,0 +1,38 @@
+---
+name: swarm-b-active-calibration
+description: >-
+  Operational handbook for Swarm B Calibrator role (Inner Sub-Loop `swarm_b_potential_calibration`):
+  executes leak-free Bootstrap Committee QBC frame selection, sub-second pure-FP32 CUDA v22
+  fine-tuning with out_bias calibration, 0-recompile hot-swap, and strict ALL-GREEN early-stop.
+role: calibrator
+---
+
+# Swarm B Skill · Active Potential Calibration (Inner Sub-Loop)
+
+Invoke this workflow ONLY when `swarm-b-physics-triage` returns `CALIBRATE_POTENTIAL`. Your goal is to bring the MLIP back inside physical accuracy, uncertainty, and bonding bounds using the **minimum real DFT frames** and **zero test-set leakage**.
+
+## 1. Generate a Deterministic QBC Calibration Plan
+
+```bash
+python -m evomatter sb plan-qbc \
+  --verdict .runs/sb_campaign/round_01/verdict.json \
+  --pool-size 600 \
+  --current-frames 96 \
+  --current-iter 1
+```
+
+## 2. Anti-Collapse & Anti-Leakage Discipline (Mandatory)
+
+1. **Zero Test Leakage & Zero Synthetic Labels**:
+   - Score unlabeled candidates in the real DFT pool strictly using unsupervised committee disagreement `sigma_F(x) = RMS(F_A(x) - F_B(x))`, weighted by each stoichiometry's live MD uncertainty `per_system_sigma_f_mev_a`.
+   - NEVER touch `held_out_test` labels during selection or hyperparameter tuning.
+2. **Prevent Bootstrap Committee Variance Collapse**:
+   - If both committee members train on 100% identical frames from identical initial weights, `sigma_F(MD)` collapses artificially to ~3 meV/A and loses OOD sensitivity.
+   - **Mandatory recipe**: Train 2 committee members with **75% independent Bootstrap bags** (`bootstrap_bag_fraction = 0.75`) plus a **randomized FitNet head prior** (`head_prior_std = 0.04–0.05`).
+3. **Sub-Second Pure-FP32 Native Fine-Tuning (`CUDA v22`)**:
+   - Keep `torch.backends.cuda.matmul.allow_tf32 = False` (pure IEEE FP32).
+   - Run **least-squares `out_bias` calibration** before/after fitting so per-element energy offsets never inflate shifted `E-RMSE`.
+   - Scale training steps smoothly with pool coverage (`5,000` cold-start -> `8,000–12,000` for high-precision covalent systems like water).
+4. **Zero-Recompile Hot-Swap & Strict Early-Stop**:
+   - Hot-swap updated weights into the resolved MD engine (`v14_batch_md` / `v13` / `Ascend v8`) with **0 recompilations**, verify `speedup_retention_r >= 0.85`, re-run MD + `evomatter sb check-physics`.
+   - Exit the inner sub-loop as soon as `decision != "CALIBRATE_POTENTIAL"` (either `CONVERGED_VERIFIED` or handed back to the Outer Loop for experimental refinement).

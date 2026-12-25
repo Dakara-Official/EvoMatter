@@ -70,6 +70,7 @@ ALL_FLOW_IDS = (
     "swarm_a_ralph_loop",
     "swarm_a_cleanroom_release",
     "swarm_b_science_discovery",
+    "swarm_b_potential_calibration",
     "swarm_b_autoskill_distill",
     "dual_swarm_root",
     "meta_evolution",
@@ -621,9 +622,15 @@ def _check_hmz_swarm_a_all_5_flows() -> dict:
 
 def _check_hmz_swarm_b_both_flows() -> dict:
     m_sb = _load_flow_module("swarm_b_science_discovery")
+    m_cal = _load_flow_module("swarm_b_potential_calibration")
+    _ShimFlowRegistry.loaders["swarm_b_potential_calibration"] = m_cal.swarm_b_potential_calibration
+
     ro = {r.path for r in m_sb.SCIENCE_DECOUPLED_FENCE.granular if r.kind == "read_only"}
     assert "./engines" in ro and "./src/evomatter/judge" in ro
+    cal_ro = {r.path for r in m_cal.CALIBRATION_FENCE.granular if r.kind == "read_only"}
+    assert "./engines" in cal_ro and "./src/evomatter/judge" in cal_ro
 
+    # Case 1: Outer loop triggers Stop Hook on vague prose, then passes directly
     sci = _FakeAgent([
         "PLAN: 3 seeds 95% CI, NVE drift, beta check",
         "Great conductivity at 300 K!",  # triggers anti-hallucination Stop Hook!
@@ -647,7 +654,102 @@ def _check_hmz_swarm_b_both_flows() -> dict:
         )
     )
     assert res_sb["resolved_engine"] == "ascend_v6_half_edge_cube_npugraph"
+    assert res_sb["resolved_train_engine"]
+    assert "swarm-b-scientific-planning" in res_sb["skills_loaded"]
     assert sci.stop_blocks >= 1 and len(res_sb["emitted_demand_signals"]) == 1
+    assert res_sb["calibration_runs_triggered"] == 0
+
+    # Case 2 (Option C Nested Loop): Outer Round 1 fails model reliability -> dispatches Inner Calibration Sub-Loop!
+    sci_nested = _FakeAgent([
+        "PLAN Round 1: H2O 512 molecules, dt=0.5 fs, 3 seeds 95% CI, NVE, intact H2O",
+        "Round 1 Iter 0: 3 seeds 95% CI, F_RMSE=466.9, intact=81.25%, NVE=1.5e-4",
+        "Cal Iter 1: Bootstrap QBC +60 frames, CUDA v22 FT, F_RMSE=62, sigma_f=37.3, NVE=8e-6, intact=100%",
+        "Cal Iter 2: Bootstrap QBC +108 frames, CUDA v22 FT, F_RMSE=42.9, sigma_f=15.9, NVE=5.96e-6, intact=100%",
+    ])
+    grader_nested = _FakeAgent([
+        {
+            "passed": False,
+            "triage_decision": "CALIBRATE_POTENTIAL",
+            "failed_criteria": ["W1_F_RMSE", "W2_INTACT_H2O"],
+            "needs_faster_engine": False,
+            "requested_speedup_factor": 1.0,
+            "summary": "Zero-shot water potential broke O-H bonds; dispatch inner calibration.",
+        },
+        {
+            "all_gates_passed": False,
+            "triage_decision": "CALIBRATE_POTENTIAL",
+            "failed_gates": ["W4_SIGMA_F_MD"],
+            "checkpoint_id": "water_cal_iter1.pt",
+            "retention_r": 1.005,
+            "frames_used": 132,
+            "summary": "Intact 100% restored but sigma_F=37.3 >= 32; continue.",
+        },
+        {
+            "all_gates_passed": True,
+            "triage_decision": "CONVERGED_VERIFIED",
+            "failed_gates": [],
+            "checkpoint_id": "water_cal_iter2.pt",
+            "retention_r": 1.011,
+            "frames_used": 240,
+            "summary": "ALL 4/4 liquid water gates GREEN; auto-early-stop.",
+        },
+    ])
+    res_nested = asyncio.run(
+        m_sb.swarm_b_science_discovery(
+            "Verify 300 K liquid water hydrogen-bond network",
+            agents={"scientist": sci_nested, "physics_grader": grader_nested},
+            envs={"workspace": _FakeWorkspace()},
+            pools={"fleet": None},
+            params={
+                "target_chip": "nvidia_cuda",
+                "material_class": "molecular_liquid",
+                "natoms": 1536,
+                "t_act": 2,
+                "hypothesis_branches": 1,
+                "max_rounds": 3,
+                "max_calibration_iters": 4,
+            },
+        )
+    )
+    assert res_nested["calibration_runs_triggered"] == 1
+    assert res_nested["final_checkpoint"] == "water_cal_iter2.pt"
+    assert res_nested["physics_grade"]["passed"] is True
+    assert res_nested["physics_grade"]["triage_decision"] == "CONVERGED_VERIFIED"
+
+    # Case 3 (Option C Outer Revision without wasteful calibration): caged beta < 0.75 -> Outer Round 2
+    sci_rev = _FakeAgent([
+        "PLAN Round 1: Li6PS5Cl 300 K 400 ps, 3 seeds 95% CI, NVE, beta",
+        "Round 1: 3 seeds 95% CI, F_RMSE=62, sigma_f=12, NVE=8e-6, beta=0.54 caged",
+        "PLAN Round 2: extend MD horizon to 750 ps, 3 seeds 95% CI, NVE, beta",
+        "Round 2: 3 seeds 95% CI, F_RMSE=62, sigma_f=12, NVE=8e-6, beta=0.81 diffusive",
+    ])
+    grader_rev = _FakeAgent([
+        {
+            "passed": False,
+            "triage_decision": "REVISE_EXPERIMENT_OR_HYPOTHESIS",
+            "failed_criteria": ["G4_BETA_300K"],
+            "revision_action": "EXTEND_MD_HORIZON",
+            "summary": "Potential is accurate; extend 300 K MD horizon to 750 ps.",
+        },
+        {
+            "passed": True,
+            "triage_decision": "CONVERGED_VERIFIED",
+            "failed_criteria": [],
+            "summary": "300 K beta=0.81 PASS with 0 extra fine-tuning.",
+        },
+    ])
+    res_rev = asyncio.run(
+        m_sb.swarm_b_science_discovery(
+            "300 K Li6PS5Cl diffusive convergence",
+            agents={"scientist": sci_rev, "physics_grader": grader_rev},
+            envs={"workspace": _FakeWorkspace()},
+            pools={"fleet": None},
+            params={"target_chip": "nvidia_cuda", "hypothesis_branches": 1, "max_rounds": 3},
+        )
+    )
+    assert res_rev["outer_rounds_executed"] == 2
+    assert res_rev["calibration_runs_triggered"] == 0
+    assert res_rev["physics_grade"]["passed"] is True
 
     m_as = _load_flow_module("swarm_b_autoskill_distill")
     res_as = asyncio.run(

@@ -355,6 +355,7 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
             "swarm_a_ralph_loop",
             "swarm_a_cleanroom_release",
             "swarm_b_science_discovery",
+            "swarm_b_potential_calibration",
             "swarm_b_autoskill_distill",
             "dual_swarm_root",
             "meta_evolution",
@@ -387,7 +388,7 @@ def _check_metrics_manifest_single_source_of_truth() -> dict:
     assert hl["ascend_910b4_chemistries_passed"] == 16 and hl["ascend_910b4_chemistries_total"] == 16
     assert hl["pro6000_v22_train_b8_speedup"] > 145.0
     assert hl["pro6000_batch_md_peak_ns_per_day"] > 12200.0
-    assert hl["hmz_flows_count"] == 9
+    assert hl["hmz_flows_count"] == 10
     expected_flows = {
         "swarm_a_whole_engine_diagnosis",
         "swarm_a_daily_meeting",
@@ -395,6 +396,7 @@ def _check_metrics_manifest_single_source_of_truth() -> dict:
         "swarm_a_ralph_loop",
         "swarm_a_cleanroom_release",
         "swarm_b_science_discovery",
+        "swarm_b_potential_calibration",
         "swarm_b_autoskill_distill",
         "dual_swarm_root",
         "meta_evolution",

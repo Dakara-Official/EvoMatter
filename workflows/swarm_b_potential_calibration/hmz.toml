@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "swarm_b_potential_calibration"
+name = "Swarm B Inner Sub-Loop — Active Potential Calibration"
+description = "On-demand inner convergence sub-loop triggered when an MLIP fails accuracy, on-trajectory uncertainty, or bonding/structure gates: runs leak-free Bootstrap QBC + sub-second native fine-tuning + 0-recompile hot-swap until ALL gates turn GREEN."
+
+[entries.swarm_b_potential_calibration]
+function = "__init__:swarm_b_potential_calibration"
+name = "Swarm B Potential Calibration"
+description = "Iteratively calibrate MLIP weights via unsupervised QBC and Swarm A native training until deterministic physics gates pass."

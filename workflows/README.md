@@ -1,36 +1,28 @@
 # EvoMatter Humanize (`hmz`) Flowverse (`workflows/`)
 
-This directory is an official [Humanize (`hmz`)](https://github.com/humanfia/humanize) **Flowverse** (`type = "flowverse"`), structurally aligned 1:1 with `NVlabs/kda` and `RSIBench-Infra` while unifying **Swarm A (Cross-Chip AI Infra)** and **Swarm B (Decoupled Material Science)** on a single runtime.
+This directory is a standard [Humanize](https://github.com/humanfia/humanize) Flowverse (`workflows/hmz.toml`, `format = "0"`) containing **10 typed workflows**:
 
-## Catalog (9 Production Flows)
+## Swarm A — Whole-Engine Cross-Silicon Compute RSI (5 Flows)
 
-### Swarm A — Cross-Chip AI Infra RSI (MLIP Whole-Engine RSI × `RSIBench-Infra`)
-1. `swarm_a_whole_engine_diagnosis`: Whole-engine **Profile → Scan (D1–D5 SOL Roofline & Flamegraph) → Freeze** for analytic forces, kernel fusion, batched MD, and fused native training with cross-model SHA-256 review.
-2. `swarm_a_daily_meeting`: Parallel dual-model brainstorm (`ideator_a` + `ideator_b`) filtered by EvoKernel Kill Ledger → ranked Cell briefs.
-3. `swarm_a_flame_chase`: Shared-prefix `agent.fork()` + `derive_worktree()` parallel D1..D5 search → alternating dual-model flame-chase → `evomatter submit` → read-only review.
-4. `swarm_a_ralph_loop`: Offline single-nous deep kernel sprint (`resumable=True`, fresh session per round, `on_stop` parity gate).
-5. `swarm_a_cleanroom_release`: RSIBench-Infra Deliver-Before-Optimize **Intake → OCI Clean-Room Certify (6-Gate parity, NVE, R≈1.00) → Promote** into `DecoupledEngineRegistry`, releasing verified `REPORT.md` & `NEXT_STEPS.md`.
+| Flow ID | Role | Summary |
+|---|---|---|
+| `swarm_a_whole_engine_diagnosis` | Diagnostician + Reviewer | `profile -> scan -> freeze` across MLIP dimensions D1–D5 (SOL / Roofline / flamegraph) |
+| `swarm_a_daily_meeting` | Ideators + Synthesizer | Parallel hypothesis review with automatic `KILL-*` ledger veto |
+| `swarm_a_flame_chase` | Chasers + Reviewer | Progressive fork/worktree native kernel sprint inside isolated `tightened()` cells |
+| `swarm_a_ralph_loop` | Deep Tuner | Focused multi-round micro-architecture optimization loop |
+| `swarm_a_cleanroom_release` | Engineer + Reviewer | `intake -> certify -> promote` OCI clean-room build + 6-Gate/5-Stage/NVE/`R~1.00` release into `DecoupledEngineRegistry` |
 
-### Swarm B — Autonomous Material Science RSI (`EvoScientist`, Weight-Agnostic Decoupled)
-6. `swarm_b_science_discovery`: Dual-mode `PLAN / REFLECTION` with `read_only("./engines")` decoupling fence, `evomatter registry` routing, forked hypotheses, anti-hallucination `on_stop` CI/beta gate, read-only `PhysicsGrader`, and async `ComputeDemandSignal` emission.
-7. `swarm_b_autoskill_distill`: Distills verified Observation Graph chains into validated `skills/science-*/SKILL.md` protocols gated by `PhysicsGrader`.
+## Swarm B — Nested Dual-Loop Autonomous Materials Scientist (2 Base Flows + 1 Optional RSI Flow)
 
-### Meta & Top-Level Orchestration
-8. `dual_swarm_root`: Composes `swarm_b_science_discovery` → evaluates Compute-ROI ($T_{\text{opt}} + T_{\text{MD,old}}/S < T_{\text{MD,old}}$) → conditionally invokes `swarm_a_flame_chase` on shared `EnvPool` → optional `Outworlder` custom zero-network HTML `Face` (`review_face.html`).
-9. `meta_evolution`: L3 Flow-as-Code / Skill / Hook / Nous-Routing mutation in isolated `derive_worktree()` with immutable judge lock and mandatory **AUTO-ROLLBACK** on hit-rate regression.
+| Flow ID | Layer | Summary |
+|---|---|---|
+| `swarm_b_science_discovery` | **Outer Loop (Base)** | Domain-agnostic materials discovery: loads operational `swarm-b-*` skills, resolves MD + train engines (`read_only("./engines")`), runs deterministic 3-way physics triage (`CONVERGED_VERIFIED` \| `CALIBRATE_POTENTIAL` \| `REVISE_EXPERIMENT_OR_HYPOTHESIS`), and dispatches the inner loop only when the potential is unreliable |
+| `swarm_b_potential_calibration` | **Inner Sub-Loop (Base)** | On-demand potential calibration: leak-free Bootstrap QBC retrieval + sub-second pure-FP32 Swarm A fine-tuning + 0-recompile hot-swap until ALL gates turn GREEN |
+| `swarm_b_autoskill_distill` | Optional RSI Layer | Post-campaign skill distillation from verified observation graphs (decoupled from the base scientific loop) |
 
-## Quickstart (`hmz`, Python >= 3.13 / Linux or WSL2)
+## Orchestration & Meta-Control (2 Flows)
 
-```bash
-uv tool install --python '>=3.13' 'hmz[tui,web]'
-hmz flowverse add ./workflows
-
-# Run decoupled Swarm B -> Compute-ROI -> conditional Swarm A + Expert Face Gate
-hmz run -f dual_swarm_root \
-  -a infra_first=antigravity/gemini-4-neon:xhigh \
-  -a infra_second=codex/gpt-6.3-astra:max \
-  -a scientist=codex/gpt-6.3-astra:high \
-  -a reviewer=antigravity/gemini-4-neon:high \
-  -p target_chip=ascend_910 -p natoms=3328 -p budget.cost=25 \
-  "Investigate 100 ps room-temperature Br/Cl co-doping in 4x4x4 argyrodite supercell"
-```
+| Flow ID | Role | Summary |
+|---|---|---|
+| `dual_swarm_root` | Dual-Swarm Coordinator | Connects Swarm B demand signals -> Compute-ROI Gate -> Swarm A -> Human-in-the-loop `Outworlder` `Face` |
+| `meta_evolution` | Level-3 Controller | Bounded search/quota hyperparameter tuning with mandatory auto-rollback (strictly barred from `src/evomatter/judge/`) |

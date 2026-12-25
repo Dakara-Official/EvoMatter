@@ -1,10 +1,10 @@
 format = "0"
 type = "flow"
 id = "swarm_b_science_discovery"
-name = "Swarm B — Autonomous Material Science RSI"
-description = "EvoScientist-inspired decoupled discovery loop: weight-agnostic engine routing, forked hypotheses, anti-hallucination Stop Hook, read-only Physics Rubric, and async ComputeDemandSignals."
+name = "Swarm B Outer Loop — Autonomous Materials Discovery"
+description = "Option-C nested dual-loop materials scientist: domain-agnostic hypothesis planning, zero-recompile Swarm A MD execution, operational SKILL.md injection, deterministic 3-way physics triage, and on-demand inner potential calibration."
 
 [entries.swarm_b_science_discovery]
 function = "__init__:swarm_b_science_discovery"
 name = "Swarm B Science Discovery"
-description = "Execute decoupled material science discovery with read_only(./engines) fence, Observation Graph hooks, and independent PhysicsGrader."
+description = "Run outer hypothesis/experiment discovery loop with read_only(./engines) fence, operational role skills, artifact-backed verification, and nested inner potential calibration."

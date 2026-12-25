@@ -133,7 +133,7 @@ export function getManifestHeadline(bundle) {
     scienceAutoSkills: num(h.science_autoskills_count, h.science_autoskills) ?? 15,
     observationsCount: num(h.observation_graph_observations) ?? 61,
     kbEntriesCount: num(h.evokernel_kb_entries),
-    hmzFlowsCount: num(h.hmz_flows_count) ?? 9,
+    hmzFlowsCount: num(h.hmz_flows_count) ?? 10,
     peakNsPerDay: num(h.pro6000_batch_md_peak_ns_per_day, h.peak_md_ns_per_day),
     peakVsLammps: num(h.pro6000_batch_md_speedup_vs_lammps),
     v22TrainA08Speedup: num(h.pro6000_v22_train_a08_speedup),

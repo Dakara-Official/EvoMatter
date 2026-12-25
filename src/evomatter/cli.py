@@ -26,6 +26,16 @@ from evomatter.judge.sol_scorer import (
 from evomatter.memory.autoskills import distill_autoskills_from_observations
 from evomatter.memory.observation_graph import ObservationGraphStore
 from evomatter.registry.engine_contract import DecoupledEngineRegistry, evaluate_compute_roi
+from evomatter.swarm_b.spec import PRESETS, CampaignSpec
+from evomatter.swarm_b.tools import (
+    ROLE_SKILL_MAP,
+    tool_check_physics,
+    tool_export_report,
+    tool_init_campaign,
+    tool_plan_qbc_action,
+    tool_resolve_engines,
+    tool_verify_artifacts,
+)
 from evomatter.tasks.spec import discover_tasks
 
 
@@ -418,13 +428,18 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         and engine_check["ok"]
     )
     flows = sorted(p.parent.name for p in (root / "workflows").glob("*/hmz.toml"))
+    core_sb_skills = sorted(set(ROLE_SKILL_MAP.values()))
+    sb_skills_present = [s for s in core_sb_skills if (root / "skills" / s / "SKILL.md").is_file()]
     manifest_ok = (not manifest_check["present"]) or bool(manifest_check["valid"])
     ok_all = (
         len(digests) >= 5
         and len(tasks) >= 3
-        and len(flows) == 9
+        and len(flows) == 10
         and "swarm_a_whole_engine_diagnosis" in flows
         and "swarm_a_cleanroom_release" in flows
+        and "swarm_b_science_discovery" in flows
+        and "swarm_b_potential_calibration" in flows
+        and len(sb_skills_present) == len(core_sb_skills)
         and engines_self_contained
         and manifest_ok
     )
@@ -434,6 +449,7 @@ def _cmd_audit(args: argparse.Namespace) -> int:
                 "immutable_judge_sha256": digests,
                 "discovered_tasks": tasks,
                 "hmz_flows": flows,
+                "swarm_b_operational_skills": sb_skills_present,
                 "registered_engines": len(reg.releases),
                 "active_engines_verified": engine_check,
                 "evidence_measured_tasks": len(measured),
@@ -445,6 +461,63 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         )
     )
     return 0 if ok_all else 1
+
+
+def _cmd_sb(args: argparse.Namespace) -> int:
+    action = args.sb_cmd
+    if action == "init-campaign":
+        if args.spec_json:
+            spec = CampaignSpec.from_dict(json.loads(Path(args.spec_json).read_text(encoding="utf-8")))
+        else:
+            preset_entry = PRESETS[args.preset]
+            spec = preset_entry[1](target_chip=args.chip)
+        res = tool_init_campaign(Path(args.run_dir), spec)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("ok") else 1
+
+    if action == "resolve-engines":
+        res = tool_resolve_engines(
+            target_chip=args.chip,
+            natoms=args.natoms,
+            t_act=args.t_act,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("zero_recompile_ready") else 2
+
+    if action == "check-physics":
+        res = tool_check_physics(
+            run_dir=Path(args.run_dir),
+            metrics_path=Path(args.metrics),
+            out_verdict_path=Path(args.out) if args.out else None,
+            current_cal_iter=args.cal_iter,
+            current_training_frames=args.current_frames,
+            pool_size=args.pool_size,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("ok") else 1
+
+    if action == "plan-qbc":
+        verdict = json.loads(Path(args.verdict).read_text(encoding="utf-8"))
+        res = tool_plan_qbc_action(
+            verdict=verdict,
+            pool_size=args.pool_size,
+            current_frames=args.current_frames,
+            current_iter=args.current_iter,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
+
+    if action == "verify-artifacts":
+        res = tool_verify_artifacts(Path(args.run_dir))
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("ok") else 1
+
+    if action == "export-report":
+        res = tool_export_report(Path(args.run_dir))
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("ok") else 1
+
+    return 2
 
 
 def _cmd_run_swarms(args: argparse.Namespace) -> int:
@@ -542,6 +615,46 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--swarm-b-out", type=Path, default=None)
     p_run.add_argument("--out", type=Path, default=None)
     p_run.set_defaults(func=_cmd_run_swarms)
+
+    p_sb = sub.add_parser("sb", help="Swarm B composable atomic scientific tools (Option-C dual loop)")
+    sb_sub = p_sb.add_subparsers(dest="sb_cmd", required=True)
+
+    sb_init = sb_sub.add_parser("init-campaign", help="Validate physical setup and freeze campaign_spec.json")
+    sb_init.add_argument("--preset", choices=tuple(PRESETS.keys()), default="battery_electrolyte")
+    sb_init.add_argument("--spec-json", type=Path, default=None)
+    sb_init.add_argument("--chip", default="nvidia_cuda")
+    sb_init.add_argument("--run-dir", type=Path, required=True)
+    sb_init.set_defaults(func=_cmd_sb)
+
+    sb_eng = sb_sub.add_parser("resolve-engines", help="Resolve both MD and training engines from DecoupledEngineRegistry")
+    sb_eng.add_argument("--chip", required=True)
+    sb_eng.add_argument("--natoms", type=int, required=True)
+    sb_eng.add_argument("--t-act", type=int, required=True)
+    sb_eng.set_defaults(func=_cmd_sb)
+
+    sb_chk = sb_sub.add_parser("check-physics", help="Deterministically grade metrics.json and emit 3-way verdict.json")
+    sb_chk.add_argument("--run-dir", type=Path, required=True)
+    sb_chk.add_argument("--metrics", type=Path, required=True)
+    sb_chk.add_argument("--out", type=Path, default=None)
+    sb_chk.add_argument("--cal-iter", type=int, default=0)
+    sb_chk.add_argument("--current-frames", type=int, default=0)
+    sb_chk.add_argument("--pool-size", type=int, default=600)
+    sb_chk.set_defaults(func=_cmd_sb)
+
+    sb_qbc = sb_sub.add_parser("plan-qbc", help="Emit zero-leakage Bootstrap QBC calibration recipe from verdict.json")
+    sb_qbc.add_argument("--verdict", type=Path, required=True)
+    sb_qbc.add_argument("--pool-size", type=int, required=True)
+    sb_qbc.add_argument("--current-frames", type=int, default=0)
+    sb_qbc.add_argument("--current-iter", type=int, default=0)
+    sb_qbc.set_defaults(func=_cmd_sb)
+
+    sb_ver = sb_sub.add_parser("verify-artifacts", help="Artifact-backed integrity verification for a Swarm B run_dir")
+    sb_ver.add_argument("--run-dir", type=Path, required=True)
+    sb_ver.set_defaults(func=_cmd_sb)
+
+    sb_rep = sb_sub.add_parser("export-report", help="Export deterministic final_report.json and summary.md from disk")
+    sb_rep.add_argument("--run-dir", type=Path, required=True)
+    sb_rep.set_defaults(func=_cmd_sb)
 
     return ap
 

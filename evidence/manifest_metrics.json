@@ -13,10 +13,10 @@
     "chemical_elements_zero_recompile": 22,
     "recompilations_across_all_chemistries": 0,
     "science_autoskills_count": 15,
-    "total_skills_count": 19,
+    "total_skills_count": 23,
     "observation_graph_observations": 61,
     "evokernel_kb_entries": 49,
-    "hmz_flows_count": 9,
+    "hmz_flows_count": 10,
     "ascend_910b4_chemistries_passed": 16,
     "ascend_910b4_chemistries_total": 16,
     "ascend_910b4_nve_runs_passed": 14,
@@ -192,18 +192,22 @@
       "science-solid-solid-interface",
       "science-sulfide-sodium-electrolyte"
     ],
-    "infra_skills_count": 4,
+    "infra_skills_count": 8,
     "infra_skills": [
       "ascend910-hardware",
       "cuda-triton-hardware",
       "dpa4c-5layer-opt",
-      "s5000-mp31-hardware"
+      "s5000-mp31-hardware",
+      "swarm-b-active-calibration",
+      "swarm-b-md-execution",
+      "swarm-b-physics-triage",
+      "swarm-b-scientific-planning"
     ],
     "observation_graph_observations": 61,
     "evokernel_kb_entries": 49
   },
   "flows": {
-    "count": 9,
+    "count": 10,
     "swarm_a": [
       "swarm_a_cleanroom_release",
       "swarm_a_daily_meeting",
@@ -213,6 +217,7 @@
     ],
     "swarm_b": [
       "swarm_b_autoskill_distill",
+      "swarm_b_potential_calibration",
       "swarm_b_science_discovery"
     ],
     "orchestration": [
@@ -228,6 +233,7 @@
       "swarm_a_ralph_loop",
       "swarm_a_whole_engine_diagnosis",
       "swarm_b_autoskill_distill",
+      "swarm_b_potential_calibration",
       "swarm_b_science_discovery"
     ]
   },
