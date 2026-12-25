@@ -1,9 +1,9 @@
 """Live Humanize2 (`hmz`) Dual-Swarm Runtime Bridge (`src/evomatter/hmz_runtime.py`).
 
-Executes EvoMatter's real `workflows/` Flowverse (`dual_swarm_root`, `swarm_a_flame_chase`,
-`swarm_a_kernel_to_engine`, `swarm_b_science_discovery`, `swarm_b_autoskill_distill`) end-to-end
-against REAL target silicon (NVIDIA CUDA PRO 6000 / H100 / A100 or Huawei Ascend 910C),
-bridging the Humanize (`hmz`) flow control graph directly to:
+Executes EvoMatter's real `workflows/` Flowverse (`dual_swarm_root`, `swarm_a_whole_engine_diagnosis`,
+`swarm_a_flame_chase`, `swarm_a_cleanroom_release`, `swarm_b_science_discovery`,
+`swarm_b_autoskill_distill`) end-to-end against REAL target silicon (NVIDIA CUDA PRO 6000 / H100 / A100
+or Huawei Ascend 910C / 910B4), bridging the Humanize (`hmz`) flow control graph directly to:
   - KDA isolated Cell staging (`launcher/stage_cells.py`) & `tightened()` fence (`launcher/launch.py`)
   - Exclusive `AcceleratorBroker` leases (`src/evomatter/backends/broker.py`)
   - RSIBench-Infra Deliver-Before-Optimize OCI whitebox layers (`src/evomatter/delivery/oci_layer.py`)
@@ -49,6 +49,59 @@ from evomatter.tasks.spec import discover_tasks
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load_metrics_manifest(repo_root: Path) -> Optional[Dict[str, Any]]:
+    """Load the single-source-of-truth `evidence/manifest_metrics.json` if present."""
+    p = Path(repo_root).resolve() / "evidence" / "manifest_metrics.json"
+    if not p.is_file():
+        return None
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def validate_metrics_manifest(repo_root: Path) -> Dict[str, Any]:
+    """Validate `evidence/manifest_metrics.json` presence, schema, flows, and live speedup alignment."""
+    root = Path(repo_root).resolve()
+    manifest = load_metrics_manifest(root)
+    if manifest is None:
+        return {"present": False, "valid": False, "errors": ["Missing evidence/manifest_metrics.json"]}
+    errors: List[str] = []
+    if manifest.get("schema_version") != "evomatter.manifest_metrics.v1":
+        errors.append(f"Unexpected schema_version: {manifest.get('schema_version')!r}")
+    hl = manifest.get("headline")
+    if not isinstance(hl, dict):
+        errors.append("Missing headline section")
+    else:
+        for req in (
+            "cumulative_real_md_ns",
+            "zero_shot_atlas_md_ns",
+            "material_classes_verified",
+            "solid_solid_interfaces_verified",
+            "chemical_elements_zero_recompile",
+            "science_autoskills_count",
+            "observation_graph_observations",
+            "hmz_flows_count",
+            "ascend_910b4_chemistries_passed",
+        ):
+            if req not in hl:
+                errors.append(f"Missing headline key: {req}")
+    actual_flows = sorted(p.parent.name for p in (root / "workflows").glob("*/hmz.toml"))
+    manifest_flows = sorted((manifest.get("flows") or {}).get("all") or [])
+    if actual_flows != manifest_flows:
+        errors.append(f"Flow roster mismatch: manifest={manifest_flows} vs disk={actual_flows}")
+    return {
+        "present": True,
+        "valid": not errors,
+        "schema_version": manifest.get("schema_version"),
+        "cumulative_real_md_ns": (hl or {}).get("cumulative_real_md_ns"),
+        "zero_shot_atlas_md_ns": (hl or {}).get("zero_shot_atlas_md_ns"),
+        "flows_count": len(manifest_flows),
+        "errors": errors,
+    }
 
 
 def load_live_measured_speedups(repo_root: Path) -> Dict[str, float]:
@@ -349,24 +402,22 @@ def run_live_dual_swarm_campaign(
     trace.append({"ts": _utc_now(), "event": "kda.fence.verified", "ok": fence_ok, "read_count": len(fenced.read), "write_count": len(fenced.write)})
 
     # 2. Stage isolated KDA Cell & Deliver-Before-Optimize Phase-0 OCI Whitebox Layer
-    deliver = deliver_relpaths or (
-        [
+    if deliver_relpaths is not None:
+        deliver = list(deliver_relpaths)
+    elif chip == "nvidia_cuda":
+        deliver = [
             "engines/nvidia_cuda/dpa4c_v13_cuda.cu",
             "engines/nvidia_cuda/dpa4c_v13_cuda_engine.py",
             "engines/nvidia_cuda/dpa4c_v14_batch_md.cu",
             "engines/nvidia_cuda/dpa4c_v14_batch_md_engine.py",
-            "engines/nvidia_cuda/dpa4c_v18_train_cuda.cu",
-            "engines/nvidia_cuda/dpa4c_v18_train_engine.py",
-            "engines/nvidia_cuda/dpa4c_v17_train_cuda.cu",
-            "engines/nvidia_cuda/dpa4c_v17_train_engine.py",
-            "engines/nvidia_cuda/dpa4c_v16_train_cuda.cu",
-            "engines/nvidia_cuda/dpa4c_v16_train_engine.py",
-            "engines/nvidia_cuda/dpa4c_v15_train_cuda.cu",
-            "engines/nvidia_cuda/dpa4c_v15_train_engine.py",
+            "engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
+            "engines/nvidia_cuda/dpa4c_v22_train_engine.py",
         ]
-        if chip == "nvidia_cuda"
-        else ["engines/ascend_cann/dpa4c_v8_ascendc.asc", "engines/ascend_cann/dpa4c_v8_bench.py"]
-    )
+        for _helper in ("engines/nvidia_cuda/infer_common.py", "engines/nvidia_cuda/train_common.py"):
+            if (repo_root / _helper).is_file():
+                deliver.append(_helper)
+    else:
+        deliver = ["engines/ascend_cann/dpa4c_v8_ascendc.asc", "engines/ascend_cann/dpa4c_v8_bench.py"]
     stage0_ok, stage0_errs, grm_verdict = run_stage0_static_check(repo_root, deliver, domain="infer")
     trace.append({
         "ts": _utc_now(),
@@ -553,7 +604,7 @@ def run_live_dual_swarm_campaign(
                         precision_class="fp32_static_geom_adam17",
                         primary_score=sp,
                         secondary_metrics={"sol_score": sc.get("sol_score"), "variant": win_var},
-                        artifact_ref="engines/nvidia_cuda/dpa4c_v17_train_cuda.cu",
+                        artifact_ref="engines/nvidia_cuda/dpa4c_v22_train_cuda.cu",
                         verified=True,
                     )
                 )
@@ -568,13 +619,9 @@ def run_live_dual_swarm_campaign(
         if sp is not None and sp > 0:
             sc = score_with_sol(raw_speedup=sp, gates_passed=True, grm_compliant=stage0_ok, ref=ref)
             sc["winning_variant"] = (
-                "v18_train_14kernel_zero_memset"
-                if ref.domain == "train" and chip == "nvidia_cuda" and tid != "nvidia_train_li6ps5cl_b32"
-                else (
-                    "v17.2_native_cuda_dag_zero_jit"
-                    if ref.domain == "train" and chip == "nvidia_cuda"
-                    else ("v13_cuda_float4_parity_k2" if chip == "nvidia_cuda" else "verified_evidence")
-                )
+                "v22_train_4lane_robwd_lowsmem_edge"
+                if ref.domain == "train" and chip == "nvidia_cuda"
+                else ("v13_cuda_float4_parity_k2" if chip == "nvidia_cuda" else "verified_evidence")
             )
             live_sol_scores.append(sc)
             seen_tids.add(tid)

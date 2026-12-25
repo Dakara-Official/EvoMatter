@@ -41,14 +41,21 @@ for _cand in (_HERE.parent, *_HERE.parents):
 from engines.common.paths import bootstrap_evomatter_paths, resolve_evomatter_root
 
 bootstrap_evomatter_paths(_HERE)
+for _sc_dir in (_HERE.parent, _HERE.parent / "campaigns"):
+    if _sc_dir.is_dir() and str(_sc_dir) not in sys.path:
+        sys.path.insert(0, str(_sc_dir))
 
 from dataset import GPUStaticDataset
-from dpa4c_v11_train_engine import _stream_ptr
 from dpa4c_v13_cuda_engine import CUDAv13Engine
 from dpa4c_v14_batch_md_engine import BatchedCUDAv14MDSimulator
-from dpa4c_v15_train_engine import CUDAFusedAdam17Direct
-from dpa4c_v19_train_engine import _pack_system_slab_pool, load_cuda_v19_train_lib
 from dpa4c_v22_train_engine import CUDAv22NativeTrainStep
+from train_common import (
+    CUDAFusedAdam17Direct,
+    _pack_system_slab_pool,
+    _stream_ptr,
+    load_cuda_v22_train_lib,
+    precompute_v8_static_geometry,
+)
 from evomatter.judge.physics_rubric import grade_material_science_study
 from evomatter.memory.observation_graph import ObservationGraphStore
 from evomatter.registry.engine_contract import (
@@ -67,7 +74,6 @@ from run_swarm_b_pro6000_material_class3_lgps_highentropy import (
     compute_anisotropic_diffusion,
 )
 from run_swarm_b_science import calibrate_out_bias_least_squares, evaluate_split, prep_batch
-from swarm_a_nvidia_train_v8_bench import precompute_v8_static_geometry
 
 
 def _utc_now() -> str:
@@ -212,7 +218,7 @@ def run_stage_swarm_a_train(root: Path, out_path: Path, ckpt_out: Path) -> Dict:
         "div0", "divp", "inv_div0", "inv_divp", "two_inv_divp",
     )
 
-    lib19 = load_cuda_v19_train_lib()
+    lib22 = load_cuda_v22_train_lib()
     n_steps = 5000
 
     t_setup0 = time.perf_counter()
@@ -226,7 +232,7 @@ def run_stage_swarm_a_train(root: Path, out_path: Path, ckpt_out: Path) -> Dict:
     sp0 = _stream_ptr(dev)
     for si in range(n_sys):
         sl = slabs[si]; eng = engines[si]
-        lib19.launch_load_batch_and_sched_v19(
+        lib22.launch_load_batch_and_sched_v19(
             sp0, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
             opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
             sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,
@@ -245,7 +251,7 @@ def run_stage_swarm_a_train(root: Path, out_path: Path, ckpt_out: Path) -> Dict:
         for _ in range(cycles_per_replay):
             for si in range(n_sys):
                 sl = slabs[si]; eng = engines[si]
-                lib19.launch_load_batch_and_sched_v19(
+                lib22.launch_load_batch_and_sched_v19(
                     sp_g, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
                     opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
                     sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,
@@ -272,7 +278,7 @@ def run_stage_swarm_a_train(root: Path, out_path: Path, ckpt_out: Path) -> Dict:
         sp_r = _stream_ptr(dev)
         for si in range(rem_steps):
             sl = slabs[si % n_sys]; eng = engines[si % n_sys]
-            lib19.launch_load_batch_and_sched_v19(
+            lib22.launch_load_batch_and_sched_v19(
                 sp_r, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
                 opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
                 sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,

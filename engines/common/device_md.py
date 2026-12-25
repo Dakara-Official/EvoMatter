@@ -18,13 +18,28 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-import torch
 
-from dpa4c_analytic_engine import (
-    RCUT,
-    build_periodic_verlet_neighbors_device,
-    forward_ef_analytic_edges,
-)
+try:
+    import torch
+except ImportError:  # Allow lightweight CPU/CI imports without PyTorch installed
+    torch = None  # type: ignore[assignment]
+
+try:
+    from dpa4c_analytic_engine import (
+        RCUT,
+        build_periodic_verlet_neighbors_device,
+        forward_ef_analytic_edges,
+    )
+except ImportError:
+    from .dpa4c_analytic_engine import (
+        RCUT,
+        build_periodic_verlet_neighbors_device,
+        forward_ef_analytic_edges,
+    )
+
+
+def _no_grad():
+    return torch.no_grad() if torch is not None else (lambda fn: fn)
 
 # Physical constants in metal units (eV, A, fs, AMU, K)
 KB_EV_PER_K = 8.617333262e-5
@@ -339,7 +354,7 @@ class DeviceDPA4CMDSimulator:
         if max_d2 > self.skin_thresh2:
             self._rebuild_neighbors(coords)
 
-    @torch.no_grad()
+    @_no_grad()
     def eval_ef(self, coords: torch.Tensor, eflag: bool = False) -> Tuple[Optional[float], torch.Tensor]:
         assert self.src is not None and self.dst is not None and self.sh is not None
         if (not eflag) and (self._graph is not None) and (self._static_coords is not None) and (self._static_forces is not None):
@@ -379,7 +394,7 @@ class DeviceDPA4CMDSimulator:
             v_dev = v_dev * math.sqrt(target_ke / ke)
         return v_dev
 
-    @torch.no_grad()
+    @_no_grad()
     def run(
         self,
         *,

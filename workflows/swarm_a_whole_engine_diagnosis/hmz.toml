@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "swarm_a_whole_engine_diagnosis"
+name = "Swarm A — Whole-Engine Diagnosis (D1–D5 SOL/Roofline)"
+description = "MLIP whole-engine RSI diagnosis workflow: Profile -> Roofline/Flamegraph Scan (D1–D5 analytic forces, kernel fusion, batch MD, fused native training) -> Task-Contract Freeze with SHA-256 signed cross-model review."
+
+[entries.swarm_a_whole_engine_diagnosis]
+function = "__init__:swarm_a_whole_engine_diagnosis"
+name = "Whole-Engine Diagnosis (Profile/Scan/Freeze)"
+description = "Diagnose a cross-chip DPA4C MLIP engine across D1–D5 (analytic forces, kernel fusion, batch MD, fused native training), rank bottlenecks by analytical SOL headroom, and freeze verified task contracts."

@@ -16,8 +16,12 @@ from __future__ import annotations
 import math
 from typing import Dict, Optional, Tuple
 
-import torch
-import torch.nn.functional as F
+try:
+    import torch
+    import torch.nn.functional as F
+except ImportError:  # Allow lightweight CPU/CI imports without PyTorch installed
+    torch = None  # type: ignore[assignment]
+    F = None  # type: ignore[assignment]
 
 RCUT = 6.0
 EPS_R = 1.0e-7

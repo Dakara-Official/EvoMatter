@@ -10,7 +10,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from evomatter.delivery.oci_layer import build_and_commit_layer
-from evomatter.hmz_runtime import load_live_measured_speedups, run_live_dual_swarm_campaign
+from evomatter.hmz_runtime import (
+    load_live_measured_speedups,
+    load_metrics_manifest,
+    run_live_dual_swarm_campaign,
+    validate_metrics_manifest,
+)
 from evomatter.judge.five_stage import run_stage0_static_check
 from evomatter.judge.physics_rubric import grade_material_science_study
 from evomatter.judge.sol_scorer import (
@@ -161,8 +166,11 @@ def _cmd_demo(args: argparse.Namespace) -> int:
         + 990.0
     ) / 1000.0
     skills = sorted(p.parent.name for p in (repo / "skills").glob("science-*/SKILL.md"))
+    manifest = load_metrics_manifest(repo)
     summary = {
         "platform": "EvoMatter — Autonomous Materials Discovery (Swarm B) on Cross-Chip AI Infra (Swarm A)",
+        "metrics_manifest_loaded": manifest is not None,
+        "metrics_manifest_headline": (manifest or {}).get("headline"),
         "act0_protagonist_iterative_ft_md_convergence": {
             "battery_cross_stoich_loop": {
                 "early_stopped_all_green": conv_batt.get("early_stopped_all_green"),
@@ -398,14 +406,28 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         digests[py.name] = hashlib.sha256(py.read_bytes()).hexdigest()[:16]
     tasks = list(discover_tasks(root / "tasks").keys())
     reg = DecoupledEngineRegistry.default_verified_releases()
+    engine_check = reg.verify_active_artifacts(root)
     measured = load_live_measured_speedups(root)
+    manifest_check = validate_metrics_manifest(root)
     engines_self_contained = (
         (root / "engines" / "common" / "model.py").is_file()
         and (root / "engines" / "common" / "dataset.py").is_file()
         and (root / "engines" / "common" / "paths.py").is_file()
         and (root / "engines" / "ascend_cann" / "build_ascendc.sh").is_file()
+        and (root / "engines" / "nvidia_cuda" / "build_cuda.sh").is_file()
+        and engine_check["ok"]
     )
     flows = sorted(p.parent.name for p in (root / "workflows").glob("*/hmz.toml"))
+    manifest_ok = (not manifest_check["present"]) or bool(manifest_check["valid"])
+    ok_all = (
+        len(digests) >= 5
+        and len(tasks) >= 3
+        and len(flows) == 9
+        and "swarm_a_whole_engine_diagnosis" in flows
+        and "swarm_a_cleanroom_release" in flows
+        and engines_self_contained
+        and manifest_ok
+    )
     print(
         json.dumps(
             {
@@ -413,14 +435,16 @@ def _cmd_audit(args: argparse.Namespace) -> int:
                 "discovered_tasks": tasks,
                 "hmz_flows": flows,
                 "registered_engines": len(reg.releases),
+                "active_engines_verified": engine_check,
                 "evidence_measured_tasks": len(measured),
+                "metrics_manifest": manifest_check,
                 "engines_self_contained": engines_self_contained,
-                "ok": len(digests) >= 5 and len(tasks) >= 3 and len(flows) == 9 and engines_self_contained,
+                "ok": ok_all,
             },
             indent=2,
         )
     )
-    return 0
+    return 0 if ok_all else 1
 
 
 def _cmd_run_swarms(args: argparse.Namespace) -> int:

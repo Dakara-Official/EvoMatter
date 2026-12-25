@@ -16,7 +16,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
-import torch
+
+try:
+    import torch
+except ImportError:  # Allow lightweight CPU/CI imports without PyTorch installed
+    torch = None  # type: ignore[assignment]
 
 RCUT = 6.0
 EPS_R = 1.0e-7

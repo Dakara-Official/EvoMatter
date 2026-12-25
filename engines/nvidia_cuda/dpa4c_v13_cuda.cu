@@ -2,7 +2,7 @@
 // 128-Bit Vectorized (`LDG.E.128` float4) + Aligned `adj44` + Spherical-Harmonic Parity-Fused K2
 // + APB=1/2/4/8 Multi-Atom L2 Weight-Reuse + Native O(N) Linked-Cell Verlet + BAOAB/NVE MD Engine.
 //
-// Microarchitectural upgrades over CUDA v10 (`dpa4c_v10_cuda.cu`):
+// Microarchitectural upgrades over CUDA v10 (standalone production inference & MD):
 //   1. `adj44` Layout (`[a0, a1, 0, 0, aR0[0..7], aRa[0..7][0..3]]` = 11 x float4):
 //        Every angular row `aRa[m][0..3]` is a single 16-byte aligned `float4` -> 3.8x fewer LDG issues in K2!
 //   2. `float4` (`LDG.E.128`) Hermite Spline & Pair-FiLM loads:
@@ -946,6 +946,337 @@ void k2_dpa4c_v13_bwd_forces_vec128(
     }
 }
 
+
+// =================================================================================================
+// KERNELS 6A..6F: Native CUDA O(N) Linked-Cell & Direct-MIC Periodic Verlet CSR Neighbor Builder!
+//   Eliminates O(N^2) `[N, N, 3]` allocation (3.2 GB at N=16,385) and `argsort`/`nonzero` overhead!
+// =================================================================================================
+__global__ void k6_direct_mic_count(
+    const float* __restrict__ coords,
+    const float* __restrict__ box,      // [9] row-major
+    const float* __restrict__ box_inv,  // [9] row-major
+    int32_t* __restrict__ deg_out,      // [N]
+    const int32_t N,
+    const float r_skin2
+) {
+    const int i = blockIdx.x;
+    if (i >= N) return;
+    const int tid = threadIdx.x;
+    const float xi = __ldg(&coords[i * 3 + 0]);
+    const float yi = __ldg(&coords[i * 3 + 1]);
+    const float zi = __ldg(&coords[i * 3 + 2]);
+
+    const float b00 = box[0], b01 = box[1], b02 = box[2];
+    const float b10 = box[3], b11 = box[4], b12 = box[5];
+    const float b20 = box[6], b21 = box[7], b22 = box[8];
+    const float bi00 = box_inv[0], bi01 = box_inv[1], bi02 = box_inv[2];
+    const float bi10 = box_inv[3], bi11 = box_inv[4], bi12 = box_inv[5];
+    const float bi20 = box_inv[6], bi21 = box_inv[7], bi22 = box_inv[8];
+
+    int cnt = 0;
+    for (int j = tid; j < N; j += blockDim.x) {
+        if (j == i) continue;
+        const float rx = __ldg(&coords[j * 3 + 0]) - xi;
+        const float ry = __ldg(&coords[j * 3 + 1]) - yi;
+        const float rz = __ldg(&coords[j * 3 + 2]) - zi;
+        const float s0 = -rintf(rx * bi00 + ry * bi10 + rz * bi20);
+        const float s1 = -rintf(rx * bi01 + ry * bi11 + rz * bi21);
+        const float s2 = -rintf(rx * bi02 + ry * bi12 + rz * bi22);
+        const float dx = rx + (s0 * b00 + s1 * b10 + s2 * b20);
+        const float dy = ry + (s0 * b01 + s1 * b11 + s2 * b21);
+        const float dz = rz + (s0 * b02 + s1 * b12 + s2 * b22);
+        const float d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 > 1.0e-10f && d2 < r_skin2) ++cnt;
+    }
+    __shared__ int s_cnt[4];
+    unsigned mask = 0xffffffffu;
+    cnt += __shfl_down_sync(mask, cnt, 16);
+    cnt += __shfl_down_sync(mask, cnt, 8);
+    cnt += __shfl_down_sync(mask, cnt, 4);
+    cnt += __shfl_down_sync(mask, cnt, 2);
+    cnt += __shfl_down_sync(mask, cnt, 1);
+    if ((tid & 31) == 0) s_cnt[tid >> 5] = cnt;
+    __syncthreads();
+    if (tid == 0) deg_out[i] = s_cnt[0] + s_cnt[1] + s_cnt[2] + s_cnt[3];
+}
+
+__global__ void k6_direct_mic_fill(
+    const float* __restrict__ coords,
+    const float* __restrict__ box,
+    const float* __restrict__ box_inv,
+    const int32_t* __restrict__ row_ptr,
+    int32_t* __restrict__ nbr_j,
+    float* __restrict__ nbr_sh,
+    const int32_t N,
+    const float r_skin2
+) {
+    const int i = blockIdx.x;
+    if (i >= N) return;
+    const int tid = threadIdx.x;
+    __shared__ int s_cursor;
+    if (tid == 0) s_cursor = row_ptr[i];
+    __syncthreads();
+
+    const float xi = __ldg(&coords[i * 3 + 0]);
+    const float yi = __ldg(&coords[i * 3 + 1]);
+    const float zi = __ldg(&coords[i * 3 + 2]);
+
+    const float b00 = box[0], b01 = box[1], b02 = box[2];
+    const float b10 = box[3], b11 = box[4], b12 = box[5];
+    const float b20 = box[6], b21 = box[7], b22 = box[8];
+    const float bi00 = box_inv[0], bi01 = box_inv[1], bi02 = box_inv[2];
+    const float bi10 = box_inv[3], bi11 = box_inv[4], bi12 = box_inv[5];
+    const float bi20 = box_inv[6], bi21 = box_inv[7], bi22 = box_inv[8];
+
+    for (int j = tid; j < N; j += blockDim.x) {
+        if (j == i) continue;
+        const float rx = __ldg(&coords[j * 3 + 0]) - xi;
+        const float ry = __ldg(&coords[j * 3 + 1]) - yi;
+        const float rz = __ldg(&coords[j * 3 + 2]) - zi;
+        const float s0 = -rintf(rx * bi00 + ry * bi10 + rz * bi20);
+        const float s1 = -rintf(rx * bi01 + ry * bi11 + rz * bi21);
+        const float s2 = -rintf(rx * bi02 + ry * bi12 + rz * bi22);
+        const float shx = s0 * b00 + s1 * b10 + s2 * b20;
+        const float shy = s0 * b01 + s1 * b11 + s2 * b21;
+        const float shz = s0 * b02 + s1 * b12 + s2 * b22;
+        const float dx = rx + shx;
+        const float dy = ry + shy;
+        const float dz = rz + shz;
+        const float d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 > 1.0e-10f && d2 < r_skin2) {
+            const int pos = atomicAdd(&s_cursor, 1);
+            nbr_j[pos] = j;
+            nbr_sh[pos * 3 + 0] = shx;
+            nbr_sh[pos * 3 + 1] = shy;
+            nbr_sh[pos * 3 + 2] = shz;
+        }
+    }
+}
+
+__device__ __forceinline__ void atom_cell_coords(
+    float x, float y, float z,
+    const float* __restrict__ box_inv,
+    int nx, int ny, int nz,
+    int& cx, int& cy, int& cz
+) {
+    float f0 = x * box_inv[0] + y * box_inv[3] + z * box_inv[6];
+    float f1 = x * box_inv[1] + y * box_inv[4] + z * box_inv[7];
+    float f2 = x * box_inv[2] + y * box_inv[5] + z * box_inv[8];
+    f0 -= floorf(f0); if (f0 >= 1.0f || f0 < 0.0f) f0 = 0.0f;
+    f1 -= floorf(f1); if (f1 >= 1.0f || f1 < 0.0f) f1 = 0.0f;
+    f2 -= floorf(f2); if (f2 >= 1.0f || f2 < 0.0f) f2 = 0.0f;
+    cx = min(nx - 1, max(0, static_cast<int>(f0 * nx)));
+    cy = min(ny - 1, max(0, static_cast<int>(f1 * ny)));
+    cz = min(nz - 1, max(0, static_cast<int>(f2 * nz)));
+}
+
+__global__ void k6a_cell_count(
+    const float* __restrict__ coords,
+    const float* __restrict__ box_inv,
+    int32_t* __restrict__ atom_cell,
+    int32_t* __restrict__ cell_cnt,
+    int32_t N, int32_t nx, int32_t ny, int32_t nz
+) {
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= N) return;
+    int cx, cy, cz;
+    atom_cell_coords(coords[i * 3 + 0], coords[i * 3 + 1], coords[i * 3 + 2], box_inv, nx, ny, nz, cx, cy, cz);
+    const int cid = (cx * ny + cy) * nz + cz;
+    atom_cell[i] = cid;
+    atomicAdd(&cell_cnt[cid], 1);
+}
+
+__global__ void k6b_cell_scatter(
+    const int32_t* __restrict__ atom_cell,
+    int32_t* __restrict__ cell_cursor,
+    int32_t* __restrict__ cell_atoms,
+    int32_t N
+) {
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= N) return;
+    const int cid = atom_cell[i];
+    const int pos = atomicAdd(&cell_cursor[cid], 1);
+    cell_atoms[pos] = i;
+}
+
+__global__ void k6c_cell_count_nbrs(
+    const float* __restrict__ coords,
+    const float* __restrict__ box,
+    const float* __restrict__ box_inv,
+    const int32_t* __restrict__ cell_off,
+    const int32_t* __restrict__ cell_atoms,
+    int32_t* __restrict__ deg_out,
+    int32_t N, int32_t nx, int32_t ny, int32_t nz, float r_skin2
+) {
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= N) return;
+    const float xi = __ldg(&coords[i * 3 + 0]);
+    const float yi = __ldg(&coords[i * 3 + 1]);
+    const float zi = __ldg(&coords[i * 3 + 2]);
+    int cx, cy, cz;
+    atom_cell_coords(xi, yi, zi, box_inv, nx, ny, nz, cx, cy, cz);
+
+    const float b00 = box[0], b01 = box[1], b02 = box[2];
+    const float b10 = box[3], b11 = box[4], b12 = box[5];
+    const float b20 = box[6], b21 = box[7], b22 = box[8];
+    const float bi00 = box_inv[0], bi01 = box_inv[1], bi02 = box_inv[2];
+    const float bi10 = box_inv[3], bi11 = box_inv[4], bi12 = box_inv[5];
+    const float bi20 = box_inv[6], bi21 = box_inv[7], bi22 = box_inv[8];
+
+    const int dx0 = (nx >= 3) ? -1 : 0, dx1 = (nx >= 3) ? 1 : 0;
+    const int dy0 = (ny >= 3) ? -1 : 0, dy1 = (ny >= 3) ? 1 : 0;
+    const int dz0 = (nz >= 3) ? -1 : 0, dz1 = (nz >= 3) ? 1 : 0;
+
+    int cnt = 0;
+    for (int ox = dx0; ox <= dx1; ++ox) {
+        const int ncx = (cx + ox + nx) % nx;
+        for (int oy = dy0; oy <= dy1; ++oy) {
+            const int ncy = (cy + oy + ny) % ny;
+            for (int oz = dz0; oz <= dz1; ++oz) {
+                const int ncz = (cz + oz + nz) % nz;
+                const int ncid = (ncx * ny + ncy) * nz + ncz;
+                const int p0 = cell_off[ncid];
+                const int p1 = cell_off[ncid + 1];
+                for (int p = p0; p < p1; ++p) {
+                    const int j = cell_atoms[p];
+                    if (j == i) continue;
+                    const float rx = __ldg(&coords[j * 3 + 0]) - xi;
+                    const float ry = __ldg(&coords[j * 3 + 1]) - yi;
+                    const float rz = __ldg(&coords[j * 3 + 2]) - zi;
+                    const float s0 = -rintf(rx * bi00 + ry * bi10 + rz * bi20);
+                    const float s1 = -rintf(rx * bi01 + ry * bi11 + rz * bi21);
+                    const float s2 = -rintf(rx * bi02 + ry * bi12 + rz * bi22);
+                    const float dx = rx + (s0 * b00 + s1 * b10 + s2 * b20);
+                    const float dy = ry + (s0 * b01 + s1 * b11 + s2 * b21);
+                    const float dz = rz + (s0 * b02 + s1 * b12 + s2 * b22);
+                    const float d2 = dx * dx + dy * dy + dz * dz;
+                    if (d2 > 1.0e-10f && d2 < r_skin2) ++cnt;
+                }
+            }
+        }
+    }
+    deg_out[i] = cnt;
+}
+
+__global__ void k6d_cell_fill_nbrs(
+    const float* __restrict__ coords,
+    const float* __restrict__ box,
+    const float* __restrict__ box_inv,
+    const int32_t* __restrict__ cell_off,
+    const int32_t* __restrict__ cell_atoms,
+    const int32_t* __restrict__ row_ptr,
+    int32_t* __restrict__ nbr_j,
+    float* __restrict__ nbr_sh,
+    int32_t N, int32_t nx, int32_t ny, int32_t nz, float r_skin2
+) {
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= N) return;
+    const float xi = __ldg(&coords[i * 3 + 0]);
+    const float yi = __ldg(&coords[i * 3 + 1]);
+    const float zi = __ldg(&coords[i * 3 + 2]);
+    int cx, cy, cz;
+    atom_cell_coords(xi, yi, zi, box_inv, nx, ny, nz, cx, cy, cz);
+
+    const float b00 = box[0], b01 = box[1], b02 = box[2];
+    const float b10 = box[3], b11 = box[4], b12 = box[5];
+    const float b20 = box[6], b21 = box[7], b22 = box[8];
+    const float bi00 = box_inv[0], bi01 = box_inv[1], bi02 = box_inv[2];
+    const float bi10 = box_inv[3], bi11 = box_inv[4], bi12 = box_inv[5];
+    const float bi20 = box_inv[6], bi21 = box_inv[7], bi22 = box_inv[8];
+
+    const int dx0 = (nx >= 3) ? -1 : 0, dx1 = (nx >= 3) ? 1 : 0;
+    const int dy0 = (ny >= 3) ? -1 : 0, dy1 = (ny >= 3) ? 1 : 0;
+    const int dz0 = (nz >= 3) ? -1 : 0, dz1 = (nz >= 3) ? 1 : 0;
+
+    int pos = row_ptr[i];
+    for (int ox = dx0; ox <= dx1; ++ox) {
+        const int ncx = (cx + ox + nx) % nx;
+        for (int oy = dy0; oy <= dy1; ++oy) {
+            const int ncy = (cy + oy + ny) % ny;
+            for (int oz = dz0; oz <= dz1; ++oz) {
+                const int ncz = (cz + oz + nz) % nz;
+                const int ncid = (ncx * ny + ncy) * nz + ncz;
+                const int p0 = cell_off[ncid];
+                const int p1 = cell_off[ncid + 1];
+                for (int p = p0; p < p1; ++p) {
+                    const int j = cell_atoms[p];
+                    if (j == i) continue;
+                    const float rx = __ldg(&coords[j * 3 + 0]) - xi;
+                    const float ry = __ldg(&coords[j * 3 + 1]) - yi;
+                    const float rz = __ldg(&coords[j * 3 + 2]) - zi;
+                    const float s0 = -rintf(rx * bi00 + ry * bi10 + rz * bi20);
+                    const float s1 = -rintf(rx * bi01 + ry * bi11 + rz * bi21);
+                    const float s2 = -rintf(rx * bi02 + ry * bi12 + rz * bi22);
+                    const float shx = s0 * b00 + s1 * b10 + s2 * b20;
+                    const float shy = s0 * b01 + s1 * b11 + s2 * b21;
+                    const float shz = s0 * b02 + s1 * b12 + s2 * b22;
+                    const float dx = rx + shx;
+                    const float dy = ry + shy;
+                    const float dz = rz + shz;
+                    const float d2 = dx * dx + dy * dy + dz * dz;
+                    if (d2 > 1.0e-10f && d2 < r_skin2) {
+                        nbr_j[pos] = j;
+                        nbr_sh[pos * 3 + 0] = shx;
+                        nbr_sh[pos * 3 + 1] = shy;
+                        nbr_sh[pos * 3 + 2] = shz;
+                        ++pos;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Re-export fused BAOAB/NVE MD integrator kernels so CUDAv10Engine is 100% self-contained!
+__global__ void k4_v10_md_baoab_pre(
+    float* __restrict__ coords,
+    float* __restrict__ vel,
+    const float* __restrict__ forces,
+    const float* __restrict__ inv_mass,
+    const float* __restrict__ noise_scale,
+    const float* __restrict__ noise_slab,
+    const int32_t* __restrict__ step_buf,
+    const float half_dt,
+    const float c1,
+    const int32_t is_nvt,
+    const int32_t slab_len,
+    const int32_t N
+) {
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int total = N * 3;
+    if (idx >= total) return;
+    const int atom = idx / 3;
+    const float im = inv_mass[atom];
+    float v = vel[idx] + half_dt * (forces[idx] * im);
+    float r = coords[idx] + half_dt * v;
+    if (is_nvt) {
+        const int slot = step_buf[0] % slab_len;
+        const float xi = noise_slab[slot * total + idx];
+        v = c1 * v + noise_scale[atom] * xi;
+    }
+    r += half_dt * v;
+    vel[idx] = v;
+    coords[idx] = r;
+}
+
+__global__ void k5_v10_md_baoab_post(
+    float* __restrict__ vel,
+    const float* __restrict__ forces,
+    const float* __restrict__ inv_mass,
+    int32_t* __restrict__ step_buf,
+    const float half_dt,
+    const int32_t N
+) {
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    const int total = N * 3;
+    if (idx < total) {
+        const int atom = idx / 3;
+        vel[idx] += half_dt * (forces[idx] * inv_mass[atom]);
+    }
+    if (idx == 0) step_buf[0] += 1;
+}
+
+
 extern "C" {
 
 int launch_dpa4c_v13_cuda(
@@ -1022,6 +1353,111 @@ int launch_dpa4c_v13_cuda(
         static_cast<const int32_t*>(row_ptr), static_cast<const int32_t*>(nbr_j), static_cast<const float*>(nbr_sh),
         static_cast<const float*>(spline_tbl), static_cast<const float*>(gamma_tbl), static_cast<const float*>(beta_tbl),
         static_cast<const float*>(adj44_out), static_cast<float*>(F_out), N, T_act, M_BINS
+    );
+    return static_cast<int>(cudaGetLastError());
+}
+
+
+int launch_direct_mic_count(
+    const void* coords, const void* box, const void* box_inv, void* deg_out,
+    int32_t N, float r_skin2, void* stream_ptr
+) {
+    cudaStream_t stream = reinterpret_cast<cudaStream_t>(stream_ptr);
+    k6_direct_mic_count<<<static_cast<unsigned int>(N), 128, 0, stream>>>(
+        static_cast<const float*>(coords), static_cast<const float*>(box),
+        static_cast<const float*>(box_inv), static_cast<int32_t*>(deg_out), N, r_skin2
+    );
+    return static_cast<int>(cudaGetLastError());
+}
+
+int launch_direct_mic_fill(
+    const void* coords, const void* box, const void* box_inv, const void* row_ptr,
+    void* nbr_j, void* nbr_sh, int32_t N, float r_skin2, void* stream_ptr
+) {
+    cudaStream_t stream = reinterpret_cast<cudaStream_t>(stream_ptr);
+    k6_direct_mic_fill<<<static_cast<unsigned int>(N), 128, 0, stream>>>(
+        static_cast<const float*>(coords), static_cast<const float*>(box),
+        static_cast<const float*>(box_inv), static_cast<const int32_t*>(row_ptr),
+        static_cast<int32_t*>(nbr_j), static_cast<float*>(nbr_sh), N, r_skin2
+    );
+    return static_cast<int>(cudaGetLastError());
+}
+
+int launch_cell_list_bin(
+    const void* coords, const void* box_inv, void* atom_cell, void* cell_cnt,
+    int32_t N, int32_t nx, int32_t ny, int32_t nz, void* stream_ptr
+) {
+    cudaStream_t stream = reinterpret_cast<cudaStream_t>(stream_ptr);
+    const int blk = (N + 255) / 256;
+    k6a_cell_count<<<blk, 256, 0, stream>>>(
+        static_cast<const float*>(coords), static_cast<const float*>(box_inv),
+        static_cast<int32_t*>(atom_cell), static_cast<int32_t*>(cell_cnt), N, nx, ny, nz
+    );
+    return static_cast<int>(cudaGetLastError());
+}
+
+int launch_cell_list_scatter_and_count(
+    const void* coords, const void* box, const void* box_inv,
+    const void* atom_cell, void* cell_cursor, void* cell_atoms,
+    const void* cell_off, void* deg_out,
+    int32_t N, int32_t nx, int32_t ny, int32_t nz, float r_skin2, void* stream_ptr
+) {
+    cudaStream_t stream = reinterpret_cast<cudaStream_t>(stream_ptr);
+    const int blk = (N + 255) / 256;
+    k6b_cell_scatter<<<blk, 256, 0, stream>>>(
+        static_cast<const int32_t*>(atom_cell), static_cast<int32_t*>(cell_cursor),
+        static_cast<int32_t*>(cell_atoms), N
+    );
+    k6c_cell_count_nbrs<<<blk, 256, 0, stream>>>(
+        static_cast<const float*>(coords), static_cast<const float*>(box), static_cast<const float*>(box_inv),
+        static_cast<const int32_t*>(cell_off), static_cast<const int32_t*>(cell_atoms),
+        static_cast<int32_t*>(deg_out), N, nx, ny, nz, r_skin2
+    );
+    return static_cast<int>(cudaGetLastError());
+}
+
+int launch_cell_list_fill(
+    const void* coords, const void* box, const void* box_inv,
+    const void* cell_off, const void* cell_atoms, const void* row_ptr,
+    void* nbr_j, void* nbr_sh,
+    int32_t N, int32_t nx, int32_t ny, int32_t nz, float r_skin2, void* stream_ptr
+) {
+    cudaStream_t stream = reinterpret_cast<cudaStream_t>(stream_ptr);
+    const int blk = (N + 255) / 256;
+    k6d_cell_fill_nbrs<<<blk, 256, 0, stream>>>(
+        static_cast<const float*>(coords), static_cast<const float*>(box), static_cast<const float*>(box_inv),
+        static_cast<const int32_t*>(cell_off), static_cast<const int32_t*>(cell_atoms),
+        static_cast<const int32_t*>(row_ptr), static_cast<int32_t*>(nbr_j), static_cast<float*>(nbr_sh),
+        N, nx, ny, nz, r_skin2
+    );
+    return static_cast<int>(cudaGetLastError());
+}
+
+int launch_v10_md_baoab_pre(
+    void* coords, void* vel, const void* forces, const void* inv_mass,
+    const void* noise_scale, const void* noise_slab, const void* step_buf,
+    float half_dt, float c1, int32_t is_nvt, int32_t slab_len, int32_t N, void* stream_ptr
+) {
+    cudaStream_t stream = reinterpret_cast<cudaStream_t>(stream_ptr);
+    const int blocks = (N * 3 + 255) / 256;
+    k4_v10_md_baoab_pre<<<blocks, 256, 0, stream>>>(
+        static_cast<float*>(coords), static_cast<float*>(vel), static_cast<const float*>(forces),
+        static_cast<const float*>(inv_mass), static_cast<const float*>(noise_scale),
+        static_cast<const float*>(noise_slab), static_cast<const int32_t*>(step_buf),
+        half_dt, c1, is_nvt, slab_len, N
+    );
+    return static_cast<int>(cudaGetLastError());
+}
+
+int launch_v10_md_baoab_post(
+    void* vel, const void* forces, const void* inv_mass, void* step_buf,
+    float half_dt, int32_t N, void* stream_ptr
+) {
+    cudaStream_t stream = reinterpret_cast<cudaStream_t>(stream_ptr);
+    const int blocks = (N * 3 + 255) / 256;
+    k5_v10_md_baoab_post<<<blocks, 256, 0, stream>>>(
+        static_cast<float*>(vel), static_cast<const float*>(forces),
+        static_cast<const float*>(inv_mass), static_cast<int32_t*>(step_buf), half_dt, N
     );
     return static_cast<int>(cudaGetLastError());
 }

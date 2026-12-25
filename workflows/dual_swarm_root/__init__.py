@@ -90,7 +90,7 @@ class Pools(EnvPoolCollection):
 
 
 class RootParams(FlowParams):
-    target_chip: Literal["ascend_910", "mtt_s5000", "nvidia_cuda"] = "ascend_910"
+    target_chip: Literal["ascend_910", "ascend_910b4", "mtt_s5000", "nvidia_cuda"] = "ascend_910"
     material_class: Literal["solid_electrolyte", "liquid_alloy"] = "solid_electrolyte"
     natoms: int = Field(default=3328, ge=1)
     t_act: int = Field(default=4, ge=1, le=118)

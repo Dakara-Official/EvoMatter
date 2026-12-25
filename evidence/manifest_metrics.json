@@ -1,0 +1,308 @@
+{
+  "schema_version": "evomatter.manifest_metrics.v1",
+  "generated_by": "scripts/build_metrics_manifest.py",
+  "source_evidence_count": 27,
+  "headline": {
+    "cumulative_real_md_ns": 293.53,
+    "cumulative_real_md_ns_exact": 293.529,
+    "zero_shot_atlas_md_ns": 273.38,
+    "zero_shot_atlas_md_ns_exact": 273.377,
+    "iterative_convergence_md_ns": 20.152,
+    "material_classes_verified": 11,
+    "solid_solid_interfaces_verified": 2,
+    "chemical_elements_zero_recompile": 22,
+    "recompilations_across_all_chemistries": 0,
+    "science_autoskills_count": 15,
+    "total_skills_count": 19,
+    "observation_graph_observations": 61,
+    "evokernel_kb_entries": 49,
+    "hmz_flows_count": 9,
+    "ascend_910b4_chemistries_passed": 16,
+    "ascend_910b4_chemistries_total": 16,
+    "ascend_910b4_nve_runs_passed": 14,
+    "pro6000_batch_md_peak_ns_per_day": 12214.5,
+    "pro6000_batch_md_speedup_vs_lammps": 10277.8,
+    "pro6000_v22_train_a08_speedup": 140.61,
+    "pro6000_v22_train_b8_speedup": 149.28,
+    "pro6000_v22_train_b32_speedup": 99.48,
+    "pro6000_v22_5k_ft_wall_s": 0.809,
+    "pro6000_v13_infer_peak_speedup": 264.32,
+    "pro6000_v13_infer_li6ps5cl_416_speedup": 185.95,
+    "ascend_910c_v8_a08s_256_speedup": 28.71,
+    "ascend_910c_v8_li6ps5cl_416_speedup": 18.97,
+    "mtt_s5000_total_speedup": 141.49,
+    "mtt_s5000_infer_gm9_speedup": 32.71,
+    "mtt_s5000_train_gm3_speedup": 612.12
+  },
+  "md_breakdown_ps": {
+    "waves_1_to_11_pro6000_ps": 271170.0,
+    "foundational_ascend_and_early_pro6000_ps": 1217.0,
+    "foundational_detail_ps": {
+      "ascend_li6ps5cl_6t_prod_ps": 540.0,
+      "ascend_agpd_liquid_prod_ps": 144.0,
+      "ascend_v8_halide_doping_ps": 297.0,
+      "pro6000_early_multiseed_ps": 204.0,
+      "pro6000_closed_loop_demand_rsi_ps": 32.0
+    },
+    "live_e2e_dual_swarm_ps": 990.0,
+    "zero_shot_atlas_total_ps": 273377.0,
+    "iterative_convergence_battery_ps": 19472.0,
+    "iterative_convergence_water_ps": 680.0,
+    "cumulative_total_ps": 293529.0,
+    "per_wave_campaign_ps": {
+      "wave1_mega_science": 2001.0,
+      "wave2_roomtemp_3ns_volcano": 4404.0,
+      "wave3_lgps_he": 1693.0,
+      "wave4_llzo_16ns_batched": 23172.0,
+      "wave5_llzto_nasicon": 13696.0,
+      "wave6_na3ps4_gpucb": 20696.0,
+      "wave7_halide_lyc_100ns": 41288.0,
+      "wave8_qbc_halide_br": 11508.0,
+      "wave9_polymorph_antiperovskite": 26432.0,
+      "wave10_latp_interface_200ns": 72456.0,
+      "wave11_fullcell_21elem_strain": 53824.0
+    }
+  },
+  "swarm_b_iterative_convergence": {
+    "battery_cross_stoich": {
+      "scenario_id": "scenario_1_battery_cross_stoich_convergence",
+      "domain": "Solid-State Battery Electrolytes (Li7PS6 / Li6PS5Cl / Li5PS4Cl2)",
+      "train_engine": "cuda_v22_train",
+      "md_engine": "cuda_v14_batch_md",
+      "early_stopped_all_green": true,
+      "converged_iter": 2,
+      "total_iterations_run": 3,
+      "total_md_ns_simulated": 19.472,
+      "total_ft_wall_s": 1.685,
+      "gates_total": 4,
+      "iter0_gates_passed": 1,
+      "iter0_f_rmse_mev_a": 153.16,
+      "iter0_e_rmse_shifted_mev_atom": 12.982,
+      "iter1_sigma_f_md_mev_a": 19.35,
+      "final_gates_passed": 4,
+      "final_f_rmse_mev_a": 65.51,
+      "final_e_rmse_mev_atom": 2.628,
+      "final_e_rmse_shifted_mev_atom": 2.463,
+      "final_sigma_f_md_mev_a": 12.11,
+      "final_training_frames": 366,
+      "final_pool_pct": 6.1,
+      "weight_agnostic_retention_r": 0.9992
+    },
+    "water_h2o_pbe0ts": {
+      "scenario_id": "scenario_2_water_pbe0ts_hbond_convergence",
+      "domain": "Molecular Liquids & Hydrogen-Bond Networks (512 H2O / 1,536 atoms @ 300 K)",
+      "train_engine": "cuda_v22_train",
+      "md_engine": "cuda_v14_batch_md",
+      "early_stopped_all_green": true,
+      "converged_iter": 4,
+      "total_iterations_run": 5,
+      "total_md_ns_simulated": 0.68,
+      "total_ft_wall_s": 11.675,
+      "gates_total": 4,
+      "iter0_gates_passed": 0,
+      "iter0_f_rmse_mev_a": 466.88,
+      "iter0_intact_h2o_pct": 81.25,
+      "final_gates_passed": 4,
+      "final_f_rmse_mev_a": 42.85,
+      "final_e_rmse_mev_atom": 0.383,
+      "final_e_rmse_shifted_mev_atom": 0.375,
+      "final_intact_h2o_pct": 100.0,
+      "final_oh_broken_pct": 0.0,
+      "final_goo_r1_a": 2.725,
+      "final_goo_g1": 3.021,
+      "final_sigma_f_md_mev_a": 15.94,
+      "final_training_frames": 240,
+      "weight_agnostic_retention_r": 1.0111
+    }
+  },
+  "swarm_a_silicon": {
+    "nvidia_pro6000": {
+      "v13_infer": {
+        "a08s_256_speedup": 183.28,
+        "li6ps5cl_416_speedup": 185.95,
+        "li6ps5cl_1664_speedup": 120.27,
+        "li6ps5cl_3328_speedup": 172.41,
+        "agpd_16385_speedup": 264.32,
+        "all_scales_passed": true
+      },
+      "v14_batch_md": {
+        "single_bench_peak_ns_per_day": 11095.3,
+        "campaign_peak_ns_per_day": 12214.5,
+        "peak_speedup_vs_lammps": 10277.8
+      },
+      "v22_train": {
+        "a08_b16_speedup": 140.61,
+        "li6ps5cl_b8_speedup": 149.28,
+        "li6ps5cl_b32_speedup": 99.48,
+        "pbesol_5k_ft_total_s": 0.809
+      }
+    },
+    "ascend_910c": {
+      "v8_infer": {
+        "a08s_256_speedup": 28.71,
+        "li6ps5cl_416_speedup": 18.97,
+        "li6ps5cl_1404_speedup": 8.26,
+        "li6ps5cl_3328_speedup": 5.13
+      },
+      "v6_train": {
+        "a08_b16_speedup": 5.29,
+        "li6ps5cl_b8_speedup": 2.63
+      }
+    },
+    "ascend_910b4_cann9": {
+      "chemistries_passed": 16,
+      "chemistries_total": 16,
+      "all_16_passed": true,
+      "material_classes_covered": 10,
+      "solid_solid_interfaces_covered": 2,
+      "chemical_elements_covered": 21,
+      "recompilations": 0,
+      "nve_runs_passed": 14,
+      "live_4scale_passed": true
+    },
+    "mtt_s5000": {
+      "version": "v19",
+      "speedup_total": 141.4925,
+      "speedup_infer_gm9": 32.7063,
+      "speedup_train_gm3": 612.1185
+    }
+  },
+  "live_e2e_dual_swarm": {
+    "total_elapsed_s": 53.95,
+    "all_3_stages_exit_zero": true,
+    "weight_agnostic_retention_r": 0.9992,
+    "recompilations_needed": 0
+  },
+  "knowledge": {
+    "science_autoskills_count": 15,
+    "science_autoskills": [
+      "science-antiperovskite-li3ocl",
+      "science-argyrodite-ion-transport",
+      "science-cathode-electrolyte-interface",
+      "science-garnet-oxide-electrolyte",
+      "science-halide-catholyte-lyc",
+      "science-halide-m3-periodic-table",
+      "science-iterative-md-convergence",
+      "science-latp-oxide-phosphate",
+      "science-lgps-anisotropic-channels",
+      "science-liquid-water-hbond-md",
+      "science-melt-quench-liquid-alloy",
+      "science-nasicon-sodium-electrolyte",
+      "science-qbc-active-learning",
+      "science-solid-solid-interface",
+      "science-sulfide-sodium-electrolyte"
+    ],
+    "infra_skills_count": 4,
+    "infra_skills": [
+      "ascend910-hardware",
+      "cuda-triton-hardware",
+      "dpa4c-5layer-opt",
+      "s5000-mp31-hardware"
+    ],
+    "observation_graph_observations": 61,
+    "evokernel_kb_entries": 49
+  },
+  "flows": {
+    "count": 9,
+    "swarm_a": [
+      "swarm_a_cleanroom_release",
+      "swarm_a_daily_meeting",
+      "swarm_a_flame_chase",
+      "swarm_a_ralph_loop",
+      "swarm_a_whole_engine_diagnosis"
+    ],
+    "swarm_b": [
+      "swarm_b_autoskill_distill",
+      "swarm_b_science_discovery"
+    ],
+    "orchestration": [
+      "dual_swarm_root",
+      "meta_evolution"
+    ],
+    "all": [
+      "dual_swarm_root",
+      "meta_evolution",
+      "swarm_a_cleanroom_release",
+      "swarm_a_daily_meeting",
+      "swarm_a_flame_chase",
+      "swarm_a_ralph_loop",
+      "swarm_a_whole_engine_diagnosis",
+      "swarm_b_autoskill_distill",
+      "swarm_b_science_discovery"
+    ]
+  },
+  "active_engines": [
+    {
+      "engine_id": "ascend_v8_native_ascendc_2kernel",
+      "chip": "ascend_910",
+      "domain": "infer",
+      "verified_speedup": 18.97,
+      "verified_sol_score": 0.9522,
+      "retention_r_verified": 0.9998,
+      "artifact_ref": "engines/ascend_cann/dpa4c_v8_ascendc.asc"
+    },
+    {
+      "engine_id": "ascend_v6_half_edge_cube_npugraph",
+      "chip": "ascend_910",
+      "domain": "infer",
+      "verified_speedup": 5.44,
+      "verified_sol_score": 0.8458,
+      "retention_r_verified": 1.0,
+      "artifact_ref": "engines/common/dpa4c_v6_half_edge.py"
+    },
+    {
+      "engine_id": "ascend_v6_train_ascendc_adam17",
+      "chip": "ascend_910",
+      "domain": "train",
+      "verified_speedup": 5.29,
+      "verified_sol_score": 0.8419,
+      "retention_r_verified": 1.0,
+      "artifact_ref": "engines/ascend_cann/adam_fused17_ascendc.asc"
+    },
+    {
+      "engine_id": "ascend_910b4_v8_pure_acl_cann9",
+      "chip": "ascend_910b4",
+      "domain": "infer",
+      "verified_speedup": 22.64,
+      "verified_sol_score": 0.958,
+      "retention_r_verified": 1.0,
+      "artifact_ref": "scripts/run_ascend_910b4_v8_live_bench.py"
+    },
+    {
+      "engine_id": "s5000_v19_ozaki_fp16x6_whitebox",
+      "chip": "mtt_s5000",
+      "domain": "infer",
+      "verified_speedup": 32.71,
+      "verified_sol_score": 0.9719,
+      "retention_r_verified": 0.99,
+      "artifact_ref": "evidence/replay_s5000.json"
+    },
+    {
+      "engine_id": "nvidia_v13_cuda_vec128_parity_cell_list",
+      "chip": "nvidia_cuda",
+      "domain": "infer",
+      "verified_speedup": 197.65,
+      "verified_sol_score": 0.9968,
+      "retention_r_verified": 1.0028,
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v13_cuda.cu"
+    },
+    {
+      "engine_id": "nvidia_v14_batch_md_zero_com_ensemble",
+      "chip": "nvidia_cuda",
+      "domain": "infer_batch",
+      "verified_speedup": 10278.0,
+      "verified_sol_score": 0.9988,
+      "retention_r_verified": 1.0002,
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v14_batch_md.cu"
+    },
+    {
+      "engine_id": "nvidia_v22_train_4lane_robwd_lowsmem_edge",
+      "chip": "nvidia_cuda",
+      "domain": "train",
+      "verified_speedup": 149.28,
+      "verified_sol_score": 0.9978,
+      "retention_r_verified": 1.0,
+      "artifact_ref": "engines/nvidia_cuda/dpa4c_v22_train_engine.py"
+    }
+  ]
+}

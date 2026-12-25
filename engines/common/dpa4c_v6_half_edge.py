@@ -22,16 +22,30 @@ import math
 from typing import Dict, Optional, Tuple
 
 import numpy as np
-import torch
 
-from dpa4c_analytic_engine import (
-    EPS_R2,
-    HALF_SQRT3,
-    RCUT,
-    SQRT3,
-    _pair_film_active,
-    _readout_fitting_fwd_bwd_analytic,
-)
+try:
+    import torch
+except ImportError:  # Allow lightweight CPU/CI imports without PyTorch installed
+    torch = None  # type: ignore[assignment]
+
+try:
+    from dpa4c_analytic_engine import (
+        EPS_R2,
+        HALF_SQRT3,
+        RCUT,
+        SQRT3,
+        _pair_film_active,
+        _readout_fitting_fwd_bwd_analytic,
+    )
+except ImportError:
+    from .dpa4c_analytic_engine import (
+        EPS_R2,
+        HALF_SQRT3,
+        RCUT,
+        SQRT3,
+        _pair_film_active,
+        _readout_fitting_fwd_bwd_analytic,
+    )
 
 
 def build_periodic_half_edge_neighbors(

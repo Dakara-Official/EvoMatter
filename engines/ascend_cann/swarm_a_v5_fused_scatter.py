@@ -24,8 +24,13 @@ from pathlib import Path
 from typing import Dict, Optional, Tuple
 
 import numpy as np
-import torch
-import torch.nn.functional as F
+
+try:
+    import torch
+    import torch.nn.functional as F
+except ImportError:  # Allow lightweight CPU/CI imports without PyTorch installed
+    torch = None  # type: ignore[assignment]
+    F = None  # type: ignore[assignment]
 
 SRC_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC_DIR))

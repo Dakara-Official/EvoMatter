@@ -35,11 +35,14 @@ from engines.common.paths import bootstrap_evomatter_paths, resolve_evomatter_ro
 bootstrap_evomatter_paths(_HERE)
 
 from dataset import GPUStaticDataset
-from dpa4c_v15_train_engine import CUDAFusedAdam17Direct
-from dpa4c_v17_train_engine import CUDAv17NativeTrainStep, ensure_sorted_dst_batch
+from dpa4c_v22_train_engine import CUDAv22NativeTrainStep
+from train_common import (
+    CUDAFusedAdam17Direct,
+    ensure_sorted_dst_batch,
+    precompute_v8_static_geometry,
+)
 from model import DPA4CModelState, SHORT_NAMES, forward_ef_autograd, load_model_type_map
 from run_swarm_b_science import calibrate_out_bias_least_squares, evaluate_split, prep_batch
-from swarm_a_nvidia_train_v8_bench import precompute_v8_static_geometry
 
 
 def pad_batch_exact_zero_sorted(
@@ -201,8 +204,8 @@ def main() -> None:
     g0, s0, d0, pd0, at0, el0, fl0, B0, nat0 = raw_pools[0][0]
     g0s, s0s, d0s, pd0s = ensure_sorted_dst_batch(g0, s0, d0, pd0)
     gp0, sp0, dp0, pdp0, _, _, _, _, _ = pools[0][0]
-    eng_u = CUDAv17NativeTrainStep(B=B0, nat=nat0, E=int(s0s.shape[0]), state=state, params=p_chk1, bias_dev=bias_dev, device=dev)
-    eng_p = CUDAv17NativeTrainStep(B=B0, nat=nat0, E=int(sp0.shape[0]), state=state, params=p_chk2, bias_dev=bias_dev, device=dev)
+    eng_u = CUDAv22NativeTrainStep(B=B0, nat=nat0, E=int(s0s.shape[0]), state=state, params=p_chk1, bias_dev=bias_dev, device=dev)
+    eng_p = CUDAv22NativeTrainStep(B=B0, nat=nat0, E=int(sp0.shape[0]), state=state, params=p_chk2, bias_dev=bias_dev, device=dev)
     e1, f1, _ = eng_u.forward_and_backward(g0s, s0s, d0s, pd0s, at0, el0, fl0)
     e2, f2, _ = eng_p.forward_and_backward(gp0, sp0, dp0, pdp0, at0, el0, fl0)
     torch.cuda.synchronize(dev)
@@ -225,7 +228,7 @@ def main() -> None:
     sys_runners = []
     for si in range(n_sys):
         gp_ex, sp_ex, dp_ex, pp_ex, at_ex, el_ex, fl_ex, B_int, nat_int = pools[si][0]
-        eng = CUDAv17NativeTrainStep(B=B_int, nat=nat_int, E=sys_epads[si], state=state, params=params, bias_dev=bias_dev, device=dev)
+        eng = CUDAv22NativeTrainStep(B=B_int, nat=nat_int, E=sys_epads[si], state=state, params=params, bias_dev=bias_dev, device=dev)
         static_g = {k: gp_ex[k].clone() for k in geom_keys}
         static_s = sp_ex.clone()
         static_d = dp_ex.clone()

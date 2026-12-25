@@ -42,17 +42,22 @@ for _cand in (_HERE.parent, *_HERE.parents):
 from engines.common.paths import bootstrap_evomatter_paths, resolve_evomatter_root
 
 bootstrap_evomatter_paths(_HERE)
-if str(_HERE.parent) not in sys.path:
-    sys.path.insert(0, str(_HERE.parent))
+for _sc_dir in (_HERE.parent, _HERE.parent / "campaigns"):
+    if _sc_dir.is_dir() and str(_sc_dir) not in sys.path:
+        sys.path.insert(0, str(_sc_dir))
 
 from dataset import GPUStaticDataset, GPUStaticSystem
 from dpa4c_analytic_engine import forward_ef_analytic_edges
-from dpa4c_v11_train_engine import _stream_ptr
 from dpa4c_v13_cuda_engine import CUDAv13Engine
 from dpa4c_v14_batch_md_engine import BatchedCUDAv14MDSimulator
-from dpa4c_v15_train_engine import CUDAFusedAdam17Direct
-from dpa4c_v19_train_engine import _pack_system_slab_pool, load_cuda_v19_train_lib
 from dpa4c_v22_train_engine import CUDAv22NativeTrainStep
+from train_common import (
+    CUDAFusedAdam17Direct,
+    _pack_system_slab_pool,
+    _stream_ptr,
+    load_cuda_v22_train_lib,
+    precompute_v8_static_geometry,
+)
 from md_metrics import (
     aggregate_seeds_diffusion,
     compute_msd_single_seed,
@@ -62,7 +67,6 @@ from model import DPA4CModelState, SHORT_NAMES, load_model_type_map
 from run_swarm_a_b_finetune_speedup_proof import pad_batch_exact_zero_sorted
 from run_swarm_b_pro6000_llzo_and_16ns_batched import _fit_arr_pairs
 from run_swarm_b_science import export_compact_trajectory, prep_batch
-from swarm_a_nvidia_train_v8_bench import precompute_v8_static_geometry
 
 GEOM_KEYS = (
     "r", "inv_r", "inv_r2", "u", "env", "e3", "denv_dr",
@@ -276,7 +280,7 @@ def train_subset_v22(
     params = {k: v.clone() for k, v in start_params.items()}
     opt = CUDAFusedAdam17Direct(params, SHORT_NAMES, lr=lr0)
     bias_dev = state.out_bias_act.to(device=dev, dtype=torch.float32).contiguous()
-    lib19 = load_cuda_v19_train_lib()
+    lib22 = load_cuda_v22_train_lib()
 
     t_setup0 = time.perf_counter()
     slabs = [_pack_system_slab_pool(pools[si], GEOM_KEYS, dev) for si in range(n_sys)]
@@ -291,7 +295,7 @@ def train_subset_v22(
     sp0 = _stream_ptr(dev)
     for si in range(n_sys):
         sl = slabs[si]; eng = engines[si]
-        lib19.launch_load_batch_and_sched_v19(
+        lib22.launch_load_batch_and_sched_v19(
             sp0, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
             opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
             sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,
@@ -309,7 +313,7 @@ def train_subset_v22(
         for _ in range(cycles):
             for si in range(n_sys):
                 sl = slabs[si]; eng = engines[si]
-                lib19.launch_load_batch_and_sched_v19(
+                lib22.launch_load_batch_and_sched_v19(
                     sp_g, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
                     opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
                     sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,
@@ -336,7 +340,7 @@ def train_subset_v22(
         sp_r = _stream_ptr(dev)
         for si in range(rem):
             sl = slabs[si % n_sys]; eng = engines[si % n_sys]
-            lib19.launch_load_batch_and_sched_v19(
+            lib22.launch_load_batch_and_sched_v19(
                 sp_r, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
                 opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
                 sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,

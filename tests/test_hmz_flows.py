@@ -5,8 +5,8 @@ Verifies:
   1. Official `workflows/hmz.toml` Flowverse manifest (`format="0"`, `type="flowverse"`, `flows="."`) +
      ALL 9 flow `hmz.toml` manifests + AST check of EVERY `hmz.flows` import against `humanfia/humanize`
      official exports + zero-network `workflows/dual_swarm_root/review_face.html`.
-  2. Live async execution of ALL 5 Swarm A flows (`swarm_a_engine_to_kernel`, `swarm_a_daily_meeting`,
-     `swarm_a_flame_chase`, `swarm_a_ralph_loop`, `swarm_a_kernel_to_engine`), including `on_stop`
+  2. Live async execution of ALL 5 Swarm A flows (`swarm_a_whole_engine_diagnosis`, `swarm_a_daily_meeting`,
+     `swarm_a_flame_chase`, `swarm_a_ralph_loop`, `swarm_a_cleanroom_release`), including `on_stop`
      parity/SOL blocking gate, `KILL-*` veto, `fork` + `derive_worktree`, `EnvPool`, and `NEXT_STEPS.md`.
   3. Live async execution of BOTH Swarm B flows (`swarm_b_science_discovery`, `swarm_b_autoskill_distill`),
      verifying physical `read_only("./engines")` decoupling lock, anti-hallucination `on_stop` CI/beta gate,
@@ -64,11 +64,11 @@ OFFICIAL_HMZ_FLOWS_EXPORTS = frozenset(
 )
 
 ALL_FLOW_IDS = (
-    "swarm_a_engine_to_kernel",
+    "swarm_a_whole_engine_diagnosis",
     "swarm_a_daily_meeting",
     "swarm_a_flame_chase",
     "swarm_a_ralph_loop",
-    "swarm_a_kernel_to_engine",
+    "swarm_a_cleanroom_release",
     "swarm_b_science_discovery",
     "swarm_b_autoskill_distill",
     "dual_swarm_root",
@@ -479,25 +479,35 @@ def _check_hmz_flowverse_manifests_symbols_and_face() -> dict:
 
 
 def _check_hmz_swarm_a_all_5_flows() -> dict:
-    # 1. engine_to_kernel
-    m_e2k = _load_flow_module("swarm_a_engine_to_kernel")
-    ws_e2k = _FakeWorkspace()
-    res_e2k = asyncio.run(
-        m_e2k.swarm_a_engine_to_kernel(
-            "Profile DPA4C Ascend 910",
+    # 1. whole_engine_diagnosis (Profile -> D1-D5 SOL/Roofline Scan -> Freeze, incl. repair retry)
+    m_diag = _load_flow_module("swarm_a_whole_engine_diagnosis")
+    ws_diag = _FakeWorkspace()
+    res_diag = asyncio.run(
+        m_diag.swarm_a_whole_engine_diagnosis(
+            "Diagnose DPA4C MLIP whole-engine bottlenecks on RTX PRO 6000",
             agents={
-                "engineer": _FakeAgent(["PILOT trace ok", "SCAN SOL table ok", "BATCH task.toml frozen"]),
+                "engineer": _FakeAgent([
+                    "PROFILE flamegraph + ABBA floor ok",
+                    "SCAN initial draft",
+                    "SCAN D1-D5 SOL headroom table complete",
+                    "FREEZE task.toml + stress probes + private holdout locked",
+                ]),
                 "reviewer": _FakeAgent([
-                    {"decision": "pass", "evidence": "pilot verified", "action": ""},
-                    {"decision": "pass", "evidence": "scan verified", "action": ""},
-                    {"decision": "pass", "evidence": "batch verified", "action": ""},
+                    {"decision": "pass", "evidence": "profile verified", "action": ""},
+                    {"decision": "fix", "evidence": "missing D4 SRAM roof", "action": "add D4/D5 breakdown"},
+                    {"decision": "pass", "evidence": "scan D1-D5 verified", "action": ""},
+                    {"decision": "pass", "evidence": "freeze verified", "action": ""},
                 ]),
             },
-            envs={"workspace": ws_e2k},
-            params={"target_chip": "ascend_910"},
+            envs={"workspace": ws_diag},
+            params={"target_chip": "nvidia_cuda", "domain": "train"},
         )
     )
-    assert res_e2k["status"] == "approved" and len(res_e2k["approved"]) == 3
+    assert res_diag["flow"] == "swarm_a_whole_engine_diagnosis"
+    assert res_diag["status"] == "approved" and len(res_diag["approved"]) == 3
+    assert ".runs/whole_engine_diagnosis/PROFILE.md" in ws_diag.written_files
+    assert ".runs/whole_engine_diagnosis/SCAN.md" in ws_diag.written_files
+    assert ".runs/whole_engine_diagnosis/FREEZE.md" in ws_diag.written_files
 
     # 2. daily_meeting (must veto KILL-008!)
     m_dm = _load_flow_module("swarm_a_daily_meeting")
@@ -558,25 +568,54 @@ def _check_hmz_swarm_a_all_5_flows() -> dict:
     )
     assert res_rl["rounds_completed"] == 2
 
-    # 5. kernel_to_engine (verifies NEXT_STEPS.md written strictly post-approval)
-    m_k2e = _load_flow_module("swarm_a_kernel_to_engine")
-    ws_k2e = _FakeWorkspace()
-    res_k2e = asyncio.run(
-        m_k2e.swarm_a_kernel_to_engine(
-            "Release v8_AscendC",
+    # 5. cleanroom_release (OCI Intake -> Certify -> Promote; NEXT_STEPS.md written strictly post-approval)
+    m_rel = _load_flow_module("swarm_a_cleanroom_release")
+    ws_rel = _FakeWorkspace()
+    res_rel = asyncio.run(
+        m_rel.swarm_a_cleanroom_release(
+            "Release cuda_v22_train clean-room OCI layer",
             agents={
-                "engineer": _FakeAgent(["Intake OK", "Clean-room pilot OK", "# REPORT\n18.97x PASS"]),
+                "engineer": _FakeAgent([
+                    "Intake: SHA-256 + Stage-0 GRM + standalone ABI verified",
+                    "Certify: clean-room 6-Gate parity + NVE < 1e-5 + R=1.00 PASS",
+                    "# REPORT\n149.28x B=8 PASS -> promote to DecoupledEngineRegistry",
+                ]),
                 "reviewer": _FakeAgent([
-                    {"decision": "pass", "evidence": "intake verified", "action": "", "next_steps": []},
-                    {"decision": "pass", "evidence": "pilot verified", "action": "", "next_steps": []},
-                    {"decision": "pass", "evidence": "compare verified", "action": "", "next_steps": ["Optimize N=3328"]},
+                    {"decision": "pass", "evidence": "intake verified", "action": "", "registry_engine_id": "", "next_steps": []},
+                    {"decision": "pass", "evidence": "certify parity/NVE/R verified", "action": "", "registry_engine_id": "", "next_steps": []},
+                    {
+                        "decision": "pass",
+                        "evidence": "promote verified",
+                        "action": "",
+                        "registry_engine_id": "nvidia_v22_train_4lane_robwd_lowsmem_edge",
+                        "next_steps": ["Promote nvidia_v22_train_4lane_robwd_lowsmem_edge to active registry"],
+                    },
                 ]),
             },
-            envs={"workspace": ws_k2e},
-            params={"submission_id": "sub-v8"},
+            envs={"workspace": ws_rel},
+            params={"submission_id": "sub-v22", "target_chip": "nvidia_cuda"},
         )
     )
-    assert res_k2e["decision"] == "accept" and ".runs/k2e/NEXT_STEPS.md" in ws_k2e.written_files
+    assert res_rel["flow"] == "swarm_a_cleanroom_release"
+    assert res_rel["decision"] == "accept"
+    assert res_rel["promoted_engine_id"] == "nvidia_v22_train_4lane_robwd_lowsmem_edge"
+    assert ".runs/cleanroom_release/REPORT.md" in ws_rel.written_files
+    assert ".runs/cleanroom_release/NEXT_STEPS.md" in ws_rel.written_files
+
+    # Also verify rejected cleanroom_release NEVER writes NEXT_STEPS.md
+    ws_rej = _FakeWorkspace()
+    res_rej = asyncio.run(
+        m_rel.swarm_a_cleanroom_release(
+            "Rejected bad candidate",
+            agents={
+                "engineer": _FakeAgent(["Intake failed parity ledger"]),
+                "reviewer": _FakeAgent([{"decision": "blocked", "evidence": "missing ledger row", "action": "", "registry_engine_id": "", "next_steps": []}]),
+            },
+            envs={"workspace": ws_rej},
+            params={"submission_id": "sub-bad", "target_chip": "nvidia_cuda"},
+        )
+    )
+    assert res_rej["decision"] == "reject" and ".runs/cleanroom_release/NEXT_STEPS.md" not in ws_rej.written_files
     return {"name": "hmz_swarm_a_all_5_flows", "passed": True, "stop_blocks": first.stop_blocks}
 
 

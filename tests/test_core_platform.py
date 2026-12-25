@@ -24,7 +24,12 @@ for p in (REPO_ROOT / "src", REPO_ROOT):
 
 from evomatter.backends.broker import AcceleratorBroker
 from evomatter.delivery.oci_layer import LayerContractError, apply_layer_to_clean_root, build_and_commit_layer
-from evomatter.hmz_runtime import load_live_measured_speedups, run_live_dual_swarm_campaign
+from evomatter.hmz_runtime import (
+    load_live_measured_speedups,
+    load_metrics_manifest,
+    run_live_dual_swarm_campaign,
+    validate_metrics_manifest,
+)
 from evomatter.judge.five_stage import FiveStageJudge, rebind_graph_inputs
 from evomatter.judge.grm_rubric import evaluate_fail_blame, evaluate_succ_quality
 from evomatter.judge.physics_rubric import grade_material_science_study
@@ -277,23 +282,17 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
     nv_inf = reg.resolve(chip="nvidia_cuda", domain="infer", natoms=416, t_act=4)
     nv_inf_16k = reg.resolve(chip="nvidia_cuda", domain="infer", natoms=16385, t_act=4)
     nv_trn = reg.resolve(chip="nvidia_cuda", domain="train", natoms=52, t_act=4)
-    assert nv_inf is not None and nv_inf.engine_id in (
-        "nvidia_v13_cuda_vec128_parity_cell_list",
-        "nvidia_v10_cuda_apb_cell_list_supergraph",
-        "nvidia_v9_cuda_2kernel_zero_atomic",
-    )
-    assert nv_inf_16k is not None and nv_inf_16k.max_atoms >= 16385
-    assert nv_trn is not None and nv_trn.engine_id in (
-        "nvidia_v22_train_4lane_robwd_lowsmem_edge",
-        "nvidia_v21_train_4lane_ro_pfbwd768_smem_pf",
-        "nvidia_v20_train_l2_rbf_zerospill_ro",
-        "nvidia_v19_train_12kernel_subsecond_ft",
-        "nvidia_v18_train_14kernel_zero_memset",
-    )
+    assert nv_inf is not None and nv_inf.engine_id == "nvidia_v13_cuda_vec128_parity_cell_list" and nv_inf.is_active
+    assert nv_inf_16k is not None and nv_inf_16k.max_atoms >= 16385 and nv_inf_16k.is_active
+    assert nv_trn is not None and nv_trn.engine_id == "nvidia_v22_train_4lane_robwd_lowsmem_edge" and nv_trn.is_active
     nv_batch = reg.resolve(chip="nvidia_cuda", domain="infer_batch", natoms=416, t_act=4)
-    assert nv_batch is not None and nv_batch.engine_id == "nvidia_v14_batch_md_zero_com_ensemble"
+    assert nv_batch is not None and nv_batch.engine_id == "nvidia_v14_batch_md_zero_com_ensemble" and nv_batch.is_active
     asc_b4 = reg.resolve(chip="ascend_910b4", domain="infer", natoms=416, t_act=4)
-    assert asc_b4 is not None and asc_b4.engine_id == "ascend_910b4_v8_pure_acl_cann9"
+    assert asc_b4 is not None and asc_b4.engine_id == "ascend_910b4_v8_pure_acl_cann9" and asc_b4.is_active
+    # Strictly verify ALL active production engines exist on disk & historical releases record valid provenance
+    eng_verify = reg.verify_active_artifacts(REPO_ROOT)
+    assert eng_verify["ok"] is True, f"Active engine contract failed: {eng_verify}"
+    assert eng_verify["active_count"] >= 8 and eng_verify["historical_provenance_count"] >= 10
     assert measured.get("nvidia_train_a08_b16", 0.0) > 130.0
     assert measured.get("nvidia_train_li6ps5cl_b8", 0.0) > 135.0
     assert measured.get("nvidia_train_li6ps5cl_b32", 0.0) > 80.0
@@ -349,8 +348,65 @@ def _check_live_hmz_runtime_and_dynamic_sol() -> dict:
         assert rep["humanize2_foundation"]["kda_tightened_fence_verified"] is True
         assert rep["humanize2_foundation"]["rsibench_stage0_grm_passed"] is True
         assert rep["humanize2_foundation"]["rsibench_oci_layer"]["clean_room_verified_files"] >= 4
-        assert len(rep["humanize2_foundation"]["flows_discovered"]) == 9
+        expected_flows = {
+            "swarm_a_whole_engine_diagnosis",
+            "swarm_a_daily_meeting",
+            "swarm_a_flame_chase",
+            "swarm_a_ralph_loop",
+            "swarm_a_cleanroom_release",
+            "swarm_b_science_discovery",
+            "swarm_b_autoskill_distill",
+            "dual_swarm_root",
+            "meta_evolution",
+        }
+        assert set(rep["humanize2_foundation"]["flows_discovered"]) == expected_flows
     return {"name": "live_hmz_runtime_and_dynamic_sol", "passed": True, "measured_tasks_loaded": len(measured)}
+
+
+def _check_metrics_manifest_single_source_of_truth() -> dict:
+    from scripts.build_metrics_manifest import build_metrics_manifest
+
+    manifest_path = REPO_ROOT / "evidence" / "manifest_metrics.json"
+    assert manifest_path.is_file(), "Missing evidence/manifest_metrics.json"
+    on_disk = load_metrics_manifest(REPO_ROOT)
+    assert on_disk is not None
+    fresh = build_metrics_manifest(REPO_ROOT)
+    assert on_disk == fresh, "evidence/manifest_metrics.json is out of sync with real evidence/*.json"
+
+    val = validate_metrics_manifest(REPO_ROOT)
+    assert val["present"] is True and val["valid"] is True, f"Manifest validation failed: {val}"
+
+    hl = on_disk["headline"]
+    assert abs(hl["cumulative_real_md_ns"] - 293.53) < 0.02
+    assert abs(hl["zero_shot_atlas_md_ns"] - 273.38) < 0.02
+    assert hl["material_classes_verified"] == 11
+    assert hl["solid_solid_interfaces_verified"] == 2
+    assert hl["chemical_elements_zero_recompile"] == 22
+    assert hl["science_autoskills_count"] == 15
+    assert hl["observation_graph_observations"] == 61
+    assert hl["ascend_910b4_chemistries_passed"] == 16 and hl["ascend_910b4_chemistries_total"] == 16
+    assert hl["pro6000_v22_train_b8_speedup"] > 145.0
+    assert hl["pro6000_batch_md_peak_ns_per_day"] > 12200.0
+    assert hl["hmz_flows_count"] == 9
+    expected_flows = {
+        "swarm_a_whole_engine_diagnosis",
+        "swarm_a_daily_meeting",
+        "swarm_a_flame_chase",
+        "swarm_a_ralph_loop",
+        "swarm_a_cleanroom_release",
+        "swarm_b_science_discovery",
+        "swarm_b_autoskill_distill",
+        "dual_swarm_root",
+        "meta_evolution",
+    }
+    assert set(on_disk["flows"]["all"]) == expected_flows
+
+    conv = on_disk["swarm_b_iterative_convergence"]
+    assert conv["battery_cross_stoich"]["early_stopped_all_green"] is True
+    assert conv["battery_cross_stoich"]["final_gates_passed"] == 4
+    assert conv["water_h2o_pbe0ts"]["early_stopped_all_green"] is True
+    assert conv["water_h2o_pbe0ts"]["final_intact_h2o_pct"] == 100.0
+    return {"name": "metrics_manifest_single_source_of_truth", "passed": True, "cumulative_real_md_ns": hl["cumulative_real_md_ns"]}
 
 
 # Pytest entrypoints (return None to avoid PytestReturnNotNoneWarning)
@@ -400,6 +456,10 @@ def test_decoupled_registry_roi_and_physics_rubric() -> None:
 
 def test_live_hmz_runtime_and_dynamic_sol() -> None:
     assert _check_live_hmz_runtime_and_dynamic_sol()["passed"]
+
+
+def test_metrics_manifest_single_source_of_truth() -> None:
+    assert _check_metrics_manifest_single_source_of_truth()["passed"]
 
 
 def test_evomatter_demo_cli_json() -> None:
@@ -456,4 +516,5 @@ def run_core_platform_tests() -> List[dict]:
         _check_swarm_b_observation_graph_and_autoskills(),
         _check_decoupled_registry_roi_and_physics_rubric(),
         _check_live_hmz_runtime_and_dynamic_sol(),
+        _check_metrics_manifest_single_source_of_truth(),
     ]

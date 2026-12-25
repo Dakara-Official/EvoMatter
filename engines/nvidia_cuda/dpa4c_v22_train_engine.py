@@ -1,16 +1,12 @@
-"""Iteration 22 RSI: CUDA v22_train — 4-LANE REGISTER-PARALLEL RO+FIT FWD/BWD +
-4-LANE REGISTER-RESIDENT RO_BWD_ADJ + LOW-SMEM CONTENTION-FREE EDGE_BWD & FORCE_BWD_RAD!
+"""Standalone Production CUDA v22_train Engine — Flattened 100% Native Pure-IEEE-FP32 Training!
 
-Directly eliminates EVERY remaining top bottleneck profiled in `evidence/swarm_a_nvidia_v21_train.json`:
-  1. `k_ro_fit_fwd_v22_4lane<APB>` (96 thr/CTA, 4 lanes/atom in BOTH Phase 1 RO-Fwd & Phase 3 RO-Bwd!):
-       - Replaces serial 1-thread `if (tid < APB)` Readout (92-95/96 threads idle in v18!).
-  2. `k_ro_bwd_adj_v22_4lane` (8 atoms/CTA, 4 lanes/atom `c = lane & 3`, ~4.9 KiB SMEM vs 26.1 KiB in v15!):
-       - 4x higher Blackwell SM occupancy on ALL shapes (`32 / 52 / 208` CTAs) & 0B spills!
-       - Replaces slow serial 95-idle-thread `k_ro_fit_double_bwd_v19` (29.3 us on A08!) AND lets
-         `k_fit_wgrad_split` overlap `k_ro_fwd_adj_v21_4lane` on `aux_stream` on ALL shapes!
-  3. `k_edge_bwd_v22_lowsmem_pf` (drops 4 KiB `s_cz4` -> reloads L2-hot cos, keeps CTA-local `s_dg/s_db`
-       -> ONLY 17.75 KiB SMEM, 5 CTAs/SM, zero L2 global atomic storm on B=32!).
-  4. `k_force_bwd_rad_v22_lowsmem` (drops 4 KiB `s_cz4` -> 23.75 KiB SMEM -> 4 CTAs/SM vs 3!).
+Backed by the single self-contained `dpa4c_v22_train_cuda.cu` shared library (`libdpa4c_v22_train_cuda_<arch>.so`),
+with ZERO inheritance from legacy `v17..v21` classes and ZERO imports from `v8..v21` modules:
+  - 4-lane register-resident Readout Fwd-Adj & Bwd-Adj (`~4.9 KiB` SMEM, 0B register spills)
+  - Low-SMEM contention-free Edge-Bwd (`17.75 KiB` SMEM, CTA-local `d_gamma/d_beta`)
+  - Blackwell 128 MiB L2 RBF cache (`use_rbf_cache = (E <= 131072)`) + large-E / large-P fallbacks
+  - Concurrent `aux_stream` Split-N 16x32 FitNet WGrad + 120-CTA Direct-Ptr `CUDAFusedAdam17Direct`
+  - Zero-copy device-indexed batch slab loader + on-GPU LR/prefactor scheduler (`0.809 s` 5k PBEsol FT)
 
 100% Pure IEEE FP32 (`allow_tf32=False`), 0B local stack spills, 0 memsets, 0 cuBLAS, 0 Triton, 0 JIT!
 """
@@ -18,16 +14,18 @@ Directly eliminates EVERY remaining top bottleneck profiled in `evidence/swarm_a
 from __future__ import annotations
 
 import argparse
-import ctypes
 import json
-import subprocess
 import sys
 import time
 from pathlib import Path
 from typing import Dict, Optional, Tuple
 
 import numpy as np
-import torch
+
+try:
+    import torch
+except ImportError:  # Allow lightweight CPU/CI imports without PyTorch installed
+    torch = None  # type: ignore[assignment]
 
 _HERE = Path(__file__).resolve()
 for _cand in (_HERE.parent, *_HERE.parents):
@@ -38,74 +36,141 @@ for _cand in (_HERE.parent, *_HERE.parents):
 from engines.common.paths import bootstrap_evomatter_paths, resolve_evomatter_root
 
 bootstrap_evomatter_paths(_HERE)
-_SCRIPTS_DIR = _HERE.parents[2] / "scripts"
-if _SCRIPTS_DIR.is_dir() and str(_SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(_SCRIPTS_DIR))
 
 from dataset import GPUStaticDataset
-from dpa4c_v11_train_engine import _stream_ptr
-from dpa4c_v15_train_engine import CUDAFusedAdam17Direct
-from dpa4c_v17_train_engine import ensure_sorted_dst_batch
-from dpa4c_v19_train_engine import _pack_system_slab_pool, load_cuda_v19_train_lib
-from dpa4c_v21_train_engine import CUDAv21NativeTrainStep
 from model import DPA4CModelState, SHORT_NAMES, forward_ef_autograd, load_model_type_map
-from run_swarm_a_b_finetune_speedup_proof import pad_batch_exact_zero_sorted
-from run_swarm_b_science import calibrate_out_bias_least_squares, evaluate_split, prep_batch
-from swarm_a_nvidia_train_bench import abba, compute_loss_fp32, dev_sync, make_params
-from swarm_a_nvidia_train_v8_bench import _build_batch, precompute_v8_static_geometry
+from train_common import (
+    CUDAFusedAdam17Direct,
+    _build_batch,
+    _pack_system_slab_pool,
+    _stream_ptr,
+    abba,
+    compute_loss_fp32,
+    dev_sync,
+    ensure_sorted_dst_batch,
+    load_cuda_v22_train_lib,
+    make_params,
+    pad_batch_exact_zero_sorted,
+    precompute_v8_static_geometry,
+)
 
-_LIB22_CACHE: Optional[ctypes.CDLL] = None
 
+class CUDAv22NativeTrainStep:
+    """Standalone Flattened Pure-IEEE-FP32 Native CUDA v22 Training Step (0B spills, 0 memsets, 0 JIT).
 
-def load_cuda_v22_train_lib(force_rebuild: bool = False) -> ctypes.CDLL:
-    global _LIB22_CACHE
-    if _LIB22_CACHE is not None and not force_rebuild:
-        return _LIB22_CACHE
+    Executes the entire forward pass, analytic forces, loss, and exact 2nd-order double-backward
+    against a single compiled shared library (`libdpa4c_v22_train_cuda_<arch>.so`), exposing
+    persistent 17-parameter gradient buffers wired directly into `CUDAFusedAdam17Direct`.
+    """
 
-    here = Path(__file__).resolve().parent
-    cu_src = here / "dpa4c_v22_train_cuda.cu"
-    build_dir = here / "build"
-    build_dir.mkdir(parents=True, exist_ok=True)
-    ma, mi = torch.cuda.get_device_capability(0)
-    arch = f"sm_{ma}{mi}"
-    so_path = build_dir / f"libdpa4c_v22_train_cuda_{arch}.so"
-    need_build = force_rebuild or (not so_path.is_file()) or (cu_src.stat().st_mtime > so_path.stat().st_mtime)
-    if need_build:
-        res = subprocess.run(
-            [
-                "nvcc", "-O3", "-std=c++17", f"-arch={arch}",
-                "-Xptxas=-v", "--shared", "-Xcompiler", "-fPIC",
-                str(cu_src), "-o", str(so_path),
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
+    def __init__(
+        self,
+        *,
+        B: int,
+        nat: int,
+        E: int,
+        state,
+        params: Dict[str, torch.Tensor],
+        bias_dev: torch.Tensor,
+        device: torch.device,
+    ) -> None:
+        if torch is None:
+            raise RuntimeError("PyTorch with CUDA support is required to instantiate CUDAv22NativeTrainStep.")
+        self.lib = load_cuda_v22_train_lib()
+        self.lib22 = self.lib
+        self.B = int(B)
+        self.nat = int(nat)
+        self.N = self.B * self.nat
+        self.E = int(E)
+        self.T_act = int(state.t_act)
+        self.P = self.T_act * self.T_act
+        self.n_types = int(params["type_emb"].shape[0])
+        self.state = state
+        self.params = params
+        self.bias_dev = bias_dev.contiguous()
+        self.dev = device
+
+        N, E_i, B_i, T_act, P = self.N, self.E, self.B, self.T_act, self.P
+        f32 = torch.float32
+
+        # Live device scalars for CUDAGraph-safe energy/force prefactor ramp
+        self.pref_e_dev = torch.tensor([0.02], dtype=f32, device=device)
+        self.pref_f_dev = torch.tensor([1000.0], dtype=f32, device=device)
+
+        # Blackwell 128 MiB L2 RBF cache (keeps rbf_cos_cache[E, 32] L2-resident up to E=131,072 = 16 MiB)
+        self.use_rbf_cache = (E_i <= 131072)
+        self.rbf_cos_cache: Optional[torch.Tensor] = (
+            torch.empty((E_i, 32), dtype=f32, device=device) if self.use_rbf_cache else None
         )
-        if res.stderr:
-            print("[nvcc v22 ptxas]\n" + res.stderr.strip(), flush=True)
 
-    lib = ctypes.CDLL(str(so_path))
-    p, i = ctypes.c_void_p, ctypes.c_int
-    lib.launch_ro_fit_fwd_v22.argtypes = [p] * 30 + [i]
-    lib.launch_ro_fit_fwd_v22.restype = None
-    lib.launch_ro_bwd_adj_v22.argtypes = [p] * 14 + [i]
-    lib.launch_ro_bwd_adj_v22.restype = None
-    lib.launch_fit_double_bwd_v22.argtypes = [p] * 13 + [i]
-    lib.launch_fit_double_bwd_v22.restype = None
-    lib.launch_edge_bwd_v22.argtypes = [p] * 16 + [i, i]
-    lib.launch_edge_bwd_v22.restype = None
-    lib.launch_force_bwd_rad_v22.argtypes = [p] * 15 + [i]
-    lib.launch_force_bwd_rad_v22.restype = None
-    _LIB22_CACHE = lib
-    return lib
+        # Forward / intermediate activations
+        self.type_emb_act = torch.empty((T_act, 8), dtype=f32, device=device)
+        self.gamma = torch.empty((P, 8), dtype=f32, device=device)
+        self.beta = torch.empty((P, 8), dtype=f32, device=device)
+        self.rad = torch.empty((E_i, 8), dtype=f32, device=device)
+        self.acc_40 = torch.empty((N, 40), dtype=f32, device=device)
+        self.w0T = torch.empty((96, 70), dtype=f32, device=device)
+        self.w1T = torch.empty((96, 96), dtype=f32, device=device)
+        self.w2T = torch.empty((96, 96), dtype=f32, device=device)
+        self.x0 = torch.empty((N, 70), dtype=f32, device=device)
+        self.y = torch.empty((N,), dtype=f32, device=device)
+        self.gx0 = torch.empty((N, 70), dtype=f32, device=device)
+        self.cache_pm = torch.empty((11, N, 96), dtype=f32, device=device)
+        self.adj_42 = torch.empty((N, 42), dtype=f32, device=device)
+        self.g_rad = torch.empty((E_i, 8), dtype=f32, device=device)
+        self.F_flat = torch.empty((N, 3), dtype=f32, device=device)
+        self.E_pred = torch.empty((B_i,), dtype=f32, device=device)
+        self.loss_dev = torch.empty((1,), dtype=f32, device=device)
 
+        # Backward / double-backward scratch
+        self.bar_y = torch.empty((N,), dtype=f32, device=device)
+        self.bar_F = torch.empty((N, 3), dtype=f32, device=device)
+        self.bar_g_rad = torch.empty((E_i, 8), dtype=f32, device=device)
+        self.bar_adj_42 = torch.empty((N, 42), dtype=f32, device=device)
+        self.bar_rad_force = torch.empty((E_i, 8), dtype=f32, device=device)
+        self.bar_gx0_tmp = torch.empty((N, 70), dtype=f32, device=device)
+        self.bar_x0_tmp = torch.empty((N, 70), dtype=f32, device=device)
+        self.wbuf_pm_tmp = torch.empty((6, N, 96), dtype=f32, device=device)
+        self.bar_acc_40 = torch.empty((N, 40), dtype=f32, device=device)
+        self.d_gamma = torch.empty((P, 8), dtype=f32, device=device)
+        self.d_beta = torch.empty((P, 8), dtype=f32, device=device)
 
-class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
-    """4-Lane Register-Parallel RO+Fit + 4-Lane RO-Bwd-Adj + Low-SMEM Contention-Free Edge/Rad Bwd."""
+        # Persistent 17-parameter gradient buffers (exact SHORT_NAMES order)
+        self.d_type_emb = torch.empty((self.n_types, 8), dtype=f32, device=device)
+        self.d_freqs = torch.empty((16,), dtype=f32, device=device)
+        self.dw_rad_pack = torch.empty((16 * 48 + 24 * 8,), dtype=f32, device=device)
+        self.d_pf_w0 = torch.empty((16, 96), dtype=f32, device=device)
+        self.d_pf_w1 = torch.empty((48, 16), dtype=f32, device=device)
+        self.small_grads = torch.empty((40 + T_act * 8 + 385,), dtype=f32, device=device)
+        self.dw_fit_pack = torch.empty((70 * 96 + 96 * 96 + 96 * 96,), dtype=f32, device=device)
 
-    def __init__(self, **kwargs) -> None:
-        super().__init__(**kwargs)
-        self.lib22 = load_cuda_v22_train_lib()
+        bo = 40 + T_act * 8
+        self.grad_map: Dict[str, torch.Tensor] = {
+            "type_emb": self.d_type_emb,
+            "freqs": self.d_freqs.reshape(params["freqs"].shape),
+            "rad_w0": self.dw_rad_pack[:768].reshape(16, 48),
+            "rad_w1": self.dw_rad_pack[768:].reshape(24, 8),
+            "pf_w0": self.d_pf_w0,
+            "pf_w1": self.d_pf_w1,
+            "wa1": self.small_grads[0:16].reshape(4, 4),
+            "wa2": self.small_grads[16:32].reshape(4, 4),
+            "wp2": self.small_grads[32:40].reshape(4, 2),
+            "fit_w0": self.dw_fit_pack[0 : 70 * 96].reshape(70, 96),
+            "fit_b0": self.small_grads[bo : bo + 96],
+            "fit_w1": self.dw_fit_pack[70 * 96 : 70 * 96 + 96 * 96].reshape(96, 96),
+            "fit_b1": self.small_grads[bo + 96 : bo + 192],
+            "fit_w2": self.dw_fit_pack[70 * 96 + 96 * 96 :].reshape(96, 96),
+            "fit_b2": self.small_grads[bo + 192 : bo + 288],
+            "fit_w3": self.small_grads[bo + 288 : bo + 384].reshape(params["fit_w3"].shape),
+            "fit_b3": self.small_grads[bo + 384 : bo + 385].reshape(params["fit_b3"].shape),
+        }
+        self.grads_tuple: Tuple[torch.Tensor, ...] = tuple(self.grad_map[k] for k in SHORT_NAMES)
+        self._bo = bo
+
+        # Dedicated auxiliary stream + events for CUDAGraph-safe DAG Fork-Join
+        self.aux_stream = torch.cuda.Stream(device=device)
+        self._ev_fork = torch.cuda.Event()
+        self._ev_join = torch.cuda.Event()
 
     def forward_and_backward(
         self,
@@ -118,12 +183,13 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
         F_lbl: torch.Tensor,
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         sp = _stream_ptr(self.dev)
+        lib = self.lib
         p = self.params
         st = self.state
         N, E, P, T_act = self.N, self.E, self.P, self.T_act
 
         # 1. Fused PairFiLM Fwd + FitNet Transpose + ALL-10 Buffer Zeroing
-        self.lib18.launch_pair_film_fwd_and_zero_v18(
+        lib.launch_pair_film_fwd_and_zero_v18(
             sp, p["type_emb"].data_ptr(), st.type_ids_gpu.data_ptr(),
             p["pf_w0"].data_ptr(), p["pf_w1"].data_ptr(),
             p["fit_w0"].data_ptr(), p["fit_w1"].data_ptr(), p["fit_w2"].data_ptr(),
@@ -141,9 +207,10 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
             self.dw_fit_pack.data_ptr(), self.dw_fit_pack.numel(),
             T_act,
         )
-        # 2. Edge Forward (L2-resident RBF cache)
+        # 2. Edge Forward (L2-resident RBF cache up to E=131,072)
         if self.use_rbf_cache:
-            self.lib18.launch_edge_fwd_v18(
+            assert self.rbf_cos_cache is not None
+            lib.launch_edge_fwd_v18(
                 sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
                 dst_i32.data_ptr(), pid_i32.data_ptr(),
                 p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
@@ -151,15 +218,15 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
                 self.rbf_cos_cache.data_ptr(), self.rad.data_ptr(), self.acc_40.data_ptr(), E, P,
             )
         else:
-            self.lib17.launch_edge_fwd_v17_nozero(
+            lib.launch_edge_fwd_v17_nozero(
                 sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
                 dst_i32.data_ptr(), pid_i32.data_ptr(),
                 p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
                 self.gamma.data_ptr(), self.beta.data_ptr(),
                 self.rad.data_ptr(), self.acc_40.data_ptr(), E, P,
             )
-        # 3. Fused Readout Fwd + FitNet Fwd/Bwd + RO Bwd (v18 lower SMEM/regs wins all 3 shapes!)
-        self.lib18.launch_ro_fit_fwd_v18(
+        # 3. Fused Readout Fwd + FitNet Fwd/Bwd + RO Bwd
+        lib.launch_ro_fit_fwd_v18(
             sp, self.acc_40.data_ptr(), geom["div0"].data_ptr(), geom["divp"].data_ptr(),
             geom["inv_div0"].data_ptr(), geom["inv_divp"].data_ptr(), geom["two_inv_divp"].data_ptr(),
             atype_i64.data_ptr(), self.type_emb_act.data_ptr(),
@@ -174,7 +241,8 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
         )
         # 4. Edge Force Forward
         if self.use_rbf_cache:
-            self.lib18.launch_edge_force_fwd_v18(
+            assert self.rbf_cos_cache is not None
+            lib.launch_edge_force_fwd_v18(
                 sp, geom["inv_r"].data_ptr(), geom["u"].data_ptr(),
                 geom["env"].data_ptr(), geom["e3"].data_ptr(), geom["denv_dr"].data_ptr(),
                 geom["B_ang"].data_ptr(), geom["dB_dvec"].data_ptr(),
@@ -185,7 +253,7 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
                 self.g_rad.data_ptr(), self.F_flat.data_ptr(), E, P,
             )
         else:
-            self.lib17.launch_edge_force_fwd_v17_nozero(
+            lib.launch_edge_force_fwd_v17_nozero(
                 sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["inv_r2"].data_ptr(), geom["u"].data_ptr(),
                 geom["env"].data_ptr(), geom["e3"].data_ptr(), geom["denv_dr"].data_ptr(),
                 geom["B_ang"].data_ptr(), geom["dB_dvec"].data_ptr(),
@@ -195,22 +263,23 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
                 self.g_rad.data_ptr(), self.F_flat.data_ptr(), E, P,
             )
         # 5. Zero-Memset Loss + Grads
-        self.lib18.launch_loss_and_grad_v18(
+        lib.launch_loss_and_grad_v18(
             sp, self.y.data_ptr(), self.F_flat.data_ptr(), atype_i64.data_ptr(), self.bias_dev.data_ptr(),
             E_lbl.data_ptr(), F_lbl.data_ptr(), self.pref_e_dev.data_ptr(), self.pref_f_dev.data_ptr(),
             self.E_pred.data_ptr(), self.loss_dev.data_ptr(), self.bar_y.data_ptr(), self.bar_F.data_ptr(),
             self.B, self.nat,
         )
-        # 6. 2nd-Order RadMLP Force-Backward (v18 keeps SMEM cz -> -0.6..0.9 us across all shapes!)
+        # 6. 2nd-Order RadMLP Force-Backward
         if self.use_rbf_cache:
-            self.lib18.launch_force_bwd_rad_v18(
+            assert self.rbf_cos_cache is not None
+            lib.launch_force_bwd_rad_v18(
                 sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["u"].data_ptr(),
                 src_i32.data_ptr(), dst_i32.data_ptr(), self.bar_F.data_ptr(), self.g_rad.data_ptr(),
                 self.rbf_cos_cache.data_ptr(), p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
                 self.bar_g_rad.data_ptr(), self.dw_rad_pack.data_ptr(), self.d_freqs.data_ptr(), E,
             )
         else:
-            self.lib17.launch_force_bwd_rad_v17_nozero(
+            lib.launch_force_bwd_rad_v17_nozero(
                 sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["inv_r2"].data_ptr(), geom["u"].data_ptr(),
                 src_i32.data_ptr(), dst_i32.data_ptr(), self.bar_F.data_ptr(), self.g_rad.data_ptr(),
                 p["freqs"].data_ptr(), p["rad_w0"].data_ptr(), p["rad_w1"].data_ptr(),
@@ -218,7 +287,7 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
             )
         # 7. Adaptive Force-Backward Adjoint
         if E >= 30000:
-            self.lib21.launch_force_bwd_adj_v21(
+            lib.launch_force_bwd_adj_v21(
                 sp, geom["u"].data_ptr(), geom["env"].data_ptr(), geom["e3"].data_ptr(), geom["denv_dr"].data_ptr(),
                 geom["B_ang"].data_ptr(), geom["dB_dvec"].data_ptr(),
                 src_i32.data_ptr(), dst_i32.data_ptr(), pid_i32.data_ptr(),
@@ -228,7 +297,7 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
                 E, P,
             )
         else:
-            self.lib18.launch_force_bwd_adj_v18(
+            lib.launch_force_bwd_adj_v18(
                 sp, geom["u"].data_ptr(), geom["env"].data_ptr(), geom["e3"].data_ptr(), geom["denv_dr"].data_ptr(),
                 geom["B_ang"].data_ptr(), geom["dB_dvec"].data_ptr(),
                 src_i32.data_ptr(), dst_i32.data_ptr(), pid_i32.data_ptr(),
@@ -237,11 +306,10 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
                 self.bar_adj_42.data_ptr(), self.bar_rad_force.data_ptr(), self.d_gamma.data_ptr(), self.d_beta.data_ptr(),
                 E, P,
             )
-        # 8-9. Adaptive 4-Lane RO-Bwd-Adj (`k_ro_bwd_adj_v22_4lane` wins A08 N<=300 by -4.5us & B=32 N>=1024 by -1.4us;
-        #      zero-stack `launch_ro_bwd_fit_dbwd_v15_nozero` wins B=8 300<N<1024!) + Early-Fork WGrad + 4-Lane RO-Fwd-Adj!
+        # 8-9. Adaptive 4-Lane RO-Bwd-Adj + Early-Fork Split-N WGrad + 4-Lane RO-Fwd-Adj
         main_stream = torch.cuda.current_stream(self.dev)
         if 300 < N < 1024:
-            self.lib15.launch_ro_bwd_fit_dbwd_v15_nozero(
+            lib.launch_ro_bwd_fit_dbwd_v15_nozero(
                 sp, self.bar_y.data_ptr(), self.bar_adj_42.data_ptr(),
                 self.acc_40.data_ptr(), self.gx0.data_ptr(), self.cache_pm.data_ptr(),
                 p["wa1"].data_ptr(), p["wa2"].data_ptr(), p["wp2"].data_ptr(),
@@ -253,13 +321,13 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
                 self.bar_acc_40.data_ptr(), self.small_grads.data_ptr(), N,
             )
         else:
-            self.lib22.launch_ro_bwd_adj_v22(
+            lib.launch_ro_bwd_adj_v22(
                 sp, self.acc_40.data_ptr(), self.gx0.data_ptr(), self.bar_adj_42.data_ptr(),
                 geom["inv_div0"].data_ptr(), geom["inv_divp"].data_ptr(), geom["two_inv_divp"].data_ptr(),
                 p["wa1"].data_ptr(), p["wa2"].data_ptr(), p["wp2"].data_ptr(), st.inv_std.data_ptr(),
                 self.bar_gx0_tmp.data_ptr(), self.bar_acc_40.data_ptr(), self.small_grads.data_ptr(), N,
             )
-            self.lib22.launch_fit_double_bwd_v22(
+            lib.launch_fit_double_bwd_v22(
                 sp, self.bar_y.data_ptr(), self.bar_gx0_tmp.data_ptr(), self.cache_pm.data_ptr(),
                 p["fit_w0"].data_ptr(), p["fit_w1"].data_ptr(), p["fit_w2"].data_ptr(), p["fit_w3"].data_ptr(),
                 self.w0T.data_ptr(), self.w1T.data_ptr(), self.w2T.data_ptr(),
@@ -268,23 +336,24 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
         self._ev_fork.record(main_stream)
         self.aux_stream.wait_event(self._ev_fork)
         sp_aux = int(self.aux_stream.cuda_stream)
-        self.lib16.launch_fit_wgrad_split_v18_nozero(
+        lib.launch_fit_wgrad_split_v18_nozero(
             sp_aux, self.x0.data_ptr(), self.bar_gx0_tmp.data_ptr(), self.bar_y.data_ptr(),
             self.cache_pm.data_ptr(), self.wbuf_pm_tmp.data_ptr(),
             self.dw_fit_pack.data_ptr(), self.small_grads[self._bo:].data_ptr(), N,
         )
         self._ev_join.record(self.aux_stream)
-        self.lib21.launch_ro_fwd_adj_v21(
+        lib.launch_ro_fwd_adj_v21(
             sp, self.acc_40.data_ptr(), self.bar_x0_tmp.data_ptr(),
             geom["inv_div0"].data_ptr(), geom["inv_divp"].data_ptr(), atype_i64.data_ptr(),
             p["wa1"].data_ptr(), p["wa2"].data_ptr(), p["wp2"].data_ptr(), st.inv_std.data_ptr(),
             self.bar_acc_40.data_ptr(), self.small_grads.data_ptr(), N, T_act,
         )
 
-        # 10. Adaptive Edge Backward (v22 low-SMEM contention-free wins A08 E<12k AND B=32 E>=30k by -3.7 us; v18 wins B=8!)
+        # 10. Adaptive Edge Backward (v22 low-SMEM contention-free wins E<12k and E>=30k; v18 wins mid-E)
         if self.use_rbf_cache:
+            assert self.rbf_cos_cache is not None
             if E < 12000 or E >= 30000:
-                self.lib22.launch_edge_bwd_v22(
+                lib.launch_edge_bwd_v22(
                     sp, geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
                     dst_i32.data_ptr(), pid_i32.data_ptr(),
                     self.bar_acc_40.data_ptr(), self.bar_rad_force.data_ptr(),
@@ -294,7 +363,7 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
                     E, P,
                 )
             else:
-                self.lib18.launch_edge_bwd_v18(
+                lib.launch_edge_bwd_v18(
                     sp, geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
                     dst_i32.data_ptr(), pid_i32.data_ptr(),
                     self.bar_acc_40.data_ptr(), self.bar_rad_force.data_ptr(),
@@ -304,7 +373,7 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
                     E, P,
                 )
         else:
-            self.lib17.launch_edge_bwd_v17(
+            lib.launch_edge_bwd_v17(
                 sp, geom["r"].data_ptr(), geom["inv_r"].data_ptr(), geom["env"].data_ptr(), geom["env_B_ang"].data_ptr(),
                 dst_i32.data_ptr(), pid_i32.data_ptr(),
                 self.bar_acc_40.data_ptr(), self.bar_rad_force.data_ptr(), self.rad.data_ptr(),
@@ -312,16 +381,16 @@ class CUDAv22NativeTrainStep(CUDAv21NativeTrainStep):
                 self.dw_rad_pack.data_ptr(), self.d_freqs.data_ptr(), self.d_gamma.data_ptr(), self.d_beta.data_ptr(),
                 E, P,
             )
-        # 11. 768-Thread Single-Pass Pair-FiLM Backward
+        # 11. 768-Thread Single-Pass Pair-FiLM Backward (with large-P > 32 fallback)
         if P <= 32:
-            self.lib21.launch_pair_film_bwd_v21(
+            lib.launch_pair_film_bwd_v21(
                 sp, self.d_gamma.data_ptr(), self.d_beta.data_ptr(), self.type_emb_act.data_ptr(), st.type_ids_gpu.data_ptr(),
                 self.small_grads[40 : self._bo].data_ptr(), p["pf_w0"].data_ptr(), p["pf_w1"].data_ptr(),
                 self.d_pf_w0.data_ptr(), self.d_pf_w1.data_ptr(), self.d_type_emb.data_ptr(),
                 T_act, self.n_types,
             )
         else:
-            self.lib17.launch_pair_film_bwd_v17(
+            lib.launch_pair_film_bwd_v17(
                 sp, self.d_gamma.data_ptr(), self.d_beta.data_ptr(), self.type_emb_act.data_ptr(), st.type_ids_gpu.data_ptr(),
                 self.small_grads[40 : self._bo].data_ptr(), p["pf_w0"].data_ptr(), p["pf_w1"].data_ptr(),
                 self.d_pf_w0.data_ptr(), self.d_pf_w1.data_ptr(), self.d_type_emb.data_ptr(),
@@ -343,7 +412,7 @@ def bench_v22_train(name: str, syms, coords_np, box_np, B: int, pretrained: Path
     E_lbl_c = E_lbl.contiguous()
     F_lbl_c = F_lbl.reshape(-1, 3).contiguous()
 
-    # 1. Exact 17-Parameter Gradient Parity Audit vs PyTorch Autograd!
+    # 1. Exact 17-Parameter Gradient Parity Audit vs PyTorch Autograd
     p_ref = make_params(state, dev)
     r_ref = forward_ef_autograd(sys_obj, f_ids, p_ref, state, create_graph=True)
     loss_ref = compute_loss_fp32(r_ref[0], r_ref[1], E_lbl, F_lbl, nat)
@@ -359,7 +428,7 @@ def bench_v22_train(name: str, syms, coords_np, box_np, B: int, pretrained: Path
     dE = float((E_v22 - r_ref[0].detach()).abs().max().item())
     dF = float((F_v22 - r_ref[1].detach()).abs().max().item())
     dL = abs(float(loss_v22.item()) - float(loss_ref.item())) / max(1e-6, abs(float(loss_ref.item())))
-    worst_rel, worst_abs, per_param_rel = 0.0, 0.0, {}
+    worst_rel, per_param_rel = 0.0, {}
     for k in SHORT_NAMES:
         g_ref = p_ref[k].grad
         g_c = eng22.grad_map[k]
@@ -367,7 +436,6 @@ def bench_v22_train(name: str, syms, coords_np, box_np, B: int, pretrained: Path
         rel = float(abs_e / max(1e-4, float(g_ref.abs().max().item())))
         per_param_rel[k] = round(rel, 7)
         worst_rel = max(worst_rel, rel)
-        worst_abs = max(worst_abs, abs_e)
     passed_parity = (dE < 1e-3 and dF < 1e-3 and worst_rel < 5e-3)
     print(f"[PARITY v22_train {name}] dE={dE:.2e} dF={dF:.2e} dLoss_rel={dL:.2e} max_grad_rel={worst_rel:.3e} PASS={passed_parity}", flush=True)
     if not passed_parity:
@@ -398,7 +466,7 @@ def bench_v22_train(name: str, syms, coords_np, box_np, B: int, pretrained: Path
     print(f"[CONV-200 v22_train {name}] v0={l0_f:.6f} vs v22={l22_f:.6f} ratio={conv_ratio:.6f}", flush=True)
     assert abs(conv_ratio - 1.0) < 0.01
 
-    # 3. 4-Leg ABBA: v0 vs v22_supergraph4 AND v21 vs v22_supergraph4!
+    # 3. 4-Leg ABBA: v0 vs v22_supergraph4
     p_b0 = make_params(state, dev)
     o_b0 = torch.optim.Adam(p_b0.values(), lr=1e-3)
 
@@ -408,35 +476,25 @@ def bench_v22_train(name: str, syms, coords_np, box_np, B: int, pretrained: Path
         compute_loss_fp32(o_r[0], o_r[1], E_lbl, F_lbl, nat).backward()
         o_b0.step()
 
-    def _cap_sg4(cls):
-        pt = {k: t.detach().clone().to(device=dev, dtype=torch.float32) for k, t in state.init_param_specs}
-        ot = CUDAFusedAdam17Direct(pt, SHORT_NAMES, lr=1e-3)
-        et = cls(B=B, nat=nat, E=int(src_s.shape[0]), state=state, params=pt, bias_dev=bias_dev, device=dev)
-        et.pref_e_dev.fill_(0.02); et.pref_f_dev.fill_(1000.0)
-        for _ in range(3):
-            et.forward_and_backward(geom_s, src_s, dst_s, pid_s, atype_i64, E_lbl_c, F_lbl_c)
-            ot.step_grads(et.grads_tuple)
-        dev_sync(dev)
-        cg = torch.cuda.CUDAGraph()
-        with torch.cuda.graph(cg):
-            for _ in range(4):
-                et.forward_and_backward(geom_s, src_s, dst_s, pid_s, atype_i64, E_lbl_c, F_lbl_c)
-                ot.step_grads(et.grads_tuple)
-        dev_sync(dev)
-        return cg, et
-
-    cg21, _ = _cap_sg4(CUDAv21NativeTrainStep)
-    cg22, eng22_b = _cap_sg4(CUDAv22NativeTrainStep)
+    pt = {k: t.detach().clone().to(device=dev, dtype=torch.float32) for k, t in state.init_param_specs}
+    ot = CUDAFusedAdam17Direct(pt, SHORT_NAMES, lr=1e-3)
+    eng22_b = CUDAv22NativeTrainStep(B=B, nat=nat, E=int(src_s.shape[0]), state=state, params=pt, bias_dev=bias_dev, device=dev)
+    eng22_b.pref_e_dev.fill_(0.02); eng22_b.pref_f_dev.fill_(1000.0)
+    for _ in range(3):
+        eng22_b.forward_and_backward(geom_s, src_s, dst_s, pid_s, atype_i64, E_lbl_c, F_lbl_c)
+        ot.step_grads(eng22_b.grads_tuple)
+    dev_sync(dev)
+    cg22 = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(cg22):
+        for _ in range(4):
+            eng22_b.forward_and_backward(geom_s, src_s, dst_s, pid_s, atype_i64, E_lbl_c, F_lbl_c)
+            ot.step_grads(eng22_b.grads_tuple)
+    dev_sync(dev)
 
     ab_v0 = abba(fn_v0, lambda: cg22.replay(), dev, warmup=10, iters=60)
     v22_ms = ab_v0["candidate_gm_ms"] / 4.0
     v0_ms = ab_v0["baseline_gm_ms"]
     sp_v0 = v0_ms / v22_ms
-
-    ab_v21 = abba(lambda: cg21.replay(), lambda: cg22.replay(), dev, warmup=20, iters=180)
-    v21_ms = ab_v21["baseline_gm_ms"] / 4.0
-    v22_ms2 = ab_v21["candidate_gm_ms"] / 4.0
-    sp_v21 = v21_ms / v22_ms2
 
     with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CUDA]) as prof:
         for _ in range(5):
@@ -448,8 +506,8 @@ def bench_v22_train(name: str, syms, coords_np, box_np, B: int, pretrained: Path
     prof_us = sum(e.device_time_total for e in krows) / 20.0
     top_k = [{"key": e.key[:72], "us": round(e.device_time_total / 20.0, 1), "count": e.count // 20} for e in krows[:14]]
     print(
-        f"[ABBA v22_train {name}] v0={v0_ms:.4f}ms -> v21={v21_ms:.4f}ms -> v22={v22_ms2:.4f}ms "
-        f"({sp_v0:.2f}x vs v0!! | {sp_v21:.3f}x vs v21!) | {launches} launches | prof={prof_us:.1f}us",
+        f"[ABBA v22_train {name}] v0={v0_ms:.4f}ms -> v22={v22_ms:.4f}ms ({sp_v0:.2f}x vs v0!) "
+        f"| {launches} launches | prof={prof_us:.1f}us",
         flush=True,
     )
     return {
@@ -465,11 +523,6 @@ def bench_v22_train(name: str, syms, coords_np, box_np, B: int, pretrained: Path
             "speedup": round(sp_v0, 4),
             "baseline_drift_pct": ab_v0["baseline_drift_pct"], "candidate_drift_pct": ab_v0["candidate_drift_pct"],
         },
-        "v21_vs_v22_supergraph4": {
-            "baseline_gm_ms": round(v21_ms, 4), "candidate_gm_ms": round(v22_ms2, 4),
-            "speedup": round(sp_v21, 4),
-            "baseline_drift_pct": ab_v21["baseline_drift_pct"], "candidate_drift_pct": ab_v21["candidate_drift_pct"],
-        },
         "cuda_kernel_launches_per_step": launches,
         "profiled_cuda_us": round(prof_us, 1),
         "top_kernels": top_k,
@@ -477,6 +530,8 @@ def bench_v22_train(name: str, syms, coords_np, box_np, B: int, pretrained: Path
 
 
 def run_v22_pbesol_5k_ft(root: Path, pretrained: Path, tmap, dev: torch.device) -> Dict:
+    from run_swarm_b_science import calibrate_out_bias_least_squares, evaluate_split, prep_batch
+
     data_root = root / "data" / "li6ps5cl" / "deepmd_pbesol"
     train_dirs = sorted(str(p) for p in (data_root / "train").iterdir() if (p / "type.raw").exists())
     val_dirs = sorted(str(p) for p in (data_root / "val").iterdir() if (p / "type.raw").exists())
@@ -523,7 +578,7 @@ def run_v22_pbesol_5k_ft(root: Path, pretrained: Path, tmap, dev: torch.device) 
     params = {k: v.clone() for k, v in init_params.items()}
     opt = CUDAFusedAdam17Direct(params, SHORT_NAMES, lr=1.5e-3)
     bias_dev = state.out_bias_act.to(device=dev, dtype=torch.float32).contiguous()
-    lib19 = load_cuda_v19_train_lib()
+    lib22 = load_cuda_v22_train_lib()
     n_steps = 5000
 
     t_setup0 = time.perf_counter()
@@ -536,7 +591,7 @@ def run_v22_pbesol_5k_ft(root: Path, pretrained: Path, tmap, dev: torch.device) 
     sp0 = _stream_ptr(dev)
     for si in range(n_sys):
         sl = slabs[si]; eng = engines[si]
-        lib19.launch_load_batch_and_sched_v19(
+        lib22.launch_load_batch_and_sched_v19(
             sp0, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
             opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
             sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,
@@ -554,7 +609,7 @@ def run_v22_pbesol_5k_ft(root: Path, pretrained: Path, tmap, dev: torch.device) 
         for _ in range(cycles):
             for si in range(n_sys):
                 sl = slabs[si]; eng = engines[si]
-                lib19.launch_load_batch_and_sched_v19(
+                lib22.launch_load_batch_and_sched_v19(
                     sp_g, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
                     opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
                     sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,
@@ -581,7 +636,7 @@ def run_v22_pbesol_5k_ft(root: Path, pretrained: Path, tmap, dev: torch.device) 
         sp_r = _stream_ptr(dev)
         for si in range(rem_steps):
             sl = slabs[si % n_sys]; eng = engines[si % n_sys]
-            lib19.launch_load_batch_and_sched_v19(
+            lib22.launch_load_batch_and_sched_v19(
                 sp_r, sl["f_pool"].data_ptr(), sl["i_pool"].data_ptr(), sl["f_dst"].data_ptr(), sl["i_dst"].data_ptr(),
                 opt.step_buf.data_ptr(), opt.lr_dev.data_ptr(), eng.pref_e_dev.data_ptr(), eng.pref_f_dev.data_ptr(),
                 sl["f_stride"], sl["i_stride"], sl["n_chunks"], n_sys, n_steps - 1,
@@ -654,7 +709,7 @@ def main() -> None:
         b_li = np.asarray(z_li["box"], dtype=np.float64).reshape(3, 3) * 0.5
 
     r_a08 = bench_v22_train("A08_AgPd_B16", s_ag, c_ag, cell_a, 16, pretrained, tmap, dev)
-    r_b8  = bench_v22_train("Li6PS5Cl_nat52_B8", s_li, c_li, b_li, 8, pretrained, tmap, dev)
+    r_b8 = bench_v22_train("Li6PS5Cl_nat52_B8", s_li, c_li, b_li, 8, pretrained, tmap, dev)
     r_b32 = bench_v22_train("Li6PS5Cl_nat52_B32", s_li, c_li, b_li, 32, pretrained, tmap, dev)
     r_ft5k = run_v22_pbesol_5k_ft(root, pretrained, tmap, dev)
 

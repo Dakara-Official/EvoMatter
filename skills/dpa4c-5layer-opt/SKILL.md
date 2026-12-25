@@ -8,7 +8,7 @@ description: >-
 
 # DPA4C 5-Layer AI4S Optimization Playbook
 
-Never default to micro-tuning a single kernel before checking higher-leverage layers. Always profile end-to-end first (`engine_to_kernel`: Pilot -> Scan -> Batch), rank tasks by **SOL Headroom** (`1.0 - sol_score`), and walk the 5 layers in priority order:
+Never default to micro-tuning a single kernel before checking higher-leverage layers. Always profile end-to-end first (`swarm_a_whole_engine_diagnosis`: Profile -> Scan -> Freeze), rank tasks by **SOL Headroom** (`1.0 - sol_score`), and walk the 5 layers in priority order:
 
 1. **D1 · Math, Symmetry & Precision Algorithms** (*Highest cross-chip transfer: `1x -> 219x` Train, `+11-15%` Infer*):
    - Train: HBM static neighbor precompute (`OPT-TRN-001`) + analytic double-backward (`OPT-TRN-002`) + zero-geom-autograd separation (`OPT-TRN-005`).

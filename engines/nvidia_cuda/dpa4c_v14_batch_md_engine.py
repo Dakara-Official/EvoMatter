@@ -23,7 +23,11 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
-import torch
+
+try:
+    import torch
+except ImportError:  # Allow lightweight CPU/CI imports without PyTorch installed
+    torch = None  # type: ignore[assignment]
 
 _HERE = Path(__file__).resolve()
 for _cand in (_HERE.parent, *_HERE.parents):
@@ -44,6 +48,7 @@ from device_md import (
 )
 from dpa4c_analytic_engine import RCUT, build_periodic_verlet_neighbors_device, forward_ef_analytic_edges
 from dpa4c_v13_cuda_engine import CUDAv13Engine
+from infer_common import _no_grad, compile_or_load_cuda_so
 from model import DPA4CModelState, load_model_type_map
 
 _LIB14B_CACHE: Optional[ctypes.CDLL] = None
@@ -54,22 +59,7 @@ def load_cuda_v14_batch_md_lib(force_rebuild: bool = False) -> ctypes.CDLL:
     if _LIB14B_CACHE is not None and not force_rebuild:
         return _LIB14B_CACHE
 
-    here = Path(__file__).resolve().parent
-    cu_src = here / "dpa4c_v14_batch_md.cu"
-    build_dir = here / "build"
-    build_dir.mkdir(parents=True, exist_ok=True)
-    ma, mi = torch.cuda.get_device_capability(0)
-    arch = f"sm_{ma}{mi}"
-    so_path = build_dir / f"libdpa4c_v14_batch_md_{arch}.so"
-
-    need_build = force_rebuild or (not so_path.is_file()) or (cu_src.stat().st_mtime > so_path.stat().st_mtime)
-    if need_build:
-        subprocess.run(
-            ["nvcc", "-O3", "-std=c++17", f"-arch={arch}", "--shared", "-Xcompiler", "-fPIC", str(cu_src), "-o", str(so_path)],
-            check=True,
-        )
-
-    lib = ctypes.CDLL(str(so_path))
+    lib = compile_or_load_cuda_so("dpa4c_v14_batch_md.cu", force_rebuild=force_rebuild)
     p, i, f = ctypes.c_void_p, ctypes.c_int32, ctypes.c_float
     lib.launch_batch_mic_count.argtypes = [p, p, p, p, i, i, f, p]
     lib.launch_batch_mic_count.restype = ctypes.c_int
@@ -142,7 +132,7 @@ class BatchedCUDAv14MDSimulator:
         """Zero-recompilation weight swap across post-trained checkpoints!"""
         self.eng.update_weights(params)
 
-    @torch.no_grad()
+    @_no_grad()
     def rebuild_neighbors_batched(self, coords_flat: torch.Tensor) -> Tuple[bool, int]:
         stream_ptr = int(torch.cuda.current_stream(self.dev).cuda_stream)
         r_skin2 = self.r_skin * self.r_skin
@@ -165,7 +155,7 @@ class BatchedCUDAv14MDSimulator:
             raise RuntimeError(f"launch_batch_mic_fill failed: {rc}")
         return grew, total_e
 
-    @torch.no_grad()
+    @_no_grad()
     def _init_velocities_batched(self, temps_k: Sequence[float], seeds: Sequence[int]) -> torch.Tensor:
         vels = []
         m_cpu = self.mass.cpu()[:, None]
@@ -183,7 +173,7 @@ class BatchedCUDAv14MDSimulator:
             vels.append(v)
         return torch.cat(vels, dim=0).to(self.dev).contiguous()
 
-    @torch.no_grad()
+    @_no_grad()
     def run_ensemble(
         self,
         *,

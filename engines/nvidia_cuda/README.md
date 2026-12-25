@@ -1,22 +1,24 @@
-# NVIDIA CUDA (RTX PRO 6000 Blackwell `sm_120` / H100 / A100) Swarm-A Engine
+# NVIDIA CUDA Production Engines (`engines/nvidia_cuda/`)
 
-Verified live on **NVIDIA RTX PRO 6000 Blackwell Server Edition (`sm_120`, CUDA 13.0, PyTorch 2.14.1, Triton 3.8.0)** across 3 closed-loop RSI iterations under real `hmz-core` (`evomatter run-swarms --chip nvidia_cuda`):
+Standalone, weight-agnostic, 100% pure IEEE FP32 (`allow_tf32=False`) native CUDA C++17 engines verified live on **NVIDIA RTX PRO 6000 Blackwell (`sm_120`, CUDA 13.0)** across all 118 elements with **zero kernel recompilations** across fine-tuned checkpoints.
 
-## Optimization Ladder & Real-Silicon Results (`evidence/swarm_a_nvidia_v3_full.json`, `swarm_a_nvidia_v6_train.json`)
-- **`v5` / `v6` (`dpa4c_analytic_engine.py`, `dpa4c_v6_half_edge.py`)**: Closed-form analytic force + merged scatter / half-edge + `CUDAGraph` (`~6.0×` vs `v0`).
-- **`v7` / `v8` (`triton_dpa4c_kernel.py`)**: Custom OpenAI Triton Fused Forward/Backward + CPU FP64 1D Cubic Hermite Spline (`M=512`, 64 KiB) + deterministic **Q26 `int64`** fixed-point atomics (`dw_e0e1 == 0.0`, `9.5–10.0×` vs `v0`, `0.625 ms` on `A08-S_256`).
-- **`v9` (`dpa4c_v9_cuda.cu`, `dpa4c_v9_cuda_engine.py`, `build_cuda.sh`)**: Hand-written native **CUDA C++ 2-Kernel Zero-Atomic Engine** (`k1_dpa4c_fwd_readout_bwd_atom` with 96-wide ping-pong ResNet FittingNet + `k2_dpa4c_bwd_forces_zero_atomic` Newton's 3rd-law CSR force kernel + `k4/k5` fused BAOAB/NVE MD integrator + `k3` single-launch all-17-param fused Adam):
-  - `A08-S (256)`: **`0.0348 ms`** (**`162.63×`** vs `v0` / **`2,087×`** vs LAMMPS, `SOL = 0.9960`, `dw_e0e1 == 0.0`)
-  - `Li6PS5Cl (416)`: **`0.0369 ms`** (**`153.05×`** vs `v0`, `SOL = 0.9956`, `dw_e0e1 == 0.0`)
-  - `OddN_13`: **`0.0287 ms`** (**`197.3×`** vs `v0`), `Li6PS5Cl (1,664)`: **`0.0859 ms`** (**`68.79×`**, `SOL = 0.9881`)
-  - **E2E Fused MD (`CUDAGraph` + GPU-resident Verlet)**: **`0.0553 ms/step`** (`A08-S`) / **`0.0606 ms/step`** (`Li6PS5Cl`, **`1,200×`** vs LAMMPS, NVE drift `9.42e-6 eV/atom/ps`); **`204 ps`** 4-T × 3-seed MD in **`14.18 s`** (`R = 1.0003–1.0031`, `0` recompiles, Arrhenius `E_a = 0.2391 eV, R² = 0.9915`).
-- **Training RSI (`swarm_a_nvidia_train_bench.py`)**: Static Geometry Separation + TorchInductor + `CUDAFusedAdam17` + `CUDAGraph`:
-  - `A08 (B=16)`: **`27.82×`** (`0.64 ms`, `SOL = 0.9662`, 5-step Adam err `2.38e-7`)
-  - `Li6PS5Cl (B=8)`: **`22.24×`** (`0.76 ms`, `SOL = 0.9580`, 5-step Adam err `2.38e-7`)
+## Production Inventory
 
-## Build & Run
+| Engine | Files | Role | Verified RTX PRO 6000 Performance |
+| :--- | :--- | :--- | :--- |
+| **Inference & Single-Replica MD (`v13`)** | `dpa4c_v13_cuda.cu`, `dpa4c_v13_cuda_engine.py`, `infer_common.py` | 2-kernel zero-atomic `LDG.E.128` (`float4`) + aligned `adj44` + parity-fused K2 + `APB=1/2/4/8` + native Direct-MIC & O(N) Linked-Cell CSR + BAOAB/NVE | `0.0304 ms` (`197.7×` vs `v0`) @ `Li₆PS₅Cl (416)`; `0.2951 ms` (`264.3×`) @ `AgPd (16,385)`; `dw_e0e1 == 0.0` |
+| **Batched Multi-Replica MD (`v14_batch_md`)** | `dpa4c_v14_batch_md.cu`, `dpa4c_v14_batch_md_engine.py` | `R = 1..32` isolated replicas packed on `v13` + GPU Zero-COM orthogonal Langevin projector + 10-step CUDAGraph | **`12,214.6 ns/day`** (`10,278×` vs LAMMPS) @ `R=32`; NVE drift `8.97e-6 eV/atom/ps` |
+| **Native Training (`v22_train`)** | `dpa4c_v22_train_cuda.cu`, `dpa4c_v22_train_engine.py`, `train_common.py` | Flattened single-`.so` 4-lane RO Fwd/Bwd-Adj + low-SMEM Edge-Bwd + 128 MiB L2 RBF cache + 120-CTA `CUDAFusedAdam17Direct` + device-scheduled batch loader | **`149.28×`** (`Li₆PS₅Cl B=8`), **`140.61×`** (`A08 B=16`), **`99.48×`** (`B=32`); **`0.809 s`** 5k real PBEsol FT (`0B` spills, 0 JIT) |
+
+## Build & Verify
+
 ```bash
+# Precompile all 3 standalone shared libraries into engines/nvidia_cuda/build/
 bash engines/nvidia_cuda/build_cuda.sh
-python engines/nvidia_cuda/swarm_a_nvidia_triton_bench.py --root . --out runs/swarm_a_cuda_v3_full.json
-python engines/nvidia_cuda/swarm_a_nvidia_train_bench.py --root . --out runs/swarm_a_nvidia_v6_train.json
+
+# Run standalone v14_batch_md or v22_train benchmarks
+python3 engines/nvidia_cuda/dpa4c_v14_batch_md_engine.py --root . --out runs/v14_batch_md.json
+python3 engines/nvidia_cuda/dpa4c_v22_train_engine.py --root . --out runs/v22_train.json
 ```
+
+> **Provenance**: Historical intermediate optimization checkpoints (`v7/v8` Triton and `v9..v21` CUDA iterations) are preserved in Git history; all verified benchmark receipts remain in `evidence/`.

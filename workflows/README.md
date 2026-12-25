@@ -4,12 +4,12 @@ This directory is an official [Humanize (`hmz`)](https://github.com/humanfia/hum
 
 ## Catalog (9 Production Flows)
 
-### Swarm A — Cross-Chip AI Infra RSI (`NVlabs/kda` × `RSIBench-Infra`)
-1. `swarm_a_engine_to_kernel`: EDA **Pilot → Scan → Batch** profiling & task-contract freeze with cross-model SHA-256 review.
+### Swarm A — Cross-Chip AI Infra RSI (MLIP Whole-Engine RSI × `RSIBench-Infra`)
+1. `swarm_a_whole_engine_diagnosis`: Whole-engine **Profile → Scan (D1–D5 SOL Roofline & Flamegraph) → Freeze** for analytic forces, kernel fusion, batched MD, and fused native training with cross-model SHA-256 review.
 2. `swarm_a_daily_meeting`: Parallel dual-model brainstorm (`ideator_a` + `ideator_b`) filtered by EvoKernel Kill Ledger → ranked Cell briefs.
 3. `swarm_a_flame_chase`: Shared-prefix `agent.fork()` + `derive_worktree()` parallel D1..D5 search → alternating dual-model flame-chase → `evomatter submit` → read-only review.
 4. `swarm_a_ralph_loop`: Offline single-nous deep kernel sprint (`resumable=True`, fresh session per round, `on_stop` parity gate).
-5. `swarm_a_kernel_to_engine`: Clean-room **Intake → OCI Layer Pilot → Compare** releasing verified `REPORT.md` & `NEXT_STEPS.md`.
+5. `swarm_a_cleanroom_release`: RSIBench-Infra Deliver-Before-Optimize **Intake → OCI Clean-Room Certify (6-Gate parity, NVE, R≈1.00) → Promote** into `DecoupledEngineRegistry`, releasing verified `REPORT.md` & `NEXT_STEPS.md`.
 
 ### Swarm B — Autonomous Material Science RSI (`EvoScientist`, Weight-Agnostic Decoupled)
 6. `swarm_b_science_discovery`: Dual-mode `PLAN / REFLECTION` with `read_only("./engines")` decoupling fence, `evomatter registry` routing, forked hypotheses, anti-hallucination `on_stop` CI/beta gate, read-only `PhysicsGrader`, and async `ComputeDemandSignal` emission.

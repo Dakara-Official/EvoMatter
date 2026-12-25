@@ -1,110 +1,93 @@
-# EvoMatter 每周研发进度与国产芯片适配日志（Weekly Progress Log）
+# EvoMatter 项目进度与国产芯片适配日志（Weekly Progress Log）
 
-> 队伍：**RSI AI for Scientific Discovery** ｜ 赛道：**Hackbridge × neXus 2027 · Track 03 AI for Science**  
-> 本日志按周记录关键进展、实机指标以及国产异构芯片适配中的真实卡点与排雷解法，便于导师与评委快速审阅。
+> **队伍**：RSI AI for Scientific Discovery ｜ **赛道**：Hackbridge × neXus AI Hackathon 2027 · Track 03 AI for Science  
+> 本日志满足 neXusHK Checkpoint 1 & 3 规范：涵盖问题定义、分层双 RSI 方案、技术栈、按周实机进展、国产芯片排雷表、Tier A+B+C 架构精简记录与仓库交付清单。完整波次数据归档于 [docs/CAMPAIGN_CHRONICLE.md](docs/CAMPAIGN_CHRONICLE.md)。
 
 ---
 
-## Week 2（2026-12-21 – 2026-12-25）：昇腾原生 Ascend C、Blackwell 9 轮深度 RSI 突破（CUDA v10/v12/v13 + 2.001 ns 自主科研 + 闭环 OCI）与 v3.0 平台上线
+## 项目核心摘要（Checkpoint 1 & 3 合规总览）
 
-### 1. 本周已完成
-- **华为昇腾 910 原生算子突破（Swarm A）**：
-  - 手写原生 Ascend C（`dav-2201`）UB 常驻 2-Kernel 推理引擎 `v8_AscendC`（`engines/ascend_cann/dpa4c_v8_ascendc.asc`），经真实 `torch_npu.profiler` 实证将每步 **`913` 次 ACLNN 核发射坍缩至仅 `2` 个原生核（`456.5×` 削减）**：
-    - `A08-S (256)`：`0.736 ms`（**`28.71×`** vs `v0` / **`98.75×`** vs LAMMPS `72.7 ms`）
-    - `Li₆PS₅Cl (416)`：`1.085 ms`（**`18.97×`** vs `v0` / **`67.01×`** vs LAMMPS）
-    - `OddN_13`：`0.126 ms`（**`157.3×`** vs `v0`），6/6 尺度（`N=13..3,328`）全部通过 KDA² 6 门禁（`dw_e0e1 == 0.0`、`max|ΔF| < 1e-5`、1,000 步 NVE 漂移 `1.31e-5 eV/atom/ps`）。
-  - 实现原生 Ascend C 全 17 参数融合 Adam 训练核（`adam_fused17_ascendc.asc`），`A08 (B=16)` 提速 **`5.29×`**（5 步轨迹误差 `2.38e-7`）。
-  - 完成昇腾 910 实机 **4 臂耦合双 RSI 架构消融**：完整架构较冷启动单闭环端到端 MD 提速 **`6.06×`**（有效命中率 `50% → 100%`），并实证大超胞 `N=3,328` 上 AI Cube 路径（`v6_half_edge: 7.44 ms`）反超纯 AIV `v8`（`7.88 ms`），直接印证 MAP-Elites 多尺度路由的必要性。
-- **权重无关解耦实证与 981 ps 自主材料发现（Swarm B）**：
-  - 在昇腾 910 上用**同一份 `libdpa4c_v8_ascendc.so`（`0` 次重编译）**跨 3 组后训练权重（118 元素基座、5k 步 PBEsol 固态电解质微调、AgPd 合金微调）实测取得 **Speedup Retention `R = 0.9960–1.0058`**，证明 Swarm A（算子进化）与 Swarm B（科学发现）可按工作负载包络干净解耦。
-  - 基于 Zenodo 18902499 PBEsol DFT 数据完成 5,000 步深度微调（测试力 RMSE `156.6 → 69.1 meV/Å`），累计运行 **`981 ps`** 真实分子动力学：6 温度 `Li₆PS₅Cl`（`540 ps`，`300–700 K` 阿伦尼乌斯 `R²=0.9801, Eₐ=0.130 eV`）、三相卤素掺杂 `Li₇PS₆ → Li₆PS₅Cl → Li₅PS₄Cl₂`（`297 ps`，$D_{\mathrm{Li}}$ 单调提升 `+29%–34%`）、`2000 K` 熔融淬火液态 `AgPd` 合金（`144 ps`）。
-- **NVIDIA RTX PRO 6000 Blackwell (`sm_120`) 3 轮真实 RSI 闭环突破（第三芯片收官，3/3 芯片全部实机落盘）**：
-  - 在真实 `hmz-core`（187 符号、9/9 工作流）+ KDA `tightened()` 围栏 + RSIBench Stage-0 GRM & 原子白盒 OCI 层底座上端到端跑通 3 轮迭代自优化：
-    - **Iter 1（Triton + Q26 确定性样条）**：`A08-S (256)` 达 `0.625 ms`（`9.51×`）、`Li₆PS₅Cl (416)` 达 `0.654 ms`（`8.39×`），修复 FP32 原子加非确定性至 `dw_e0e1 == 0.0`；火焰图诊断出 88% 耗时卡在 Python Readout/Fitting ~65 次小核发射。
-    - **Iter 2（原生 CUDA C++ `v9` 2-Kernel 零原子 + `CUDAFusedAdam17`）**：手写 `engines/nvidia_cuda/dpa4c_v9_cuda.cu`（`sm_120`，仅 2 次核发射、96 线程并行 FittingNet、牛顿第三定律零原子力归约），单步延迟直降 **18–20×** 至 **`0.0348 ms`（`162.63×` vs v0, `SOL=0.9960`）** 与 **`0.0369 ms`（`153.05×`, `SOL=0.9956`）**，`N=1,664` 大超胞达 **`0.0859 ms`（`68.79×`, `SOL=0.9881`）**。
-    - **Iter 3（SOL 制导训练 `v7` + 融合 BAOAB/NVE `CUDAGraph` + GPU 常驻 Verlet）**：针对训练余量（`0.135`）叠加 TorchInductor + `CUDAFusedAdam17` 使 `A08 (B=16)` 提速至 **`27.82×`（`0.64 ms`, `SOL=0.9662`）**、`Li₆PS₅Cl (B=8)` 至 **`22.24×`（`0.76 ms`, `SOL=0.9580`）**；端到端 MD 由 `1.498 → 0.0606 ms/step`（**`1,200×` LAMMPS**），**`14.18 s`** 完成 `204 ps`（4 温度 × 3 种子）`Li₆PS₅Cl` 生产 MD（阿伦尼乌斯 `Eₐ=0.2391 eV, R²=0.9915`、零重编译 `R=1.0003–1.0031`、6/6 物理评审全绿）。
-    - **Iter 4–5（`CUDA v10` 多原子 APB + $O(N)$ Linked-Cell Verlet & `CUDA v12` 纯 FP32 混合训练）**：`dpa4c_v10_cuda.cu` 以 APB=1/2/4 L2 权重复用 + 64 线程 K2 + 原生 CUDA $O(N)$ Linked-Cell 邻居表（`0.34 ms` 取代 `3.22 GB` $O(N^2)$ PyTorch）+ 5 步融合 MD Super-Graph 跑通 7/7 尺度（`N=13..16,385`）；定位 TF32 梯度悬崖（`KILL-011`）与 SMEM 原子争用（`KILL-012`）后，手写 `@torch.library.custom_op` 原生 CUDA FittingNet + Zero-cuBLAS Readout + `CUDAFusedAdam17` 的纯 FP32 `v12` 训练引擎将 `A08 (B=16)` 推至 **`52.33×`（`0.4209 ms`, `1.528×` vs TorchInductor `v7`, `conv_ratio=0.999999`）**、`Li₆PS₅Cl (B=8)` 至 **`36.81×`（`0.6017 ms`）**。
-    - **Iter 7–9（`CUDA v13` `LDG.E.128` + 宇称 K2 + `APB=8`、`2.001 ns` 大规模科学发现与实时双向闭环）**：`dpa4c_v13_cuda.cu` 达成 7/7 尺度 `dw_e0e1 == 0.0`——`A08-S (256)` **`0.0307 ms`（NVE `0.0356 ms/step` = `2.43 ns/day` = `2,044.3×` LAMMPS！）**、`Li₆PS₅Cl (416)` **`0.0304 ms`（`197.7×`, NVE `1,950×` LAMMPS）**、**`AgPd (16,385 原子 / 111 万边)` `0.2951 ms`（`264.3×`, `1.885×` vs v9）**；基于 `CUDA v12` 完成 5,000 步 PBEsol 真微调（力 RMSE `156.3 → 69.5 meV/Å`），`94.84 s` 跑完 **`2,001.0 ps (2.001 ns)`**（6/6 固态与液态防幻觉评审双全过），发现混合卤素 **`Li₆PS₅Cl₀.₅Br₀.₅` 协同峰值 `1,025.1 mS/cm` @ `600 K`（`+44.6%` vs `Li₇PS₆`）**、`N=3,328` 误差棒收窄 `5.8×`（`±37.3% → ±6.4%`）并自主预警 `800 K` 骨架软化边界（`SCI-KILL-003`）；实测打通 `Swarm B (N=3,328) → ComputeDemandSignal → ROI (+225 s) → Swarm A CUDA v13 + OCI (sha256:505f4f1f46b9) → Swarm B 解除阻塞 (24.66× E2E MD)` 实时闭环。
-    - **Iter 10–13（`CUDA v14 → v15` 纯 FP32 原生 Readout+FitNet+Direct Adam17 训练 `81.78×` & `4.404 ns` 零质心漂移室温 `300 K` / 七相 `Cl/Br/I` 火山）**：火焰图定位 `v12` 266 次发射中有 220 次位于 Readout 二阶微分；利用 Wigner-3j `b222_h` 自伴随对称性手写 `dpa4c_v14_readout_train_cuda.cu`（`62.8× / 63.0× / 38.6×`, `worst_rel=3.11e-6`）后，在 `v15` 叠加外部 `torch.autograd.grad` + 120-CTA 直指 `CUDAFusedAdam17Direct`（`2.2 µs`!）+ 平面主序 118-CTA 2D SMEM 分块 FitNet WGrad + SMEM 零溢出 Readout，将发射压至 `78–80`，**纯 FP32 `A08 (B=16)` 达 `81.78×` (`0.202 ms`)、`Li₆PS₅Cl (B=8)` 达 `79.15×` (`0.278 ms`)、`B=32` 达 `42.25×` (`0.595 ms`)**（`conv=1.000000`）。Swarm B 在 `1.0 ns @ 300 K` 实测中自主捕获未投影 Langevin 质心布朗漂移（`SCI-KILL-004`: `19.48 Å² ≈ 6 k_B T t / (M γ) = 17.34 Å²`），在 `device_md.py` 中引入严格正交投影 $P = I - u u^T$ 后骨架 `FW_MSD` 骤降 **`54×` 至 `0.371 Å²`**，`183.77 s` 完成 **`4.404 ns`** 生产 MD，直接室温 `3.0 ns @ 300 K` 攻克 `SCI-KILL-001`（`β=0.608 → 0.834`, `D_Li=4.50e-7`, `σ=65.4 mS/cm`, `CI=±18.0%`, **6/6 评审全过**）并绘出完整七相 `Cl/Br/I` 火山曲线（累计真机 MD 达 **`7.62 ns`**）。
-    - **Iter 14–15（`CUDA v16.2 → v17.2` 100% 原生 CUDA 零 Triton/Autograd/cuBLAS/JIT 训练 `117.22×` + `1.25 秒` 5,000 步真微调 + 第三材料体系 LGPS `D_z/D_xy=3.24×` + CANN 9.0.0 910B4 实机验证）**：
-      - `v16.2` 以 3 阶段 `H_TILE=8 LDS.128` 零栈帧寄存器分块 RadMLP WGrad（`5.33 FMAs/LDS`, 0B 溢出）消除全部 cuBLAS，首次突破 **`103.25×`** 纯 FP32 训练；`v17.2` 进一步将剩余全部 50+ 个 Triton/PyTorch 算子合并为 8 个零溢出原生 CUDA 核 + 有序 `dst` Hillis-Steele 归约 + `__ballot_sync` PairFiLM 规约 + CUDAGraph 多流 DAG 分叉合并（实测 `51.1 µs` 并发重叠），每步仅 **`25–26` 次核发射**、`0.003 s` 零 JIT 建图：**`Li₆PS₅Cl (B=8)` 达 `117.22×` (`0.1875 ms`)、`A08 (B=16)` 达 `104.68×` (`0.1650 ms`)、`Li₆PS₅Cl (B=32)` 达 `83.58×` (`0.3017 ms`, `4.27×` vs v12!)**。端到端 5,000 步 Zenodo 18902499 PBEsol 真微调从 `96.2 s (v0)` / `68.7 s (v12)` 压缩至 **`1.25 秒`（快 `55.0×` vs v12 / `77.0×` vs v0！）**。
-      - Swarm B 在零重编译 `CUDA v13` 上完成 **`1.693 ns`** 新发现（`75.82 s`，累计真机 MD 达 **`9.315 ns`**）：零样本扩展至**第三材料体系四方 LGPS `Li₁₀GeP₂S₁₂`（`P4₂/nmc`, 400 原子，未见元素 `Ge Z=32`）**，复现教科书级一维 $c$ 轴通道各向异性 **`D_z/D_xy = 2.49–3.24×`**（`Eₐ=0.145 eV, R²=0.9973`, NVE `1.02e-6`, `FW_MSD=0.306 Å²`, **6/6 评审全过** + 自动蒸馏第 3 份技能卡 `science-lgps-anisotropic-channels`）；异价空位掺杂 `Li₆₋ₓPS₅₋ₓCl₁₊ₓ` 将电导率由 `860.1` 推至 **`1,106.1 (Li₅.₅PS₄.₅Cl₁.₅)` → `1,357.6 mS/cm (+57.8%)`**。
-      - 同步在实机 **华为昇腾 910B4（CANN 9.0.0 `bisheng`）** 完成 `libdpa4c_v8_ascendc.so` 与 `libadam_fused17.so` 原生编译及纯 `libascendcl.so` 执行校验（误差 `1.70e-8`, `19.3 µs/step`）以及 **4 尺度零 `torch_npu` 纯 ACL 推理实测**（`A08-S 0.934 ms`, `Li416 1.424 ms`, `1404 4.513 ms`, `3328 10.490 ms`, FP64 有限差分力误差 `1.54e-8`, `dw_e0e1 == 0.0`）。
-    - **Iter 16（Milestone #4 — `CUDA v14_batch_md` `11,095 ns/day` + `CUDA v18_train` `133.1× / 14 核 / 1.201 s` + 第四材料体系 LLZO R1→R2 物理评审自主纠错 + `16.32 ns` 冬季马拉松 + 全流程端到端真机闭环 `30.25 s`）**：
-      - **`CUDA v14_batch_md` 多副本零质心 MD 引擎**：将 `R = 1..32` 独立副本（异质温度 `T[r]`、GPU 原生正交零质心投影 `2.59e-6 Å`、10 步超图）打包至单次 `CUDA v13` 超批次，`R=32`（`13,312` 原子）达 **`0.00779 ms/副本步` = `11,095.3 ns/day` (`9,336×` LAMMPS！)**，跨副本隔离误差 `6.08e-6 eV/Å`，8 副本 NVE 漂移 `8.97e-6 eV/atom/ps`。
-      - **`CUDA v18_train` 14 核零 Memset 原生训练**：融合 `k_pair_film_fwd_and_zero_v18`（`0` 次 `cudaMemsetAsync`）+ Clairaut L2 `rbf_cos_cache`（`4×` 少 `sincosf`）+ 融合 `k_ro_fit_fwd_v18`，`Li₆PS₅Cl (B=8)` 达 **`133.06×` (`0.1782 ms`, `14` 核)**、`A08 (B=16)` 达 **`105.61×` (`0.1542 ms`, 200 步收敛比 `1.000000`)**，真实 5,000 步 PBEsol 微调压缩至 **`1.201 秒` 总耗时（`57.2×` vs `v12`！）**。
-      - **Swarm B 第四材料体系 LLZO 氧化物石榴石 & `16.32 ns` 批量马拉松（累计真机 MD 达 `33.48 ns`！）**：`Li₇La₃Zr₂O₁₂`（`Ia-3d`, 零样本 `La/Zr/O`）首轮 `60 ps` 因氧化物高势垒被独立 `PhysicsRubricGrader` 驳回（`R²=0.6849`）→ Swarm B 自主 4.2× 扩长至 `5.40 ns`（`80.32 s`, `R=20`）一举达 **`Eₐ=0.2487 eV, R²=0.9955, D_z/D_xy=0.976×, FW_MSD=0.178 Å² @ 1,000 K`（6/6 全过 + 自动蒸馏第 4 份技能卡 `science-garnet-oxide-electrolyte`）**；`16.32 ns` 批量马拉松（`148.56 s` = `9,491 ns/day`）在 1.0 ns 尺度直接对比 `300 K` 扩散态（`β=0.777, σ=60.4 mS/cm`）与 `-23 °C` 笼锁亚扩散态（`β=0.588, σ=23.8 mS/cm`）。
-      - **真正全流程端到端 `evomatter run-swarms` 实机通过（`30.25 s`, `3/3` 阶段 `exit_code=0`）**：在真实 `hmz-core` 上一气呵成执行 Swarm A 推理 + Swarm A `1.17 s` 5k 步微调 + 主角 Swarm B 权重无关交接（`R=1.0002`, `0` 重编译）与三体系自主筛选并捕获防幻觉陷阱；Web Studio 全面升级为 Swarm B 主角演示工作台（`18/18` 审计全绿）。
-    - **Iter 17（Milestone #5 — 超越锂电！第五材料体系钠离子 NASICON `Na₃Zr₂Si₂PO₁₂` + 自主 `Ta⁵⁺`-LLZTO 火山 + `CUDA v18.1` `136.7× / 1.143 s` + 昇腾 910B4 CANN 9.0.0 纯 ACL 1,000 步 NVE MD + 5 幕舞台演示向导）**：
-      - **Swarm B Wave 5（`13.70 ns` 仅 `157.3 s` → 累计真机 MD 突破 `47.17 ns` 覆盖 5 大材料体系 & 15 种元素，`0` 重编译！）**：
-        - **自主 `Ta⁵⁺` 异价掺杂 LLZTO（`Li₇₋ₓLa₃Zr₂₋ₓTaₓO₁₂`, 纯零样本 `Ta Z=73`）**：5 组分火山扫描自主锁定 `x*=0.75`（`Li₆.₂₅La₃Zr₁.₂₅Ta₀.₇₅O₁₂`, `+43.75% σ @ 800 K`、`1,000 K` 达 `450.3 mS/cm`、`Eₐ 0.249 → 0.234 eV`, `R²=0.9933`, NVE `2.66e-6`, 6/6 全过）。
-        - **第五材料体系（超越锂电！）：钠离子 NASICON `Na₃Zr₂Si₂PO₁₂`（`R-3c` → 精确正交 C-心 480 原子超胞，纯零样本 `Na/Si`）**：通过 `4×10 ps` NVE 审计（`3.00e-6`）与 `600–1,000 K` 阿伦尼乌斯标定（`σ_Na=103.9 → 248.7 mS/cm`, `Eₐ(Na⁺)=0.1813 eV, R²=0.9818`, `FW_MSD <= 0.244 Å²`, 6/6 全过）→ 自动蒸馏第 5 份技能卡 `science-nasicon-sodium-electrolyte`！
-      - **`CUDA v18.1_train` 新纪录**：将 `k_pair_film_fwd_and_zero_v18` 升级至 128-CTA 并行转置清零（`17.5 → <3 µs`）+ APB=1 `k_ro_fit_fwd_v18` + 早期分叉 `aux_stream` DAG，`A08 (B=16)` 冲上 **`133.81×` (`0.1361 ms`, 1.181× vs `v17.2`, `conv=1.000000`)**、`Li₆PS₅Cl (B=8)` 达 **`136.65×` (`0.1673 ms`)**，5,000 步 PBEsol 真微调压至 **`1.143 秒` 总计（`60.11×` vs `v12`！）**。
-      - **华为昇腾 910B4 CANN 9.0.0 纯 ACL 1,000 步 NVE MD 认证（零 `torch_npu`）**：`A08-S_256` 漂移 **`1.49e-7 eV/atom/ps`**（`2.44 ms/step`）、`Li₆PS₅Cl_416` 漂移 **`3.12e-7 eV/atom/ps`**（`5.33 ms/step`），`dw_e0e1 == 0.0`；全部 4 款实机芯片均完成端到端 NVE 物理守恒闭环。
-      - **黑客松演示体验全面升级**：新增 `evomatter demo` 一键舞台简报 CLI 与 Web Studio **5 幕交互式 `▶ Guided Demo` 演示向导**，全部 **`18/18` `pytest`**、**`5` AutoSkills**、**`37` KB**、**`72` QD** 与 **`20/20` 实时审计**全绿。
-    - **Iter 18（Milestone #6 — 亚秒级 5,000 步真微调 `0.898 s` + 第六材料体系立方 `Na₃PS₄` 氯空位激活 `>3,620×` + 3 轮闭环 GP-UCB + 昇腾 910B4 纯 ACL 全 6/6 材料体系零重编译认证）**：
-      - **Swarm B Wave 6（`20.70 ns` 仅 `436.3 s` → 累计真机 MD 突破 `67.87 ns` 覆盖 6 大材料体系 & 15 种元素，`0` 重编译！）**：
-        - **第六材料体系（硫化物钠电！）：立方 `I-43m Na₃PS₄` 氯空位激活（`Na₃₋ₓPS₄₋ₓClₓ`, 纯零样本 `Na/P/S/Cl`）**：复现教科书级空位激活——纯净 `Na₃PS₄`（`6b` 位 100% 满占）完全冻结（`0.04 mS/cm, β=-0.001, 0%` 跳跃），`x*=0.50`（`Na₂.₅PS₃.₅Cl₀.₅`）暴涨 **`>3,620×` 至 `362.04 mS/cm`**（`Eₐ(Na⁺)=0.1447 eV, R²=0.9912, D_z/D_xy=0.968×`, NVE `6.58e-7`, 6/6 全过）→ 自动蒸馏第 6 份技能卡 `science-sulfide-sodium-electrolyte`！与前五体系零样本涌现**普适 `2×2` 离子（`Li⁺`/`Na⁺`）× 阴离子（硫化物/氧化物）规律**（软 `S²⁻` 势垒在 `Li⁺` 与 `Na⁺` 均低于刚性 `O²⁻`）。
-        - **真实 3 轮闭环自适应 GP-UCB 贝叶斯共掺杂（25 点二维空间 `Li₆₋ₓPS₅₋ₓ(Cl₁₋ᵧBrᵧ)₁₊ₓ`）**：精确 RBF 高斯过程 + Kriging-Believer 仅采 **`12/25`（`48%` 网格、省 `52%` 算力）**，未测点预测误差 `<1%`（`1,469` vs `1,467.4 mS/cm`），认证冠军 **`Li₅PS₄Cl₂`（`1,874.5 mS/cm` = `+62.3%`, `Eₐ=0.1304 eV`, `R²=0.9998`, NVE `9.48e-7`, 6/6 全过）**及低晶格应变亚军 `Li₅PS₄Cl₁.₅Br₀.₅`（`1,851.2 mS/cm`, `FW=0.633 Å²`）。
-      - **`CUDA v19_train` 首次打破亚秒级 5,000 步真微调壁垒**：引入波次量化 **12 核**融合二阶反向（`A08 B=16` **`0.1353 ms`**, `0B` 溢出, `conv=1.000000`）与 CUDAGraph 内零拷贝设备调度器 `k_load_batch_and_sched_v19`，将 5,000 步真实 Zenodo 18902499 PBEsol 微调压缩至 **`0.898 秒` 总耗时（建图 `0.017 s` + 稳态 `0.881 s`，快 `76.51×` vs `v12` / `107.14×` vs `v0`！）**（Test F-RMSE `156.3 → 74.8 meV/Å`）。
-      - **华为昇腾 910B4 CANN 9.0.0 纯 ACL 全 `6/6` 材料体系零重编译认证（零 `torch_npu`）**：同一份 `libdpa4c_v8_ascendc.so`（`0` 重编译, `T_act=2..5`, 含五元素钠电 NASICON 与 `Na₂.₅PS₃.₅Cl₀.₅`）在 910B4 实机全过 FP64 有限差分校验（`6.01e-9–3.55e-8 eV/Å`, `dw_e0e1 == 0.0`）。
-    - **Iter 19（Milestone #7 — 击穿百纳秒大关 `109.16 ns`！第七材料体系卤化物正极电解质 `Li₃YCl₆` + `32.64 ns` 单次 `R=32` 冬季扩散临界 + 昇腾 910B4 全 `7/7` 体系 + `5×` 千步纯 ACL NVE + 端到端 `24.51 s` 含 `0.893 s` 亚秒微调）**：
-      - **Swarm B Wave 7（`41.29 ns` 仅 `327.5 s` → 累计真机 MD 击穿百纳秒至 `109.16 ns` 覆盖 7 大材料体系 & 16 种元素，`0` 重编译！）**：
-        - **第七材料体系（第三类电池阴离子！）：三方 `P-3m1` 卤化物 `Li₃YCl₆`（360 原子，纯零样本 `Y Z=39`）**：首轮 `Y³⁺` 反位无序扫描复现一维 $c$ 轴堵道效应（`D_z/D_xy` 从 `2.44×` 坍缩至 `1.06×`，电导率 `190.6 → 70.4–98.1 mS/cm`）；次轮阿伦尼乌斯标定（`400–800 K × 4 种子 × 250 ps`, NVE `5.74e-7`）认证极端低温 1D→3D 演进（`D_z/D_xy = 6.04× @ 400 K → 1.95× @ 800 K`）与 **`Eₐ = 0.2102 eV`（`R² = 0.9989`）**、`FW <= 0.360 Å²`、6/6 全过 → 自动蒸馏第 7 份技能卡 `science-halide-catholyte-lyc`！零样本拼齐固态电池完整**三阴离子势垒阶梯**：软硫化物（`0.130–0.145 eV`）< 卤化物（`0.210 eV`）< 刚性氧化物（`0.234–0.249 eV`）！
-        - **实时 `0.855 s` `CUDA v19` 5k 微调 + `32.64 ns` 单次 `R=32` 冬季扩散临界扫描（`245.0 s` = `11,511.4 ns/day` = `9,686×` LAMMPS！）**：精确定位 `Li₆PS₅Cl` 跨过扩散阈值（`β >= 0.75`）的临界温度就在 **`275 K (+1.9 °C)`**（`250 K β=0.629` → `275 K β=0.764` → `300 K β=0.855` → `350 K β=0.888`）。
-      - **华为昇腾 910B4 CANN 9.0.0 纯 ACL 全 `7/7` 材料体系 + `3/3` 前沿千步 NVE 全绿（零 `torch_npu`）**：新增卤化物 `Li₃YCl₆`（`1.103 ms`, FP64 FD `1.61e-8`）达成 `7/7` 体系零重编译全过，并跑通五元素 NASICON `Na⁺`（`7.91e-4`）、`Na₃PS₄-Cl`（`3.08e-4`）、卤化物 `Li₃YCl₆`（`1.57e-4 eV/at/ps`）共 **5 组千步纯 ACL NVE MD 全绿（`dw_e0e1 == 0.0`）**。
-      - **端到端 `evomatter run-swarms` 升级至 `CUDA v19` 亚秒微调**：三阶段总耗时降至 **`24.51 s`**（5,000 步真微调仅 `0.893 s` 总计，Swarm B 加载 32 观测 & 7 份 AutoSkills，`R=1.0011`），EN/ZH 4K 架构图更新至 v3.5，`25/25` Web 实时审计全绿！
-    - **Iter 20（Milestone #8 — `147.10 ns` 八大材料体系！亚秒级 QBC 主动学习 `2×` DFT 降本 + `2×2` 卤化物多晶型规律 + 第八体系 `Li₃OCl` 熔化自主纠错 + `CUDA v20` 零溢出 L2 缓存 `86.49× B=32` + 昇腾 910B4 `11/11` 组分 & `9×` 千步纯 ACL NVE）**：
-      - **Swarm B Wave 8（`11.51 ns` 仅 `131.2 s`）**：首次基于 `CUDA v19`（`0.43–0.44 s/模型`）打通零标签泄漏 **2 成员 QBC 闭环主动学习**——仅用 **50% DFT 数据（`79.93 meV/Å`）即击败 100% 全量随机（`82.69 meV/Å`）实现 `2×` DFT 成本削减**（`R=0.966–0.993`, `0` 重编译 → 自动蒸馏第 9 份技能卡 `science-qbc-active-learning`）；同步完成 `hcp P-3m1 Li₃Y(Cl₁₋ₓBrₓ)₆` 阴离子扫描（`hcp-Li₃YBr₆ Eₐ=0.240 eV`, 6/6 全过），直接驱动第九波多晶型假设。
-      - **Swarm B Wave 9（`26.43 ns` → 累计真机 MD 达 `147.10 ns` 覆盖 8 大材料体系 & 16 元素，`0` 重编译！）**：
-        - **`2×2` 卤化物多晶型规律（Study T）**：`hcp (ABAB) → ccp (ABCABC C2/m)` 一致将 `Li₃YCl₆` 与 `Li₃YBr₆` 由 1D（`3.25×/1.74×`）转为 **3D 各向同性（`1.04×/0.86×`）**（`ccp-Li₃YCl₆ Eₐ=0.249 eV R²=0.9949`、`ccp-Li₃YBr₆ Eₐ=0.298 eV R²=0.9961`, 双 6/6 全过）。
-        - **第八材料体系立方反钙钛矿 `Li₃OCl`（Study U）& 自主纠错 #2（`SCI-KILL-006`）**：零样本验证纯净 `Li₃OCl` 冻结（`0.03 mS/cm, β=-0.008`）、剔除过空位熔化 `x=0.25`（`FW=10.88 Å²`），锁定晶态冠军 `Li₂.₈₇₅OCl₀.₈₇₅`（`971×` 跃升至 `29.12 mS/cm`）；第 2 轮 `900–1,000 K` 熔化（`FW=5.44–20.05 Å²`）被独立 `PhysicsRubricGrader` 当场驳回 → Swarm B 自主收紧第 3 轮至 `680–805 K`（`350 ps × 4 = 7.45 ns`），达成 **6/6 全过**（NVE `1.31e-6`, `FW=1.628 Å²`, `D_z/D_xy=0.977×`, 固态 `Eₐ=0.571 eV` → 蒸馏第 8 份技能卡 `science-antiperovskite-li3ocl`）。
-      - **`CUDA v20_train`（Blackwell `128 MiB` L2 RBF 缓存解锁 + 零溢出 SMEM Readout）**：`ptxas -v` 验证 `0B` 溢出，`Li₆PS₅Cl B=32` 创全新纪录 **`0.2949 ms`（`86.49×` vs v0, `-33.2 µs`）**，单测 5k PBEsol 微调压缩至 **`0.892 s`**。
-      - **华为昇腾 910B4 CANN 9.0.0 纯 ACL 全 `11/11` 组分（覆盖全部 `8` 大材料体系）+ `9×` 千步 NVE MD 全绿（零 `torch_npu`、`0` 重编译）**：新增 `hcp/ccp-Li₃YBr₆`、五元素 `Ta-LLZTO` 与第八体系 `Li₃OCl`（`1.100 ms`, FP64 FD `1.37e-8`, 1,000 步 NVE 漂移 `1.12e-5 eV/at/ps`, `dw=0.0`）。
-    - **Iter 21（Milestone #9 — 击穿两百纳秒 `219.55 ns` 与万倍 LAMMPS `12,215 ns/day = 10,278×`！第九体系商用 `LATP` + 首个六元素固固界面 `LGPS|ccp-Li₃YBr₆` 自主纠错 #3 + 首次 `300 K` 室温钠电 MD + `CUDA v21` 统一横扫 `0.809 s` 5k 微调 + 昇腾 910B4 `13/13` & `11×` NVE）**：
-      - **Swarm B Wave 10（`72.46 ns` 仅 `518.2 s` → 累计真机 MD 击穿两百纳秒至 `219.55 ns` 覆盖 9 大材料体系 + 6 元素固固界面 & 18 种元素，`0` 重编译！）**：
-        - **Study V（第九体系商用氧化物磷酸盐 `LATP`, 未见 `Ti Z=22` & `Al Z=13` 第 17–18 元素）**：`Al³⁺` 间隙掺杂令 `800 K` 电导率暴涨 **`10.1×`（`+908.6%`：`21.28 → 214.63 mS/cm`）**，`R=20` 阿伦尼乌斯标定 `Eₐ=0.1945 eV (R²=0.9799)`、`1,000 K` 超刚性 `FW <= 0.330 Å²`、NVE `4.02e-6`、6/6 全过 → 自动蒸馏第 10 份技能卡 `science-latp-oxide-phosphate`！
-        - **Study W（首个全固态电池外延异质结 `LGPS | ccp-Li₃YBr₆`, `1.77%` 失配, `T_act=6` 六元素）与自主纠错 #3（`SCI-KILL-007`）**：独立 `PhysicsRubricGrader` 连续驳回 R1（`600–800 K` `FW_LYB=40.49 Å²` 阴离子互混）与 R2（`500 K` `FW_LYB=2.556 Å²` 软化），锁定界面稳定上限 `<= 480 K (207 °C)`；R3（`380–480 K × 4 × 300 ps`）通过 **6/6 评审**（**`51.1% Li⁺` 物理跨界**、`Eₐ=0.2304 eV R²=0.9825`、`FW=2.491 Å²`、NVE `1.35e-6` → 自动蒸馏第 11 份技能卡 `science-solid-solid-interface`）。
-        - **Study X（万倍 LAMMPS `12,214.6 ns/day = 10,278×` & 首次 `1.0 ns × 8 种子` `300 K` 室温钠电 MD）**：`Li₅PS₄Cl₂` 在 `350 K` 胜 `+122.2%` 但低温 `<325 K` 诚实暴露空位陷阱（`SCI-KILL-008`）；`Na₂.₅PS₃.₅Cl₀.₅` 在 `300 K (27 °C)` 实现室温完全扩散（`σ_Na=36.19 mS/cm, β=0.875, FW=0.137 Å²`）。
-      - **`CUDA v21_train` 统一横扫全部三尺度（`0B` 溢出, 200 步收敛比 `1.000000`）**：4 通道/原子寄存器 Readout（`19.9 → 7.9 µs`）+ 768 线程单遍 PairFiLM Bwd + 自适应 CTA-SMEM 边/力反向 → `A08` **`0.1353 ms`**、`B=8` **`0.1597 ms` (`138.83×`)**、`B=32` **`0.2713 ms` (`93.61×`)**，真实 5,000 步 Zenodo PBEsol 微调压缩至仅 **`0.809 秒` 总计（`84.88×` vs `v12` / `118.86×` vs `v0`！）**。
-      - **华为昇腾 910B4 CANN 9.0.0 纯 ACL 全 `13/13` 组分（覆盖全部 `9` 大体系 + `T_act=6` 6 元素界面, `18` 元素）+ `11×` 千步 NVE 全绿（`0` 重编译、零 `torch_npu`）**：`LATP` `1.494 ms`（NVE `1.32e-4`）、`LGPS|ccp-Li₃YBr₆` `1.201 ms`（FD `3.34e-8`, 千步 NVE `1.15e-6 eV/at/ps`）。
-    - **Iter 22–23（Milestone #10–#11 Final Hackathon RC — 双跨领域迭代微调⇄MD 闭环 `2/2` 全 4/4 GREEN 早停 + Wave 11 全电池 21 元素 + `CUDA v22` `149.3×` + 昇腾 910B4 `16/16 + 14× NVE`）**：
-      - **Swarm B 核心主角闭环 — 双跨领域 100% 真 DFT「假设场景 → Iter 0 (FAIL) → MD 反馈采帧 → 亚秒级 CUDA v22 微调 → 零重编译 MD 复测 → 全绿自动早停」**：
-        - **主场景 #1（固态电池跨组分外推 `Li₇PS₆ / Li₆PS₅Cl / Li₅PS₄Cl₂`, 28,100 帧 Zenodo PBEsol 池）**：`Iter 0` 暴露 `1/4 GREEN`（`F=153.16`, 倒置卤素排序 `D_Li5/D_Li7=0.84×`, `300 K β=0.544`）→ `Iter 1` 仅 `96` 帧 `Li₆PS₅Cl` 暴露未见 `Li₅PS₄Cl₂` 外推及 Bootstrap 委员会 `σ_F(MD)=19.35`（`Li5=24.43`）→ **`Iter 2` 仅采 `366` 帧（`6.1%` 池, `CUDA v22` `0.540 s`, `R=0.9992`, `0` 重编译）一举达成 `4/4 ALL GREEN` 自动早停**（`F=65.51`, `E(sh)=2.463`, `σ_F(MD)=12.11`, `R²=0.9967`, `300 K β=0.806`, `19.47 ns` 真机 MD）→ 蒸馏第 14 份技能卡 `science-iterative-md-convergence`！
-        - **跨领域副场景 #2（官方 `H2O-PBE0TS-MD` 液态水氢键网络, 第 22 元素 `H Z=1`, `512` H₂O / `1,536` 原子, `dt=0.5 fs`, `0` 重编译）**：`Iter 0` 暴露 `0/4 GREEN`（`F=466.88`, `81.25%` 完整 H₂O, 坍缩 `g_OO r₁=2.425 Å`）→ **`Iter 4`（`240/240` 真 DFT 帧, `CUDA v22` `2.799 s`, `R=1.0111`）一举达成 `4/4 ALL GREEN` 自动早停**（`F=42.85`, `E(sh)=0.375`, `0.0%` O–H 断裂 / `100.0%` 完整 H₂O, 精准复现 PRL-2018 `g_OO r₁=2.725 Å / g₁=3.021 / r_min=3.325 Å`, `NVE=5.96e-6`, `σ_F(MD)=15.94`）→ 蒸馏第 15 份技能卡 `science-liquid-water-hbond-md`！
-      - **Wave 11 全电池 21 元素图谱（`53.82 ns` → 总真机 MD 达 `293.53 ns`！）**：`ccp-Li₃(In,Sc)Cl₆` 单调 `Sc < In < Y` 规律、正极界面 `LiCoO₂|ccp-Li₃InCl₆`（自主纠错 #4 `SCI-KILL-009 <=450 K`, `Co` 第 21 元素）与 `+2%` 机械拉应变 `300 K` 峰值（`178.1 mS/cm = +89.8%`）。
-      - **`CUDA v22_train` 新纪录 + 昇腾 910B4 `16/16 + 14× NVE`**：`v22` 在 `A08` 突破 **`140.61×` (`0.1312 ms`)**、`B=8` 达 **`149.28×`**、`B=32` 达 **`99.48×` (`0.2668 ms`)**、`0.809 s` 5k 微调（`0B` 溢出）；华为昇腾 910B4 纯 ACL 零重编译全过 **`16/16` 化学体系 + `14×` 千步 NVE**；Humanize2 端到端 `evomatter run-swarms` (`53.95 s`) 内嵌实时迭代收敛闭环并全绿通过。
-- **EvoMatter v3.9 Final Hackathon RC 交付就绪**：
-  - 全部 `9/9` `hmz-core` 工作流、`pytest` **18/18**、**19** 注册引擎、**16/16** 动态 SOL 任务、**15** 份科学 AutoSkills（`19` 份总技能）、**49** 条 KB、**102** 生态位 QD、**61** 观测节点（`12` 条避坑）、Web Studio 主角迭代收敛首页看板 & `Iter 0` vs 终轮 3D 对比实验室 **37/37** 实时审计全绿。
+| 维度 | 摘要 |
+|---|---|
+| **解决的问题** | 通用大原子模型（DPA4C）在国产异构芯片（昇腾 910B/910C、摩尔线程 S5000）与 NVIDIA GPU 上存在严重算力瓶颈（PyTorch 单步 `20–73 ms`），低温 MD 长期受困于统计噪声；现有 AI Scientist 被动调用静态慢引擎，缺乏物理守恒与防幻觉门禁。 |
+| **分层解耦双 RSI 方案** | **Swarm A（跨芯片整引擎算力 RSI）**进化权重无关的高速推理、批量 MD 与训练引擎；**Swarm B（科研主角 RSI）**零重编译（`R ≈ 1.00`）在其上运行 `假设 → 亚秒微调 → MD 验收 → 失败诊断 → 多轮全绿收敛`，遇瓶颈时通过 `ComputeDemandSignal` 反向驱动底座进化；全链路受 SHA-256 锁定不可变裁判与 L3 自动回滚元进化约束。 |
+| **核心技术栈** | `Humanize (hmz)` `9/9` 标准工作流、`NVlabs/kda` `tightened()` 物理围栏与 5 阶段裁判、`RSIBench-Infra` 原子 OCI 白盒层 / SOL / GRM、`EvoScientist` 观测图 / AutoSkills / 物理评审；原生 Ascend C (`dav-2201`)、原生 CUDA C++ (`sm_120`, 纯 IEEE FP32)、MUSA C++；零构建 ES 模块化 3D Web Studio（`web/`）。 |
+| **核心量化成果** | **4 款实机芯片全部通过验证**；`CUDA v14_batch_md` **`12,214.6 ns/day`（`10,278×` LAMMPS）**；`CUDA v22` **`149.28×` / `0.809 s` 5k 微调**；昇腾 910C **`913→2` 核 / `28.71×`**；昇腾 910B4 纯 ACL **`16/16` 化学组分 + `14×` 千步 NVE**；Swarm B 双跨领域迭代闭环 **`2/2` 全 4/4 GREEN 早停** + **`293.53 ns`** 真机 MD 覆盖 **`11` 类体系 + `2` 固固界面、`22` 元素、`15` 份科学 AutoSkills**。 |
 
-### 2. 本周遇到的国产芯片卡点与排雷解法（供导师审阅）
+---
+
+## Tier A+B+C 洁净室架构重构与仓库瘦身（2026-12-25）
+
+为提升开源评审可读性、消除冗余演进副本并建立单一真源指标管道，完成三层全仓重构（零实测指标损失，零测试回退）：
+
+| 重构层级 | 关键改动 | 实测工程收益 |
+|---|---|---|
+| **Tier A · 工作流语义升级与冗余清理** | 升级为 MLIP 原生 **`swarm_a_whole_engine_diagnosis`**（`D1–D5` 整引擎 SOL/Roofline/火焰图）与 **`swarm_a_cleanroom_release`**（OCI 洁净室认证 + `DecoupledEngineRegistry` 晋升）；删除 `5` 份无引用废弃证据与 `ascend_cann/archive` 死代码。 | `9/9` `hmz` 工作流语义 100% 对齐 AI4S；`8/8` 活跃生产引擎落盘验证（`11` 个历史版本保留 Git 溯源）；`19/19` `pytest` 全绿。 |
+| **Tier B · 引擎扁平化与前端零构建模块化** | 抽离 `engines/nvidia_cuda/{infer_common.py, train_common.py}` 扁平化 `v13`、`v14_batch_md`、`v22_train`；合并 5 份昇腾脚本为 `scripts/run_ascend_910b4_suite.py`；波次脚本归档至 `scripts/campaigns/`；拆分 `web/server.mjs`（`+ audit.mjs + research_plan.mjs`）与 `web/app.js`（`+ 8` 个零构建原生 ES 模块 `web/js/*.js`）。 | **`engines/` 由 `68` 文件 / `40,980` 行精简至 `26` 文件 / `15,573` 行（`-62.0%`）**；`web/app.js` 由 `3,237 → 289` 行（所有子模块 `≤ 562` 行）；`37/37` Web 审计全绿。 |
+| **Tier C · 单一真源、轨迹压缩与 2 分钟文档** | 新增 `scripts/build_metrics_manifest.py` → `evidence/manifest_metrics.json`（汇聚 `27` 份实机 JSON）；38 组 3D 轨迹透明压缩为 `evidence/traj_*.json.gz`（元数据零损）；抽离 `docs/CAMPAIGN_CHRONICLE.md` 并精简中英文 `README`。 | **轨迹 `39.10 → 6.98 MB`（`-82.2%`），`evidence/` 总计 `40.14 → 8.02 MB`**；`README.md` `41.9 → 16.5 KB`（`-60.7%`），`README.zh-CN.md` `40.8 → 15.3 KB`（`-62.6%`）；全仓 `103` 份 Markdown 断链 `0`。 |
+
+---
+
+## Week 2（2026-12-21 – 2026-12-25）：昇腾原生 Ascend C、Blackwell 深度 RSI 演进与双跨领域科研闭环
+
+### 1. 华为昇腾 910C & 910B4 算力底座与解耦实证
+
+| 里程碑 | 硬件与引擎 | 核心实测结果 | 证据文件 |
+|---|---|---|---|
+| **910C 2-Kernel 核发射坍缩** | Ascend `910_9382` (`v8_AscendC`) | `913 → 2` 核（`456.5×`），`A08-S 0.736 ms`（`28.71×` / `98.75×` LAMMPS），`Li416 1.085 ms`（`18.97×`），`6/6` 尺度全过，NVE `1.31e-5` | [swarm_a_ascend_v8_ascendc.json](evidence/swarm_a_ascend_v8_ascendc.json) |
+| **910C 训练、消融与拐点** | Ascend `910_9382` (`v6_train`, QD) | `adam_fused17` 提速 **`5.29×`**（`2.38e-7`）；4 臂双 RSI 消融 **`6.06×`**（命中率 `50%→100%`）；`N=3,328` 上 AI Cube `v6`（`7.44 ms`）反超纯 AIV `v8`（`7.89 ms`） | [dual_rsi_4arm_arch_ablation_ascend.json](evidence/dual_rsi_4arm_arch_ablation_ascend.json) |
+| **权重无关解耦 & `981 ps` 生产 MD** | Ascend `910_9382` (`0` 重编译) | 跨 3 组后训练权重 **Speedup Retention `R = 0.9960–1.0058`**；`540 ps` 6-T `Li₆PS₅Cl`（`Eₐ=0.130 eV`）+ `297 ps` 卤素掺杂 + `144 ps` `2000 K` `AgPd` | [swarm_b_v2_evoscientist_campaign.json](evidence/swarm_b_v2_evoscientist_campaign.json) |
+| **910B4 纯 ACL `16/16` + `14×` NVE** | Ascend 910B4 (CANN 9.0.0, 零 `torch_npu`) | 单份 `libdpa4c_v8_ascendc.so` 零重编译通过 **`16/16` 组分（`10` 体系 + `2` 界面，`21` 元素）**与 **`14×` 千步 NVE**（含正极界面 `1.08e-7 eV/at/ps`，`dw=0.0`）；`adam_fused17` `19.3 µs` | [ascend_910b4_v8_16chem_21elem.json](evidence/ascend_910b4_v8_16chem_21elem.json) |
+
+### 2. NVIDIA RTX PRO 6000 Blackwell (`sm_120`) Swarm A & Swarm B 里程碑
+
+| 阶段 | Swarm A 算力演进 | Swarm B 自主科研发现与闭环 | 关键证据 |
+|---|---|---|---|
+| **Iter 1–9（推理 `v7→v13` & Wave 1）** | Triton Q26 (`9.51×`) → 原生 CUDA `v9` (`162.6×`) → `v10` APB+$O(N)$ Linked-Cell → **`v13`**（`LDG.E.128` + 宇称 K2，`197.7×`，`16,385` 原子 `0.2951 ms`，NVE `2,044×` LAMMPS） | `2.001 ns` 首轮大发现：`Li₆PS₅Cl₀.₅Br₀.₅` `1,025.1 mS/cm`，`N=3,328` 误差棒收窄 `5.8×`，`800 K` 骨架软化预警（`SCI-KILL-003`），实机闭环 OCI 解除阻塞（`24.66×`） | [swarm_a_nvidia_v13_scale.json](evidence/swarm_a_nvidia_v13_scale.json), [closed_loop_demand_rsi_pro6000.json](evidence/closed_loop_demand_rsi_pro6000.json) |
+| **Iter 10–15（训练 `v12→v17` & Wave 2–3）** | 纯 FP32 原生训练去除全部 cuBLAS/Triton/Autograd/JIT：`v12` (`52.2×`) → `v15` (`81.8×`) → `v17` (`117.2×`, `26` 核, `1.25 s` 5k 微调) | 捕获并根除 Langevin 质心漂移（`SCI-KILL-004`, `54×` 降至 `0.371 Å²`）；`3.0 ns @ 300 K` 攻克 `SCI-KILL-001`（`β=0.834`）；第 3 体系 `LGPS` 1D 各向异性 `D_z/D_xy=2.49–3.24×`（AutoSkill #3） | [swarm_b_pro6000_roomtemp_3ns_volcano.json](evidence/swarm_b_pro6000_roomtemp_3ns_volcano.json), [swarm_b_pro6000_material_class3_lgps_he.json](evidence/swarm_b_pro6000_material_class3_lgps_he.json) |
+| **Iter 16–19（`v14_batch_md` + `v18→v19` 亚秒微调 & Wave 4–7）** | 多副本零质心 `v14_batch_md` 冲至 `11,511 ns/day`；`v19`（`12` 核 + 零拷贝调度）首次打破亚秒壁垒：**`0.898 s`** 5k PBEsol 微调 | 第 4 体系 `LLZO`（**自主纠错 #1 `SCI-KILL-005`**，`R² 0.685→0.9955`）、`Ta-LLZTO`（`+43.8%`）、第 5 体系 `NASICON Na⁺`、第 6 体系 `Na₃PS₄-Cl`（`>3,620×`）、3 轮 GP-UCB（省 `52%` 算力）、第 7 体系 `Li₃YCl₆` 与 `275 K` 扩散起跳点（破百纳秒 `109.16 ns`） | [swarm_a_nvidia_v14_batch_md.json](evidence/swarm_a_nvidia_v14_batch_md.json), [swarm_b_pro6000_wave7_halide_lyc_100ns.json](evidence/swarm_b_pro6000_wave7_halide_lyc_100ns.json) |
+| **Iter 20–21（`v20→v21` & Wave 8–10 破 200 ns + 万倍 LAMMPS）** | Blackwell `128 MiB` L2 缓存 + 4 通道 Readout + 768 线程 PairFiLM：`v21` `0.809 s` 5k 微调（`0B` 溢出）；`v14_batch_md` 创 **`12,214.6 ns/day`（`10,278×` LAMMPS）** | 亚秒 QBC 主动学习（`2×` DFT 降本）、`hcp→ccp` 多晶型规律、第 8 体系 `Li₃OCl`（**自主纠错 #2 `SCI-KILL-006`**）、第 9 体系 `LATP`（`10.1×`）、6 元素固固界面 `LGPS\|LYB`（**自主纠错 #3 `SCI-KILL-007` `≤480 K`**）与首次 `300 K` 室温钠电扩散（`36.2 mS/cm`） | [swarm_b_pro6000_wave9_polymorph_antiperovskite.json](evidence/swarm_b_pro6000_wave9_polymorph_antiperovskite.json), [swarm_b_pro6000_wave10_latp_interface_200ns.json](evidence/swarm_b_pro6000_wave10_latp_interface_200ns.json) |
+| **Iter 22–23（`v22` + Wave 11 + 双领域迭代收敛主角闭环）** | **`v22`**（`5 KiB` SMEM `4×` 占用率，`0B` 溢出）：**`149.28×` (`B=8`) / `140.61×` (`A08`) / `99.48×` (`B=32`) / `0.809 s` 5k 微调** | **主角双跨领域闭环 `2/2` 全 4/4 GREEN 早停**：电池 `153.2→65.5 meV/Å`（Iter 2，仅 `6.1%` 池，`0.540 s` FT）& 液态水 `466.9→42.9 meV/Å`（Iter 4，`100%` 完整 H₂O，PRL-2018 `g_OO`，`2.799 s` FT）+ Wave 11 `In/Sc`、`LCO\|LIC`（**自主纠错 #4**）与 `+2%` 应变峰（总计 **`293.53 ns`**）；`evomatter run-swarms` `53.95 s` 全绿 | [swarm_a_nvidia_v22_train.json](evidence/swarm_a_nvidia_v22_train.json), [swarm_b_iterative_md_convergence_battery.json](evidence/swarm_b_iterative_md_convergence_battery.json), [swarm_b_iterative_md_convergence_water.json](evidence/swarm_b_iterative_md_convergence_water.json) |
+
+### 3. 国产及异构芯片真实卡点与排雷解法（Cross-Chip Kill Ledger）
+
 | 卡点编号 | 芯片 / 环境 | 真实卡点现象 | 定位与工程解法 |
 |---|---|---|---|
-| **KILL-008** | 华为昇腾 910 (`dav-2201`) | Ascend C 原生核使用 `vrec`/`vrsqrt` 指令时力误差骤升至 `4e-3 eV/Å`，被 6 门禁拦截 | 定位为 `dav-2201` 硬件倒数指令仅约 10-bit 精度；改为 `Div + Sqrt` 后恢复 FP32 `0 ULP` 级精度（`< 1e-5`） |
-| **OPT-INF-005** | 华为昇腾 910 (`NPUGraph`) | 600 K 高温 MD 中每 ~20 步邻居数变化触发 `NPUGraph` 重捕获，端到端耗时退化至 `22.2 ms/step` | 设计固定容量静态缓冲 + 零重捕获图复播机制，512 次邻居表重建实现 **`0` 次重捕获** |
-| **UB-TILE** | 华为昇腾 910 (`192 KiB` UB) | 初版 `v8` UB 分配触发 `168 → 176` slot 溢出编译失败 | 通过施工契约预计算精确内存预算（`109.3 + 66.0 + 6.0 + 1.5 = 182.8 KiB < 192 KiB`）并采用 `TILE=96` 一次性过编 |
-| **KILL-003** | 昇腾 910 & MTT S5000 | 推理链路开启朴素 `BF16` autocast 导致 `force_rmse = 0.166 eV/Å` 物理崩溃 | 写入跨芯片 Kill Ledger 永久拦截；推理严格守 FP32 / 6-term Ozaki，仅训练反向/混合矩阵按门禁使用低精度 |
-| **Q26-ATOMIC** | NVIDIA RTX PRO 6000 (`sm_120`) | Triton 3.8.0 FP32 `tl.atomic_add` 引发 `dw_e0e1 = 4.05e-6` 非确定性抖动；`dpa4c_v9_cuda.cu` 初版 `s_act` 共享内存存在 WAR 竞争 | Triton 核改为确定性 Q26 `int64` 定点原子加；原生 CUDA `v9` 采用 `s_act0`/`s_act1` 乒乓双缓冲 + 牛顿第三定律零原子归约，达成 **`dw_e0e1 == 0.0` (0 ULP)** |
-| **GPU-VERLET** | NVIDIA RTX PRO 6000 (`sm_120`) | 核函数压至 `35 µs` 后，CPU NumPy 邻居重建（`8.5 ms`/次）反占端到端 MD 耗时 89% | 新增 CUDA 融合 BAOAB/NVE `CUDAGraph` + GPU 常驻精确最小镜像 Verlet 重建，端到端 MD 降至 **`0.0356 ms/step`（`2,044×` LAMMPS）**，`94.84 s` 跑完 `2.001 ns` |
-| **KILL-011 / 012** | NVIDIA RTX PRO 6000 (`sm_120`) | 训练开启全局 TF32 因 `1000×MSE(F)` 残差放大导致梯度误差飙至 `150–1,008%`；单块 `atomicAdd(dW0)` 128 路串行化卡死 `5.4 ms` | 锁定 `allow_tf32=False` 纯 FP32，以 `@torch.library.custom_op` 原生 CUDA FittingNet + Split-N 零争用 WGrad 达成 **`52.33×`（`0.4209 ms`, `conv=0.999999`）** |
-| **STREAM-RACE** | NVIDIA RTX PRO 6000 (`sm_120`) | `N=1,664` 大超胞动态重建扩容时默认流未与 `md_stream` 同步即重捕获 `CUDAGraph`，引发半写邻居表读越界 | 在 `_capture_full_md_graph()` 与 `_capture_force_graph()` 入口严格执行 `torch.cuda.synchronize(self.dev)`，彻底消除跨流竞态，`N=1,664/3,328` 25 ps × 3 种子零异常收敛 |
-| **SCI-KILL-004** | NVIDIA RTX PRO 6000 (`sm_120`) | `1.0 ns @ 300 K` 长程 NVT 中未投影 Langevin 随机力注入晶体质心布朗漂移（`FW_MSD = 19.48 Å² ≈ 6 k_B T t / (M γ) = 17.34 Å²`），触发物理防幻觉门禁拦截 | 在 `device_md.py` 噪声板中施加严格质心正交投影 $P = I - u u^T$（$u_i = \sqrt{m_i/M}$）并支持框架质心参考 MSD，将 `1.0 ns` 骨架 `FW_MSD` 压缩 `54×` 至 **`0.371 Å²`**，零 GPU 开销通过 6/6 物理评审 |
-| **KILL-014** | NVIDIA RTX PRO 6000 (`sm_120`) | `v16.1` 未展开循环索引 `r_dw0[24]` 触发 `192B` 本地栈帧降速；`v17.0` 在低基数 `pid`/`PairFiLM` 上对 SMEM 执行 `atomicAdd` 引发 128 路串行阻塞（`3,379 µs`） | 改为显式标量引用传递（`0B` 栈帧、`0B` 溢出）、`__ballot_sync` Warp 规约与 512 线程 SMEM 缓存输出驻留 PairFiLM，单步自 `3.33 ms` 骤降至 **`0.188 ms`（`117.22×` vs v0、`1.25 s` 5k 微调！）** |
+| **KILL-008** | 华为昇腾 910 (`dav-2201`) | Ascend C 原生核使用 `vrec`/`vrsqrt` 时力误差升至 `4e-3 eV/Å`，被 6 门禁拦截 | 硬件倒数指令仅约 10-bit 精度；改为 `Div + Sqrt` 后恢复 FP32 精度（`< 1e-5`） |
+| **OPT-INF-005** | 华为昇腾 910 (`NPUGraph`) | 600 K 高温 MD 每 ~20 步触发图重捕获，退化至 `22.2 ms/step` | 固定容量静态缓冲 + 零重捕获图复播，512 次重建实现 `0` 次重捕获 |
+| **UB-TILE** | 华为昇腾 910 (`192 KiB` UB) | 初版 `v8` UB 分配触发 `168 → 176` slot 溢出编译失败 | 施工契约预计算精确内存预算（`182.8 < 192 KiB`）+ `TILE=96` 一次过编 |
+| **KILL-003** | 昇腾 910 & MTT S5000 | 推理开启朴素 `BF16` autocast 导致 `force_rmse = 0.166 eV/Å` 物理崩溃 | 写入跨芯片 Kill Ledger 永久拦截；推理严格守 FP32 / 6-term Ozaki |
+| **Q26-ATOMIC** | NVIDIA PRO 6000 (`sm_120`) | Triton FP32 `atomic_add` 引发 `dw_e0e1 = 4.05e-6`；初版 CUDA 共享内存存在 WAR 竞争 | Triton 改用确定性 Q26 `int64` 原子加；CUDA 改乒乓双缓冲 + 牛顿第三定律零原子归约，达成 `dw_e0e1 == 0.0` |
+| **GPU-VERLET** | NVIDIA PRO 6000 (`sm_120`) | 核函数压至 `35 µs` 后，CPU NumPy 邻居重建（`8.5 ms`/次）反占耗时 89% | GPU 常驻 $O(N)$ Linked-Cell Verlet + 融合 BAOAB/NVE 超图，降至 `0.0356 ms/step` |
+| **KILL-011 / 012** | NVIDIA PRO 6000 (`sm_120`) | 全局 TF32 放大 `1000×MSE(F)` 梯度误差至 `150–1,008%`；单块 `atomicAdd(dW0)` 卡死 `5.4 ms` | 锁定 `allow_tf32=False` 纯 FP32，采用原生 CUDA FittingNet + Split-N 零争用 WGrad |
+| **STREAM-RACE** | NVIDIA PRO 6000 (`sm_120`) | `N=1,664` 动态扩容重建时默认流与 `md_stream` 竞态导致半写邻居表越界 | 在建图入口严格插入 `torch.cuda.synchronize(self.dev)`，彻底消除跨流竞态 |
+| **SCI-KILL-004** | NVIDIA PRO 6000 (`sm_120`) | `1.0 ns @ 300 K` 未投影 Langevin 噪声注入质心布朗漂移（`FW_MSD = 19.48 Å²`） | 在噪声板施加严格质心正交投影 $P = I - u u^T$，骨架 `FW_MSD` 降 `54×` 至 `0.371 Å²` |
+| **KILL-014** | NVIDIA PRO 6000 (`sm_120`) | 未展开数组引发 `192B` 栈帧；低基数 `PairFiLM` 的 SMEM `atomicAdd` 阻塞 `3.38 ms` | 改为标量寄存器引用（`0B` 溢出）+ `__ballot_sync` Warp 规约，单步压至 `0.131–0.160 ms` |
 
 ---
 
-## Week 1（2026-12-16 – 2026-12-20）：S5000 底座冲刺、118 元素兼容性排雷与项目立项
+## Week 1（2026-12-16 – 2026-12-20）：S5000 种子冲刺与异构环境贯通
 
-### 1. 本周已完成
-- **摩尔线程 MTT S5000 实机冲刺与知识库蒸馏**：
-  - 在官方云端 S5000 上完成 DPA4C Nano 从 `1×` 迭代至 **`141.4925×`**（`Attempt #174184`，训练 `612.12×`、推理 `32.71×`、应用分 `95.30`），将跨芯片可迁移优化规律（`OPT-*`）与失败教训（如软件自旋栅栏 `25–75 µs` 悬崖 `KILL-001`、寄存器溢出 `KILL-006`）沉淀为 `knowledge/evokernel_kb_v1.json` 初始种子与 `evidence/replay_s5000.json`。
-- **118 元素跨体系模型兼容性排雷**：
-  - 验证预训练权重 `pretrained-dev.pt` 原生覆盖全周期表 118 种元素（`Li/P/S/Cl/Sn/Ag/Pd` 均有非零嵌入），确认同一套优化计算引擎可同时支撑“固态电池电解质 `Li₆PS₅Cl`”与“液态金属合金 `AgPd`”两大科学场景。
-- **公开仓库初始化与异构算力连通**：
-  - 打通华为昇腾 910（OpenLiBing SSH）与 Google Colab 无头环境，建立公开仓库 `Dakara-Official/EvoMatter` 并完成 Zenodo 18902499 PBEsol 数据集接入。
+- **摩尔线程 MTT S5000 知识库蒸馏**：官方云端 DPA4C Nano 从 `1×` 进化至 **`141.4925×`**（`Attempt #174184`，训练 `612.12×`、推理 `32.71×`、应用分 `95.30`），沉淀 `OPT-*` 规律与 `KILL-001/006` 教训至 `knowledge/evokernel_kb_v1.json` 与 `evidence/replay_s5000.json`。
+- **118 元素跨体系验证**：确认预训练权重 `pretrained-dev.pt` 覆盖全周期表 118 元素，统一引擎可零重编译服务电池电解质与金属合金等多类材料。
+- **平台初始化**：打通华为昇腾 910 与 NVIDIA 实机环境，接入 Zenodo 18902499 PBEsol 数据集并建立核心测试基线。
 
 ---
 
-## 下周计划（Week 3 · 冲刺 CP2）
-1. **昇腾大超胞混合核探索**：基于 `N=3,328` 实测拐点推进 `v9_HybridCubeAIV`（Ascend C 边特征核 + AI Cube FittingNet），目标将 3,328 原子超胞压入 `4 ms/step` 内。
-2. **自主科学扩展与 CP2 样片录制**：依托 PRO 6000 `0.069 ms/step` 与昇腾 `v8_AscendC` 双底座，在 `Br/Cl` 混掺大超胞（`N=3,328`, `100+ ps`）上扩展多化学体系自主探索，并录制 1 分钟 CP2 演示视频。
+## 仓库交付清单（Repository Deliverables Inventory）
+
+| 交付模块 | 仓库路径 | 核心内容 | 状态 |
+|---|---|---|---|
+| **总览与架构文档** | [README.md](README.md), [README.zh-CN.md](README.zh-CN.md), [docs/DUAL_RSI_ARCHITECTURE_SPEC.md](docs/DUAL_RSI_ARCHITECTURE_SPEC.md), [docs/CAMPAIGN_CHRONICLE.md](docs/CAMPAIGN_CHRONICLE.md) | 2 分钟评委中英文总览、分层双 RSI 架构规范、完整波次与跨芯片实测账本及 4K 图稿 | **已完成** |
+| **核心包与不可变裁判** | [src/evomatter/](src/evomatter/), [launcher/](launcher/), [workflows/](workflows/) | `evomatter`/`accel-run` CLI、SHA-256 锁定 `judge/`、OCI 层、KDA 围栏与 `9/9` `hmz` 工作流 | **已完成 & 审计全绿** |
+| **跨芯片生产内核** | [engines/nvidia_cuda/](engines/nvidia_cuda/), [engines/ascend_cann/](engines/ascend_cann/), [engines/common/](engines/common/) | 独立 CUDA `v13` / `v14_batch_md` / `v22_train`、Ascend C `v8_AscendC` + `adam_fused17` | **4 款芯片实测通过** |
+| **单一真源、脚本与证据** | [scripts/](scripts/), [scripts/campaigns/](scripts/campaigns/), [evidence/](evidence/) | `build_metrics_manifest.py` → `manifest_metrics.json`、统一昇腾测试套件、全套实机 JSON 与 38 组 `.json.gz` 轨迹 | **已完成** |
+| **科研记忆与技能资产** | [science/](science/), [skills/](skills/), [knowledge/](knowledge/), [tasks/](tasks/) | `15` 份科学 AutoSkills（`19` 总技能）、`49` 条 EvoKernel KB、`61` 观测节点（`12` 避坑）、`102` QD 精英 | **已完成** |
+| **3D 交互 Web & 自动化测试** | [web/](web/), [tests/](tests/) | 零构建 ES 模块化 5 页 3D Web Studio（`37/37` 实时审计 + 5 幕向导）与全套 `pytest` 验收 | **已完成** |
+
+---
+
+## 下阶段计划（Roadmap）
+
+1. **昇腾大超胞混合核（`v9_HybridCubeAIV`）**：针对 `N ≥ 3,328` 拐点融合 Ascend C 边特征核与 AI Cube FittingNet，目标将 3,328 原子超胞压入 `4 ms/step` 内。
+2. **跨硅片扩展至更多分子与催化体系**：沿用同一套双跨领域闭环模板（零重编译 + QBC 主动学习 + 物理评审），将自主发现拓展至界面电化学与有机电解液体系。

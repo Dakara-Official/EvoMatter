@@ -20,10 +20,18 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-import torch
-import torch.nn.functional as F
 
-from dataset import EPS_R2, GPUStaticSystem, RCUT
+try:
+    import torch
+    import torch.nn.functional as F
+except ImportError:  # Allow lightweight CPU/CI imports without PyTorch installed
+    torch = None  # type: ignore[assignment]
+    F = None  # type: ignore[assignment]
+
+try:
+    from dataset import EPS_R2, GPUStaticSystem, RCUT
+except ImportError:
+    from .dataset import EPS_R2, GPUStaticSystem, RCUT
 
 SQRT2 = math.sqrt(2.0)
 SQRT3 = math.sqrt(3.0)

@@ -1,0 +1,10 @@
+format = "0"
+type = "flow"
+id = "swarm_a_cleanroom_release"
+name = "Swarm A — Clean-Room Release (OCI Build & Registry Promotion)"
+description = "RSIBench-Infra Deliver-Before-Optimize clean-room release workflow: OCI Intake -> Clean-Room Build & Parity/NVE/R≈1.00 Certification -> DecoupledEngineRegistry Promotion & REPORT.md / NEXT_STEPS.md with independent cross-model review."
+
+[entries.swarm_a_cleanroom_release]
+function = "__init__:swarm_a_cleanroom_release"
+name = "Clean-Room Release & Registry Promotion"
+description = "Certify a judged OCI whitebox layer in a clean room (6-Gate parity, NVE conservation, R≈1.00 retention) and promote it into DecoupledEngineRegistry with REPORT.md + NEXT_STEPS.md."

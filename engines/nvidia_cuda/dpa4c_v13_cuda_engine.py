@@ -1,49 +1,55 @@
-"""Python Wrapper for Native CUDA C++ v13 (LDG.E.128 float4 + Aligned adj44 + Parity-Fused K2 + APB=8).
+"""Standalone Python Driver for Native CUDA C++ v13 (LDG.E.128 float4 + Aligned adj44 + Parity-Fused K2 + APB=8).
 
-Iter-9 RSI upgrade over `CUDAv10Engine` (`dpa4c_v10_cuda.cu`):
-  - Reuses `CUDAv10Engine`'s native O(N) Linked-Cell Verlet & fused BAOAB/NVE MD integrator
-  - Replaces K1 + K2 with `libdpa4c_v13_cuda_<arch>.so`:
-      * `adj44` 16-byte aligned layout (11 x `float4` `LDG.E.128` gather in K2 -> 3.8x fewer load instructions)
-      * 8 x `float4` `LDG.E.128` Hermite spline + 4 x `float4` Pair-FiLM loads in K1 & K2
-      * Exact spherical-harmonic parity-fused K2 (`B(-u) = (-B0..-B2, +B3..+B7)`) -> ONE B[8] & ONE projection
-      * `APB = 8` specialization for N >= 4,096 (8x FittingNet L2 weight reuse + 8-way parallel Readout)
+100% self-contained production CUDA inference & single-replica MD engine (ZERO dependencies on
+legacy `v9`/`v10` modules or OpenAI Triton):
+  - Single compiled shared library `libdpa4c_v13_cuda_<arch>.so` bundling:
+      * K1 + K2 (`launch_dpa4c_v13_cuda`): 16-byte aligned `adj44` (`11 x float4`), `8 x float4`
+        Hermite spline & `4 x float4` Pair-FiLM `LDG.E.128` loads, spherical-harmonic parity-fused
+        K2 (`B(-u) = (-B0..-B2, +B3..+B7)`), and `APB = 1/2/4/8` multi-atom L2 weight reuse
+      * Native CUDA Direct-MIC (`N <= 1024`) & strict O(N) Linked-Cell (`N > 1024`) periodic CSR
+        Verlet neighbor builder
+      * Fused single-replica BAOAB / NVE MD integrator (`launch_v10_md_baoab_{pre,post}`)
 """
 
 from __future__ import annotations
 
 import ctypes
-import subprocess
+import sys
 from pathlib import Path
 from typing import Dict, Optional, Tuple
 
-import torch
+try:
+    import torch
+except ImportError:  # Allow lightweight CPU/CI imports without PyTorch installed
+    torch = None  # type: ignore[assignment]
 
-from dpa4c_v10_cuda_engine import CUDAv10Engine
+_HERE = Path(__file__).resolve()
+for _cand in (_HERE.parent, *_HERE.parents):
+    if (_cand / "engines" / "common" / "paths.py").is_file():
+        if str(_cand) not in sys.path:
+            sys.path.insert(0, str(_cand))
+        break
+from engines.common.paths import bootstrap_evomatter_paths
+
+bootstrap_evomatter_paths(_HERE)
+
+from infer_common import (
+    CUDANativeInferBase,
+    _no_grad,
+    bind_infer_aux_symbols,
+    compile_or_load_cuda_so,
+)
 
 _LIB13_CACHE: Optional[ctypes.CDLL] = None
 
 
 def load_cuda_v13_library(force_rebuild: bool = False) -> ctypes.CDLL:
+    """Compile (if needed) and load the self-contained `libdpa4c_v13_cuda_<arch>.so` library."""
     global _LIB13_CACHE
     if _LIB13_CACHE is not None and not force_rebuild:
         return _LIB13_CACHE
 
-    here = Path(__file__).resolve().parent
-    cu_src = here / "dpa4c_v13_cuda.cu"
-    build_dir = here / "build"
-    build_dir.mkdir(parents=True, exist_ok=True)
-    ma, mi = torch.cuda.get_device_capability(0)
-    arch = f"sm_{ma}{mi}"
-    so_path = build_dir / f"libdpa4c_v13_cuda_{arch}.so"
-
-    need_build = force_rebuild or (not so_path.is_file()) or (cu_src.stat().st_mtime > so_path.stat().st_mtime)
-    if need_build:
-        subprocess.run(
-            ["nvcc", "-O3", "-std=c++17", f"-arch={arch}", "--shared", "-Xcompiler", "-fPIC", str(cu_src), "-o", str(so_path)],
-            check=True,
-        )
-
-    lib = ctypes.CDLL(str(so_path))
+    lib = compile_or_load_cuda_so("dpa4c_v13_cuda.cu", force_rebuild=force_rebuild)
     lib.launch_dpa4c_v13_cuda.argtypes = [
         ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
         ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
@@ -55,13 +61,14 @@ def load_cuda_v13_library(force_rebuild: bool = False) -> ctypes.CDLL:
         ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_void_p,
     ]
     lib.launch_dpa4c_v13_cuda.restype = ctypes.c_int
+    bind_infer_aux_symbols(lib)
 
     _LIB13_CACHE = lib
     return lib
 
 
-class CUDAv13Engine(CUDAv10Engine):
-    """Native CUDA v13 LDG.E.128 + Parity-Fused K2 + APB=1/2/4/8 Engine (100% Weight-Agnostic)."""
+class CUDAv13Engine(CUDANativeInferBase):
+    """Standalone Native CUDA v13 LDG.E.128 + Parity-Fused K2 + APB=1/2/4/8 Engine (100% Weight-Agnostic)."""
 
     def __init__(
         self,
@@ -74,6 +81,8 @@ class CUDAv13Engine(CUDAv10Engine):
         m_bins: int = 512,
         apb: Optional[int] = None,
     ) -> None:
+        if torch is None:
+            raise RuntimeError("PyTorch with CUDA support is required to instantiate CUDAv13Engine.")
         if apb is None:
             sm_count = torch.cuda.get_device_properties(device).multi_processor_count
             if nat >= sm_count * 24:
@@ -84,12 +93,22 @@ class CUDAv13Engine(CUDAv10Engine):
                 apb = 2
             else:
                 apb = 1
-        super().__init__(nat=nat, atype_act=atype_act, params=params, state=state, device=device, m_bins=m_bins, apb=apb)
-        self.lib13 = load_cuda_v13_library()
+        lib13 = load_cuda_v13_library()
+        super().__init__(
+            lib=lib13,
+            nat=nat,
+            atype_act=atype_act,
+            params=params,
+            state=state,
+            device=device,
+            m_bins=m_bins,
+            apb=apb,
+        )
+        self.lib13 = lib13
         # 16-byte aligned adj44 buffer (11 x float4 per atom!)
         self.adj44 = torch.zeros((self.nat, 44), dtype=torch.float32, device=device)
 
-    @torch.no_grad()
+    @_no_grad()
     def launch(self, coords: torch.Tensor, *, eflag: bool = False) -> Tuple[Optional[torch.Tensor], torch.Tensor]:
         assert self.nbr_j is not None and self.nbr_sh is not None
         coords_c = coords if (coords.is_contiguous() and coords.dtype == torch.float32) else coords.to(torch.float32).contiguous()
